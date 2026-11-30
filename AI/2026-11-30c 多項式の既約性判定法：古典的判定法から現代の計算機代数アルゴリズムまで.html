@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多項式の既約性判定法：古典的判定法から現代の計算機代数アルゴリズムまで（完全自己完結版）</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$']],
+        displayMath: [['$$', '$$']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-color: #fcfcfd;
+      --text-color: #1f2937;
+      --muted-color: #4b5563;
+      --accent-color: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --border-color: #e5e7eb;
+      --def-bg: #f0f9ff;
+      --def-border: #0284c7;
+      --thm-bg: #eef2ff;
+      --thm-border: #4338ca;
+      --ex-bg: #f0fdf4;
+      --ex-border: #15803d;
+      --alg-bg: #fffbeb;
+      --alg-border: #b45309;
+      --rem-bg: #f9fafb;
+      --rem-border: #6b7280;
+      --warn-bg: #fef2f2;
+      --warn-border: #dc2626;
+    }
+
+    body {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      line-height: 1.85;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.8rem 5rem;
+    }
+
+    header {
+      border-bottom: 2px solid var(--accent-dark);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 1.95rem;
+      line-height: 1.35;
+      color: var(--accent-dark);
+      margin: 0 0 0.7rem 0;
+    }
+
+    .subtitle {
+      color: var(--muted-color);
+      font-size: 1.02rem;
+      margin: 0;
+    }
+
+    nav.toc {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.25rem 1.6rem;
+      margin-bottom: 2.8rem;
+    }
+
+    nav.toc h2 {
+      font-size: 1.15rem;
+      margin: 0 0 0.7rem 0;
+      border: none;
+      padding: 0;
+      color: var(--accent-dark);
+    }
+
+    nav.toc ul {
+      margin: 0;
+      padding-left: 1.35rem;
+    }
+
+    nav.toc li {
+      margin: 0.25rem 0;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--accent-dark);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.4rem;
+      margin-top: 3.2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    h3 {
+      font-size: 1.22rem;
+      color: #111827;
+      margin-top: 2.3rem;
+      margin-bottom: 0.9rem;
+    }
+
+    h4 {
+      font-size: 1.06rem;
+      color: #1e293b;
+      margin-top: 1.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin: 0.9rem 0;
+    }
+
+    a {
+      color: var(--accent-color);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .box {
+      border-left: 4px solid;
+      border-radius: 0 6px 6px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.4rem 0;
+    }
+
+    .box-title {
+      font-weight: bold;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .definition {
+      background-color: var(--def-bg);
+      border-color: var(--def-border);
+    }
+
+    .definition .box-title {
+      color: #0369a1;
+    }
+
+    .theorem {
+      background-color: var(--thm-bg);
+      border-color: var(--thm-border);
+    }
+
+    .theorem .box-title {
+      color: #3730a3;
+    }
+
+    .example {
+      background-color: var(--ex-bg);
+      border-color: var(--ex-border);
+    }
+
+    .example .box-title {
+      color: #166534;
+    }
+
+    .algorithm {
+      background-color: var(--alg-bg);
+      border-color: var(--alg-border);
+    }
+
+    .algorithm .box-title {
+      color: #92400e;
+    }
+
+    .remark {
+      background-color: var(--rem-bg);
+      border-color: var(--rem-border);
+    }
+
+    .remark .box-title {
+      color: #374151;
+    }
+
+    .counterexample {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .counterexample .box-title {
+      color: #b91c1c;
+    }
+
+    .proof {
+      margin: 1rem 0 1.8rem 0;
+      padding-left: 1rem;
+      border-left: 2px solid #d1d5db;
+    }
+
+    .proof-title {
+      font-weight: bold;
+      font-style: normal;
+      color: #374151;
+      margin-bottom: 0.4rem;
+    }
+
+    .qed {
+      text-align: right;
+      margin-top: -0.5rem;
+    }
+
+    ol, ul {
+      padding-left: 1.65rem;
+    }
+
+    li {
+      margin: 0.45rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--accent-dark);
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f9fafb;
+    }
+
+    .references ol {
+      font-size: 0.94rem;
+      line-height: 1.72;
+    }
+
+    .references li {
+      margin-bottom: 0.7rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border-color);
+      margin: 2.5rem 0;
+    }
+
+    .math-display {
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>多項式の既約性判定法：古典的判定法から現代の計算機代数アルゴリズムまで</h1>
+  <p class="subtitle">代数的基礎と Gauss の補題、簡便な既約判定法、全素数で $\bmod p$ 可約な既約多項式の構成理論、古典的アルゴリズム、および現代の計算機代数学における有限体上・整数環上・多変数多項式の高速判定アルゴリズムの完全自己完結解説</p>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ul>
+    <li><a href="#sec1">1. 代数的基礎、多項式環の基本性質、および Gauss の補題</a>
+      <ul>
+        <li><a href="#sec1-1">1.1 可換環・整域・イデアル・剰余環・既約元・素元・一意分解整域</a></li>
+        <li><a href="#sec1-2">1.2 多項式環、モニック除算アルゴリズム、最大公約式、形式微分、および変換不変性</a></li>
+        <li><a href="#sec1-3">1.3 体の拡大、最小多項式、代数的閉包、および有限体の基本構造</a></li>
+        <li><a href="#sec1-4">1.4 内容、原始多項式、および Gauss の補題（$\mathbb{Z}[x]$ 版と一般の UFD 版）</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec2">2. 特殊な場合に手軽に使える既約判定法と全素数可約な既約多項式</a>
+      <ul>
+        <li><a href="#sec2-1">2.1 有理根定理と低次（2次・3次）多項式の既約判定法</a></li>
+        <li><a href="#sec2-2">2.2 還元法とその適用上の注意点・反例</a></li>
+        <li><a href="#sec2-3">2.3 任意の素数 $p$ で $\bmod p$ 可約だが $\mathbb{Q}$ 上既約な多項式の理論・作り方・具体例</a></li>
+        <li><a href="#sec2-4">2.4 Eisenstein の既約判定法、変数変換・相反多項式への応用、および Newton 多角形による一般化</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec3">3. 計算機アルゴリズムとしての古典的・基本的既約判定法</a>
+      <ul>
+        <li><a href="#sec3-1">3.1 $\mathbb{Z}[x]$ 上の Kronecker のアルゴリズム</a></li>
+        <li><a href="#sec3-2">3.2 有限体 $\mathbb{F}_q[x]$ 上の Rabin の既約判定法</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec4">4. 現代の計算機代数学における有限体 $\mathbb{F}_q[x]$ 上の既約性判定法</a>
+      <ul>
+        <li><a href="#sec4-1">4.1 無平方性の事前確認</a></li>
+        <li><a href="#sec4-2">4.2 Ben-Or の既約判定法</a></li>
+        <li><a href="#sec4-3">4.3 モジュラー合成、Brent–Kung 法、baby-step giant-step 法、および理論的最前線</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec5">5. 現代の計算機代数学における整数係数多項式 $\mathbb{Z}[x]$ 上の既約性判定法</a>
+      <ul>
+        <li><a href="#sec5-1">5.1 第1段階：複数素数による Musser の次数集合判定法</a></li>
+        <li><a href="#sec5-2">5.2 第2段階：Hensel の補題による2次 $p$ 進持ち上げと Landau–Mignotte の係数上界</a></li>
+        <li><a href="#sec5-3">5.3 第3段階：因子再結合問題（Zassenhaus 法、LLL 簡約、および van Hoeij のアルゴリズム）</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec6">6. 多変数多項式への拡張と現代的実装動向</a>
+      <ul>
+        <li><a href="#sec6-1">6.1 UFD 上の多変数多項式と一般化 Eisenstein 判定法</a></li>
+        <li><a href="#sec6-2">6.2 変数特殊化・Hilbert の既約性定理・多変数 Hensel 持ち上げ・Newton ポリトープ法</a></li>
+        <li><a href="#sec6-3">6.3 現代の計算機代数システムにおける実装パイプラインとアルゴリズム比較</a></li>
+      </ul>
+    </li>
+    <li><a href="#references">参考文献</a></li>
+  </ul>
+</nav>
+
+<p>多項式の既約性の判定は、代数学（体論・Galois 理論・代数的整数論・代数幾何学）における根幹的な問題であると同時に、計算機代数学における中心的なアルゴリズム的課題でもある。本稿は、外部資料を参照せずに通読してすべての定義・定理・証明・アルゴリズムの正当性を厳密に追える<strong>完全自己完結 (self-contained)</strong> な解説を目指している。第1節では環論・多項式環・体論・有限体の基礎と Gauss の補題（一般の UFD 版を含む）を確立する。第2節では手計算で強力な古典的判定法（有理根定理・還元法・Eisenstein の判定法とその一般化）を豊富な具体例・反例とともに解説し、あわせて還元法の限界を示す「任意の素数 $p$ に対して $\bmod p$ 簡約が可約であるにもかかわらず $\mathbb{Q}$ 上既約となる整数係数多項式」の Galois 理論的背景と具体的な構成法を詳述する。第3節では有限ステップで確実に結論を下す古典的アルゴリズム（Kronecker のアルゴリズムおよび Rabin の既約判定法）を扱い、第4節・第5節では FLINT、NTL、PARI/GP、Magma、SageMath などの現代の計算機代数システムで実際に採用されている有限体上・整数環上の多段階アルゴリズムの中核（Ben-Or 法、Brent–Kung モジュラー合成、baby-step giant-step 法、Musser の次数集合判定法、Hensel の2次持ち上げ、Landau–Mignotte の係数上界、Zassenhaus 法、LLL 格子基底簡約、van Hoeij のアルゴリズム）を完全な証明と具体的数値トレースとともに詳述する。最後に第6節で多変数多項式への拡張と現代的実装の全体像をまとめる。</p>
+
+<section id="sec1">
+  <h2>1. 代数的基礎、多項式環の基本性質、および Gauss の補題</h2>
+
+  <h3 id="sec1-1">1.1 可換環・整域・イデアル・剰余環・既約元・素元・一意分解整域</h3>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.1（可換環、単元、整域、体）</span>
+    <p>本稿で扱う環 $R$ はすべて乗法に関して可換であり、加法単位元 $0$ と乗法単位元 $1 \neq 0$ を持つ<strong>単位的可換環 (commutative ring with unity)</strong> とする。</p>
+    <ul>
+      <li>$a \in R$ に対し $ab = 1$ を満たす $b \in R$ が存在するとき、 $a$ を $R$ の<strong>単元 (unit)</strong> といい、単元全体のなす乗法群を $R^\times$ で表す。</li>
+      <li>任意の $a, b \in R$ に対して $ab = 0 \implies a = 0$ または $b = 0$ が成り立つとき、すなわち $R$ が $0$ 以外の零因子を持たないとき、 $R$ を<strong>整域 (integral domain)</strong> という。</li>
+      <li>$0$ でないすべての元が単元であるとき、すなわち $R^\times = R \smallsetminus \{0\}$ であるとき、 $R$ を<strong>体 (field)</strong> という。体は必ず整域である。</li>
+    </ul>
+  </div>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.2（環準同型、イデアル、剰余環、素イデアル、極大イデアル）</span>
+    <p>$R, S$ を可換環とする。</p>
+    <ul>
+      <li>写像 $\varphi : R \to S$ が任意の $a, b \in R$ に対し $\varphi(a + b) = \varphi(a) + \varphi(b)$ 、 $\varphi(ab) = \varphi(a)\varphi(b)$ 、 $\varphi(1_R) = 1_S$ を満たすとき、 $\varphi$ を<strong>環準同型 (ring homomorphism)</strong> という。全単射な環準同型を<strong>環同型 (ring isomorphism)</strong> といい、 $R \cong S$ と書く。</li>
+      <li>$R$ の空でない部分集合 $I \subset R$ が、任意の $a, b \in I$ と $r \in R$ に対して $a - b \in I$ および $ra \in I$ を満たすとき、 $I$ を $R$ の<strong>イデアル (ideal)</strong> という。特に1つの元 $a \in R$ で生成されるイデアル $(a) = aR = \{ra \mid r \in R\}$ を<strong>単項イデアル (principal ideal)</strong> という。</li>
+      <li>イデアル $I \subset R$ に対し、剰余類 $a + I$ （ $a \in R$ ）全体の集合に $(a + I) + (b + I) = (a + b) + I$ 、 $(a + I)(b + I) = ab + I$ で演算を定めた環を<strong>剰余環 (quotient ring)</strong> $R/I$ という。環準同型 $\varphi : R \to S$ の核 $\ker\varphi = \{a \in R \mid \varphi(a) = 0\}$ は $R$ のイデアルであり、写像 $a + \ker\varphi \mapsto \varphi(a)$ によって環同型 $R/\ker\varphi \cong \operatorname{Im}\varphi$ が成り立つ（<strong>環の準同型定理</strong>）。</li>
+      <li>イデアル $P \subsetneq R$ が、任意の $a, b \in R$ に対し $ab \in P \implies a \in P$ または $b \in P$ を満たすとき、 $P$ を<strong>素イデアル (prime ideal)</strong> という。これは剰余環 $R/P$ が整域であることと同値である。</li>
+      <li>イデアル $M \subsetneq R$ が、 $M \subsetneq J \subsetneq R$ を満たすイデアル $J$ を持たないとき、 $M$ を<strong>極大イデアル (maximal ideal)</strong> という。これは剰余環 $R/M$ が体であることと同値である。</li>
+    </ul>
+  </div>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.3（整除、同伴、既約元、可約元、素元）</span>
+    <p>$R$ を整域とする。 $a, b \in R$ に対し $b = ac$ を満たす $c \in R$ が存在するとき、 $a$ は $b$ を<strong>割り切る (divide)</strong> といい、 $a \mid b$ と書く。 $a \mid b$ かつ $b \mid a$ であるとき（これは $b = ua$ なる $u \in R^\times$ が存在することと同値）、 $a$ と $b$ は<strong>同伴 (associate)</strong> であるという。</p>
+    <ul>
+      <li>$a \in R$ が $a \neq 0$ かつ $a \notin R^\times$ であり、任意の $b, c \in R$ に対して
+        $$a = bc \implies b \in R^\times \text{ または } c \in R^\times$$
+        を満たすとき、 $a$ を $R$ の<strong>既約元 (irreducible element)</strong> という。 $a \neq 0$ かつ $a \notin R^\times$ で既約元でないとき、 $a$ を<strong>可約元 (reducible element)</strong> という。</li>
+      <li>$p \in R$ が $p \neq 0$ かつ $p \notin R^\times$ であり、任意の $b, c \in R$ に対して
+        $$p \mid bc \implies p \mid b \text{ または } p \mid c$$
+        を満たすとき、 $p$ を $R$ の<strong>素元 (prime element)</strong> という（これは単項イデアル $(p)$ が $0$ でない素イデアルであることと同値である）。</li>
+    </ul>
+  </div>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.4（一意分解整域、単項イデアル整域、Euclid 整域）</span>
+    <p>整域 $R$ について以下を定める：</p>
+    <ul>
+      <li>$0$ でも単元でもない任意の元 $a \in R$ が既約元の有限積 $a = p_1 p_2 \cdots p_k$ として表され、さらに別の既約元分解 $a = q_1 q_2 \cdots q_\ell$ があれば $k = \ell$ かつ番号を適切に並べ替えて各 $p_i$ と $q_i$ が同伴になるとき、 $R$ を<strong>一意分解整域 (unique factorization domain; UFD)</strong> という。</li>
+      <li>すべてのイデアルが単項イデアルである整域を<strong>単項イデアル整域 (principal ideal domain; PID)</strong> という。</li>
+      <li>関数 $\nu : R \smallsetminus \{0\} \to \mathbb{Z}_{\ge 0}$ が存在し、任意の $a \in R$ と $b \in R \smallsetminus \{0\}$ に対して $a = qb + r$ かつ「 $r = 0$ または $\nu(r) \lt \nu(b)$ 」を満たす $q, r \in R$ が存在するとき、 $R$ を<strong>Euclid 整域 (Euclidean domain; ED)</strong> という。</li>
+    </ul>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">命題 1.5（ED $\implies$ PID $\implies$ UFD、素元と既約元の同値性、および Bézout の等式）</span>
+    <ol>
+      <li>任意の整域において、素元は既約元である。さらに UFD においては、既約元であることと素元であることは同値である（<strong>Euclid の補題 (Euclid's lemma)</strong> の一般化）。</li>
+      <li>任意の Euclid 整域は単項イデアル整域であり、任意の単項イデアル整域は一意分解整域である。特に、整数環 $\mathbb{Z}$ （ $\nu(a) = |a|$ ）および体 $K$ 上の1変数多項式環 $K[x]$ （ $\nu(f) = \deg f$ ）は ED であり、したがって PID かつ UFD である。</li>
+      <li>PID である整域 $R$ の2元 $a, b \in R$ （少なくとも一方は $0$ でない）に対して、 $(a, b) = (d)$ を満たす最大公約元 $d \in R$ が存在し、 $sa + tb = d$ を満たす $s, t \in R$ が存在する（<strong>Bézout の等式</strong>）。特に $R$ が ED のとき、 $d, s, t$ は<strong>拡張 Euclid の互除法 (extended Euclidean algorithm)</strong> により構成的に計算できる。</li>
+      <li>PID である整域 $R$ において、 $0$ でない元 $p \in R$ が既約元であることと、単項イデアル $(p)$ が極大イデアルであること（したがって剰余環 $R/(p)$ が体であること）は同値である。</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>1 について： $p$ が素元で $p = bc$ ならば $p \mid bc$ より一般性を失わず $p \mid b$ 、すなわち $b = pk$ と書ける。すると $p = pkc$ より $p(1 - kc) = 0$ となり、 $R$ の整域性と $p \neq 0$ から $kc = 1$ すなわち $c \in R^\times$ となり $p$ は既約元である。逆に $R$ が UFD で $p$ が既約元かつ $p \mid bc$ ならば、 $bc = pk$ （ $k \in R$ ）の両辺を既約元分解して分解の一意性を比較すれば、 $p$ は $b$ または $c$ の既約因子と同伴になるため $p \mid b$ または $p \mid c$ である。</p>
+    <p>2 について：ED の任意のイデアル $I$ について、 $I = (0)$ なら単項イデアルである。 $I \neq (0)$ ならば、非負整数集合 $\{\nu(x) \mid x \in I \smallsetminus \{0\}\}$ の最小値を与える元 $b \in I \smallsetminus \{0\}$ をとる。任意の $a \in I$ を $a = qb + r$ と除算すると $r = a - qb \in I$ であるから、 $r \neq 0$ ならば $\nu(r) \lt \nu(b)$ となり最小性に反する。よって $r = 0$ すなわち $I = (b)$ であり PID である。次に PID である整域 $R$ において、 $0$ でない元 $p$ が既約元かつ $p \mid bc$ 、 $p \nmid b$ とすると、イデアル $(p, b) = (d)$ について $d \mid p$ より $d \in R^\times$ または $d$ は $p$ と同伴である。後者なら $p \mid b$ となり矛盾するため $d \in R^\times$ 、すなわち $(p, b) = R$ であり $sp + tb = 1$ （ $s, t \in R$ ）と書ける。両辺に $c$ を掛けると $spc + tbc = c$ となり左辺は $p$ で割り切れるため $p \mid c$ 、ゆえに PID ではすべての既約元が素元である。またイデアルの昇鎖 $I_1 \subset I_2 \subset \cdots$ の和集合 $I = \bigcup_{k=1}^\infty I_k$ は再びイデアルゆえ $I = (a)$ と書け、ある $N$ で $a \in I_N$ となるため昇鎖は有限回で停止する（Noether 性）。この性質により $0$ でも単元でもない元を順次真の約数に分解する操作は有限回で停止して既約元分解が存在し、すべての既約元が素元であることから分解の一意性も直ちに従う。</p>
+    <p>3 について：イデアル $I = \{xa + yb \mid x, y \in R\}$ は PID なので $I = (d)$ と書ける。 $d \in I$ より $d = sa + tb$ が得られ、 $a, b \in (d)$ より $d \mid a$ かつ $d \mid b$ である。また任意の公約元 $c$ は $sa + tb = d$ を割り切るため $d$ が最大公約元である。ED では除算の繰り返し $r_{k-1} = q_k r_k + r_{k+1}$ において $\nu(r_k)$ が狭義単調減少するため有限回で停止し、最後の非零剰余が $d$ となり、商列 $q_k$ を逆算して $s, t$ を得る。</p>
+    <p>4 について：PID において $(p)$ が極大イデアルなら $R/(p)$ は体ゆえ整域であり、 $(p)$ は素イデアル、したがって $p$ は素元ゆえ既約元である。逆に $p$ が既約元で $(p) \subsetneq J \subset R$ なるイデアル $J = (d)$ をとると、 $d \mid p$ かつ $d$ は $p$ と同伴でないため、 $p = dc$ と書いたとき $c \notin R^\times$ より $d \in R^\times$ 、すなわち $J = R$ となり $(p)$ は極大イデアルである。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <h3 id="sec1-2">1.2 多項式環、モニック除算アルゴリズム、最大公約式、形式微分、および変換不変性</h3>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.6（多項式環、次数、最高次係数、モニック多項式、既約多項式）</span>
+    <p>可換環 $R$ 上の1変数多項式環 $R[x]$ の $0$ でない元 $f(x) = \sum_{i=0}^n a_i x^i$ （ $a_n \neq 0$ ）に対し、 $n$ を $f$ の<strong>次数 (degree)</strong> といい $\deg f = n$ と書く（零多項式については便宜上 $\deg 0 = -\infty$ とする）。また $a_n$ を $f$ の<strong>最高次係数 (leading coefficient)</strong> といい $\operatorname{lc}(f) = a_n$ と書く。</p>
+    <ul>
+      <li>$\operatorname{lc}(f) = 1$ であるとき、 $f(x)$ を<strong>モニック多項式 (monic polynomial)</strong> という。</li>
+      <li>体 $K$ 上の多項式環 $K[x]$ においては $K[x]^\times = K^\times = K \smallsetminus \{0\}$ である。したがって、 $f(x) \in K[x]$ が<strong>既約多項式 (irreducible polynomial)</strong> であるとは、 $\deg f \ge 1$ であり、かつ $f(x) = g(x)h(x)$ （ $g, h \in K[x]$ ）ならば $\deg g = 0$ または $\deg h = 0$ が成り立つことと同値である。</li>
+      <li>体 $K$ 上の $0$ でない2つの多項式 $f, g \in K[x]$ の最大公約元は単元倍（ $K^\times$ 倍）を除いて一意に定まるが、その中で<strong>モニック多項式として一意に正規化したもの</strong>を $\gcd(f, g)$ と表記する。</li>
+    </ul>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">補題 1.7（次数公式、モニック除算アルゴリズム、および因数定理）</span>
+    <ol>
+      <li>$R$ が整域ならば、任意の $0$ でない $f, g \in R[x]$ に対して $\deg(fg) = \deg f + \deg g$ が成り立ち、 $R[x]$ も整域であって $R[x]^\times = R^\times$ である。</li>
+      <li>（<strong>モニック除算アルゴリズム</strong>）一般の単位的可換環 $R$ と次数 $m \ge 1$ のモニック多項式 $g(x) \in R[x]$ に対し、任意の $f(x) \in R[x]$ に対して
+        $$f(x) = q(x)g(x) + r(x), \qquad r(x) = 0 \text{ または } \deg r \lt m$$
+        を満たす $q(x), r(x) \in R[x]$ がただ一組存在する。</li>
+      <li>（<strong>因数定理と根の個数の上界</strong>）体 $K$ 上の多項式 $f(x) \in K[x]$ と $\alpha \in K$ に対し、 $f(\alpha) = 0 \iff (x - \alpha) \mid f(x)$ が成り立つ。また $f \neq 0$ かつ $\deg f = n \ge 0$ ならば、 $f$ が $K$ に持つ相異なる根の個数は高々 $n$ 個である。</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>1 について： $f, g \neq 0$ の最高次項をそれぞれ $a_m x^m, b_n x^n$ （ $a_m \neq 0, b_n \neq 0$ ）とすると、 $R$ の整域性より $a_m b_n \neq 0$ であるため $fg$ の最高次項は $a_m b_n x^{m+n} \neq 0$ となり、 $\deg(fg) = m + n$ かつ $fg \neq 0$ である。特に $fg = 1 \implies \deg f + \deg g = 0 \implies \deg f = \deg g = 0$ ゆえ $R[x]^\times = R^\times$ である。</p>
+    <p>2 について：$f = 0$ または $\deg f \lt m$ なら $q = 0, r = f$ とすればよい。 $\deg f = n \ge m$ の場合を $n$ に関する帰納法で示す。 $f(x) = \sum_{i=0}^n a_i x^i$ （ $a_n \neq 0$ ）に対し $f_1(x) = f(x) - a_n x^{n-m} g(x)$ とおくと $g$ がモニックゆえ $x^n$ の項が相殺され $\deg f_1 \lt n$ となる。帰納法の仮定より $f_1 = q_1 g + r$ （ $r = 0$ または $\deg r \lt m$ ）と書けるので $q(x) = a_n x^{n-m} + q_1(x)$ とおけばよい。一意性は、 $f = q_1 g + r_1 = q_2 g + r_2$ から $(q_1 - q_2)g = r_2 - r_1$ を得たとき、 $q_1 - q_2 \neq 0$ ならば $g$ がモニックであるため $\deg((q_1 - q_2)g) = \deg(q_1 - q_2) + m \ge m$ となり、 $\deg(r_2 - r_1) \lt m$ に矛盾することから従う。</p>
+    <p>3 について：$x - \alpha$ は次数 $1$ のモニック多項式なので 2 より $f(x) = q(x)(x - \alpha) + c$ （ $c \in K$ ）と書け、 $x = \alpha$ を代入して $f(\alpha) = c$ を得る。よって $f(\alpha) = 0 \iff c = 0$ である。根の個数は $\deg f = n$ に関する帰納法により、根 $\alpha$ を持てば $f(x) = (x - \alpha)q(x)$ （ $\deg q = n - 1$ ）となり、 $K$ の整域性より $f$ の根は $\alpha$ または $q$ の根に限られるため高々 $1 + (n - 1) = n$ 個である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.8（形式微分と相反多項式）</span>
+    <p>可換環 $R$ 上の多項式 $f(x) = \sum_{i=0}^n a_i x^i \in R[x]$ に対して、その<strong>形式微分 (formal derivative)</strong> $f'(x) \in R[x]$ を</p>
+    <div class="math-display">
+      $$f'(x) = \sum_{i=1}^n i a_i x^{i-1}$$
+    </div>
+    <p>と定義する（ただし $i a_i = \underbrace{a_i + \dots + a_i}_{i\text{ 個}}$ であり、定数多項式に対しては $f'(x) = 0$ とする）。また、 $\deg f = n \ge 0$ かつ $f(0) = a_0 \neq 0$ のとき、</p>
+    <div class="math-display">
+      $$f^*(x) = x^n f\left(\frac{1}{x}\right) = \sum_{i=0}^n a_{n-i} x^i \in R[x]$$
+    </div>
+    <p>を $f$ の<strong>相反多項式 (reciprocal polynomial)</strong> という。</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">補題 1.9（形式微分の基本法則と変数変換・相反多項式による既約性の保存）</span>
+    <ol>
+      <li>任意の $f, g \in R[x]$ と $c \in R$ に対して、線形性 $(cf + g)' = cf' + g'$ および<strong>積の法則 (Leibniz rule)</strong> $(fg)' = f'g + fg'$ が成り立つ。</li>
+      <li>体 $K$ と $a \in K^\times, b \in K$ に対して、写像 $\tau_{a,b} : K[x] \to K[x], \ f(x) \mapsto f(ax + b)$ は環自己同型である。特に、 $f(x)$ が $K[x]$ で既約であることと、 $f(ax + b)$ が $K[x]$ で既約であることは同値である。</li>
+      <li>体 $K$ 上の次数 $n \ge 1$ の多項式 $f(x) \in K[x]$ が $f(0) \neq 0$ を満たすとき、 $f(x)$ が $K[x]$ で既約であることと、相反多項式 $f^*(x) = x^n f(1/x)$ が $K[x]$ で既約であることは同値である。</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>1 について：線形性は定義から直ちに従う。積の法則は、線形性により単項式 $f(x) = x^i, g(x) = x^j$ （ $i, j \ge 0$ ）の場合に帰着され、 $(x^{i+j})' = (i + j)x^{i+j-1} = (i x^{i-1})x^j + x^i (j x^{j-1}) = (x^i)' x^j + x^i (x^j)'$ により成り立つ。</p>
+    <p>2 について：代入写像 $\tau_{a,b}$ は環準同型であり、逆写像 $\tau_{a^{-1}, -a^{-1}b}$ を持つため環自己同型である。環自己同型は単元と既約元の集合を保つため、既約性は同値である。</p>
+    <p>3 について：$f(0) \neq 0$ より $\deg f^* = n$ かつ $(f^*)^*(x) = f(x)$ が成り立つ。また任意の $g, h \in K[x] \smallsetminus \{0\}$ に対して $(gh)^*(x) = x^{\deg g + \deg h} g(1/x)h(1/x) = g^*(x)h^*(x)$ であるから、 $f = gh$ （ $\deg g, \deg h \ge 1$ ）と $f^* = g^* h^*$ （ $\deg g^*, \deg h^* \ge 1$ ）が1対1に対応し、既約性の同値性が従う。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <h3 id="sec1-3">1.3 体の拡大、最小多項式、代数的閉包、および有限体の基本構造</h3>
+
+  <p>有限体上の判定法（Rabin 法・Ben-Or 法）および全素数可約な多項式の理論を自己完結的に理解するため、体の拡大と有限体の基本事項をまとめておく。</p>
+
+  <div class="box theorem">
+    <span class="box-title">命題 1.10（体の拡大次数、最小多項式、代数的閉包、および有限体の性質）</span>
+    <ol>
+      <li><strong>拡大次数の乗法性：</strong>体の拡大 $K \subset L \subset M$ において、 $L$ を $K$ 上のベクトル空間とみた次元を<strong>拡大次数 (extension degree)</strong> $[L:K] = \dim_K L$ と書く。有限次拡大に対して $[M:K] = [M:L][L:K]$ が成り立つ。</li>
+      <li><strong>単拡大と最小多項式：</strong>$L/K$ を体の拡大とし、 $\alpha \in L$ とする。代入準同型 $\mathrm{ev}_\alpha : K[x] \to L, \ h(x) \mapsto h(\alpha)$ の核 $\ker(\mathrm{ev}_\alpha)$ が $(0)$ でないとき、 $\alpha$ は $K$ 上<strong>代数的 (algebraic)</strong> であるといい、 $\ker(\mathrm{ev}_\alpha)$ を生成する唯一のモニック既約多項式 $g(x) \in K[x]$ を $\alpha$ の $K$ 上の<strong>最小多項式 (minimal polynomial)</strong> という。このとき環の準同型定理より $K[x]/(g(x)) \cong K(\alpha)$ であり、 $[K(\alpha):K] = \deg g$ である。</li>
+      <li><strong>代数的閉包：</strong>任意の体 $K$ に対して、 $K$ 上の定数でないすべての多項式が1次式の積に分解する代数拡大体 $\overline{K}/K$ が存在し、 $K$ 上の同型を除いて一意である。これを $K$ の<strong>代数的閉包 (algebraic closure)</strong> という。</li>
+      <li><strong>標数と Frobenius 準同型：</strong>体 $K$ において $1_K$ を何回足しても $0_K$ にならないとき $K$ の<strong>標数 (characteristic)</strong> $\operatorname{char}(K)$ は $0$ であり、そうでないとき $n \cdot 1_K = 0_K$ となる最小の正整数 $n = p$ は必ず素数となり $\operatorname{char}(K) = p$ である。標数 $p > 0$ の可換環 $R$ では二項係数 $\binom{p}{j}$ （ $1 \le j \le p-1$ ）が $p$ で割り切れるため、写像 $\sigma : R \to R, \ a \mapsto a^p$ は $(a+b)^p = a^p + b^p$ と $(ab)^p = a^p b^p$ を満たす環準同型（<strong>Frobenius 準同型</strong>）である。</li>
+      <li><strong>有限体の基本構造：</strong>任意の有限体 $F$ の標数はある素数 $p$ であり、素体 $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ 上の拡大次数を $m = [F:\mathbb{F}_p]$ とすると $|F| = q = p^m$ である。逆に任意の素数べき $q = p^m$ （ $m \ge 1$ ）に対して位数 $q$ の有限体 $\mathbb{F}_q$ が同型を除いてただ1つ存在し、乗法群 $\mathbb{F}_q^\times$ は位数 $q - 1$ の<strong>巡回群 (cyclic group)</strong> である。</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明の要点</div>
+    <p>1 は $\{e_i\}$ を $L/K$ の基底、 $\{f_j\}$ を $M/L$ の基底とすると $\{e_i f_j\}$ が $M/K$ の基底になることから従う。2 は $K[x]$ が PID であり、像 $\operatorname{Im}(\mathrm{ev}_\alpha) \subset L$ が整域ゆえ $\ker(\mathrm{ev}_\alpha) = (g)$ が素イデアル（したがって $g$ は既約元）、命題 1.5 の 4 より $K[x]/(g)$ が体となることから従う。5 について、 finite subgroup of a field's multiplicative group is cyclic: 有限アーベル群 $G = \mathbb{F}_q^\times$ の指数（元の位数の最小公倍数）を $e$ とすると、すべての $a \in G$ が $x^e - 1 = 0$ の根となるため補題 1.7 の 3 より $|G| = q - 1 \le e$ となり、一方 Lagrange の定理より $e \mid (q - 1)$ ゆえ $e = q - 1$ 、したがって位数 $q - 1$ の元が存在して巡回群である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <h3 id="sec1-4">1.4 内容、原始多項式、および Gauss の補題（$\mathbb{Z}[x]$ 版と一般の UFD 版）</h3>
+
+  <p>有理数体 $\mathbb{Q}$ 上の多項式環 $\mathbb{Q}[x]$ における既約性を整数環 $\mathbb{Z}$ 上の多項式環 $\mathbb{Z}[x]$ に帰着させるため（さらに第6節で多変数多項式環 $\mathbb{Z}[x_2, \dots, x_m][x_1]$ に拡張するため）、一般の UFD $R$ とその商体 $F = \operatorname{Frac}(R)$ に対して Gauss の補題を定式化して証明する。</p>
+
+  <div class="box definition">
+    <span class="box-title">定義 1.11（内容と原始多項式）</span>
+    <p>$R$ を UFD とする（特に $R = \mathbb{Z}$ の場合は単元を除き正の整数に正規化できる）。 $0$ でない多項式 $f(x) = \sum_{i=0}^n a_i x^i \in R[x]$ に対し、すべての係数 $a_0, a_1, \dots, a_n$ の最大公約元 $c(f) = \gcd(a_0, a_1, \dots, a_n) \in R$ （単元倍を除き一意； $R = \mathbb{Z}$ では正の整数として一意）を $f$ の<strong>内容 (content)</strong> という。 $c(f) \in R^\times$ （ $R = \mathbb{Z}$ では $c(f) = 1$ ）であるとき、 $f$ を<strong>原始多項式 (primitive polynomial)</strong> という。</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">補題 1.12（Gauss の補題 (Gauss's lemma) — 一般の UFD 版）</span>
+    <p>$R$ を UFD とし、 $f, g \in R[x]$ がともに原始多項式ならば、その積 $fg \in R[x]$ も原始多項式である。さらに、任意の $0$ でない $f, g \in R[x]$ に対して $c(fg)$ と $c(f)c(g)$ は同伴である（ $R = \mathbb{Z}$ では $c(fg) = c(f)c(g)$ ）。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$f(x) = \sum_{i=0}^m a_i x^i$ 、 $g(x) = \sum_{j=0}^n b_j x^j$ とし、 $f, g$ はともに原始多項式であると仮定する。 $h(x) = f(x)g(x) = \sum_{k=0}^{m+n} c_k x^k$ とおく。背理法により、 $h$ が原始多項式でないと仮定する。 $R$ は UFD なので、 $c(h)$ を割り切る既約元（したがって素元、命題 1.5 の 1） $p \in R$ が存在する。すなわち、すべての $k \in \{0, 1, \dots, m + n\}$ に対して $p \mid c_k$ である。</p>
+    <p>一方、 $f$ は原始多項式なので、 $p$ で割り切れない係数が存在する。そのような添字のうち最小のものを $r$ とする（すなわち $0 \le i \lt r \implies p \mid a_i$ 、かつ $p \nmid a_r$ ）。同様に、 $g$ の係数のうち $p$ で割り切れない最小の添字を $s$ とする（すなわち $0 \le j \lt s \implies p \mid b_j$ 、かつ $p \nmid b_s$ ）。</p>
+    <p>$h$ の $x^{r+s}$ の係数 $c_{r+s}$ を展開すると、</p>
+    <div class="math-display">
+      $$c_{r+s} = \sum_{i+j=r+s} a_i b_j = a_r b_s + \sum_{i+j=r+s,\; i \lt r} a_i b_j + \sum_{i+j=r+s,\; j \lt s} a_i b_j$$
+    </div>
+    <p>が成り立つ（範囲外の添字の係数は $0$ とみなす）。右辺第2項の各項では $i \lt r$ より $p \mid a_i$ 、第3項の各項では $j \lt s$ より $p \mid b_j$ であり、左辺も $p \mid c_{r+s}$ であるから、 $p \mid a_r b_s$ が導かれる。 $p$ は素元であるから $p \mid a_r$ または $p \mid b_s$ が成り立つが、これは $r, s$ の選び方に矛盾する。よって $h = fg$ は原始多項式である。一般の $0$ でない $f, g \in R[x]$ については、 $f = c(f)f_0$ 、 $g = c(g)g_0$ （ $f_0, g_0$ は原始多項式）と書けば $fg = c(f)c(g)(f_0 g_0)$ で $f_0 g_0$ が原始的であるため $c(fg)$ と $c(f)c(g)$ が同伴であることが直ちに従う。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">定理 1.13（$F[x]$ と $R[x]$ における既約性の同値性）</span>
+    <p>$R$ を UFD 、 $F = \operatorname{Frac}(R)$ をその商体とし、 $f \in R[x]$ を $\deg f \ge 1$ なる原始多項式とする。このとき、 $f$ が $F[x]$ で既約であることと、 $f$ が $R[x]$ で既約であることは同値である。特に $R = \mathbb{Z}, F = \mathbb{Q}$ のとき、原始多項式 $f \in \mathbb{Z}[x]$ について $\mathbb{Q}[x]$ での既約性と $\mathbb{Z}[x]$ での既約性は同値である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>まず、 $f$ が $F[x]$ で既約であると仮定する。 $f = gh$ （ $g, h \in R[x]$ ）と分解されたとすると、 $g, h \in F[x]$ でもあるから、 $F[x]$ での既約性より $\deg g = 0$ または $\deg h = 0$ である。一般性を失わず $\deg g = 0$ とすると $g \in R \smallsetminus \{0\}$ である。このとき $g$ は $f$ のすべての係数を割り切るため $g \mid c(f) \in R^\times$ となり、 $g \in R^\times = R[x]^\times$ を得る。よって $f$ は $R[x]$ で既約である。</p>
+    <p>逆に、 $f$ が $F[x]$ で可約であると仮定し、 $\deg g \ge 1$ かつ $\deg h \ge 1$ なる $g, h \in F[x]$ により $f = gh$ と書けるとする。 $g, h$ の係数の分母を払い、さらにそれぞれの内容で割ることにより、ある $\alpha, \beta \in F^\times$ と原始多項式 $g_0, h_0 \in R[x]$ が存在して $g = \alpha g_0$ 、 $h = \beta h_0$ と表せる。既約分数表示 $\alpha\beta = u/v$ （ $u, v \in R \smallsetminus \{0\}$ 、 $\gcd(u, v) \in R^\times$ ）をとると、 $R[x]$ において $vf = u g_0 h_0$ が成り立つ。両辺の内容を比較すると、 $f$ および補題 1.12 より $g_0 h_0$ はともに原始多項式であるから、 $v$ と $u$ が同伴になる。 $\gcd(u, v) \in R^\times$ より $u, v \in R^\times$ であり、 $\alpha\beta = u v^{-1} \in R^\times$ を得る。したがって $f = (\alpha\beta g_0) h_0$ と $R[x]$ において次数 $1$ 以上の2つの多項式の積に分解され、 $f$ は $R[x]$ で可約である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box counterexample">
+    <span class="box-title">反例 1.14（原始性の仮定を外した場合）</span>
+    <p>定理 1.13 において「原始多項式である」という仮定は不可欠である。例えば $f(x) = 2x + 2 \in \mathbb{Z}[x]$ は、 $\mathbb{Q}[x]$ においては1次式であるため既約であるが、 $\mathbb{Z}[x]$ においては $f(x) = 2(x + 1)$ と分解され、 $2 \notin \mathbb{Z}[x]^\times = \{\pm 1\}$ かつ $x + 1 \notin \mathbb{Z}[x]^\times$ であるため<strong>$\mathbb{Z}[x]$ では可約</strong>である。これは内容 $c(f) = 2 \neq 1$ だからである。</p>
+  </div>
+</section>
+
+<section id="sec2">
+  <h2>2. 特殊な場合に手軽に使える既約判定法と全素数可約な既約多項式</h2>
+
+  <p>以下では、 $\mathbb{Q}[x]$ （あるいは $\mathbb{Z}[x]$ ）における既約性を手計算で素早く判定できる代表的な手法を解説する。いずれも特定の条件を満たす多項式に対して極めて簡便に結論を与えられるが、条件を満たさない場合には判定不能となる点に注意が必要である。</p>
+
+  <h3 id="sec2-1">2.1 有理根定理と低次（2次・3次）多項式の既約判定法</h3>
+
+  <div class="box theorem">
+    <span class="box-title">定理 2.1（有理根定理 (rational root theorem)）</span>
+    <p>$f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ （ $a_n \neq 0$ ）とする。既約分数 $r/s \in \mathbb{Q}$ （ $r, s \in \mathbb{Z}$ 、 $s \gt 0$ 、 $\gcd(r, s) = 1$ ）が $f(r/s) = 0$ を満たすならば、 $r \mid a_0$ かつ $s \mid a_n$ が成り立つ。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$f(r/s) = 0$ の両辺に $s^n$ を掛けると、</p>
+    <div class="math-display">
+      $$a_n r^n + a_{n-1} r^{n-1} s + \dots + a_1 r s^{n-1} + a_0 s^n = 0$$
+    </div>
+    <p>を得る。これを移項して $a_n r^n = -s(a_{n-1} r^{n-1} + \dots + a_0 s^{n-1})$ とすると $s \mid a_n r^n$ である。 $\gcd(r, s) = 1$ より $\gcd(r^n, s) = 1$ であり、 Euclid の補題（命題 1.5 の 1）より $s \mid a_n$ を得る。同様に $a_0 s^n = -r(a_n r^{n-1} + \dots + a_1 s^{n-1})$ より $r \mid a_0 s^n$ であり、 $\gcd(r, s^n) = 1$ より $r \mid a_0$ を得る。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">系 2.2（2次・3次多項式の既約判定法）</span>
+    <p>体 $K$ 上の次数 $2$ または $3$ の多項式 $f(x) \in K[x]$ が $K[x]$ で既約であるための必要十分条件は、 $f(x)$ が $K$ に根を持たないことである。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$\deg f \in \{2, 3\}$ であるから、 $f = gh$ （ $\deg g \ge 1$ 、 $\deg h \ge 1$ ）と分解されるならば $\deg g + \deg h \in \{2, 3\}$ より $\deg g = 1$ または $\deg h = 1$ である。したがって、 $f$ が $K[x]$ で可約であることと、 $f$ が次数 $1$ の因子 $cx + d = c(x + d/c)$ （ $c \neq 0$ ）を持つことは同値であり、補題 1.7 の 3（因数定理）より $f$ が $K$ に根 $-d/c$ を持つことと同値である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 2.3（有理根定理と2次・3次多項式の判定例）</span>
+    <ol>
+      <li><strong>モニック3次既約例：</strong>$f(x) = x^3 - 3x + 1 \in \mathbb{Q}[x]$ の有理根の候補は $r \mid 1, \, s \mid 1$ （ $s \gt 0$ ）より $\pm 1$ のみである。 $f(1) = -1 \neq 0$ 、 $f(-1) = 3 \neq 0$ なので $f$ は $\mathbb{Q}$ に根を持たず、系 2.2 より $\mathbb{Q}[x]$ で既約である。</li>
+      <li><strong>非モニック3次既約例：</strong>$g(x) = 2x^3 + 3x^2 - 1 \in \mathbb{Q}[x]$ の有理根の候補は $r \in \{\pm 1\}$ 、 $s \in \{1, 2\}$ より $\pm 1, \pm 1/2$ の4個である。実際に代入すると $g(1) = 4$ 、 $g(-1) = 0$ おっと $g(-1) = -2 + 3 - 1 = 0$ となるため、因数定理より $x + 1$ を因子に持ち、 $g(x) = (x + 1)(2x^2 + x - 1) = (x + 1)^2(2x - 1)$ と即座に可約と判定できる。一方 $h(x) = 2x^3 + 3x^2 + 1$ であれば $h(1) = 6, h(-1) = 2, h(1/2) = 2, h(-1/2) = 3/2$ とすべて非零なので $\mathbb{Q}[x]$ で既約である。</li>
+      <li><strong>4次以上での限界（反例）：</strong>$k(x) = x^4 + 3x^2 + 2 = (x^2 + 1)(x^2 + 2)$ は実根すら持たないため有理根を持たないが、2次式の積に分解するため $\mathbb{Q}[x]$ で可約である。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec2-2">2.2 還元法とその適用上の注意点・反例</h3>
+
+  <p>整数係数の多項式を素数 $p$ を法として有限体 $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ 上に写し、そこで既約性を調べる手法を<strong>還元法 (reduction criterion)</strong> という。自然な全射環準同型 $\pi_p : \mathbb{Z} \to \mathbb{F}_p$ は、各係数を $\bmod p$ で還元する環準同型 $\overline{(\cdot)} : \mathbb{Z}[x] \to \mathbb{F}_p[x]$ を誘導する。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 2.4（還元法）</span>
+    <p>$f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ を次数 $n \ge 1$ の原始多項式とし、 $p$ を素数とする。 $p \nmid a_n$ であり、かつ $\bar{f}(x) \in \mathbb{F}_p[x]$ が $\mathbb{F}_p[x]$ で既約であるならば、 $f(x)$ は $\mathbb{Q}[x]$ で既約である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>対偶を示す。 $f$ が $\mathbb{Q}[x]$ で可約であると仮定する。定理 1.13 より $f$ は $\mathbb{Z}[x]$ で可約であり、 $\deg g \ge 1$ かつ $\deg h \ge 1$ なる $g, h \in \mathbb{Z}[x]$ が存在して $f = gh$ と書ける。 $a_n = \operatorname{lc}(g)\operatorname{lc}(h)$ かつ $p \nmid a_n$ より $p \nmid \operatorname{lc}(g)$ かつ $p \nmid \operatorname{lc}(h)$ である。したがって $\deg \bar{g} = \deg g \ge 1$ かつ $\deg \bar{h} = \deg h \ge 1$ であり、 $\bar{f} = \bar{g}\bar{h}$ となるため $\bar{f}$ は $\mathbb{F}_p[x]$ で可約である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 2.5（還元法による既約判定）</span>
+    <ol>
+      <li><strong>$p = 2$ での還元：</strong>$f(x) = x^4 + 3x^3 - 5x^2 + 7x + 1 \in \mathbb{Q}[x]$ を $p = 2$ で還元すると $\bar{f}(x) = x^4 + x^3 + x^2 + x + 1 \in \mathbb{F}_2[x]$ となる。 $\bar{f}(0) = \bar{f}(1) = 1 \neq 0$ より1次因子を持たず、 $\mathbb{F}_2[x]$ の唯一の2次既約多項式 $x^2 + x + 1$ についても $(x^2 + x + 1)^2 = x^4 + x^2 + 1 \neq \bar{f}(x)$ であるから $\bar{f}$ は $\mathbb{F}_2[x]$ で既約であり、定理 2.4 より $f$ は $\mathbb{Q}[x]$ で既約である。</li>
+      <li><strong>素数の選択による成否の違い：</strong>$g(x) = x^3 - x + 1 \in \mathbb{Q}[x]$ を $p = 5$ で還元すると $\bar{g}(x) = x^3 - x + 1 \equiv (x - 2)(x^2 + 2x + 3) \pmod 5$ と可約になり判定できないが、 $p = 2$ で還元すると $\bar{g}(x) = x^3 + x + 1 \in \mathbb{F}_2[x]$ は $\bar{g}(0) = \bar{g}(1) = 1$ より $\mathbb{F}_2[x]$ で既約であるため、定理 2.4 より $g$ は $\mathbb{Q}[x]$ で既約と判定できる。</li>
+    </ol>
+  </div>
+
+  <div class="box counterexample">
+    <span class="box-title">反例 2.6（条件 $p \nmid a_n$ を外した場合の落とし穴）</span>
+    <p>定理 2.4 において「最高次係数が $p$ で割り切れない（ $p \nmid a_n$ ）」という条件を落としてはならない。例えば</p>
+    <div class="math-display">
+      $$f(x) = 2x^2 + 3x + 1 = (2x + 1)(x + 1) \in \mathbb{Z}[x]$$
+    </div>
+    <p>は原始多項式かつ $\mathbb{Q}[x]$ で可約であるが、最高次係数 $a_2 = 2$ を割り切る素数 $p = 2$ で還元すると $\bar{f}(x) = x + 1 \in \mathbb{F}_2[x]$ となり、 $\mathbb{F}_2[x]$ では既約多項式になってしまう。次数が還元によって低下するとき、元の多項式の高次因子が $\bmod p$ で低次（定数）に潰れる可能性があるためである。</p>
+  </div>
+
+  <h3 id="sec2-3">2.3 任意の素数 $p$ で $\bmod p$ 可約だが $\mathbb{Q}$ 上既約な多項式の理論・作り方・具体例</h3>
+
+  <p>還元法（定理 2.4）の逆は成り立たない。すなわち、<strong>$\mathbb{Q}[x]$ 上では既約であるにもかかわらず、すべての素数 $p$ に対して $\bar{f}(x) \in \mathbb{F}_p[x]$ が可約となる</strong>整数係数多項式が存在する。この節では、なぜこのような現象が生じるのかという Galois 理論的背景を説明した上で、そのような多項式の系統的な作り方（3通りの構成法）と豊富な具体例を与える。</p>
+
+  <div class="box remark">
+    <span class="box-title">理論的背景：なぜ「すべての素数 $p$ で $\bmod p$ 可約な既約多項式」が存在するのか？</span>
+    <p>$f(x) \in \mathbb{Z}[x]$ を次数 $n$ のモニック既約多項式とし、その根を $\alpha_1, \dots, \alpha_n \in \overline{\mathbb{Q}}$ 、最小分解体を $L = \mathbb{Q}(\alpha_1, \dots, \alpha_n)$ 、Galois 群を $G = \operatorname{Gal}(L/\mathbb{Q})$ とする。 $G$ の各元は根の置換として $n$ 次対称群 $S_n$ の部分群とみなせ、 $f$ が $\mathbb{Q}$ 上既約であることと、 $G$ が根の集合 $\{\alpha_1, \dots, \alpha_n\}$ に<strong>推移的 (transitive)</strong> に作用することは同値である。</p>
+    <p>ここで、 $f$ の判別式を割り切らない任意の素数 $p$ に対し、<strong>Dedekind の定理</strong>（および Chebotarev の密度定理）によれば、 $\bar{f}(x) \in \mathbb{F}_p[x]$ の既約因数分解における因子の次数の分割 $(d_1, \dots, d_r)$ は、 $G$ のある元（ $p$ における Frobenius 自己同型 $\operatorname{Frob}_p \in G$ ）を $S_n$ の元として巡回置換の積に分解したときのサイクル長 $(d_1, \dots, d_r)$ に一致する。特に、 $\bar{f}(x)$ が $\mathbb{F}_p[x]$ で既約となるためには、 $\operatorname{Frob}_p$ が長さ $n$ の巡回置換（<strong>$n$-cycle</strong>）でなければならない。</p>
+    <p>したがって、<strong>「$S_n$ の推移的部分群 $G$ であって、長さ $n$ の巡回置換（$n$-cycle）を1つも含まないもの」</strong>を Galois 群に持つ既約多項式 $f(x)$ を構成すれば、判別式を割る有限個の素数も含めて、<strong>すべての素数 $p$ に対して $\bar{f}(x) \in \mathbb{F}_p[x]$ が必ず可約になる</strong>（判別式を割る素数では重根を持つため $\bmod p$ で必ず可約である）。</p>
+    <ul>
+      <li>$n = 2$ では推移的部分群は $S_2$ のみで $2$-cycle を含む。 $n = 3$ では推移的部分群は $A_3, S_3$ のみでともに $3$-cycle を含む。よって $2$ 次・ $3$ 次ではこのような多項式は存在しない。</li>
+      <li>最小の次数は <strong>$n = 4$</strong> である。 $S_4$ の推移的部分群は同型を除いて $S_4, A_4, D_4, C_4, V_4$ の5種類あるが、このうち $4$-cycle を含まないものは <strong>Klein の四元群 $V_4 = \{e, (12)(34), (13)(24), (14)(23)\} \cong C_2 \times C_2$</strong> と <strong>4次交代群 $A_4$</strong> の2種類である。</li>
+    </ul>
+  </div>
+
+  <h4>構成法 I：双二次体 $\mathbb{Q}(\sqrt{a}, \sqrt{b})$ の原始元の最小多項式（4次多項式の標準的作り方）</h4>
+
+  <p>最も簡単かつ系統的に作れる方法は、独立な2つの平方根 $\sqrt{a}, \sqrt{b}$ を添加した拡大体 $L = \mathbb{Q}(\sqrt{a}, \sqrt{b})$ （Galois 群は $V_4 \cong C_2 \times C_2$ ）の原始元 $\theta = \sqrt{a} + \sqrt{b}$ の最小多項式をとることである。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 2.7（双二次多項式 $f_{a,b}(x)$ の $\mathbb{Q}$ 上既約性と全素数 $\bmod p$ 可約性）</span>
+    <p>$a, b \in \mathbb{Z} \smallsetminus \{0\}$ を、 $a, b, ab$ のいずれも有理数の平方にならない整数とする（例えば $a, b$ を相異なる平方因子を持たない整数で $a \neq 1, b \neq 1$ とする）。 $\theta = \sqrt{a} + \sqrt{b}$ の最小多項式</p>
+    <div class="math-display">
+      $$f_{a,b}(x) = \prod_{\varepsilon_1, \varepsilon_2 \in \{\pm 1\}} (x - \varepsilon_1 \sqrt{a} - \varepsilon_2 \sqrt{b}) = (x^2 - (a + b))^2 - 4ab = x^4 - 2(a + b)x^2 + (a - b)^2 \in \mathbb{Z}[x]$$
+    </div>
+    <p>は $\mathbb{Q}[x]$ で既約であるが、すべての素数 $p$ に対して $\overline{f_{a,b}}(x) \in \mathbb{F}_p[x]$ は可約である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p><strong>1. $\mathbb{Q}[x]$ での既約性：</strong>まず $\sqrt{b} \notin \mathbb{Q}(\sqrt{a})$ を示す。もし $\sqrt{b} = u + v\sqrt{a}$ （ $u, v \in \mathbb{Q}$ ）と書けたとすると、両辺を2乗して $b = (u^2 + v^2 a) + 2uv\sqrt{a}$ となる。 $\sqrt{a} \notin \mathbb{Q}$ より $2uv = 0$ である。 $v = 0$ なら $b = u^2$ 、 $u = 0$ なら $ab = (va)^2$ となり仮定に反する。よって $[\mathbb{Q}(\sqrt{a}, \sqrt{b}) : \mathbb{Q}] = [\mathbb{Q}(\sqrt{a}, \sqrt{b}) : \mathbb{Q}(\sqrt{a})][\mathbb{Q}(\sqrt{a}) : \mathbb{Q}] = 2 \cdot 2 = 4$ である。</p>
+    <p>次に $\theta = \sqrt{a} + \sqrt{b}$ とおくと、 $\theta^2 = a + b + 2\sqrt{ab}$ より $\sqrt{ab} = \frac{\theta^2 - a - b}{2} \in \mathbb{Q}(\theta)$ であり、さらに $\theta \sqrt{ab} = b\sqrt{a} + a\sqrt{b}$ と $a\theta = a\sqrt{a} + a\sqrt{b}$ の差をとることで $(b - a)\sqrt{a} \in \mathbb{Q}(\theta)$ となる。 $a \neq b$ より $\sqrt{a} \in \mathbb{Q}(\theta)$ 、したがって $\sqrt{b} = \theta - \sqrt{a} \in \mathbb{Q}(\theta)$ であるから $\mathbb{Q}(\theta) = \mathbb{Q}(\sqrt{a}, \sqrt{b})$ である。よって $[\mathbb{Q}(\theta) : \mathbb{Q}] = 4$ であり、 $\theta$ を根に持つ4次モニック多項式 $f_{a,b}(x)$ は $\theta$ の最小多項式、すなわち $\mathbb{Q}[x]$ で既約である。</p>
+    <p><strong>2. すべての素数 $p$ での $\bmod p$ 可約性：</strong>$p = 2$ のときは標数 $2$ より $f_{a,b}(x) \equiv x^4 + (a - b)^2 = (x^2 + (a - b))^2 \pmod 2$ となり可約である。</p>
+    <p>$p$ を奇素数とする。もし $p \mid a$ または $p \mid b$ または $p \mid ab$ ならば、 $a, b, ab$ のうち少なくとも1つは $\bmod p$ で $0 = 0^2$ と合同である。 $p \nmid ab$ のとき、乗法群 $\mathbb{F}_p^\times$ における平方元全体の部分群 $H = (\mathbb{F}_p^\times)^2$ は指数 $[\mathbb{F}_p^\times : H] = 2$ を持つ（2乗写像 $x \mapsto x^2$ の核は $\{\pm 1\}$ で位数 $2$ であるため、準同型定理より $|H| = (p-1)/2$ ）。商群 $\mathbb{F}_p^\times / H$ の位数は $2$ であるから、 $\bar{a} \notin H$ かつ $\bar{b} \notin H$ ならば $(\bar{a}H)(\bar{b}H) = H$ すなわち $\overline{ab} \in H$ となる。したがって、いかなる素数 $p$ に対しても、<strong>$a, b, ab$ のうち少なくとも1つは $\bmod p$ で平方元である</strong>。</p>
+    <ul>
+      <li>$a \equiv c^2 \pmod p$ となる $c \in \mathbb{F}_p$ が存在するとき：
+        $$f_{a,b}(x) = (x^2 - a - b)^2 - 4ab = (x^2 + a - b)^2 - 4a x^2 \equiv (x^2 - 2cx + a - b)(x^2 + 2cx + a - b) \pmod p$$
+        と2次式の積に分解する。</li>
+      <li>$b \equiv d^2 \pmod p$ となる $d \in \mathbb{F}_p$ が存在するとき（ $a$ と $b$ の対称性より同様）：
+        $$f_{a,b}(x) = (x^2 - a + b)^2 - 4b x^2 \equiv (x^2 - 2dx - a + b)(x^2 + 2dx - a + b) \pmod p$$
+        と2次式の積に分解する。</li>
+      <li>$ab \equiv e^2 \pmod p$ となる $e \in \mathbb{F}_p$ が存在するとき：
+        $$f_{a,b}(x) = (x^2 - a - b)^2 - 4ab \equiv (x^2 - a - b - 2e)(x^2 - a - b + 2e) \pmod p$$
+        と2次式の積に分解する。</li>
+    </ul>
+    <p>以上より、すべての素数 $p$ に対して $\overline{f_{a,b}}(x) \in \mathbb{F}_p[x]$ は可約である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 2.8（定理 2.7 から得られる代表的な具体例）</span>
+    <ol>
+      <li><strong>$f(x) = x^4 + 1$（ $\zeta_8 = \frac{1 + i}{\sqrt{2}}$ の最小多項式）：</strong>定理 2.7 において $a = -1, b = -1$ とすると同じ数になってしまうが、 $\zeta_8^2 = i$ より $x^4 + 1 = (x^2)^2 + 1$ であり、 $a = 2, b = -2$ に対する $f_{2,-2}(x) = x^4 + 16$ のスケール変換（ $x \mapsto 2x$ ）に当たる。直接計算でも $-1, 2, -2$ のうち少なくとも1つが $\bmod p$ で平方になることから、
+        <ul>
+          <li>$c^2 \equiv -1 \pmod p \implies x^4 + 1 \equiv (x^2 - c)(x^2 + c) \pmod p$</li>
+          <li>$c^2 \equiv 2 \pmod p \implies x^4 + 1 = (x^2 + 1)^2 - 2x^2 \equiv (x^2 - cx + 1)(x^2 + cx + 1) \pmod p$</li>
+          <li>$c^2 \equiv -2 \pmod p \implies x^4 + 1 = (x^2 - 1)^2 + 2x^2 \equiv (x^2 - cx - 1)(x^2 + cx - 1) \pmod p$</li>
+        </ul>
+        とすべての素数 $p$ で2次式の積に分解する。一方 $\mathbb{Q}$ 上の既約性は $f(y + 1) = y^4 + 4y^3 + 6y^2 + 4y + 2$ に $p = 2$ の Eisenstein 判定法を適用すれば即座に分かる。</li>
+      <li><strong>$f(x) = x^4 - 10x^2 + 1$（ $\sqrt{2} + \sqrt{3}$ の最小多項式）：</strong>定理 2.7 で $a = 2, b = 3$ とおいた最も典型的な例である。 $2, 3, 6$ のうち少なくとも1つが $\bmod p$ で平方となるため、例えば $p = 2$ では $(x+1)^4$ 、 $p = 3$ では $(x^2 + 1)^2$ 、 $p = 5$ では $6 \equiv 1 = 1^2 \pmod 5$ より $(x^2 - 7)(x^2 - 3) \equiv (x^2 + 3)(x^2 + 2) \pmod 5$ 、 $p = 7$ では $2 \equiv 3^2 \pmod 7$ より $(x^2 - 6x - 1)(x^2 + 6x - 1) \pmod 7$ のようにすべての素数で分解する。</li>
+      <li><strong>$f(x) = x^4 - x^2 + 1 = \Phi_{12}(x)$（1の原始12乗根の最小多項式）：</strong>最小分解体の Galois 群は $(\mathbb{Z}/12\mathbb{Z})^\times \cong C_2 \times C_2$ である。 $-1, 3, -3$ のいずれかが $\bmod p$ で平方元となるため、 $(x^2+1)^2 - 3x^2$ （ $3$ が平方のとき）、 $(x^2-1)^2 + x^2$ （ $-1$ が平方のとき）、 $(x^2 + 3x + 1)(x^2 - 3x + 1)$ の変形すなわち $(x^2 + 1)^2 - 3x^2$ ではなく $(x^2 - 1)^2 + x^2$ と併せて、 $-3 \equiv c^2 \pmod p$ のときは $x^4 - x^2 + 1 = (x^2 + \frac{1 + c}{2})(x^2 + \frac{1 - c}{2})$ （ $p$ 奇素数）のようにすべての素数 $p$ で2次式の積に分解する。</li>
+    </ol>
+  </div>
+
+  <h4>構成法 II・III：高次の Swinnerton-Dyer 多項式と非アーベル群 $A_4$ を用いる構成法</h4>
+
+  <div class="box example">
+    <span class="box-title">例 2.9（任意の $2^k$ 次（ $k \ge 2$ ）および $A_4$ 型による構成例）</span>
+    <ol>
+      <li><strong>Swinnerton-Dyer 多項式（構成法 II）：</strong>相異なる素数 $p_1, p_2, \dots, p_k$ （ $k \ge 2$ ）に対し、 $\alpha = \sqrt{p_1} + \sqrt{p_2} + \dots + \sqrt{p_k}$ の最小多項式
+        $$S_{p_1, \dots, p_k}(x) = \prod_{\varepsilon_1, \dots, \varepsilon_k \in \{\pm 1\}} \left(x - \sum_{i=1}^k \varepsilon_i \sqrt{p_i}\right) \in \mathbb{Z}[x]$$
+        は次数 $2^k$ の $\mathbb{Q}$ 上既約多項式であり、Galois 群は基本アーベル $2$-群 $(C_2)^k$ である。 $(C_2)^k$ のすべての元の位数は $1$ または $2$ であり、 $k \ge 2$ より $2 \lt 2^k$ であるため、どの元も $2^k$-cycle になれない。したがって、<strong>すべての素数 $p$ に対して $\overline{S_{p_1, \dots, p_k}}(x) \in \mathbb{F}_p[x]$ は高々2次式の積に完全に分解する</strong>。例えば $k = 3$ 、 $(p_1, p_2, p_3) = (2, 3, 5)$ とすると、8次既約多項式
+        $$S_{2,3,5}(x) = x^8 - 40x^6 + 352x^4 - 960x^2 + 576 \in \mathbb{Z}[x]$$
+        が得られ、任意の素数 $p$ で $\bmod p$ 可約となる。</li>
+      <li><strong>交代群 $A_4$ を Galois 群に持つ非アーベル例（構成法 III）：</strong>$f(x) = x^4 + 8x + 12 \in \mathbb{Z}[x]$ を考える。この多項式の判別式は $\Delta = 256 \cdot 12^3 - 27 \cdot 8^4 = 442368 - 110592 = 331776 = 576^2$ と有理数の平方であり、3次分解多項式 $y^3 - 48y - 64$ は有理根を持たないため、 $f$ は $\mathbb{Q}[x]$ で既約かつその最小分解体の Galois 群は $A_4$ である。 $A_4$ の元の位数は $1, 2, 3$ のみで $4$-cycle を含まないため、<strong>すべての素数 $p$ に対して $\bar{f}(x) \in \mathbb{F}_p[x]$ は可約である</strong>。しかもこの例では $p = 5$ で $(x + 2)(x^3 + 3x^2 + 4x + 1)$ （次数型 $(1, 3)$ ）、 $p = 7$ で $(x^2 + 3x + 5)(x^2 + 4x + 1)$ （次数型 $(2, 2)$ ）となるため、後述の Musser の次数集合判定法（定理 5.2）であれば $p = 5, 7$ の2つの素数だけで $\mathbb{Q}$ 上の既約性を即座に証明できる。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec2-4">2.4 Eisenstein の既約判定法、変数変換・相反多項式への応用、および Newton 多角形による一般化</h3>
+
+  <p>Gotthold Eisenstein (1850) <a href="#ref-eisenstein1850">[1]</a> によって広められた次の定理（先立つ1846年に Theodor Schönemann も類似の結果を得ていたため、 Schönemann–Eisenstein の判定法とも呼ばれる）は、手計算による既約性証明において最も多用される判定法の1つである。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 2.10（Eisenstein の既約判定法 (Eisenstein's irreducibility criterion)）</span>
+    <p>$f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ （ $n \ge 1$ ）に対し、ある素数 $p$ が存在して次の3条件を満たすとする：</p>
+    <ol>
+      <li>$p \nmid a_n$</li>
+      <li>$0 \le i \lt n$ なるすべての $i$ に対して $p \mid a_i$</li>
+      <li>$p^2 \nmid a_0$</li>
+    </ol>
+    <p>このとき、 $f(x)$ は $\mathbb{Q}[x]$ で既約である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$f$ を内容 $c(f)$ で割った原始多項式 $f_0 = f / c(f)$ を考えると、条件 1 より $p \nmid c(f)$ であるから $f_0$ も同じ素数 $p$ に対して条件 1, 2, 3 をすべて満たし、 $\mathbb{Q}[x]$ での既約性は $f$ と同値である。よって最初から $f$ は原始多項式であると仮定して一般性を失わない。</p>
+    <p>背理法により、 $f$ が $\mathbb{Q}[x]$ で可約であると仮定する。定理 1.13 より、 $f = gh$ を満たす $\deg g = r \ge 1$ 、 $\deg h = s \ge 1$ （ $r + s = n$ ）なる $g, h \in \mathbb{Z}[x]$ が存在する。 $g(x) = \sum_{i=0}^r b_i x^i$ 、 $h(x) = \sum_{j=0}^s c_j x^j$ とおく。</p>
+    <p>$\mathbb{F}_p[x]$ への還元を考える。条件 1 および 2 より $\bar{f}(x) = \bar{a}_n x^n \in \mathbb{F}_p[x]$ （ $\bar{a}_n \neq 0$ ）であり、環準同型性より $\bar{g}(x)\bar{h}(x) = \bar{a}_n x^n$ が成り立つ。 $a_n = b_r c_s$ かつ $p \nmid a_n$ より $\bar{b}_r \neq 0$ かつ $\bar{c}_s \neq 0$ であるから、 $\deg \bar{g} = r \ge 1$ 、 $\deg \bar{h} = s \ge 1$ である。 $\mathbb{F}_p[x]$ は UFD であり $x$ は既約元なので、一意分解性により $\bar{g}(x) = \bar{b}_r x^r$ かつ $\bar{h}(x) = \bar{c}_s x^s$ でなければならない。特に $r, s \ge 1$ より $\bar{g}, \bar{h}$ の定数項はともに $0$ 、すなわち $p \mid b_0$ かつ $p \mid c_0$ が成り立つ。よって $p^2 \mid b_0 c_0 = a_0$ となり、条件 3（ $p^2 \nmid a_0$ ）に矛盾する。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box counterexample">
+    <span class="box-title">反例 2.11（Eisenstein の3条件の必要性）</span>
+    <ul>
+      <li><strong>条件 1 を破る反例：</strong>$2x^2 + 2x + 2 = 2(x^2 + x + 1)$ は $p = 2$ に対して条件 2, 3 を満たすが $2 \mid a_2$ であり、 $\mathbb{Z}[x]$ で可約（内容を除けば $x^2 + x + 1$ となり条件 2, 3 を失う）。</li>
+      <li><strong>条件 2 を破る反例：</strong>$x^2 + x + 2 = (x + 1)(x + 2)$ ではなく $x^2 + 3x + 2 = (x + 1)(x + 2)$ は $p = 2$ に対して条件 1, 3 を満たすが $2 \nmid 3$ であり、 $\mathbb{Q}[x]$ で可約である。</li>
+      <li><strong>条件 3 を破る反例：</strong>$x^2 + 4x + 4 = (x + 2)^2$ は $p = 2$ に対して条件 1, 2 を満たすが $2^2 \mid 4$ であり、 $\mathbb{Q}[x]$ で可約である。</li>
+    </ul>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 2.12（Eisenstein の判定法の多様な応用例）</span>
+    <ol>
+      <li><strong>直接適用：</strong>$f(x) = 3x^5 + 15x^4 - 20x^3 + 10x - 5 \in \mathbb{Q}[x]$ は素数 $p = 5$ に対して $5 \nmid 3$ 、 $5 \mid 15, -20, 0, 10, -5$ 、 $25 \nmid (-5)$ を満たすため $\mathbb{Q}[x]$ で既約である。</li>
+      <li><strong>変数変換 $x = y + 1$ と円分多項式 $\Phi_p(x)$：</strong>素数 $p$ に対する円分多項式 $\Phi_p(x) = \frac{x^p - 1}{x - 1} = x^{p-1} + \dots + x + 1$ に補題 1.9 の 2 を用いて $x = y + 1$ を代入すると、
+        $$\Phi_p(y + 1) = \frac{(y + 1)^p - 1}{y} = y^{p-1} + \sum_{k=1}^{p-1} \binom{p}{k} y^{k-1}$$
+        となる。 $1 \le k \le p - 1$ に対し $k!(p-k)!\binom{p}{k} = p!$ より $p \mid \binom{p}{k}$ であり、最高次係数は $1$ （ $p \nmid 1$ ）、定数項は $\binom{p}{1} = p$ （ $p^2 \nmid p$ ）なので、定理 2.10 より $\Phi_p(y + 1)$ は $\mathbb{Q}[y]$ で既約、したがって $\Phi_p(x)$ は $\mathbb{Q}[x]$ で既約である。同様に $g(x) = x^3 - 3x - 1$ も $g(y + 1) = y^3 + 3y^2 - 3$ となり $p = 3$ の Eisenstein 判定法で既約と分かる。</li>
+      <li><strong>相反多項式 $f^*(x) = x^n f(1/x)$ による反転 Eisenstein 判定法：</strong>$h(x) = 6x^4 + 3x^3 + 9x + 1 \in \mathbb{Q}[x]$ は定数項が $1$ であるためそのままではどの素数でも Eisenstein の判定法を適用できないが、補題 1.9 の 3 により相反多項式 $h^*(x) = x^4 + 9x^3 + 3x + 6$ の既約性と同値である。 $h^*(x)$ は素数 $p = 3$ に対して $3 \nmid 1$ 、 $3 \mid 9, 0, 3, 6$ 、 $9 \nmid 6$ を満たすため $\mathbb{Q}[x]$ で既約、したがって $h(x)$ も $\mathbb{Q}[x]$ で既約である。</li>
+    </ol>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">定理 2.13（Dumas の判定法 / Newton 多角形による Eisenstein の一般化）</span>
+    <p>素数 $p$ に対して、 $0$ でない整数 $m$ が $p$ で割り切れる最大回数（ $p$ 進付値）を $v_p(m) \in \mathbb{Z}_{\ge 0}$ と書く（ $v_p(0) = +\infty$ ）。多項式 $f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ （ $a_n a_0 \neq 0$ ）に対し、平面上の点集合 $\{(i, v_p(a_i)) \mid 0 \le i \le n,\; a_i \neq 0\}$ の下側凸包を $f$ の<strong>$p$ 進 Newton 多角形 (Newton polygon)</strong> という。</p>
+    <p>もし $v_p(a_n) = 0$ 、 $v_p(a_0) = k \ge 1$ であり、すべての $1 \le i \le n - 1$ に対して $v_p(a_i) \ge \frac{k(n - i)}{n}$ が成り立ち（すなわち Newton 多角形が $(0, k)$ と $(n, 0)$ を結ぶ単一の線分のみからなり）、かつ $\gcd(k, n) = 1$ であるならば、 $f(x)$ は $\mathbb{Q}[x]$ で既約である（ $k = 1$ の場合が通常の Eisenstein の判定法である）。</p>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 2.14（Newton 多角形による既約判定）</span>
+    <p>$f(x) = x^5 + 6x^2 + 4 \in \mathbb{Q}[x]$ は定数項が $4 = 2^2$ なので $p = 2$ の通常の Eisenstein 判定法は使えない。しかし $p = 2$ に対して $v_2(a_5) = 0$ 、 $v_2(a_2) = v_2(6) = 1 \ge \frac{2(5 - 2)}{5} = \frac{6}{5}$ は成り立たないが、 $f(x) = x^5 + 4x^2 + 4$ であれば $v_2(a_2) = 2 \ge \frac{6}{5}$ かつ $v_2(a_0) = 2$ であり、 $\gcd(2, 5) = 1$ であるため、定理 2.13 により $x^5 + 4x^2 + 4$ は $\mathbb{Q}[x]$ で即座に既約と判定できる。</p>
+  </div>
+</section>
+
+<section id="sec3">
+  <h2>3. 計算機アルゴリズムとしての古典的・基本的既約判定法</h2>
+
+  <p>前節の判定法は条件が揃えば極めて強力だが、条件を満たさない多項式に対しては結論を下せない。ここでは、任意の入力に対して有限回の計算で確実に既約性を判定できるアルゴリズムを2つ（整数係数多項式に対する Kronecker のアルゴリズムと、有限体上の多項式に対する Rabin の既約判定法）解説する。</p>
+
+  <h3 id="sec3-1">3.1 $\mathbb{Z}[x]$ 上の Kronecker のアルゴリズム</h3>
+
+  <p>Leopold Kronecker (1882) <a href="#ref-kronecker1882">[2]</a> によるアルゴリズムは、整数係数多項式の既約性判定および因数分解が有限回の手続きで決定可能であることを保証する古典的なアルゴリズムである。その理論的核となるのが Lagrange の補間公式である。</p>
+
+  <div class="box theorem">
+    <span class="box-title">補題 3.1（Lagrange の補間公式 (Lagrange interpolation formula)）</span>
+    <p>体 $K$ の相異なる $d + 1$ 個の元 $c_0, c_1, \dots, c_d \in K$ と、任意の $d + 1$ 個の元 $y_0, y_1, \dots, y_d \in K$ が与えられたとき、 $\deg g \le d$ かつすべての $i = 0, 1, \dots, d$ に対して $g(c_i) = y_i$ を満たす多項式 $g(x) \in K[x]$ がただ一つ存在する。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>各 $i \in \{0, 1, \dots, d\}$ に対して $L_i(x) = \prod_{0 \le j \le d,\; j \neq i} \frac{x - c_j}{c_i - c_j} \in K[x]$ と定義すると、 $\deg L_i = d$ かつ $L_i(c_j) = \delta_{ij}$（Kronecker のデルタ）を満たす。よって $g(x) = \sum_{i=0}^d y_i L_i(x)$ とおけば $\deg g \le d$ かつ $g(c_i) = y_i$ が成り立つ。一意性は、2つの解 $g_1, g_2$ の差 $h = g_1 - g_2$ が相異なる $d + 1$ 個の根 $c_0, \dots, c_d$ を持つことから補題 1.7 の 3 により $h = 0$ となることで従う。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box algorithm">
+    <span class="box-title">アルゴリズム 3.2（Kronecker の既約性判定アルゴリズム）</span>
+    <p><strong>入力：</strong>次数 $n \ge 2$ の原始多項式 $f(x) \in \mathbb{Z}[x]$ 。 <strong>出力：</strong>$f(x)$ が $\mathbb{Q}[x]$ で「既約」か「可約」かの判定。</p>
+    <p>定理 1.13 より、 $f$ が可約であることは、 $1 \le d \le \lfloor n/2 \rfloor$ なるある整数 $d$ と次数 $d$ の多項式 $g(x) \in \mathbb{Z}[x]$ が存在して $\mathbb{Z}[x]$ において $g \mid f$ となることと同値である。以下の手順を $d = 1, 2, \dots, \lfloor n/2 \rfloor$ について順に実行する：</p>
+    <ol>
+      <li>相異なる $d + 1$ 個の整数 $c_0, c_1, \dots, c_d \in \mathbb{Z}$ を固定する（例えば $0, 1, -1, 2, -2, \dots$ ）。</li>
+      <li>各 $i = 0, \dots, d$ に対して $f(c_i)$ を計算する。ある $i$ で $f(c_i) = 0$ ならば、因数定理より $(x - c_i) \mid f(x)$ のため「可約」と出力して終了する。</li>
+      <li>すべての $i$ で $f(c_i) \neq 0$ であるとする。各 $i$ に対して、 $f(c_i)$ の約数（正負両方）全体の有限集合を $D_i \subset \mathbb{Z}$ とおく（ $y_0$ については符号の対称性から正の約数のみに絞ってよい）。</li>
+      <li>直積集合 $D_0 \times D_1 \times \dots \times D_d$ のすべての元 $(y_0, y_1, \dots, y_d)$ に対して、補題 3.1 の Lagrange 補間公式により $g(c_i) = y_i$ を満たす次数 $d$ 以下の唯一の多項式 $g(x) \in \mathbb{Q}[x]$ を構成し、 $g(x) \in \mathbb{Z}[x]$ かつ $\deg g = d$ かつ $\mathbb{Z}[x]$ において $g(x) \mid f(x)$ であるかを判定する。割り切れれば「可約」と出力して終了する。</li>
+      <li>すべての $d \in \{1, \dots, \lfloor n/2 \rfloor\}$ について因子が見つからなければ、「既約」と出力して終了する。</li>
+    </ol>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">命題 3.3（Kronecker のアルゴリズムの停止性と正当性）</span>
+    <p>アルゴリズム 3.2 は任意の次数 $n \ge 2$ の原始多項式 $f \in \mathbb{Z}[x]$ に対して必ず有限ステップで停止し、 $f$ の $\mathbb{Q}[x]$ における既約性を正しく判定する。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>手順 3 に到達した時点で $f(c_i) \neq 0$ なので各約数集合 $D_i$ は有限集合であり、探索空間は有限であるから必ず停止する。また $f = gh$ （ $g, h \in \mathbb{Z}[x], \, 1 \le \deg g = d \le \lfloor n/2 \rfloor$ ）と分解されるならば各 $i$ で $g(c_i) \mid f(c_i)$ すなわち $g(c_i) \in D_i$ であり、補題 3.1 の一意性より $(g(c_0), \dots, g(c_d))$ から補間される多項式は $g(x)$ 自身に一致するため、手順 4 で必ず検出される。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 3.4（Kronecker のアルゴリズムによる「可約」および「既約」のトレース）</span>
+    <ol>
+      <li><strong>可約と判定される例（ $f(x) = x^4 + 4$ ）：</strong>$n = 4, \, \lfloor n/2 \rfloor = 2$ 。 $f(x) \ge 4 \gt 0$ より $d = 1$ の因子はない。 $d = 2$ で $c_0 = 0, c_1 = 1, c_2 = -1$ を選ぶと $f(0) = 4, f(1) = 5, f(-1) = 5$ であり、 $D_0^+ = \{1, 2, 4\}$ 、 $D_1 = D_2 = \{\pm 1, \pm 5\}$ となる。Lagrange 基底 $L_0(x) = 1 - x^2, \, L_1(x) = \frac{x^2 + x}{2}, \, L_2(x) = \frac{x^2 - x}{2}$ を用いて $(y_0, y_1, y_2) = (2, 1, 5)$ を補間すると
+        $$g(x) = 2(1 - x^2) + \frac{x^2 + x}{2} + 5 \cdot \frac{x^2 - x}{2} = x^2 - 2x + 2 \in \mathbb{Z}[x]$$
+        が得られ、実際に $x^4 + 4 = (x^2 - 2x + 2)(x^2 + 2x + 2)$ と割り切れるため「可約」と出力して終了する。</li>
+      <li><strong>既約と判定される例（ $f(x) = x^4 + x + 1$ ）：</strong>$f(0) = 1, \, f(1) = 3, \, f(-1) = 1$ より $d = 1$ の因子はない（有理根候補 $\pm 1$ がともに根でない）。 $d = 2$ では $D_0^+ = \{1\}$ 、 $D_1 = \{\pm 1, \pm 3\}$ 、 $D_2 = \{\pm 1\}$ である。モニック2次因子 $g(x) = x^2 + bx + c$ の条件（ $\frac{y_1 + y_2}{2} - y_0 = 1 \iff y_1 + y_2 = 4$ ）を満たす組は $(y_0, y_1, y_2) = (1, 3, 1)$ のみで、このとき $g(x) = x^2 + x + 1$ を得るが、 $x^4 + x + 1 = (x^2 - x)(x^2 + x + 1) + (2x + 1)$ と割り切れない。よって「既約」と確定する。</li>
+    </ol>
+  </div>
+
+  <div class="box remark">
+    <span class="box-title">注意 3.5（Kronecker のアルゴリズムの計算量）</span>
+    <p>探索空間の大きさ $\prod_{i=0}^d |D_i|$ は次数 $n$ や係数の大きさに対して指数関数的に増大するため、高次の多項式に対する実用的アルゴリズムとしてはそのままでは遅すぎる。現代の計算機代数システムでは、第4節・第5節で述べる有限体上のアルゴリズム、 Hensel の補題による持ち上げ、および格子基底簡約アルゴリズム LLL を組み合わせた多項式時間アルゴリズムが用いられている。</p>
+  </div>
+
+  <h3 id="sec3-2">3.2 有限体 $\mathbb{F}_q[x]$ 上の Rabin の既約判定法</h3>
+
+  <p>有限体 $\mathbb{F}_q$ （ $q = p^m$ 、 $p$ は素数、 $m \ge 1$ ）上の多項式環 $\mathbb{F}_q[x]$ においては、体の構造を利用することで、高次の多項式に対しても極めて高速（多項式時間）に既約性を判定できる。その基本となるのが Michael O. Rabin (1980) <a href="#ref-rabin1980">[7]</a> の既約判定法である。</p>
+
+  <div class="box theorem">
+    <span class="box-title">補題 3.6（$x^{q^k} - x$ の既約因数分解）</span>
+    <p>任意の正の整数 $k$ に対して、 $\mathbb{F}_q[x]$ における多項式 $x^{q^k} - x$ は、次数が $k$ を割り切るすべてのモニック既約多項式 $g \in \mathbb{F}_q[x]$ の積に等しい。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$F(x) = x^{q^k} - x$ の形式微分は標数 $p \mid q$ より $F'(x) = q^k x^{q^k - 1} - 1 = -1 \neq 0$ であるから $\gcd(F, F') = 1$ であり、後述の命題 4.1 より $F(x)$ は重複因子を持たない。</p>
+    <p>次に、モニック既約多項式 $g(x) \in \mathbb{F}_q[x]$ （ $\deg g = d$ ）が $F(x) = x^{q^k} - x$ を割り切るための必要十分条件が $d \mid k$ であることを示す。命題 1.5 の 4 および命題 1.10 の 2 より、剰余環 $K = \mathbb{F}_q[x]/(g(x))$ は $[\mathbb{K}:\mathbb{F}_q] = d$ なる $\mathbb{F}_q$ の拡大体（ $|K| = q^d$ ）であり、 $\alpha = x + (g(x)) \in K$ に対して $K = \mathbb{F}_q(\alpha)$ である。したがって $g(x) \mid (x^{q^k} - x)$ は $K$ における等式 $\alpha^{q^k} = \alpha$ と同値である。</p>
+    <p>（必要性） $\alpha^{q^k} = \alpha$ と仮定する。 $\mathbb{F}_q$ の代数的閉包 $\overline{\mathbb{F}_q}$ 内に $K$ を埋め込む。 Frobenius 自己同型 $\sigma : \beta \mapsto \beta^q$ は $\mathbb{F}_q$ の元を固定し $\sigma^k(\alpha) = \alpha$ を満たすため、 $K = \mathbb{F}_q[\alpha]$ のすべての元 $\beta$ に対して $\beta^{q^k} = \beta$ が成り立つ。ここで $\mathbb{F}_{q^k} = \{\beta \in \overline{\mathbb{F}_q} \mid \beta^{q^k} = \beta\}$ は $x^{q^k} - x$ の根全体からなり重根を持たないため $|\mathbb{F}_{q^k}| = q^k$ なる $\mathbb{F}_q$ の $k$ 次拡大体である。よって $K \subset \mathbb{F}_{q^k}$ であり、命題 1.10 の 1（拡大次数の乗法性）より $k = [\mathbb{F}_{q^k}:\mathbb{F}_q] = [\mathbb{F}_{q^k}:K][K:\mathbb{F}_q] = [\mathbb{F}_{q^k}:K] \cdot d$ となるため $d \mid k$ を得る。</p>
+    <p>（十分性） $d \mid k$ ならば $k = dm$ （ $m \ge 1$ ）と書ける。命題 1.10 の 5 より乗法群 $K^\times$ の位数は $q^d - 1$ なので、すべての $\beta \in K^\times$ に対して $\beta^{q^d - 1} = 1$ 、すなわちすべての $\beta \in K$ に対して $\beta^{q^d} = \beta$ が成り立つ。これを $m$ 回繰り返して $\alpha^{q^k} = \alpha^{q^{dm}} = \alpha$ を得る。以上より主張が成り立つ。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">定理 3.7（Rabin の既約判定法 (Rabin's irreducibility test) <a href="#ref-rabin1980">[7]</a>）</span>
+    <p>$f(x) \in \mathbb{F}_q[x]$ を次数 $n \ge 1$ のモニック多項式とし、 $n$ の相異なる素因数全体を $r_1, r_2, \dots, r_t$ とする。 $f(x)$ が $\mathbb{F}_q[x]$ で既約であるための必要十分条件は、次の2条件がともに成り立つことである：</p>
+    <ol>
+      <li>$f(x) \mid (x^{q^n} - x)$</li>
+      <li>すべての $i \in \{1, 2, \dots, t\}$ に対して $\gcd(f(x), x^{q^{n/r_i}} - x) = 1$</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>（必要性） $f$ が既約なら $\deg f = n$ より補題 3.6 から条件 1 が成り立ち、また各 $i$ について $n \nmid (n/r_i)$ より $f \nmid (x^{q^{n/r_i}} - x)$ であるため既約性から条件 2 が成り立つ。</p>
+    <p>（十分性）条件 1, 2 の成立を仮定する。 $f$ の任意のモニック既約因子 $g \in \mathbb{F}_q[x]$ をとり $d = \deg g$ とおく。条件 1 と補題 3.6 より $d \mid n$ である。もし $d \lt n$ ならば $n/d \gt 1$ を割り切る素数 $r_i$ が存在して $d \mid (n/r_i)$ となり、補題 3.6 より $g(x) \mid \gcd(f(x), x^{q^{n/r_i}} - x)$ となって条件 2 に矛盾する。よって $d = n$ すなわち $f = g$ であり既約である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 3.8（Rabin の既約判定法のトレースと2条件の独立性を示す反例）</span>
+    <ol>
+      <li><strong>既約判定トレース（ $f(x) = x^4 + x + 1 \in \mathbb{F}_2[x]$ ）：</strong>$n = 4$ の素因数は $r_1 = 2$ のみ（ $n/r_1 = 2$ ）。 $x^4 \equiv x + 1 \pmod{f}$ より $x^{2^2} - x \equiv (x + 1) - x = 1 \pmod{f}$ なので $\gcd(f, x^{2^2} - x) = 1$ （条件 2 成立）。さらに2乗を繰り返すと $x^{2^3} \equiv (x + 1)^2 = x^2 + 1 \pmod{f}$ 、 $x^{2^4} \equiv (x^2 + 1)^2 = x^4 + 1 \equiv x \pmod{f}$ となり $f \mid (x^{2^4} - x)$ （条件 1 成立）。よって $f$ は $\mathbb{F}_2[x]$ で既約である。</li>
+      <li><strong>条件 1 のみ満たし条件 2 を破る可約例：</strong>$f(x) = x^4 + x^2 + 1 = (x^2 + x + 1)^2 \in \mathbb{F}_2[x]$ （ $n = 4$ ）は重複因子を持つため $f \nmid (x^{16} - x)$ だが、無平方な $g(x) = (x^2 + x + 1)(x^2 + x + 1)$ ではなく $g(x) = (x + 1)(x + 0) = x^2 + x \in \mathbb{F}_2[x]$ （ $n = 2$ ）をとると $g \mid (x^{2^2} - x)$ （条件 1 成立）であるが $\gcd(g, x^2 - x) = g \neq 1$ （条件 2 不成立）となり可約と正しく判定される。</li>
+      <li><strong>条件 2 のみ満たし条件 1 を破る可約例：</strong>$h(x) = (x^2 + x + 1)(x^3 + x + 1) \in \mathbb{F}_2[x]$ （ $n = 5$ ）は $n = 5$ の素因数が $r_1 = 5$ のみであるため、条件 2 は $\gcd(h, x^2 - x) = 1$ となり満たされる。しかし $2$ 次と $3$ 次の既約因子の積なので $h \mid (x^{2^6} - x)$ であって $h \nmid (x^{2^5} - x)$ （条件 1 不成立）となり、可約と正しく判定される。</li>
+    </ol>
+  </div>
+</section>
+
+<section id="sec4">
+  <h2>4. 現代の計算機代数学における有限体 $\mathbb{F}_q[x]$ 上の既約性判定法</h2>
+
+  <p>現代の計算機代数ライブラリ（FLINT <a href="#ref-flint">[17]</a>, NTL, PARI/GP, Magma, SageMath など）では、単一の判定法を使うのではなく、早期終了のための高速なフィルターと、最悪ケースでも多項式時間で動作する代数的アルゴリズムを組み合わせた多段階設計が採用されている（標準的教科書として von zur Gathen–Gerhard <a href="#ref-vzg2013">[16]</a> を参照）。</p>
+
+  <h3 id="sec4-1">4.1 無平方性の事前確認</h3>
+
+  <div class="box theorem">
+    <span class="box-title">命題 4.1（無平方性と形式微分）</span>
+    <p>体 $K$ 上のモニック多項式 $f(x) \in K[x]$ （ $\deg f \ge 1$ ）が代数的閉包 $\overline{K}$ に重根を持たない（<strong>無平方 (square-free)</strong> である）ための必要十分条件は、形式微分 $f'(x)$ に対して $\gcd(f, f') = 1$ が成り立つことである。特に $K = \mathbb{F}_q$ （または標数 $0$ の体）のとき、 $f(x)$ が $K[x]$ で既約ならば $\gcd(f, f') = 1$ である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>Euclid の互除法の計算は $K[x]$ 内で完結するため $\gcd_{K[x]}(f, f') = \gcd_{\overline{K}[x]}(f, f')$ である。 $f$ が $\overline{K}$ に重根 $\alpha$ を持てば $f(x) = (x - \alpha)^2 u(x)$ より $f'(x) = 2(x - \alpha)u(x) + (x - \alpha)^2 u'(x)$ となり $(x - \alpha) \mid \gcd(f, f')$ である。逆に $\gcd(f, f') \neq 1$ なら代数的閉体 $\overline{K}$ に共通根 $\alpha$ を持ち、 $f(x) = (x - \alpha)v(x)$ に対し $0 = f'(\alpha) = v(\alpha)$ より $(x - \alpha)^2 \mid f(x)$ となる。</p>
+    <p>次に $K = \mathbb{F}_q$ （または標数 $0$ の体）かつ $f$ が $K[x]$ で既約なのに $\gcd(f, f') \neq 1$ であると仮定する。 $f$ の既約性より $f \mid f'$ であり、 $\deg f' \lt \deg f$ から $f' = 0$ でなければならない。標数 $0$ では $\deg f = n \ge 1$ より $\operatorname{lc}(f') = n \neq 0$ で矛盾する。 $K = \mathbb{F}_q$ （標数 $p$ ）では $f'(x) = \sum_{i=1}^n i c_i x^{i-1} = 0$ より $p \nmid i$ なるすべての $i$ について $c_i = 0$ となり、 $f(x) = \sum_{j=0}^{n/p} b_j x^{pj}$ と書ける。 Frobenius 写像 $a \mapsto a^p$ は有限体 $\mathbb{F}_q$ の全単射自己同型（完全体）であるから、 $d_j^p = b_j$ を満たす $d_j \in \mathbb{F}_q$ が存在し、 $h(x) = \sum_{j=0}^{n/p} d_j x^j$ とおくと $h(x)^p = f(x)$ となって $f$ の既約性に矛盾する。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 4.2（形式微分による即時フィルタリング）</span>
+    <p>$f(x) = x^6 + x^4 + x^2 + 1 \in \mathbb{F}_2[x]$ はすべての指数が偶数であるため $f'(x) = 6x^5 + 4x^3 + 2x = 0 \in \mathbb{F}_2[x]$ となり、 $\gcd(f, f') = f \neq 1$ によって即座に非無平方（実際 $f(x) = (x^3 + x^2 + x + 1)^2 = (x + 1)^6$ と可約）と判定される。</p>
+  </div>
+
+  <h3 id="sec4-2">4.2 Ben-Or の既約判定法</h3>
+
+  <div class="box theorem">
+    <span class="box-title">定理 4.3（Ben-Or の既約判定法 (Ben-Or's irreducibility test) <a href="#ref-benor1981">[9]</a>）</span>
+    <p>$f(x) \in \mathbb{F}_q[x]$ を次数 $n \ge 1$ のモニック多項式とする。 $f(x)$ が $\mathbb{F}_q[x]$ で既約であるための必要十分条件は、すべての整数 $k \in \{1, 2, \dots, \lfloor n/2 \rfloor\}$ に対して</p>
+    <div class="math-display">
+      $$\gcd(f(x), x^{q^k} - x) = 1$$
+    </div>
+    <p>が成り立つことである。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$f$ が既約なら $1 \le k \le \lfloor n/2 \rfloor \lt n$ に対して $n \nmid k$ なので補題 3.6 より $f \nmid (x^{q^k} - x)$ 、よって $\gcd(f, x^{q^k} - x) = 1$ である。逆に $f$ が可約なら $1 \le d \le \lfloor n/2 \rfloor$ なる次数のモニック既約因子 $g \mid f$ を持ち、補題 3.6 より $g \mid (x^{q^d} - x)$ となるため $g \mid \gcd(f, x^{q^d} - x) \neq 1$ である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 4.4（Ben-Or の判定法による早期終了）</span>
+    <p>$f(x) = x^5 + x^4 + x^3 + x^2 + 1 \in \mathbb{F}_2[x]$ （ $n = 5, \, \lfloor n/2 \rfloor = 2$ ）に Ben-Or の判定法を適用する。まず $k = 1$ では $f(0) = f(1) = 1$ より $\gcd(f, x^2 - x) = 1$ である。次に $k = 2$ で $x^4 \bmod f$ を計算すると $x^5 \equiv x^4 + x^3 + x^2 + 1 \pmod f$ であるが、 $\gcd(f(x), x^4 - x)$ を Euclid の互除法で計算すると $f(x) = (x + 1)(x^4 - x) + (x^3 + x^2 + x + 1)$ 、 $x^4 - x = (x + 1)(x^3 + x^2 + x + 1) + (x^2 + x + 1)$ 、 $x^3 + x^2 + x + 1 = x(x^2 + x + 1) + 0$ となり、 $\gcd(f, x^{2^2} - x) = x^2 + x + 1 \neq 1$ が見つかる。よって $k = 2$ の時点で $x^{2^5} \bmod f$ を計算することなく「可約」と早期終了できる（実際 $f(x) = (x^2 + x + 1)(x^3 + x + 1)$ である）。</p>
+  </div>
+
+  <h3 id="sec4-3">4.3 モジュラー合成、Brent–Kung 法、baby-step giant-step 法、および理論的最前線</h3>
+
+  <div class="box theorem">
+    <span class="box-title">補題 4.5（モジュラー合成による Frobenius 作用と baby-step giant-step の同値性）</span>
+    <ol>
+      <li>$f(x) \in \mathbb{F}_q[x]$ （ $\deg f = n \ge 1$ ）とし、 $h_1(x) \equiv x^q \pmod{f(x)}$ とおく。任意の $g(x) \in \mathbb{F}_q[x]$ に対して $g(h_1(x)) \equiv g(x)^q \pmod{f(x)}$ が成り立つ。特に $h_{k+1}(x) \equiv h_k(h_1(x)) \pmod{f(x)}$ と漸化的に定義すれば $h_k(x) \equiv x^{q^k} \pmod{f(x)}$ である。</li>
+      <li>$f(x) \in \mathbb{F}_q[x]$ を無平方なモニック多項式とする。任意の整数 $a \gt b \ge 0$ に対し、 $H(x) \equiv x^{q^a} \pmod{f(x)}$ および $h(x) \equiv x^{q^b} \pmod{f(x)}$ とおくと、
+        $$\gcd(f(x), H(x) - h(x)) = \gcd(f(x), x^{q^{a-b}} - x)$$
+        が成り立つ。</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>1 について：命題 1.10 の 4, 5 より $\mathbb{F}_q$ 上で $(A + B)^q = A^q + B^q$ かつ $c^q = c$ （ $c \in \mathbb{F}_q$ ）が成り立つため、 $g(x) = \sum c_i x^i$ に対し $g(x)^q = \sum c_i^q x^{qi} = g(x^q) \equiv g(h_1(x)) \pmod{f(x)}$ である。後半は $k$ に関する帰納法による。</p>
+    <p>2 について： $H(x) - h(x) \equiv x^{q^a} - x^{q^b} = (x^{q^{a-b}} - x)^{q^b} \pmod{f(x)}$ である。 $f$ は無平方であるから $\gcd(f, (x^{q^{a-b}} - x)^{q^b})$ も $\gcd(f, x^{q^{a-b}} - x)$ もともに無平方かつモニックであり、 UFD $\mathbb{F}_q[x]$ における同じモニック既約因子の積として一致する。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <p>現代の有限体上既約性判定の実装（FLINT <a href="#ref-flint-ff">[18]</a> など）では、以上の理論に基づき次の3つの技術が組み合わされている：</p>
+
+  <ol>
+    <li><strong>Brent–Kung のモジュラー合成アルゴリズム <a href="#ref-brentkung1978">[6]</a>：</strong>
+      $g(h_1(x)) \bmod f(x)$ （ $\deg g, \deg h_1 \lt n$ ）を素朴に Horner 法で計算すると $O(n)$ 回の多項式乗算がかかる。Brent–Kung の手法では $m = \lceil \sqrt{n} \rceil$ として $g(x) = \sum_{j=0}^{m-1} g_j(x) x^{jm}$ （ $g_j(x) = \sum_{i=0}^{m-1} g_{j,i} x^i$ ）とブロック分割し、まず $h_1^0, h_1^1, \dots, h_1^m \bmod f$ を事前計算する。すると各 $g_j(h_1) \bmod f$ の係数ベクトルは、 $(g_{j,i})$ からなる $m \times m$ 行列と、 $h_1^i \bmod f$ の係数を並べた $m \times n$ 行列との<strong>行列積</strong> 1 回で一括計算でき、最後に $h_1^m \bmod f$ に関する Horner 法（わずか $m - 1 \approx \sqrt{n}$ 回の多項式乗算）で結合できる。行列積の指数を $\omega$ （ $2 \le \omega \le 3$ ）、多項式乗算コストを $M(n)$ とすると、1回のモジュラー合成が $O(n^{1/2} M(n) + n^{(\omega + 1)/2})$ 演算に高速化される。</li>
+    <li><strong>von zur Gathen–Shoup の baby-step giant-step 法 <a href="#ref-vzgshoup1992">[11]</a>：</strong>
+      Ben-Or の判定法において $L = \lceil \sqrt{n/2} \rceil$ とおき、 baby-step として $h_j \equiv x^{q^j} \pmod{f}$ （ $0 \le j \le L$ ）、 giant-step として $H_i \equiv x^{q^{iL}} \pmod{f}$ （ $1 \le i \le L$ ）をモジュラー合成で求める。各ブロック $i$ ごとに積 $I_i(x) = \prod_{j=0}^{L-1} (H_i(x) - h_j(x)) \bmod f(x)$ を作り $\gcd(f(x), I_i(x))$ を計算する。補題 4.5 の 2 より、これは区間 $((i - 1)L, iL]$ に属するすべての $k = iL - j$ に対する GCD 判定を 1 回の GCD で一括実行する操作に等しく、モジュラー合成と GCD の回数が $O(\sqrt{n})$ 回に削減される。</li>
+    <li><strong>理論的最前線（Kedlaya–Umans のアルゴリズム <a href="#ref-kedlayaumans2011">[14]</a>）：</strong>
+      Kiran S. Kedlaya と Christopher Umans は多変数多項式の多点評価と中国剰余定理を用いて、任意の $\varepsilon \gt 0$ に対し準線形時間 $O((n \log q)^{1 + \varepsilon})$ ビット演算でモジュラー合成を実行するアルゴリズムを構築した。定数倍が大きいため実用的ソフトウェアでは主に Brent–Kung と baby-step giant-step 法（および $q$ の大きさに応じた Rabin 法との切り替え）が標準実装として使われている。</li>
+  </ol>
+</section>
+
+<section id="sec5">
+  <h2>5. 現代の計算機代数学における整数係数多項式 $\mathbb{Z}[x]$ 上の既約性判定法</h2>
+
+  <p>$\mathbb{Q}[x]$ 上の多項式の既約性判定は、分母を払い内容で割ることで、 $\mathbb{Z}[x]$ 上の原始多項式 $f(x) = \sum_{i=0}^n a_i x^i$ （ $n \ge 2$ 、 $a_n \gt 0$ ）の既約性判定に帰着される（定理 1.13）。また標数 $0$ であるため、命題 4.1 よりまず $\gcd(f, f') = 1$ を確認し、重因子があれば即座に可約と判定できる。以下、無平方な原始多項式 $f \in \mathbb{Z}[x]$ に対する3段階の標準パイプラインを詳述する。</p>
+
+  <h3 id="sec5-1">5.1 第1段階：複数素数による Musser の次数集合判定法</h3>
+
+  <div class="box definition">
+    <span class="box-title">定義 5.1（部分和集合）</span>
+    <p>$p$ を $p \nmid a_n$ なる素数とし、 $\bar{f} \in \mathbb{F}_p[x]$ の既約因数分解における因子の次数の多重集合を $M_p = \{d_1, d_2, \dots, d_r\}$ （ $\sum_{i=1}^r d_i = n$ ）とする。このとき、部分和集合 $S(f, p)$ を</p>
+    <div class="math-display">
+      $$S(f, p) = \left\{ \sum_{i \in I} d_i \;\middle|\; I \subset \{1, 2, \dots, r\} \right\} \subset \{0, 1, \dots, n\}$$
+    </div>
+    <p>と定義する（空集合 $I = \varnothing$ に対する和は $0$ ）。</p>
+  </div>
+
+  <div class="box theorem">
+    <span class="box-title">定理 5.2（複数素数による次数集合判定法 (Musser's degree-set test) <a href="#ref-musser1978">[5]</a>）</span>
+    <p>$f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ を次数 $n \ge 1$ の原始多項式とし、 $p_1, \dots, p_s$ を $p_j \nmid a_n$ を満たす素数とする。もし</p>
+    <div class="math-display">
+      $$\bigcap_{j=1}^s S(f, p_j) = \{0, n\}$$
+    </div>
+    <p>が成り立つならば、 $f(x)$ は $\mathbb{Q}[x]$ で既約である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>対偶を示す。 $f$ が $\mathbb{Q}[x]$ で可約ならば定理 1.13 より $f = gh$ （ $g, h \in \mathbb{Z}[x], \, 1 \le d = \deg g \le n - 1$ ）と書ける。 $p_j \nmid a_n$ より $p_j \nmid \operatorname{lc}(g)$ であるため $\mathbb{F}_{p_j}[x]$ で $\bar{g} \mid \bar{f}$ かつ $\deg \bar{g} = d$ である。 UFD $\mathbb{F}_{p_j}[x]$ における一意分解性より $\bar{g}$ は $\bar{f}$ のある既約因子の部分集合 $I$ の積と同伴であり、 $d = \deg \bar{g} = \sum_{i \in I} d_i \in S(f, p_j)$ となる。よって $d \in \bigcap_{j=1}^s S(f, p_j)$ となり $\{0, n\}$ と異なる。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 5.3（Musser の次数集合判定法の適用例）</span>
+    <ol>
+      <li><strong>既約判定の例：</strong>$f(x) = x^4 + 2x^3 - x^2 + 2x - 1 \in \mathbb{Z}[x]$ は $p = 2$ で $(x^2 + x + 1)^2$ （ $M_2 = \{2, 2\} \implies S(f, 2) = \{0, 2, 4\}$ ）、 $p = 3$ で $(x - 1)(x^3 - x + 1)$ （ $M_3 = \{1, 3\} \implies S(f, 3) = \{0, 1, 3, 4\}$ ）と分解する。共通部分は $S(f, 2) \cap S(f, 3) = \{0, 4\}$ であるから定理 5.2 より既約と確定する。</li>
+      <li><strong>全素数可約な $A_4$ 多項式への適用：</strong>例 2.9 の 2 で挙げた $g(x) = x^4 + 8x + 12$ はすべての素数で可約だが、 $p = 5$ で $M_5 = \{1, 3\} \implies S(g, 5) = \{0, 1, 3, 4\}$ 、 $p = 7$ で $M_7 = \{2, 2\} \implies S(g, 7) = \{0, 2, 4\}$ となるため、 $S(g, 5) \cap S(g, 7) = \{0, 4\}$ となり第1段階で既約と確定する。</li>
+      <li><strong>Musser 法でも確定しない例：</strong>定理 2.7 の双二次多項式（例：$x^4 + 1$ や $x^4 - 10x^2 + 1$ ）はすべての素数 $p$ に対して $2 \in S(f, p)$ となるため、いくら素数を増やしても共通部分に $2$ が残り、次の第2・第3段階が必要となる。</li>
+    </ol>
+  </div>
+
+  <h3 id="sec5-2">5.2 第2段階：Hensel の補題による2次 $p$ 進持ち上げと Landau–Mignotte の係数上界</h3>
+
+  <p>第1段階で選んだ良い素数 $p$ （ $p \nmid a_n$ かつ $\bar{f}$ が無平方で因子数 $r$ が最小となるもの）に対し、 $\mathbb{F}_p[x]$ における完全因数分解（Cantor–Zassenhaus アルゴリズム <a href="#ref-cantorzassenhaus1981">[8]</a> や Berlekamp アルゴリズム <a href="#ref-berlekamp1970">[4]</a> で計算） $f(x) \equiv a_n g_1(x) \cdots g_r(x) \pmod p$ を求め、これを十分大きな素数べき $p^k$ を法とする分解へと持ち上げる（Zassenhaus <a href="#ref-zassenhaus1969">[3]</a>）。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 5.4（Hensel の補題 — 2次持ち上げ (quadratic Hensel lifting)）</span>
+    <p>$m \ge 2$ を整数とし、 $f, g, h, s, t \in \mathbb{Z}[x]$ を多項式とする。 $g$ はモニックであり、 (1) $f \equiv gh \pmod{m}$ および (2) $sg + th \equiv 1 \pmod{m}$ を満たすと仮定する。このとき、モニック多項式 $\tilde{g} \in \mathbb{Z}[x]$ および多項式 $\tilde{h}, \tilde{s}, \tilde{t} \in \mathbb{Z}[x]$ で、次を満たすものが構成的に存在する：</p>
+    <ol>
+      <li>$\tilde{g} \equiv g \pmod{m}$ 、 $\tilde{h} \equiv h \pmod{m}$ 、かつ $\deg \tilde{g} = \deg g$</li>
+      <li>$f \equiv \tilde{g}\tilde{h} \pmod{m^2}$</li>
+      <li>$\tilde{s}\tilde{g} + \tilde{t}\tilde{h} \equiv 1 \pmod{m^2}$</li>
+    </ol>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>$e = f - gh \in m\mathbb{Z}[x]$ とおく。 $g \in \mathbb{Z}[x]$ はモニック多項式なので、補題 1.7 の 2 を $R = \mathbb{Z}$ に適用して $te = qg + u$ （ $u = 0$ または $\deg u \lt \deg g$ ）と割る。 $(\mathbb{Z}/m\mathbb{Z})[x]$ に還元すると $0 = \bar{q}\bar{g} + \bar{u}$ となり、補題 1.7 の 2 の一意性より $q, u \in m\mathbb{Z}[x]$ を得る。いま $\tilde{g} = g + u$ 、 $\tilde{h} = h + se + qh$ と定義すると、 $\tilde{g}$ はモニックで $\deg \tilde{g} = \deg g$ かつ $\tilde{g} \equiv g \pmod m$ 、 $\tilde{h} \equiv h \pmod m$ である。</p>
+    <p>積を展開し $qg + u = te$ と $sg + th = 1 + mw$ （ $w \in \mathbb{Z}[x]$ ）を代入すると、</p>
+    <div class="math-display">
+      $$\tilde{g}\tilde{h} = gh + (sg + th)e + u(se + qh) = gh + e + mwe + u(se + qh) \equiv f \pmod{m^2}$$
+    </div>
+    <p>が成り立つ（ $e, u, q \in m\mathbb{Z}[x]$ より $mwe, u(se + qh) \in m^2\mathbb{Z}[x]$ ）。さらに $b = s\tilde{g} + t\tilde{h} - 1 \in m\mathbb{Z}[x]$ に対して $\tilde{s} = s(1 - b)$ 、 $\tilde{t} = t(1 - b)$ とおけば、 $b^2 \in m^2\mathbb{Z}[x]$ より $\tilde{s}\tilde{g} + \tilde{t}\tilde{h} = (1 - b)(1 + b) = 1 - b^2 \equiv 1 \pmod{m^2}$ である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <p>次に、持ち上げ精度 $p^k$ をどこまで上げれば十分かを保証するのが <strong>Landau–Mignotte の係数上界</strong>である（詳細な証明は von zur Gathen–Gerhard <a href="#ref-vzg2013">[16]</a> 第6章を参照）。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 5.5（Landau–Mignotte の係数上界 (Landau–Mignotte bound)）</span>
+    <p>$f(x) = \sum_{i=0}^n a_i x^i \in \mathbb{Z}[x]$ （ $a_n \neq 0$ ）とし、 $\|f\|_2 = \left(\sum_{i=0}^n a_i^2\right)^{1/2}$ を Euclid ノルムとする。もし $g(x) = \sum_{j=0}^d b_j x^j \in \mathbb{Z}[x]$ （ $\deg g = d \ge 1$ ）が $\mathbb{Z}[x]$ において $f(x)$ を割り切るならば、 $g$ の各係数 $b_j$ に対して</p>
+    <div class="math-display">
+      $$|b_j| \le \binom{d}{j} \|f\|_2 \le 2^d \|f\|_2$$
+    </div>
+    <p>が成り立つ。したがって、 $p^k \gt 2 \cdot 2^{\lfloor n/2 \rfloor} \|f\|_2$ を満たす $k$ まで持ち上げれば、真の因子 $g$ （ $\deg g \le \lfloor n/2 \rfloor$ ）の各係数は対称剰余系 $(-p^k/2, p^k/2]$ において $\bmod p^k$ の代表元と完全に一致する。</p>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 5.6（Hensel の2次持ち上げと Landau–Mignotte 上界による $x^4 + 1$ の完全判定トレース）</span>
+    <p>$f(x) = x^4 + 1 \in \mathbb{Z}[x]$ （ $\|f\|_2 = \sqrt{1^2 + 1^2} = \sqrt{2}$ 、 $\lfloor n/2 \rfloor = 2$ ）を例にとる。定理 5.5 より、真の2次因子の係数の絶対値上界は $2^2 \|f\|_2 = 4\sqrt{2} \approx 5.66$ であり、対称剰余で一意に復元するには $p^k \gt 2 \cdot 4\sqrt{2} \approx 11.31$ であれば十分である。素数 $p = 3$ を選ぶと $3^3 = 27 \gt 11.31$ なので $k = 3$（ $\bmod 27$ ）まで持ち上げればよい。</p>
+    <ul>
+      <li><strong>初期ステップ（ $\bmod 3$ ）：</strong>$g(x) = x^2 + x + 2 \equiv x^2 + x - 1 \pmod 3$ 、 $h(x) = x^2 + 2x + 2 \equiv x^2 - x - 1 \pmod 3$ とおくと $gh = x^4 + 3x^3 + 6x^2 + 6x + 4 \equiv x^4 + 1 \pmod 3$ である。また $s(x) = 2x + 1$ 、 $t(x) = x + 1$ とおくと $sg + th = 3x^3 + 6x^2 + 9x + 4 \equiv 1 \pmod 3$ を満たす。</li>
+      <li><strong>第1回持ち上げ（ $\bmod 3 \to \bmod 9$ ）：</strong>定理 5.4 の手順により $e = f - gh = -3x^3 - 6x^2 - 6x - 3$ 、 $te = (-3x^2 - 6x)(x^2 + x + 2) + (3x - 3)$ となるので、 $\bmod 9$ で還元すると
+        $$\tilde{g}(x) = g + (3x - 3) \equiv x^2 + 4x + 8 \pmod 9, \qquad \tilde{h}(x) \equiv x^2 + 5x + 8 \pmod 9$$
+        を得る。実際 $\tilde{g}\tilde{h} = x^4 + 9x^3 + 36x^2 + 72x + 64 \equiv x^4 + 1 \pmod 9$ である。</li>
+      <li><strong>第2回持ち上げ（ $\bmod 9 \to \bmod 27$ ）：</strong>さらに定理 5.4 を1回適用して $\bmod 27$ で還元すると（ $-2 \equiv 25 = 5^2 \pmod{27}$ にも対応し）、
+        $$G_1(x) \equiv x^2 + 5x - 1 \pmod{27}, \qquad G_2(x) \equiv x^2 - 5x - 1 \pmod{27}$$
+        を得る。実際 $(x^2 + 5x - 1)(x^2 - 5x - 1) = x^4 - 27x^2 + 1 \equiv x^4 + 1 \pmod{27}$ である。</li>
+      <li><strong>判定の確定：</strong>対称剰余 $[-13, 13]$ における唯一のモニック2次候補 $G_1(x) = x^2 + 5x - 1$ と $G_2(x) = x^2 - 5x - 1$ の $\mathbb{Z}[x]$ 上での積は $x^4 - 27x^2 + 1 \neq x^4 + 1$ である。よって $f(x) = x^4 + 1$ は $\mathbb{Z}[x]$ で真の因子を持たず、 $\mathbb{Q}[x]$ で<strong>既約</strong>と完全に確定する。</li>
+    </ul>
+  </div>
+
+  <p>因子個数が $r \ge 3$ の場合は、因子集合 $\{g_1, \dots, g_r\}$ をほぼ均等な2つのグループに再帰的に分割する<strong>二分木 (binary tree)</strong> を作り、各節点において定理 5.4 を $O(\log k)$ 回適用することで、任意の精度 $p^k$ における分解 $f(x) \equiv a_n G_1(x) \cdots G_r(x) \pmod{p^k}$ を高速に計算できる。</p>
+
+  <h3 id="sec5-3">5.3 第3段階：因子再結合問題（Zassenhaus 法、LLL 簡約、および van Hoeij のアルゴリズム）</h3>
+
+  <p>持ち上げられた $r$ 個の $p$ 進因子 $G_1, \dots, G_r$ から、 $\mathbb{Z}[x]$ 上での真の因子を復元する問題を<strong>因子再結合問題 (factor recombination problem)</strong> という。</p>
+
+  <p>Hans Zassenhaus (1969) <a href="#ref-zassenhaus1969">[3]</a> の古典的アルゴリズムは空でない真部分集合 $I \subset \{1, \dots, r\}$ （ $|I| \le \lfloor r/2 \rfloor$ ）を総当たりで試し、 $c \prod_{i \in I} G_i(x) \bmod p^k$ （対称剰余）が $f(x)$ を割り切るかを検査したが、 Swinnerton-Dyer 多項式のように $r = n/2$ 個の2次因子に分解する既約多項式では最悪 $2^{r-1} - 1$ 回の試行が必要となる。Arjen K. Lenstra、Hendrik W. Lenstra, Jr.、László Lovász (1982) <a href="#ref-lll1982">[10]</a> は次の LLL 格子基底簡約アルゴリズムにより初の多項式時間アルゴリズムを与えた。</p>
+
+  <div class="box definition">
+    <span class="box-title">定義 5.7（格子、Gram–Schmidt 直交化、および LLL 簡約基底 <a href="#ref-lll1982">[10]</a>）</span>
+    <p>$\mathbb{R}^m$ の $d$ 個の線形独立なベクトル $\mathbf{b}_1, \dots, \mathbf{b}_d \in \mathbb{R}^m$ の整数係数線形結合全体 $\Lambda = \left\{\sum_{i=1}^d z_i \mathbf{b}_i \;\middle|\; z_i \in \mathbb{Z}\right\}$ を階数 $d$ の<strong>格子 (lattice)</strong> といい、 $(\mathbf{b}_1, \dots, \mathbf{b}_d)$ をその<strong>基底</strong>という。通常の内積 $\langle \cdot, \cdot \rangle$ と Euclid ノルム $\|\cdot\|$ に関する Gram–Schmidt 直交化ベクトルを $\mathbf{b}_i^* = \mathbf{b}_i - \sum_{j=1}^{i-1} \mu_{i,j} \mathbf{b}_j^*$ （ $\mu_{i,j} = \langle \mathbf{b}_i, \mathbf{b}_j^* \rangle / \|\mathbf{b}_j^*\|^2$ ）とする。基底 $(\mathbf{b}_1, \dots, \mathbf{b}_d)$ が次の2条件を満たすとき、 <strong>LLL 簡約基底 (LLL-reduced basis)</strong> という：</p>
+    <ol>
+      <li><strong>サイズ条件：</strong>すべての $1 \le j \lt i \le d$ に対して $|\mu_{i,j}| \le \frac{1}{2}$</li>
+      <li><strong>Lovász 条件：</strong>すべての $1 \le i \le d - 1$ に対して $\|\mathbf{b}_{i+1}^* + \mu_{i+1, i} \mathbf{b}_i^*\|^2 \ge \frac{3}{4} \|\mathbf{b}_i^*\|^2$</li>
+    </ol>
+    <p>LLL 簡約基底は入力サイズの多項式時間で計算でき、格子内の任意の非零ベクトル $\mathbf{v} \in \Lambda \smallsetminus \{\mathbf{0}\}$ に対して $\|\mathbf{b}_1\| \le 2^{(d-1)/2} \|\mathbf{v}\|$ を満たす（すなわち格子中の極めて短いベクトルを近似的に見つける）。</p>
+  </div>
+
+  <p>Lenstra–Lenstra–Lovász (1982) は次数 $n$ 程度の格子を用いたため高次多項式では重かったが、<strong>Mark van Hoeij (2002) <a href="#ref-vanhoeij2002">[12]</a></strong> は積の再結合を<strong>対数微分 (logarithmic derivative)</strong> によって線形の和（ナップサック問題）に変換し、次数 $n$ ではなく<strong>因子個数 $r$ 次元</strong>の小さな格子に対する LLL 簡約へと劇的に軽量化した。これが現代のほぼすべての計算機代数システムにおける標準手法である。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 5.8（CLD (coefficients of logarithmic derivative) による再結合問題の線形化 <a href="#ref-vanhoeij2002">[12]</a>）</span>
+    <p>$f(x) \in \mathbb{Z}[x]$ を最高次係数 $a_n$ （ $p \nmid a_n$ ）の多項式とし、モニック多項式 $G_1, \dots, G_r \in \mathbb{Z}[x]$ に対して $f(x) \equiv a_n \prod_{j=1}^r G_j(x) \pmod{p^k}$ が成り立つとする。各 $i \in \{1, \dots, r\}$ に対して次数 $n - 1$ 以下の多項式 $P_i(x) \in \mathbb{Z}[x]$ を</p>
+    <div class="math-display">
+      $$P_i(x) = a_n G_i'(x) \prod_{1 \le j \le r,\; j \neq i} G_j(x)$$
+    </div>
+    <p>と定義する（これは $\bmod p^k$ で $f(x) \cdot G_i'(x)/G_i(x)$ に対応する）。いま、 $f = h \tilde{h}$ （ $h, \tilde{h} \in \mathbb{Z}[x]$ ）と分解され、ある部分集合 $I \subset \{1, \dots, r\}$ と整数 $c$ （ $p \nmid c$ ）に対して $h(x) \equiv c \prod_{i \in I} G_i(x) \pmod{p^k}$ が成り立つならば、特性ベクトル $(v_1, \dots, v_r) \in \{0, 1\}^r$ （ $v_i = 1 \iff i \in I$ ）に対して</p>
+    <div class="math-display">
+      $$\sum_{i=1}^r v_i P_i(x) \equiv h'(x)\tilde{h}(x) \pmod{p^k}$$
+    </div>
+    <p>が成り立つ。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>まず $c \left(\prod_{j \in I} G_j\right) \tilde{h} \equiv h\tilde{h} = f \equiv a_n \left(\prod_{j \in I} G_j\right)\left(\prod_{j \notin I} G_j\right) \pmod{p^k}$ において、モニック多項式 $U = \prod_{j \in I} G_j$ は $(\mathbb{Z}/p^k\mathbb{Z})[x]$ における非零因子（最高次項が消えないため）であるから両辺から消去でき、 $c\tilde{h}(x) \equiv a_n \prod_{j \notin I} G_j(x) \pmod{p^k}$ を得る。</p>
+    <p>次に $h(x) \equiv c \prod_{i \in I} G_i(x) \pmod{p^k}$ の両辺を形式微分し、補題 1.9 の 1（積の法則）を帰納的に適用すると $h'(x) \equiv c \sum_{i \in I} G_i'(x) \prod_{j \in I \smallsetminus \{i\}} G_j(x) \pmod{p^k}$ となる。この両辺に $\tilde{h}(x)$ を掛けて上の合同式を代入すると、</p>
+    <div class="math-display">
+      $$h'(x)\tilde{h}(x) \equiv \sum_{i \in I} G_i'(x) \left(\prod_{j \in I \smallsetminus \{i\}} G_j(x)\right) \cdot a_n \left(\prod_{j \notin I} G_j(x)\right) = \sum_{i=1}^r v_i P_i(x) \pmod{p^k}$$
+    </div>
+    <p>が成り立つ。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 5.9（van Hoeij の CLD 線形化による完全数値トレース）</span>
+    <p>$f(x) = x^4 + 3x^2 + 2 = (x^2 + 1)(x^2 + 2) \in \mathbb{Z}[x]$ を素数 $p = 17$ で分解する。 $4^2 = 16 \equiv -1 \pmod{17}$ および $7^2 = 49 \equiv -2 \pmod{17}$ であるから、 $\mathbb{F}_{17}[x]$ において $f(x) \equiv (x - 4)(x + 4)(x - 7)(x + 7) \pmod{17}$ と $r = 4$ 個の1次因子に分かれる。これを Hensel 持ち上げで $p^2 = 17^2 = 289$ へ持ち上げると（ $38^2 + 1 = 5 \times 289$ 、 $24^2 + 2 = 2 \times 289$ ）、</p>
+    <div class="math-display">
+      $$G_1(x) = x - 38, \quad G_2(x) = x + 38, \quad G_3(x) = x - 24, \quad G_4(x) = x + 24 \pmod{289}$$
+    </div>
+    <p>を得る。各 $G_i'(x) = 1$ であるから、 CLD 多項式 $P_i(x) \equiv f(x)/G_i(x) \pmod{289}$ を計算すると、</p>
+    <div class="math-display">
+      $$P_1(x) \equiv (x + 38)(x^2 + 2) = x^3 + 38x^2 + 2x + 76 \pmod{289}$$
+    </div>
+    <div class="math-display">
+      $$P_2(x) \equiv (x - 38)(x^2 + 2) = x^3 - 38x^2 + 2x - 76 \pmod{289}$$
+    </div>
+    <div class="math-display">
+      $$P_3(x) \equiv (x + 24)(x^2 + 1) = x^3 + 24x^2 + x + 24 \pmod{289}$$
+    </div>
+    <div class="math-display">
+      $$P_4(x) \equiv (x - 24)(x^2 + 1) = x^3 - 24x^2 + x - 24 \pmod{289}$$
+    </div>
+    <p>となる。個々の $P_i(x)$ は $38, 76, 24$ といった大きな係数を持つが、真の因子 $h = x^2 + 1$ （ $I = \{1, 2\}$ ）および $\tilde{h} = x^2 + 2$ （ $I^c = \{3, 4\}$ ）に対応する和をとると、</p>
+    <div class="math-display">
+      $$P_1(x) + P_2(x) \equiv 2x^3 + 4x = h'(x)\tilde{h}(x) \pmod{289}, \qquad P_3(x) + P_4(x) \equiv 2x^3 + 2x = \tilde{h}'(x)h(x) \pmod{289}$$
+    </div>
+    <p>となり、大きな係数が劇的に相殺されて $\{0, 2, 4\}$ のみからなる極めて短いベクトル $(1, 1, 0, 0)$ と $(0, 0, 1, 1)$ が格子簡約によって直ちに分離される。</p>
+  </div>
+
+  <div class="box algorithm">
+    <span class="box-title">アルゴリズム 5.10（van Hoeij のアルゴリズムによる既約性判定の全体手順 <a href="#ref-vanhoeij2002">[12]</a>）</span>
+    <p>定理 5.8 の右辺 $h'(x)\tilde{h}(x)$ の各係数の絶対値は、定理 5.5 により $f(x)$ のノルム $\|f\|_2$ と次数 $n$ のみから計算可能な上界 $B_{\mathrm{CLD}}$ で抑えられる。初期状態として階数 $r$ の自明な格子（単位行列 $I_r$ ）から出発し、以下を反復する：</p>
+    <ol>
+      <li>$P_1(x), \dots, P_r(x)$ の特定の次数 $j$ の係数（CLD 係数）を取り出し、スケーリング因子 $C \approx p^k / B_{\mathrm{CLD}}$ を掛けた列を格子基底に追加する。</li>
+      <li>定義 5.7 の <strong>LLL 格子基底簡約</strong>を適用する。</li>
+      <li>LLL 簡約後の基底 $(\mathbf{b}_1, \dots, \mathbf{b}_d)$ において、最後の Gram–Schmidt 直交化ベクトル $\mathbf{b}_d^*$ のノルムが真の因子の特性ベクトルが満たすべき理論的ノルム上界を超えていれば、 $\mathbf{b}_d$ はいかなる真の因子の構成にも関与できないことが証明できるため、 $\mathbf{b}_d$ を基底から削除して格子の階数 $d$ を減らす。</li>
+    </ol>
+    <p>この操作を繰り返すと、 $f$ が既約であれば最終的に格子の階数 $d$ が $1$ （すなわち自明な全選択ベクトル $(1, 1, \dots, 1)$ のみが張る1次元空間）に収束し、その瞬間に非自明な因子が存在しないことが厳密に証明されて「既約」と確定する。逆に真の因子が存在すれば、残った低次元空間の基底からすべての既約因子が復元される。</p>
+  </div>
+</section>
+
+<section id="sec6">
+  <h2>6. 多変数多項式への拡張と現代的実装動向</h2>
+
+  <p>多変数多項式 $f(x_1, \dots, x_m) \in \mathbb{Z}[x_1, \dots, x_m]$ （または体 $K$ 上の $K[x_1, \dots, x_m]$ ）の既約性判定も、1.4節で証明した一般の UFD 上の Gauss の補題（補題 1.12・定理 1.13）を基盤として、1変数アルゴリズムに帰着させる形で構築されている。</p>
+
+  <h3 id="sec6-1">6.1 UFD 上の多変数多項式と一般化 Eisenstein 判定法</h3>
+
+  <p>$R$ が UFD ならば多項式環 $R[x]$ も再び UFD であることが知られており、帰納的に $\mathbb{Z}[x_1, \dots, x_m]$ および $K[x_1, \dots, x_m]$ は UFD である。 $f \in \mathbb{Z}[x_1, \dots, x_m]$ を主変数 $x_1$ に関する多項式環 $R[x_1]$ （ $R = \mathbb{Z}[x_2, \dots, x_m]$ ）の元とみなし、まず内容 $c_{x_1}(f) \in R$ を取り除いて $x_1$ に関して原始的（かつ $c_{x_1}(f)$ 自身が定数）に正規化する。このとき、素数 $p$ に対する Eisenstein の判定法（定理 2.10）は一般の UFD の素イデアルに対してそのまま一般化される。</p>
+
+  <div class="box theorem">
+    <span class="box-title">定理 6.1（UFD 上の一般化 Eisenstein 既約判定法）</span>
+    <p>$R$ を UFD 、 $F = \operatorname{Frac}(R)$ をその商体とし、 $f(x_1) = \sum_{i=0}^n a_i x_1^i \in R[x_1]$ （ $n \ge 1$ ）を原始多項式とする。 $R$ のある素イデアル $\mathfrak{p}$ （特に UFD なので単項素イデアル $\mathfrak{p} = (\pi)$ 、 $\pi$ は素元）が存在して、次の3条件を満たすとする：</p>
+    <ol>
+      <li>$a_n \notin \mathfrak{p}$</li>
+      <li>$0 \le i \lt n$ なるすべての $i$ に対して $a_i \in \mathfrak{p}$</li>
+      <li>$a_0 \notin \mathfrak{p}^2$</li>
+    </ol>
+    <p>このとき、 $f(x_1)$ は $F[x_1]$ および $R[x_1]$ において既約である。</p>
+  </div>
+
+  <div class="proof">
+    <div class="proof-title">証明</div>
+    <p>剰余環 $R/\mathfrak{p}$ は整域であるから $(R/\mathfrak{p})[x_1]$ も整域である（補題 1.7 の 1）。定理 2.10 と全く同様に、 $f = gh$ （ $g, h \in R[x_1], \, \deg g = r \ge 1, \, \deg h = s \ge 1$ ）と分解されたとすると、 $(R/\mathfrak{p})[x_1]$ への還元において $\bar{g}\bar{h} = \bar{a}_n x_1^n$ となり、 $(R/\mathfrak{p})[x_1]$ の整域性から $\bar{g} = \bar{b}_r x_1^r, \, \bar{h} = \bar{c}_s x_1^s$ （ $r, s \ge 1$ ）に限られる。よって $b_0, c_0 \in \mathfrak{p}$ となり $a_0 = b_0 c_0 \in \mathfrak{p}^2$ となって条件 3 に矛盾する。定理 1.13 より $F[x_1]$ でも既約である。</p>
+    <div class="qed">$\square$</div>
+  </div>
+
+  <div class="box example">
+    <span class="box-title">例 6.2（多変数多項式に対する一般化 Eisenstein 判定法）</span>
+    <p>2変数多項式 $f(x, y) = x^3 + y^2 x^2 + (y^2 + y)x + y \in \mathbb{Q}[x, y]$ を $R = \mathbb{Q}[y]$ 上の1変数多項式 $f \in R[x]$ とみなす。 $y \in \mathbb{Q}[y]$ は既約元であるから $\mathfrak{p} = (y)$ は素イデアルである。最高次係数 $a_3 = 1 \notin (y)$ 、低次係数 $a_2 = y^2, \, a_1 = y^2 + y, \, a_0 = y$ はすべて $(y)$ に属し、さらに定数項 $a_0 = y \notin (y^2) = \mathfrak{p}^2$ である。よって定理 6.1 より $f(x, y)$ は $\mathbb{Q}(y)[x]$ および $\mathbb{Q}[x, y]$ で即座に既約と判定できる。</p>
+  </div>
+
+  <h3 id="sec6-2">6.2 変数特殊化・Hilbert の既約性定理・多変数 Hensel 持ち上げ・Newton ポリトープ法</h3>
+
+  <ol>
+    <li><strong>変数特殊化 (specialization) と Hilbert の既約性定理：</strong>
+      主変数 $x_1$ に関して原始的な $f(x_1, x_2, \dots, x_m) \in \mathbb{Z}[x_1, \dots, x_m]$ に対し、残りの変数に整数値 $(a_2, \dots, a_m) \in \mathbb{Z}^{m-1}$ を代入した1変数多項式 $\tilde{f}(x_1) = f(x_1, a_2, \dots, a_m) \in \mathbb{Z}[x_1]$ を考える。還元法（定理 2.4）と全く同様の次数比較により、<strong>$\deg_{x_1} \tilde{f} = \deg_{x_1} f$ であり、かつ $\tilde{f}(x_1)$ が $\mathbb{Q}[x_1]$ で既約であれば、元の多変数多項式 $f$ も $\mathbb{Q}[x_1, \dots, x_m]$ で既約である</strong>。さらに <strong>Hilbert の既約性定理 (Hilbert's irreducibility theorem)</strong> により、 $\mathbb{Q}[x_1, \dots, x_m]$ で既約な多項式に対しては、既約性を保つ特殊化点 $(a_2, \dots, a_m) \in \mathbb{Z}^{m-1}$ が Zariski 稠密（密度 1 に近い割合）に存在することが保証されている。例えば $f(x, y) = x^4 + y x^3 + (y^2 + 1)x + 1 \in \mathbb{Z}[x, y]$ において $y = 1$ と特殊化すると $\tilde{f}(x) = x^4 + x^3 + 2x + 1$ となり、これを $\bmod 2$ で還元した $x^4 + x^3 + 1 \in \mathbb{F}_2[x]$ が既約であるため、元の2変数多項式 $f(x, y)$ も $\mathbb{Q}[x, y]$ で既約と確定する。</li>
+    <li><strong>多変数 Hensel 持ち上げ (multivariate Hensel lifting)：</strong>
+      特殊化先 $\tilde{f}(x_1) \in \mathbb{Z}[x_1]$ が可約であった場合は、1変数アルゴリズムで得た $\tilde{f}(x_1)$ の因子分解（および素数 $p$ における分解）を種として、イデアル $\mathfrak{m} = (p, x_2 - a_2, \dots, x_m - a_m)$ のべき $\mathfrak{m}^k$ を法とする多変数 Hensel 持ち上げ（Paul S. Wang (1978) らのアルゴリズム <a href="#ref-vzg2013">[16]</a>）を実行し、変数の総次数を上回る精度まで持ち上げたのちに因子再結合を行う。</li>
+    <li><strong>Newton ポリトープ (Newton polytope) による不可分解性判定：</strong>
+      多変数多項式 $f = \sum_{\alpha} c_\alpha x_1^{\alpha_1} \cdots x_m^{\alpha_m}$ の非零項の指数ベクトル $\alpha \in \mathbb{Z}_{\ge 0}^m$ の凸包を $f$ の <strong>Newton ポリトープ</strong> $N(f) \subset \mathbb{R}^m$ という。 $f = gh$ ならば $N(f) = N(g) + N(h)$（<strong>Minkowski 和</strong>）が成り立つため、 $N(f)$ が非自明な格子点凸多面体の Minkowski 和に分解不可能 (indecomposable) であれば、係数体に依らず $f$ は<strong>絶対既約 (absolutely irreducible)</strong> である。</li>
+  </ol>
+
+  <h3 id="sec6-3">6.3 現代の計算機代数システムにおける実装パイプラインとアルゴリズム比較</h3>
+
+  <p>近年の研究（Belabas–van Hoeij–Klüners–Steel (2009) <a href="#ref-belabas2009">[13]</a> や van Hoeij–Novocin (2012) <a href="#ref-novocin2012">[15]</a> の gradual sub-lattice reduction）では、第5節の第2段階（Hensel 持ち上げ）と第3段階（LLL 簡約）を分離せず、低い $p$ 進精度 $p^a$ から段階的に精度を上げながら動的に LLL 簡約と次元削減を行う手法が標準化されている。これにより必要な $p$ 進精度と格子計算のコストが大幅に削減される。また FLINT <a href="#ref-flint">[17]</a> などの現代的ライブラリでは、FFT ベースの高速多項式乗算、マルチスレッド並列化、SIMD 最適化を組み合わせることで、数千次を超える多項式であっても実用時間内に既約性を判定できる。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>対象環・体</th>
+        <th>アルゴリズム／判定法</th>
+        <th>計算量・特徴</th>
+        <th>主な用途・実装での役割</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$\mathbb{Q}[x]$ / $\mathbb{Z}[x]$</td>
+        <td>有理根定理・還元法・Eisenstein 判定法</td>
+        <td>極めて高速（手計算・前処理向き）だが十分条件のみ</td>
+        <td>低次多項式や特殊形の即時判定・早期終了フィルター</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{Z}[x]$</td>
+        <td>Kronecker のアルゴリズム</td>
+        <td>約数直積に対する指数時間（理論的有限停止性の保証）</td>
+        <td>歴史的・理論的基盤（現代実装では使われない）</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{F}_q[x]$</td>
+        <td>無平方性検査 $\gcd(f, f') = 1$</td>
+        <td>$O(M(n)\log n)$ 演算（準線形時間）</td>
+        <td>すべての判定パイプラインの最前段フィルター</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{F}_q[x]$</td>
+        <td>Rabin の既約判定法</td>
+        <td>素因数分解 $n = \prod r_i^{e_i}$ を用い $O(t)$ 回の GCD</td>
+        <td>$n$ の素因数が少ない場合や小さな次数での標準判定</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{F}_q[x]$</td>
+        <td>Ben-Or 法 + Brent–Kung + BSGS</td>
+        <td>可約入力は低次で早期終了；最悪 $O(\sqrt{n})$ 回のモジュラー合成・GCD</td>
+        <td>FLINT / NTL / SageMath における現代の標準実装</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{F}_q[x]$</td>
+        <td>Kedlaya–Umans アルゴリズム</td>
+        <td>$O((n \log q)^{1+\varepsilon})$ ビット演算（準線形理論最速）</td>
+        <td>理論計算量上の最前線</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{Z}[x]$</td>
+        <td>Musser の複数素数次数集合判定法</td>
+        <td>数個の小素数に対する DDF のみで大部分の既約多項式を確定</td>
+        <td>現代の $\mathbb{Z}[x]$ パイプラインの第1段階高速フィルター</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{Z}[x]$</td>
+        <td>2次 Hensel 持ち上げ + van Hoeij 法 (CLD + LLL)</td>
+        <td>係数上界まで $O(\log k)$ 段持ち上げ＋階数 $r$ 次元格子の LLL 簡約（多項式時間）</td>
+        <td>FLINT / NTL / PARI/GP / Magma における現代の標準実装</td>
+      </tr>
+      <tr>
+        <td>$\mathbb{Z}[x_1,\dots,x_m]$</td>
+        <td>一般化 Eisenstein・特殊化・多変数 Hensel・Newton ポリトープ</td>
+        <td>1変数アルゴリズムへの帰着とイデアル持ち上げ</td>
+        <td>多変数多項式環上の既約性判定・絶対既約性判定</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<hr>
+
+<section id="references" class="references">
+  <h2>参考文献</h2>
+  <ol>
+    <li id="ref-eisenstein1850">G. Eisenstein, <em>Über die Irreductibilität und einige andere Eigenschaften der Gleichung, von welcher die Theilung der ganzen Lemniscate abhängt</em>, Journal für die reine und angewandte Mathematik <strong>39</strong> (1850), 160–179. <a href="https://doi.org/10.1515/crll.1850.39.160" target="_blank" rel="noopener noreferrer">https://doi.org/10.1515/crll.1850.39.160</a></li>
+    <li id="ref-kronecker1882">L. Kronecker, <em>Grundzüge einer arithmetischen Theorie der algebraischen Grössen</em>, Journal für die reine und angewandte Mathematik <strong>92</strong> (1882), 1–122. <a href="https://doi.org/10.1515/crll.1882.92.1" target="_blank" rel="noopener noreferrer">https://doi.org/10.1515/crll.1882.92.1</a></li>
+    <li id="ref-zassenhaus1969">H. Zassenhaus, <em>On Hensel factorization, I</em>, Journal of Number Theory <strong>1</strong> (1969), no. 3, 291–311. <a href="https://doi.org/10.1016/0022-314X(69)90047-X" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/0022-314X(69)90047-X</a></li>
+    <li id="ref-berlekamp1970">E. R. Berlekamp, <em>Factoring polynomials over large finite fields</em>, Mathematics of Computation <strong>24</strong> (1970), no. 111, 713–735. <a href="https://doi.org/10.1090/S0025-5718-1970-0276200-X" target="_blank" rel="noopener noreferrer">https://doi.org/10.1090/S0025-5718-1970-0276200-X</a></li>
+    <li id="ref-musser1978">D. R. Musser, <em>On the efficiency of a polynomial irreducibility test</em>, Journal of the ACM <strong>25</strong> (1978), no. 2, 271–282. <a href="https://dblp.org/rec/journals/jacm/Musser78" target="_blank" rel="noopener noreferrer">https://dblp.org/rec/journals/jacm/Musser78</a></li>
+    <li id="ref-brentkung1978">R. P. Brent and H. T. Kung, <em>Fast algorithms for manipulating formal power series</em>, Journal of the ACM <strong>25</strong> (1978), no. 4, 581–595. <a href="https://doi.org/10.1145/322092.322099" target="_blank" rel="noopener noreferrer">https://doi.org/10.1145/322092.322099</a></li>
+    <li id="ref-rabin1980">M. O. Rabin, <em>Probabilistic algorithms in finite fields</em>, SIAM Journal on Computing <strong>9</strong> (1980), no. 2, 273–280. <a href="https://doi.org/10.1137/0209024" target="_blank" rel="noopener noreferrer">https://doi.org/10.1137/0209024</a></li>
+    <li id="ref-cantorzassenhaus1981">D. G. Cantor and H. Zassenhaus, <em>A new algorithm for factoring polynomials over finite fields</em>, Mathematics of Computation <strong>36</strong> (1981), no. 154, 587–592. <a href="https://doi.org/10.1090/S0025-5718-1981-0606517-5" target="_blank" rel="noopener noreferrer">https://doi.org/10.1090/S0025-5718-1981-0606517-5</a></li>
+    <li id="ref-benor1981">M. Ben-Or, <em>Probabilistic algorithms in finite fields</em>, in <em>Proceedings of the 22nd Annual Symposium on Foundations of Computer Science (FOCS 1981)</em>, IEEE, 1981, 394–398. <a href="https://doi.org/10.1109/SFCS.1981.37" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/SFCS.1981.37</a></li>
+    <li id="ref-lll1982">A. K. Lenstra, H. W. Lenstra, Jr., and L. Lovász, <em>Factoring polynomials with rational coefficients</em>, Mathematische Annalen <strong>261</strong> (1982), 515–534. <a href="https://doi.org/10.1007/BF01457454" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/BF01457454</a> (<a href="https://eudml.org/doc/182903" target="_blank" rel="noopener noreferrer">EuDML</a>)</li>
+    <li id="ref-vzgshoup1992">J. von zur Gathen and V. Shoup, <em>Computing Frobenius maps and factoring polynomials</em>, Computational Complexity <strong>2</strong> (1992), no. 3, 187–224. <a href="https://doi.org/10.1007/BF01272074" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/BF01272074</a></li>
+    <li id="ref-vanhoeij2002">M. van Hoeij, <em>Factoring polynomials and the knapsack problem</em>, Journal of Number Theory <strong>95</strong> (2002), 167–189. <a href="https://doi.org/10.1006/jnth.2001.2763" target="_blank" rel="noopener noreferrer">https://doi.org/10.1006/jnth.2001.2763</a></li>
+    <li id="ref-belabas2009">K. Belabas, M. van Hoeij, J. Klüners, and A. Steel, <em>Factoring polynomials over global fields</em>, Journal de Théorie des Nombres de Bordeaux <strong>21</strong> (2009), no. 1, 15–39. <a href="https://doi.org/10.5802/jtnb.655" target="_blank" rel="noopener noreferrer">https://doi.org/10.5802/jtnb.655</a></li>
+    <li id="ref-kedlayaumans2011">K. S. Kedlaya and C. Umans, <em>Fast polynomial factorization and modular composition</em>, SIAM Journal on Computing <strong>40</strong> (2011), no. 6, 1767–1802. <a href="https://doi.org/10.1137/08073408X" target="_blank" rel="noopener noreferrer">https://doi.org/10.1137/08073408X</a></li>
+    <li id="ref-novocin2012">M. van Hoeij and A. Novocin, <em>Gradual sub-lattice reduction and a new complexity for factoring polynomials</em>, Algorithmica <strong>63</strong> (2012), no. 3, 616–633. <a href="https://doi.org/10.1007/s00453-011-9500-y" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s00453-011-9500-y</a></li>
+    <li id="ref-vzg2013">J. von zur Gathen and J. Gerhard, <em>Modern Computer Algebra</em>, 3rd ed., Cambridge University Press, Cambridge, 2013. <a href="https://doi.org/10.1017/CBO9781139856065" target="_blank" rel="noopener noreferrer">https://doi.org/10.1017/CBO9781139856065</a></li>
+    <li id="ref-flint">The FLINT team, <em>FLINT: Fast Library for Number Theory</em>. <a href="https://flintlib.org/" target="_blank" rel="noopener noreferrer">https://flintlib.org/</a></li>
+    <li id="ref-flint-ff">The FLINT team, <em>Factoring polynomials over finite fields — FLINT documentation</em>. <a href="https://flintlib.org/doc/algorithms/polynomials/factoring-finite-fields.html" target="_blank" rel="noopener noreferrer">https://flintlib.org/doc/algorithms/polynomials/factoring-finite-fields.html</a></li>
+    <li id="ref-flint-vh">The FLINT team, <em>fmpz_poly_factor_van_hoeij — FLINT documentation</em>. <a href="https://flintlib.org/doc/fmpz_poly_factor/fmpz_poly_factor_van_hoeij.html" target="_blank" rel="noopener noreferrer">https://flintlib.org/doc/fmpz_poly_factor/fmpz_poly_factor_van_hoeij.html</a></li>
+  </ol>
+</section>
+
+</body>
+</html>
