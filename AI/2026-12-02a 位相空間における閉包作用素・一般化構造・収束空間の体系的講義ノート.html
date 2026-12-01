@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>位相空間における閉包作用素・一般化構造・収束空間の体系的講義ノート</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'ams'
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root {
+  --bg-page: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #f3f4f6;
+  --bg-muted: #f8f9fa;
+  --text-main: #1f2937;
+  --text-muted: #4b5563;
+  --text-heading: #111827;
+  --accent-primary: #1e3a5f;
+  --accent-secondary: #2b6cb0;
+  --accent-teal: #0f766e;
+  --accent-amber: #b45309;
+  --accent-crimson: #991b1b;
+  --accent-purple: #5b21b6;
+  --border-light: #e5e7eb;
+  --border-med: #d1d5db;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --sidebar-width: 300px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, "Times New Roman", serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.85;
+  font-size: 16px;
+}
+
+h1, h2, h3, h4, .toc-sidebar, .env-title, .widget-panel, table th, button, .badge {
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar TOC */
+.toc-sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 3rem;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.toc-header {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 2px solid var(--accent-primary);
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc-list li {
+  margin: 0.25rem 0;
+}
+
+.toc-list a {
+  display: block;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.25rem 0.45rem;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.toc-list a:hover, .toc-list a.active {
+  background: #e2e8f0;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.toc-chapter > a {
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-top: 0.55rem;
+}
+
+.toc-sublist {
+  list-style: none;
+  padding-left: 0.95rem;
+  margin: 0.15rem 0 0.35rem;
+  border-left: 1px solid var(--border-med);
+}
+
+.toc-sublist a {
+  font-size: 0.82rem;
+  padding: 0.18rem 0.45rem;
+}
+
+/* Mobile TOC */
+.mobile-toc-toggle {
+  display: none;
+  width: 100%;
+  background: var(--accent-primary);
+  color: #fff;
+  border: none;
+  padding: 0.85rem 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2.5rem 3rem 5rem;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Title Header */
+.doc-header {
+  border-bottom: 3px double var(--accent-primary);
+  padding-bottom: 1.8rem;
+  margin-bottom: 2.5rem;
+}
+
+.doc-kicker {
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-secondary);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.doc-title {
+  font-size: 2rem;
+  line-height: 1.35;
+  color: var(--accent-primary);
+  margin: 0 0 0.75rem;
+}
+
+.doc-subtitle {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  margin: 0 0 1.2rem;
+}
+
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  background: var(--bg-muted);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  border-left: 4px solid var(--accent-primary);
+}
+
+/* Inline TOC box for print / quick scan */
+.inline-toc-box {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.inline-toc-box h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  border: none;
+  padding-bottom: 0.3rem;
+}
+
+.inline-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.4rem 1.5rem;
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.88rem;
+}
+
+.inline-toc-grid a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.inline-toc-grid a:hover {
+  text-decoration: underline;
+}
+
+/* Headings */
+h2 {
+  font-size: 1.5rem;
+  color: var(--accent-primary);
+  border-bottom: 2px solid var(--accent-primary);
+  padding-bottom: 0.4rem;
+  margin-top: 3.2rem;
+  margin-bottom: 1.2rem;
+  scroll-margin-top: 1.2rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+  color: var(--text-heading);
+  margin-top: 2.1rem;
+  margin-bottom: 0.8rem;
+  padding-left: 0.65rem;
+  border-left: 4px solid var(--accent-secondary);
+  scroll-margin-top: 1.2rem;
+}
+
+h4 {
+  font-size: 1.04rem;
+  color: var(--accent-primary);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 1.2rem;
+}
+
+p {
+  margin: 0.85rem 0;
+  text-align: justify;
+}
+
+ul, ol {
+  margin: 0.7rem 0 1rem;
+  padding-left: 1.65rem;
+}
+
+li {
+  margin: 0.35rem 0;
+}
+
+/* Math Environments */
+.env-box {
+  margin: 1.35rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 6px;
+  border-left: 4px solid;
+  background: var(--bg-muted);
+}
+
+.env-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.env-def {
+  border-left-color: var(--accent-teal);
+  background: #f0fdfa;
+}
+.env-def .env-title { color: var(--accent-teal); }
+
+.env-thm {
+  border-left-color: var(--accent-primary);
+  background: #eff6ff;
+}
+.env-thm .env-title { color: var(--accent-primary); }
+
+.env-lem {
+  border-left-color: var(--accent-secondary);
+  background: #f0f9ff;
+}
+.env-lem .env-title { color: var(--accent-secondary); }
+
+.env-ex {
+  border-left-color: #15803d;
+  background: #f0fdf4;
+}
+.env-ex .env-title { color: #166534; }
+
+.env-cex {
+  border-left-color: var(--accent-crimson);
+  background: #fef2f2;
+}
+.env-cex .env-title { color: var(--accent-crimson); }
+
+.env-rem {
+  border-left-color: var(--accent-amber);
+  background: #fffbeb;
+}
+.env-rem .env-title { color: var(--accent-amber); }
+
+.env-crit {
+  border-left-color: var(--accent-purple);
+  background: #f5f3ff;
+}
+.env-crit .env-title { color: var(--accent-purple); }
+
+.proof-box {
+  margin: 0.8rem 0 1.4rem;
+  padding: 0.85rem 1.25rem;
+  border-left: 2px dashed var(--border-med);
+  background: #fcfcfd;
+}
+
+.proof-label {
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--text-heading);
+  margin-right: 0.4rem;
+}
+
+.qed {
+  float: right;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.proof-box::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.4rem 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: #fff;
+}
+
+th, td {
+  border: 1px solid var(--border-med);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--accent-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+tr:nth-child(even) td {
+  background: #f9fafb;
+}
+
+.ok-cell { color: #166534; font-weight: 700; }
+.ng-cell { color: #991b1b; font-weight: 700; }
+
+/* Interactive Widgets & Diagrams */
+.widget-panel {
+  border: 1px solid var(--border-med);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 1.25rem 1.4rem;
+  margin: 1.8rem 0;
+  box-shadow: var(--shadow-md);
+}
+
+.widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.widget-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--accent-primary);
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.btn {
+  border: 1px solid var(--border-med);
+  background: #f9fafb;
+  color: var(--text-main);
+  padding: 0.38rem 0.78rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  background: #e5e7eb;
+}
+
+.btn.active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.btn-secondary.active {
+  background: var(--accent-teal);
+  color: #fff;
+  border-color: var(--accent-teal);
+}
+
+.node-stage {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 1.5rem 0.5rem;
+  position: relative;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  margin-bottom: 1rem;
+  min-height: 120px;
+}
+
+.point-node {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #94a3b8;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s;
+  user-select: none;
+}
+
+.point-node:hover {
+  transform: scale(1.08);
+}
+
+.point-node.in-A {
+  background: #dbeafe;
+  border-color: #1d4ed8;
+  color: #1e3a8a;
+}
+
+.point-node.in-B {
+  box-shadow: 0 0 0 3px #f59e0b;
+}
+
+.point-node.in-cl {
+  background: #ccfbf1;
+  border-color: #0f766e;
+  color: #134e4a;
+}
+
+.point-node.in-A.in-cl {
+  background: #bfdbfe;
+  border-color: #1d4ed8;
+}
+
+.point-node.in-union-diff {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.node-tag {
+  position: absolute;
+  bottom: -20px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  font-size: 0.86rem;
+}
+
+.info-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 0.7rem 0.9rem;
+}
+
+.info-card-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-ng { background: #fee2e2; color: #991b1b; }
+
+.svg-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #fcfcfd;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.svg-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.caption {
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+/* Hierarchy interactive cards */
+.hier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.hier-node {
+  padding: 0.55rem 0.85rem;
+  border: 2px solid var(--border-med);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+  min-width: 108px;
+  transition: all 0.15s;
+}
+
+.hier-node:hover {
+  border-color: var(--accent-secondary);
+}
+
+.hier-node.active {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.hier-arrow {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-align: center;
+  padding: 0 0.15rem;
+}
+
+.hier-detail {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+}
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border-light);
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .layout-wrapper {
+    flex-direction: column;
+  }
+  .mobile-toc-toggle {
+    display: block;
+  }
+  .toc-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    display: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-med);
+  }
+  .toc-sidebar.open {
+    display: block;
+  }
+  .main-content {
+    padding: 1.5rem 1.25rem 3.5rem;
+  }
+}
+
+/* Print */
+@media print {
+  .toc-sidebar, .mobile-toc-toggle, .btn-group {
+    display: none !important;
+  }
+  .main-content {
+    max-width: 100%;
+    padding: 0;
+    box-shadow: none;
+  }
+  .env-box, .widget-panel {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<button class="mobile-toc-toggle" id="mobileTocBtn" aria-expanded="false">目次を表示 / 非表示 ▾</button>
+
+<div class="layout-wrapper">
+  <!-- Sidebar TOC -->
+  <nav class="toc-sidebar" id="tocSidebar" aria-label="目次">
+    <div class="toc-header">目次 (Contents)</div>
+    <ul class="toc-list">
+      <li class="toc-chapter"><a href="#ch0">第0章 予備知識と基礎概念</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec0-1">0.1 集合・族の演算と規約</a></li>
+          <li><a href="#sec0-2">0.2 順序・完備束・順序数</a></li>
+          <li><a href="#sec0-3">0.3 フィルターと超フィルター</a></li>
+          <li><a href="#sec0-4">0.4 位相空間の標準的定義</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch1">第1章 閉集合系と Kuratowski 閉包作用素</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec1-1">1.1 公理系と 1 対 1 対応</a></li>
+          <li><a href="#sec1-2">1.2 同値性の完全証明</a></li>
+          <li><a href="#sec1-3">1.3 各公理の必要性と欠落反例</a></li>
+          <li><a href="#sec1-4">1.4 開核作用素との双対関係</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch2">第2章 Moore の閉包系と閉包作用素</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec2-1">2.1 定義と 1 対 1 対応</a></li>
+          <li><a href="#sec2-2">2.2 完備束および Galois 接続</a></li>
+          <li><a href="#sec2-3">2.3 代数・幾何・論理の具体例</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch3">第3章 Čech の前閉包空間と近傍フィルター</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec3-1">3.1 定義と 1 対 1 対応の証明</a></li>
+          <li><a href="#sec3-2">3.2 位相空間への制限と公理双対</a></li>
+          <li><a href="#sec3-3">3.3 前閉包空間の具体例</a></li>
+          <li><a href="#sec3-4">3.4 有限集合上での比較実験</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch4">第4章 列閉包の非べき等性と反例</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec4-1">4.1 列閉包と前閉包性</a></li>
+          <li><a href="#sec4-2">4.2 Arens の空間 $S_2$</a></li>
+          <li><a href="#sec4-3">4.3 Hilbert 空間の弱位相</a></li>
+          <li><a href="#sec4-4">4.4 各点収束と Baire 階級関数</a></li>
+          <li><a href="#sec4-5">4.5 混同しやすい関連空間</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch5">第5章 ネットとフィルターの収束理論</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec5-1">5.1 ネットによる閉包と反復極限</a></li>
+          <li><a href="#sec5-2">5.2 フィルターによる閉包</a></li>
+          <li><a href="#sec5-3">5.3 Arens の空間 $S_2$ での対比</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch6">第6章 位相的修正と収束空間の階層</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec6-1">6.1 超限帰納法による位相的修正</a></li>
+          <li><a href="#sec6-2">6.2 フィルター収束空間の 5 階層</a></li>
+          <li><a href="#sec6-3">6.3 階層間の包含証明と分離反例</a></li>
+          <li><a href="#sec6-4">6.4 反射的修正と Cartesian 閉性</a></li>
+        </ul>
+      </li>
+      <li class="toc-chapter"><a href="#ch7">第7章 一般化・抽象化への批判と評価</a>
+        <ul class="toc-sublist">
+          <li><a href="#sec7-1">7.1 定義のインフレーション批判</a></li>
+          <li><a href="#sec7-2">7.2 主要定理と計算力の喪失</a></li>
+          <li><a href="#sec7-3">7.3 制限による圏論的代替案</a></li>
+          <li><a href="#sec7-4">7.4 ポイントレス位相からの批判</a></li>
+          <li><a href="#sec7-5">7.5 用語の乱立と均衡点としての Top</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Document -->
+  <main class="main-content">
+    <header class="doc-header">
+      <div class="doc-kicker">General Topology &amp; Convergence Structures — Self-Contained Monograph</div>
+      <h1 class="doc-title">位相空間における閉包作用素・一般化構造・収束空間の体系的講義ノート</h1>
+      <p class="doc-subtitle">閉集合系から Kuratowski・Moore・Čech の閉包理論、Arens の空間、ネットとフィルター、超限位相的修正、フィルター収束空間の階層、および過度な抽象化への批判的検討まで</p>
+      <div class="doc-meta">
+        <span><strong>形式：</strong>自己完結（Self-Contained）講義ノート</span>
+        <span><strong>対象：</strong>位相空間論・順序論・収束空間論</span>
+        <span><strong>表記規約：</strong>人名等の固有名詞はすべて原語表記</span>
+      </div>
+    </header>
+
+    <!-- Inline TOC Summary -->
+    <section class="inline-toc-box" aria-label="概要目次">
+      <h2>本稿の構成（概要目次）</h2>
+      <div class="inline-toc-grid">
+        <div><a href="#ch0"><strong>第0章</strong> 予備知識と基礎概念（集合・順序・フィルター・位相）</a></div>
+        <div><a href="#ch1"><strong>第1章</strong> 閉集合系と Kuratowski 閉包作用素の同値性</a></div>
+        <div><a href="#ch2"><strong>第2章</strong> Moore の閉包系・完備束・Galois 接続</a></div>
+        <div><a href="#ch3"><strong>第3章</strong> Čech の前閉包空間と近傍フィルターの双対性</a></div>
+        <div><a href="#ch4"><strong>第4章</strong> 列閉包の非べき等性（Arens・von Neumann・Baire）</a></div>
+        <div><a href="#ch5"><strong>第5章</strong> ネット（Moore–Smith 列）とフィルターによる閉包</a></div>
+        <div><a href="#ch6"><strong>第6章</strong> 超限帰納法による位相的修正と収束空間の 5 階層</a></div>
+        <div><a href="#ch7"><strong>第7章</strong> 位相空間の一般化・抽象化に対する批判と方法論的評価</a></div>
+      </div>
+    </section>
+
+    <p>本稿は、集合 $X$ 上の<strong>閉集合系</strong>と <strong>Kuratowski</strong> の<strong>閉包作用素</strong>の同値性および各公理の独立性・必要性から出発し、公理を段階的に緩めることで現れる <strong>Moore</strong> の閉包系、<strong>Čech</strong> の前閉包空間（前位相空間）、さらには <strong>Choquet</strong> の擬位相空間や極限空間を含む<strong>フィルター収束空間の階層</strong>までを、必要な予備知識と完全な証明・具体的反例とともに自己完結（self-contained）な形で体系化したものである。最終章では、これら位相概念のさらなる一般化・抽象化に対して数学史および現代数学の実践から向けられてきた本質的な批判と、それに対する均衡の取れた評価を取り上げる。</p>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 0 -->
+    <!-- ============================================================ -->
+    <section id="ch0">
+      <h2>第0章 予備知識と基礎概念</h2>
+      <p>以下の各章の証明を完全に自己完結させるため、集合論・順序論・フィルター論・位相空間論の標準的な定義と基本補題を整理しておく。</p>
+
+      <h3 id="sec0-1">0.1 集合・族の演算と規約</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 0.1（べき集合と族の共通部分・和集合）</div>
+        <p>集合 $X$ の部分集合の全体を <strong>べき集合（power set）</strong>といい、$\mathcal{P}(X)$ と表す。添字集合 $I$ により添字づけられた部分集合族 $\{A_i\}_{i \in I} \subset \mathcal{P}(X)$ に対し、和集合と共通部分を次で定める。</p>
+        $$\bigcup_{i \in I} A_i := \{x \in X \mid \exists i \in I, \; x \in A_i\}, \qquad \bigcap_{i \in I} A_i := \{x \in X \mid \forall i \in I, \; x \in A_i\}.$$
+        <p>特に空族（$I = \emptyset$）については、上の論理式に従い $\bigcup_{i \in \emptyset} A_i = \emptyset$ および<strong>全体集合 $X$ の中での共通部分として $\bigcap_{i \in \emptyset} A_i = X$</strong> と規約する。また、部分集合 $A \subset X$ の補集合を $X \setminus A$ または $A^c$ と書く。</p>
+      </div>
+
+      <p>任意の族 $\{A_i\}_{i \in I} \subset \mathcal{P}(X)$ に対して <strong>De Morgan の法則</strong>が成り立つ：</p>
+      $$X \setminus \left(\bigcup_{i \in I} A_i\right) = \bigcap_{i \in I} (X \setminus A_i), \qquad X \setminus \left(\bigcap_{i \in I} A_i\right) = \bigcup_{i \in I} (X \setminus A_i).$$
+      <p>また、包含関係 $\mathcal{S}_1 \subset \mathcal{S}_2 \subset \mathcal{P}(X)$ に対して共通部分は向きを反転させる：$\bigcap \mathcal{S}_2 \subset \bigcap \mathcal{S}_1$。</p>
+
+      <h3 id="sec0-2">0.2 順序・完備束・有向集合・順序数</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 0.2（前順序・半順序・完備束・有向集合）</div>
+        <ol>
+          <li>集合 $P$ 上の二項関係 $\le$ が<strong>反射律</strong>（$a \le a$）と<strong>推移律</strong>（$a \le b, b \le c \implies a \le c$）を満たすとき $(P, \le)$ を<strong>前順序集合（preordered set）</strong>といい、さらに<strong>反対称律</strong>（$a \le b, b \le a \implies a = b$）を満たすとき<strong>半順序集合（poset）</strong>という。</li>
+          <li>半順序集合 $(L, \le)$ において、任意の部分集合 $S \subset L$ が最小上界（上限 $\bigvee S$）と最大下界（下限 $\bigwedge S$）を持つとき、$(L, \le)$ を<strong>完備束（complete lattice）</strong>という。</li>
+          <li>前順序集合 $(\Lambda, \preceq)$ が、任意の $\lambda_1, \lambda_2 \in \Lambda$ に対し $\lambda_1 \preceq \lambda_3$ かつ $\lambda_2 \preceq \lambda_3$ を満たす $\lambda_3 \in \Lambda$ を持つとき、$(\Lambda, \preceq)$ を<strong>有向集合（directed set）</strong>という。</li>
+        </ol>
+      </div>
+
+      <div class="env-box env-lem">
+        <div class="env-title">補題 0.3（完備束の片側判定）</div>
+        <p>半順序集合 $(L, \le)$ において、任意の部分集合 $S \subset L$（空集合 $S = \emptyset$ を含む）が下限 $\bigwedge S$ を持つならば、任意の部分集合 $S \subset L$ は上限 $\bigvee S$ も持ち、$(L, \le)$ は完備束になる。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span> 任意の部分集合 $S \subset L$ に対し、その上界の全体 $U(S) := \{u \in L \mid \forall s \in S, \; s \le u\}$ を考える（$S = \emptyset$ の下限 $\bigwedge \emptyset$ は $L$ の最大元であり常に $U(S)$ に属する）。仮定により $u_0 := \bigwedge U(S) \in L$ が存在する。任意の $s \in S$ は $U(S)$ のすべての元の下界なので $s \le u_0$、すなわち $u_0 \in U(S)$。また任意の $u \in U(S)$ に対し $u_0 \le u$ なので $u_0$ は最小上界 $\bigvee S$ である。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="env-box env-def">
+        <div class="env-title">定義 0.4（順序数・超限帰納法・後続基数）</div>
+        <p>整列集合の順序型を表す対象を<strong>順序数（ordinal）</strong>という。順序数 $\alpha$ は $0$、ある $\beta$ に対し $\alpha = \beta + 1$ となる<strong>後続順序数</strong>、および $0$ でも後続順序数でもない<strong>極限順序数</strong>（最小のものは自然数全体の順序型 $\omega$、最小の非可算順序数は $\omega_1$）の 3 種に分類される。</p>
+        <p>ある性質 $P(\alpha)$ が (i) $P(0)$、(ii) $P(\beta) \implies P(\beta+1)$、(iii) 任意の極限順序数 $\lambda$ について $(\forall \beta < \lambda, P(\beta)) \implies P(\lambda)$ を満たせば、すべての順序数 $\alpha$ で $P(\alpha)$ が成り立つ（<strong>超限帰納法</strong>）。また、集合 $X$ の濃度 $|X|$ より真に大きい最小の基数を<strong>後続基数</strong> $|X|^+$ と表す。</p>
+      </div>
+
+      <h3 id="sec0-3">0.3 フィルターと超フィルター</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 0.5（フィルター・フィルター基・超フィルター）</div>
+        <p>非空集合 $X$ 上の部分集合族 $\mathcal{F} \subset \mathcal{P}(X)$ が以下の 4 条件を満たすとき、$\mathcal{F}$ を $X$ 上の<strong>フィルター（Cartan フィルター）</strong>といい、その全体を $\mathbb{F}(X)$ と表す。</p>
+        <ol>
+          <li>$\mathcal{F} \neq \emptyset$（特に $X \in \mathcal{F}$）。</li>
+          <li>$\emptyset \notin \mathcal{F}$。</li>
+          <li>$F_1, F_2 \in \mathcal{F} \implies F_1 \cap F_2 \in \mathcal{F}$（有限交叉閉性）。</li>
+          <li>$F \in \mathcal{F}$ かつ $F \subset G \subset X \implies G \in \mathcal{F}$（上方閉性）。</li>
+        </ol>
+        <p>また、空でない族 $\mathcal{B} \subset \mathcal{P}(X)$ が「$\emptyset \notin \mathcal{B}$」かつ「任意の $B_1, B_2 \in \mathcal{B}$ に対し $B_3 \subset B_1 \cap B_2$ なる $B_3 \in \mathcal{B}$ が存在する」を満たすとき $\mathcal{B}$ を<strong>フィルター基</strong>といい、$\langle \mathcal{B} \rangle := \{F \subset X \mid \exists B \in \mathcal{B}, \; B \subset F\}$ を $\mathcal{B}$ が生成するフィルターという。</p>
+        <p>包含関係に関して極大なフィルター $\mathcal{U} \in \mathbb{F}(X)$ を<strong>超フィルター（ultrafilter）</strong>という。各点 $x \in X$ に対し $\dot{x} := \{F \subset X \mid x \in F\}$ を $x$ の<strong>主フィルター（principal ultrafilter）</strong>という。</p>
+      </div>
+
+      <div class="env-box env-lem">
+        <div class="env-title">補題 0.6（超フィルターの基本性質と Ultrafilter Lemma）</div>
+        <ol>
+          <li>（<strong>Ultrafilter Lemma</strong>）選択公理（<strong>Zorn</strong> の補題）のもとで、任意のフィルター $\mathcal{F} \in \mathbb{F}(X)$ はある超フィルター $\mathcal{U} \in \mathbb{F}(X)$ に含まれる（$\mathcal{F} \subset \mathcal{U}$）。</li>
+          <li>フィルター $\mathcal{U} \in \mathbb{F}(X)$ が超フィルターであるための必要十分条件は、任意の $A \subset X$ に対して「$A \in \mathcal{U}$ または $X \setminus A \in \mathcal{U}$」が成り立つことである。</li>
+          <li>超フィルター $\mathcal{U}$ について、$A \cup B \in \mathcal{U} \implies A \in \mathcal{U}$ または $B \in \mathcal{U}$。さらに $\mathcal{F}, \mathcal{G} \in \mathbb{F}(X)$ に対し $\mathcal{F} \cap \mathcal{G} \subset \mathcal{U} \implies \mathcal{F} \subset \mathcal{U}$ または $\mathcal{G} \subset \mathcal{U}$。</li>
+          <li>任意のフィルター $\mathcal{F} \in \mathbb{F}(X)$ は、自身を含む超フィルターすべての共通部分に一致する：$\mathcal{F} = \bigcap \{\mathcal{U} \mid \mathcal{U} \text{ は超フィルターかつ } \mathcal{F} \subset \mathcal{U}\}$。</li>
+        </ol>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        (1) $\mathcal{F}$ を含むフィルターの族は包含関係による鎖の和集合で上界を持つため、<strong>Zorn</strong> の補題より極大元 $\mathcal{U}$ が存在する。<br>
+        (2) ($\Rightarrow$) $A \notin \mathcal{U}$ とする。もしすべての $U \in \mathcal{U}$ で $U \cap A \neq \emptyset$ なら $\{U \cap A \mid U \in \mathcal{U}\}$ が生成するフィルターは $\mathcal{U}$ を真に含み極大性に反する。よって $U_0 \cap A = \emptyset$ なる $U_0 \in \mathcal{U}$ が存在し、$U_0 \subset X \setminus A$ より $X \setminus A \in \mathcal{U}$。($\Leftarrow$) $\mathcal{U} \subsetneq \mathcal{G}$ なるフィルターがあれば $A \in \mathcal{G} \setminus \mathcal{U}$ がとれ、仮定より $X \setminus A \in \mathcal{U} \subset \mathcal{G}$ となり $\emptyset = A \cap (X \setminus A) \in \mathcal{G}$ で矛盾。<br>
+        (3) 前半：$A \notin \mathcal{U}$ かつ $B \notin \mathcal{U}$ なら (2) より $X \setminus A, X \setminus B \in \mathcal{U}$ となり $(X \setminus A) \cap (X \setminus B) = X \setminus (A \cup B) \in \mathcal{U}$、ゆえに $A \cup B \notin \mathcal{U}$。後半：$\mathcal{F} \not\subset \mathcal{U}$ かつ $\mathcal{G} \not\subset \mathcal{U}$ とすると $A \in \mathcal{F} \setminus \mathcal{U}$、$B \in \mathcal{G} \setminus \mathcal{U}$ がとれ、上方閉性より $A \cup B \in \mathcal{F} \cap \mathcal{G} \subset \mathcal{U}$ となるが、前半から矛盾する。<br>
+        (4) ($\subset$) は自明。($\supset$) $A \notin \mathcal{F}$ とする。任意の $F \in \mathcal{F}$ について $F \not\subset A$ なので $F \cap (X \setminus A) \neq \emptyset$。よって $\{F \cap (X \setminus A) \mid F \in \mathcal{F}\}$ が生成するフィルターは $\mathcal{F}$ と $X \setminus A$ を含み、(1) よりそれを含む超フィルター $\mathcal{U}$ がとれる。$X \setminus A \in \mathcal{U}$ ゆえ $A \notin \mathcal{U}$ となり、$A$ は右辺に属さない。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec0-4">0.4 位相空間の標準的定義</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 0.7（開集合系・位相空間・分離公理・第 1 可算性）</div>
+        <p>集合 $X$ の部分集合族 $\mathcal{O}_X \subset \mathcal{P}(X)$ が以下の 3 条件を満たすとき、$\mathcal{O}_X$ を $X$ 上の<strong>位相（開集合系）</strong>、組 $(X, \mathcal{O}_X)$ を<strong>位相空間</strong>という。</p>
+        <ul>
+          <li><strong>(O1)</strong> $\emptyset \in \mathcal{O}_X$ かつ $X \in \mathcal{O}_X$。</li>
+          <li><strong>(O2)</strong> $U, V \in \mathcal{O}_X \implies U \cap V \in \mathcal{O}_X$（有限交叉閉性）。</li>
+          <li><strong>(O3)</strong> 任意の添字集合 $I$ に対し $U_i \in \mathcal{O}_X \; (i \in I) \implies \bigcup_{i \in I} U_i \in \mathcal{O}_X$（任意和閉性）。</li>
+        </ul>
+        <p>点 $x \in X$ に対し、$x \in U \subset V$ を満たす開集合 $U \in \mathcal{O}_X$ が存在するとき $V \subset X$ を $x$ の<strong>近傍</strong>といい、その全体を $\mathcal{N}(x)$ と書く。異なる任意の 2 点が互いに素な開近傍を持つとき $(X, \mathcal{O}_X)$ を <strong>Hausdorff 空間</strong>といい、各点 $x$ の近傍系が可算基底（任意の $V \in \mathcal{N}(x)$ に対し $B_n \subset V$ となる可算族 $\{B_n\}_{n \in \mathbb{N}} \subset \mathcal{N}(x)$）を持つとき<strong>第 1 可算空間</strong>という。</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 1 -->
+    <!-- ============================================================ -->
+    <section id="ch1">
+      <h2>第1章 閉集合系と Kuratowski の閉包作用素</h2>
+      <p>集合 $X$ 上の位相構造は、開集合系 $\mathcal{O}_X$ と補集合で双対に対応する<strong>閉集合系 $\mathcal{F}_X$</strong> によっても、また部分集合に「触点の全体」を割り当てる <strong>Kuratowski</strong>（1922 年）の<strong>閉包作用素 $\mathrm{cl}$</strong> によっても完全に特徴づけられる。本章では両者の 1 対 1 対応を厳密に証明し、各公理がなぜ不可欠なのかを欠落反例とともに解き明かす。</p>
+
+      <h3 id="sec1-1">1.1 公理系と 1 対 1 対応</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 1.1（閉集合系と Kuratowski の閉包作用素）</div>
+        <p>集合 $X$ 上の部分集合族 $\mathcal{F}_X \subset \mathcal{P}(X)$ が以下の公理 (F1)–(F3) を満たすとき、$\mathcal{F}_X$ を<strong>閉集合系</strong>という。</p>
+        <ul>
+          <li><strong>(F1)</strong> $X \in \mathcal{F}_X$ かつ $\emptyset \in \mathcal{F}_X$。</li>
+          <li><strong>(F2)</strong> $A, B \in \mathcal{F}_X \implies A \cup B \in \mathcal{F}_X$（有限和閉性）。</li>
+          <li><strong>(F3)</strong> 任意の添字集合 $I$ に対し $A_i \in \mathcal{F}_X \; (i \in I) \implies \bigcap_{i \in I} A_i \in \mathcal{F}_X$（任意共通部分閉性）。</li>
+        </ul>
+        <p>一方、写像 $\mathrm{cl}: \mathcal{P}(X) \to \mathcal{P}(X)$ が以下の公理 (cl1)–(cl4) を満たすとき、$\mathrm{cl}$ を <strong>Kuratowski の閉包作用素</strong>という。</p>
+        <ul>
+          <li><strong>(cl1)</strong> $\mathrm{cl}(\emptyset) = \emptyset$（空集合の保存）。</li>
+          <li><strong>(cl2)</strong> $A \subset X \implies A \subset \mathrm{cl}(A)$（拡大性）。</li>
+          <li><strong>(cl3)</strong> $A, B \subset X \implies \mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$（有限加法性）。</li>
+          <li><strong>(cl4)</strong> $A \subset X \implies \mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$（べき等性）。</li>
+        </ul>
+      </div>
+
+      <p>De Morgan の法則により、$\mathcal{O}_X \mapsto \{X \setminus U \mid U \in \mathcal{O}_X\}$ は開集合系 (O1)–(O3) と閉集合系 (F1)–(F3) の間の全単射を与える。さらに、閉集合系の全体 $\mathfrak{F}(X)$ と Kuratowski 閉包作用素の全体 $\mathfrak{K}(X)$ の間には次の自然な写像が定まる。</p>
+      $$\Phi: \mathfrak{F}(X) \to \mathfrak{K}(X), \quad \mathrm{cl}_{\mathcal{F}}(A) := \bigcap \{F \in \mathcal{F}_X \mid A \subset F\},$$
+      $$\Psi: \mathfrak{K}(X) \to \mathfrak{F}(X), \quad \mathcal{F}_{\mathrm{cl}} := \{F \subset X \mid \mathrm{cl}(F) = F\}.$$
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 1.2（閉集合系と Kuratowski 閉包作用素の同値性）</div>
+        <p>写像 $\Phi$ と $\Psi$ はいずれも well-defined であり、互いに逆写像（$\Psi \circ \Phi = \mathrm{id}_{\mathfrak{F}(X)}$ かつ $\Phi \circ \Psi = \mathrm{id}_{\mathfrak{K}(X)}$）となる。したがって閉集合系の公理 (F1)–(F3) と Kuratowski の閉包公理 (cl1)–(cl4) は完全に同値である。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>公理</th>
+              <th>証明で果たす決定的役割</th>
+              <th>外すと崩れる性質（対応する一般化構造）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>(F1)</strong> $X, \emptyset \in \mathcal{F}_X$</td>
+              <td>$X \in \mathcal{F}_X$ で共通部分が非空族になり、$\emptyset \in \mathcal{F}_X$ が (cl1) を導く</td>
+              <td>$\mathrm{cl}(\emptyset) \neq \emptyset$ または $\mathrm{cl}(A)$ の候補が空になる</td>
+            </tr>
+            <tr>
+              <td><strong>(F2)</strong> 有限和で閉じる</td>
+              <td>(cl3) の劣加法性 $\mathrm{cl}(A \cup B) \subset \mathrm{cl}(A) \cup \mathrm{cl}(B)$ を導く</td>
+              <td>(cl3) が崩れる（<strong>Moore</strong> の閉包系：部分空間・凸集合など）</td>
+            </tr>
+            <tr>
+              <td><strong>(F3)</strong> 任意共通部分で閉じる</td>
+              <td>$\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{F}_X$ を保証し、<strong>$\Psi(\Phi(\mathcal{F}_X)) = \mathcal{F}_X$</strong> を導く</td>
+              <td>$\mathrm{cl}_{\mathcal{F}}$ から元の $\mathcal{F}_X$ を復元できない（閉基に退化）</td>
+            </tr>
+            <tr>
+              <td><strong>(cl1)</strong> $\mathrm{cl}(\emptyset) = \emptyset$</td>
+              <td>(F1) の $\emptyset \in \mathcal{F}_{\mathrm{cl}}$ を導く</td>
+              <td>$\emptyset \notin \mathcal{F}_{\mathrm{cl}}$ となる</td>
+            </tr>
+            <tr>
+              <td><strong>(cl2)</strong> $A \subset \mathrm{cl}(A)$</td>
+              <td>(F1) の $X \in \mathcal{F}_{\mathrm{cl}}$、(F3) の片側包含、$\Phi \circ \Psi = \mathrm{id}$ に必要</td>
+              <td>$X \notin \mathcal{F}_{\mathrm{cl}}$ または (F3) が崩れる</td>
+            </tr>
+            <tr>
+              <td><strong>(cl3)</strong> $\mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$</td>
+              <td><strong>単調性</strong>（(F3)・$\Phi \circ \Psi = \mathrm{id}$）と <strong>(F2)</strong> を同時に導く</td>
+              <td>単調性を欠くと (F3) が、劣加法性を欠くと (F2) が崩れる</td>
+            </tr>
+            <tr>
+              <td><strong>(cl4)</strong> $\mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$</td>
+              <td>$\mathrm{cl}(A) \in \mathcal{F}_{\mathrm{cl}}$ を保証し、<strong>$\Phi(\Psi(\mathrm{cl})) = \mathrm{cl}$</strong> を導く</td>
+              <td>$\mathcal{F}_{\mathrm{cl}}$ から元の $\mathrm{cl}$ を復元できない（<strong>Čech</strong> の前閉包空間）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec1-2">1.2 同値性の完全証明と公理の依存関係</h3>
+      <div class="proof-box">
+        <span class="proof-label">定理 1.2 の証明.</span>
+        <p><strong>Step 1: $\Phi$ の well-defined 性（(F1)–(F3) $\implies$ (cl1)–(cl4)）</strong><br>
+        各 $A \subset X$ に対し $\mathcal{S}_A := \{F \in \mathcal{F}_X \mid A \subset F\}$ とおく。(F1) より $X \in \mathcal{S}_A$ なので $\mathcal{S}_A \neq \emptyset$ であり、$\mathrm{cl}_{\mathcal{F}}(A) = \bigcap \mathcal{S}_A$ は常に定まる。</p>
+        <ul>
+          <li><strong>(cl1):</strong> (F1) より $\emptyset \in \mathcal{S}_\emptyset$ なので $\mathrm{cl}_{\mathcal{F}}(\emptyset) \subset \emptyset$、すなわち $\mathrm{cl}_{\mathcal{F}}(\emptyset) = \emptyset$。</li>
+          <li><strong>(cl2):</strong> すべての $F \in \mathcal{S}_A$ で $A \subset F$ ゆえ $A \subset \bigcap \mathcal{S}_A = \mathrm{cl}_{\mathcal{F}}(A)$。</li>
+          <li><strong>(cl3):</strong> ($\supset$) $A \subset A \cup B$ より $\mathcal{S}_{A \cup B} \subset \mathcal{S}_A$、共通部分は包含を逆転させるため $\mathrm{cl}_{\mathcal{F}}(A) \subset \mathrm{cl}_{\mathcal{F}}(A \cup B)$。$B$ も同様なので $\mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B) \subset \mathrm{cl}_{\mathcal{F}}(A \cup B)$。<br>
+          ($\subset$) (F3) より $\mathrm{cl}_{\mathcal{F}}(A), \mathrm{cl}_{\mathcal{F}}(B) \in \mathcal{F}_X$ であり、(F2) より $E := \mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B) \in \mathcal{F}_X$。(cl2) より $A \cup B \subset E$ なので $E \in \mathcal{S}_{A \cup B}$、よって $\mathrm{cl}_{\mathcal{F}}(A \cup B) \subset E$。</li>
+          <li><strong>(cl4):</strong> (F3) より $\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{F}_X$ なので $\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{S}_{\mathrm{cl}_{\mathcal{F}}(A)}$。よって $\mathrm{cl}_{\mathcal{F}}(\mathrm{cl}_{\mathcal{F}}(A)) \subset \mathrm{cl}_{\mathcal{F}}(A)$。逆包含は (cl2) より従う。</li>
+        </ul>
+
+        <p><strong>Step 2: $\Psi$ の well-defined 性（(cl1)–(cl3) $\implies$ (F1)–(F3)）</strong><br>
+        まず (cl3) から<strong>単調性</strong>（$A \subset B \implies \mathrm{cl}(A) \subset \mathrm{cl}(B)$）が直ちに従う：実際 $A \subset B$ なら $A \cup B = B$ より $\mathrm{cl}(B) = \mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$ ゆえ $\mathrm{cl}(A) \subset \mathrm{cl}(B)$。</p>
+        <ul>
+          <li><strong>(F1):</strong> (cl1) より $\emptyset \in \mathcal{F}_{\mathrm{cl}}$。(cl2) より $X \subset \mathrm{cl}(X) \subset X$ ゆえ $\mathrm{cl}(X) = X$、すなわち $X \in \mathcal{F}_{\mathrm{cl}}$。</li>
+          <li><strong>(F2):</strong> $A, B \in \mathcal{F}_{\mathrm{cl}}$ なら (cl3) より $\mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B) = A \cup B$ ゆえ $A \cup B \in \mathcal{F}_{\mathrm{cl}}$。</li>
+          <li><strong>(F3):</strong> $A_i \in \mathcal{F}_{\mathrm{cl}} \; (i \in I)$ とし $A := \bigcap_{i \in I} A_i$ とおく（$I = \emptyset$ なら $A = X \in \mathcal{F}_{\mathrm{cl}}$）。(cl2) より $A \subset \mathrm{cl}(A)$。一方、各 $i \in I$ で $A \subset A_i$ なので単調性より $\mathrm{cl}(A) \subset \mathrm{cl}(A_i) = A_i$。すべての $i \in I$ で共通部分をとると $\mathrm{cl}(A) \subset \bigcap_{i \in I} A_i = A$。よって $\mathrm{cl}(A) = A$、すなわち $A \in \mathcal{F}_{\mathrm{cl}}$。</li>
+        </ul>
+
+        <p><strong>Step 3: 互いに逆写像であること（復元性）</strong></p>
+        <ul>
+          <li><strong>$\Psi(\Phi(\mathcal{F}_X)) = \mathcal{F}_X$：</strong> ($F \in \mathcal{F}_X \iff \mathrm{cl}_{\mathcal{F}}(F) = F$)。($\Rightarrow$) $F \in \mathcal{F}_X$ なら $F \in \mathcal{S}_F$ より $\mathrm{cl}_{\mathcal{F}}(F) \subset F$、かつ (cl2) より $F \subset \mathrm{cl}_{\mathcal{F}}(F)$。($\Leftarrow$) $\mathrm{cl}_{\mathcal{F}}(F) = F$ ならば、<strong>(F3)</strong> により $\mathrm{cl}_{\mathcal{F}}(F) = \bigcap \mathcal{S}_F \in \mathcal{F}_X$ ゆえ $F \in \mathcal{F}_X$。</li>
+          <li><strong>$\Phi(\Psi(\mathrm{cl})) = \mathrm{cl}$：</strong> 任意の $A \subset X$ で $\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A) = \mathrm{cl}(A)$。($\supset$) $A \subset F \in \mathcal{F}_{\mathrm{cl}}$ に対し単調性より $\mathrm{cl}(A) \subset \mathrm{cl}(F) = F$、共通部分をとって $\mathrm{cl}(A) \subset \mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A)$。($\subset$) <strong>(cl4)</strong> より $\mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$ すなわち $\mathrm{cl}(A) \in \mathcal{F}_{\mathrm{cl}}$、かつ (cl2) より $A \subset \mathrm{cl}(A)$ なので $\mathrm{cl}(A)$ 自身が右辺の共通部分の候補に含まれ、$\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A) \subset \mathrm{cl}(A)$。<span class="qed">$\blacksquare$</span></li>
+        </ul>
+      </div>
+
+      <div class="env-box env-rem">
+        <div class="env-title">注意 1.3（(F3) と (cl4) の本質的な双対役割）</div>
+        <p>Step 2 では <strong>(cl4) を一度も使わずに</strong> (F1)–(F3) を導いた。実は Step 1 でも、<strong>(F3) を使わずに</strong> (cl3) の ($\subset$) と (cl4) を直接示すことができる：</p>
+        <ul>
+          <li>$x \notin \mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B)$ なら $F_1 \in \mathcal{S}_A, F_2 \in \mathcal{S}_B$ で $x \notin F_1, x \notin F_2$ なるものが存在し、(F2) より $F_1 \cup F_2 \in \mathcal{S}_{A \cup B}$ かつ $x \notin F_1 \cup F_2$ ゆえ $x \notin \mathrm{cl}_{\mathcal{F}}(A \cup B)$。</li>
+          <li>任意の $F \in \mathcal{F}_X$ で「$A \subset F \iff \mathrm{cl}_{\mathcal{F}}(A) \subset F$」が成り立つため $\mathcal{S}_A = \mathcal{S}_{\mathrm{cl}_{\mathcal{F}}(A)}$、よって $\mathrm{cl}_{\mathcal{F}}(\mathrm{cl}_{\mathcal{F}}(A)) = \mathrm{cl}_{\mathcal{F}}(A)$。</li>
+        </ul>
+        <p>すなわち、<strong>(F3) と (cl4) が本質的に不可欠となるのは「相手方の公理を導く段階」ではなく、「往復して元の構造を復元できること（Step 3）」を保証する段階</strong>である。</p>
+      </div>
+
+      <h3 id="sec1-3">1.3 各公理の条件がなぜ必要か（欠落時の反例と解析）</h3>
+
+      <h4>閉集合系の公理 (F1)–(F3) の独立性</h4>
+      <div class="env-box env-cex">
+        <div class="env-title">反例 1.4（(F1), (F2), (F3) を個別に外した場合）</div>
+        <ul>
+          <li><strong>(F1) の $X \in \mathcal{F}_X$ を外す（(F3) を非空族 $I \neq \emptyset$ に限定）：</strong> $X = \{1\}, \; \mathcal{F}_X = \{\emptyset\}$ では $\{1\}$ を含む閉集合が存在せず $\mathcal{S}_{\{1\}} = \emptyset$ となる（空族規約 $\bigcap \emptyset = X$ を採用すれば (F3) から自動導出される）。</li>
+          <li><strong>(F1) の $\emptyset \in \mathcal{F}_X$ を外す：</strong> $X = \{1, 2\}, \; \mathcal{F}_X = \{\{1\}, \{1, 2\}\}$ は $X \in \mathcal{F}_X$ および (F2), (F3) をすべて満たすが、$\mathrm{cl}_{\mathcal{F}}(\emptyset) = \{1\} \neq \emptyset$ となり (cl1) が破れる。</li>
+          <li><strong>(F2) 有限和閉性を外す：</strong> $X = \{a, b, c\}, \; \mathcal{F}_X = \{\emptyset, \{a\}, \{b\}, X\}$ は (F1), (F3) を満たすが、$\mathrm{cl}_{\mathcal{F}}(\{a\}) \cup \mathrm{cl}_{\mathcal{F}}(\{b\}) = \{a, b\} \neq X = \mathrm{cl}_{\mathcal{F}}(\{a, b\})$ となり (cl3) が崩れる（第 2 章の <strong>Moore</strong> の閉包系に相当）。なお、仮に (F2) を「任意個の和集合で閉じる」へ強めすぎると、一点集合が閉である <strong>Euclid</strong> 空間 $\mathbb{R}$ 等では任意の部分集合 $A = \bigcup_{x \in A} \{x\}$ が閉集合になり離散位相しか扱えなくなる。</li>
+          <li><strong>(F3) 任意共通部分閉性を外す：</strong> $X = \mathbb{N}$ 上で $\mathcal{F}_X = \{\emptyset\} \cup \{A \subset \mathbb{N} \mid \mathbb{N} \setminus A \text{ は有限}\}$ とする。これは (F1), (F2) さらに<strong>有限共通部分</strong>でも閉じているが、$A_n = \{0\} \cup \{k \in \mathbb{N} \mid k \ge n\} \in \mathcal{F}_X$ の可算共通部分 $\bigcap_{n=1}^{\infty} A_n = \{0\} \notin \mathcal{F}_X$ となり (F3) が崩れる。このとき任意の $A \subset \mathbb{N}$ で $\mathrm{cl}_{\mathcal{F}}(A) = A$（離散位相の閉包作用素）となり、$\Psi(\Phi(\mathcal{F}_X)) = \mathcal{P}(\mathbb{N}) \neq \mathcal{F}_X$（復元性の崩壊）。</li>
+        </ul>
+      </div>
+
+      <h4>Kuratowski の閉包公理 (cl1)–(cl4) の独立性</h4>
+      <div class="env-box env-cex">
+        <div class="env-title">反例 1.5（(cl1), (cl2), (cl3a), (cl3b), (cl4) を個別に外した場合）</div>
+        <ul>
+          <li><strong>(cl1) $\mathrm{cl}(\emptyset) = \emptyset$ を外す：</strong> 非空集合 $C \subset X$ を固定し $\mathrm{cl}(A) := A \cup C$ とおくと (cl2)–(cl4) をすべて満たすが、$\mathcal{F}_{\mathrm{cl}} = \{F \subset X \mid C \subset F\}$ となり $\emptyset \notin \mathcal{F}_{\mathrm{cl}}$。</li>
+          <li><strong>(cl2) 拡大性を外す（反例 1）：</strong> すべての $A \subset X$ で $\mathrm{cl}(A) := \emptyset$ とおくと (cl1), (cl3), (cl4) を満たすが $\mathrm{cl}(X) = \emptyset \neq X$ となり $X \notin \mathcal{F}_{\mathrm{cl}}$。</li>
+          <li><strong>(cl2) 拡大性を外す（反例 2：$\mathrm{cl}(X) = X$ を別途課しても (F3) が崩れる）：</strong> $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 2\}, \; \mathrm{cl}(\{2\}) = \emptyset, \; \mathrm{cl}(\{3\}) = \{2, 3\}$ とし $\mathrm{cl}(A) := \bigcup_{x \in A} \mathrm{cl}(\{x\})$ と拡張する。(cl1), (cl3), (cl4) および $\mathrm{cl}(X) = X$ はすべて成立するが、$\{1, 2\}, \{2, 3\} \in \mathcal{F}_{\mathrm{cl}}$ に対しその共通部分 $\{2\}$ は $\mathrm{cl}(\{2\}) = \emptyset \neq \{2\}$ ゆえ閉集合にならず (F3) が崩壊する。</li>
+          <li><strong>(cl3) を分解した (cl3a) 単調性を外す：</strong> $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 3\}$、それ以外の全部分集合 $A$ で $\mathrm{cl}(A) = A$ と定める。(cl1), (cl2), (cl4) はすべて満たされるが、$\{1\} \subset \{1, 2\}$ なのに $\mathrm{cl}(\{1\}) = \{1, 3\} \not\subset \{1, 2\} = \mathrm{cl}(\{1, 2\})$。結果として $\mathcal{F}_{\mathrm{cl}} = \mathcal{P}(X) \setminus \{\{1\}\}$ となり、$\{1, 2\} \cap \{1, 3\} = \{1\} \notin \mathcal{F}_{\mathrm{cl}}$ で (F3) が崩壊する。</li>
+          <li><strong>(cl3) を分解した (cl3b) 劣加法性を外す：</strong> $X = \mathbb{R}^2$ 上で $\mathrm{cl}(A) := \mathrm{conv}(A)$（凸包）と定める。(cl1), (cl2), 単調性 (cl3a), (cl4) をすべて満たすが、異なる 2 点 $p, q$ で $\mathrm{conv}(\{p, q\}) = [p, q] \neq \{p, q\}$ となり (cl3b) が破れ、凸集合の和集合は一般に凸でないため (F2) が崩壊する。</li>
+          <li><strong>(cl4) べき等性を外す（反例 1：有限集合）：</strong> $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 2\}, \; \mathrm{cl}(\{2\}) = \{2, 3\}, \; \mathrm{cl}(\{3\}) = \{3\}$、$\mathrm{cl}(A) := \bigcup_{x \in A} \mathrm{cl}(\{x\})$ とする。(cl1)–(cl3) を満たすが $\mathrm{cl}(\mathrm{cl}(\{1\})) = \{1, 2, 3\} \neq \{1, 2\} = \mathrm{cl}(\{1\})$。不動点族 $\mathcal{F}_{\mathrm{cl}} = \{\emptyset, \{3\}, \{2, 3\}, X\}$ から復元すると $\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(\{1\}) = \{1, 2, 3\} \neq \mathrm{cl}(\{1\})$ となり復元性が破れる。</li>
+          <li><strong>(cl4) べき等性を外す（反例 2：幾何学的直観）：</strong> $X = \mathbb{R}$ 上で $\mathrm{cl}(\emptyset) = \emptyset$、非空な $A$ で $\mathrm{cl}(A) := \{x \in \mathbb{R} \mid \exists a \in A, \; |x - a| \le 1\}$ とおくと (cl1)–(cl3) を満たすが、適用ごとに幅 1 ずつ膨張し続け不動点は $\emptyset, \mathbb{R}$ のみになる（第 3 章の <strong>Čech</strong> の前閉包作用素）。</li>
+        </ul>
+      </div>
+
+      <h3 id="sec1-4">1.4 開核作用素との双対関係</h3>
+      <p>補集合操作を通じて、閉包作用素 $\mathrm{cl}$ は<strong>開核作用素（interior operator）</strong> $\mathrm{int}: \mathcal{P}(X) \to \mathcal{P}(X)$ と次の双対式で 1 対 1 に対応する：</p>
+      $$\mathrm{int}(A) := X \setminus \mathrm{cl}(X \setminus A), \qquad \mathrm{cl}(A) = X \setminus \mathrm{int}(X \setminus A).$$
+      <p>公理 (cl1)–(cl4) は、それぞれ (int1) $\mathrm{int}(X) = X$、(int2) $\mathrm{int}(A) \subset A$、(int3) $\mathrm{int}(A \cap B) = \mathrm{int}(A) \cap \mathrm{int}(B)$、(int4) $\mathrm{int}(\mathrm{int}(A)) = \mathrm{int}(A)$ へ完全に翻訳され、不動点族 $\{U \subset X \mid \mathrm{int}(U) = U\}$ が開集合系 $\mathcal{O}_X$ に一致する。</p>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 2 -->
+    <!-- ============================================================ -->
+    <section id="ch2">
+      <h2>第2章 Moore の閉包系と Moore の閉包作用素</h2>
+      <p>E. H. <strong>Moore</strong>（1910 年）によって抽象解析学の枠組みで導入され、Garrett <strong>Birkhoff</strong> らによって束論・普遍代数学の基礎として整備された <strong>Moore の閉包系</strong>は、Kuratowski の公理から幾何学的な「有限和閉性 (F2)／劣加法性 (cl3b)」と「空集合保存 (cl1)」を外し、「ある条件を満たす最小の対象を生成する」操作だけを純粋に抽出した構造である。</p>
+
+      <h3 id="sec2-1">2.1 定義と 1 対 1 対応</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 2.1（Moore の閉包系と Moore の閉包作用素）</div>
+        <ol>
+          <li>集合 $X$ の部分集合族 $\mathcal{M} \subset \mathcal{P}(X)$ が、任意の添字集合 $I$（$I = \emptyset$ を含む。ゆえに自動的に $X = \bigcap \emptyset \in \mathcal{M}$）に対して
+          $$A_i \in \mathcal{M} \; (i \in I) \implies \bigcap_{i \in I} A_i \in \mathcal{M}$$
+          を満たすとき、$\mathcal{M}$ を <strong>Moore の閉包系（Moore family / closure system）</strong>という。</li>
+          <li>写像 $c: \mathcal{P}(X) \to \mathcal{P}(X)$ が任意の $A, B \subset X$ に対して以下の 3 条件を満たすとき、$c$ を <strong>Moore の閉包作用素</strong>という。
+            <ul>
+              <li><strong>(M1) 拡大性：</strong> $A \subset c(A)$。</li>
+              <li><strong>(M2) 単調性：</strong> $A \subset B \implies c(A) \subset c(B)$。</li>
+              <li><strong>(M3) べき等性：</strong> $c(c(A)) = c(A)$。</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 2.2（Moore の閉包系と閉包作用素の 1 対 1 対応）</div>
+        <p>集合 $X$ 上の Moore の閉包系の全体と Moore の閉包作用素の全体は、Kuratowski の場合と同一の対応</p>
+        $$c_{\mathcal{M}}(A) := \bigcap \{M \in \mathcal{M} \mid A \subset M\}, \qquad \mathcal{M}_c := \{M \subset X \mid c(M) = M\}$$
+        <p>によって 1 対 1 に対応する。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        (1) $\mathcal{M}$ が Moore の閉包系ならば、$X \in \mathcal{M}$ より $c_{\mathcal{M}}(A)$ は常に定義され、$A \subset c_{\mathcal{M}}(A)$（拡大性）および $A \subset B \implies c_{\mathcal{M}}(A) \subset c_{\mathcal{M}}(B)$（単調性）は共通部分の定義から直ちに従う。さらに任意共通部分閉性より $c_{\mathcal{M}}(A) \in \mathcal{M}$ なので $c_{\mathcal{M}}(c_{\mathcal{M}}(A)) \subset c_{\mathcal{M}}(A)$、拡大性と合わせべき等性を得る。<br>
+        (2) $c$ が Moore の閉包作用素ならば、族 $\{M_i\}_{i \in I} \subset \mathcal{M}_c$ と $M := \bigcap_{i \in I} M_i$ に対し、各 $i$ で $M \subset M_i$ ゆえ単調性より $c(M) \subset c(M_i) = M_i$、共通部分をとって $c(M) \subset M$。拡大性より $M \subset c(M)$ なので $M \in \mathcal{M}_c$。<br>
+        (3) 復元性：$M \in \mathcal{M} \implies c_{\mathcal{M}}(M) = M$ かつ $c_{\mathcal{M}}(M) = M \implies M = \bigcap \{N \in \mathcal{M} \mid M \subset N\} \in \mathcal{M}$ より $\mathcal{M}_{c_{\mathcal{M}}} = \mathcal{M}$。逆に $c(A) \in \mathcal{M}_c$（べき等性）かつ $A \subset c(A)$ より $c_{\mathcal{M}_c}(A) \subset c(A)$、一方 $A \subset M \in \mathcal{M}_c$ なら単調性より $c(A) \subset c(M) = M$ ゆえ $c(A) \subset c_{\mathcal{M}_c}(A)$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec2-2">2.2 完備束および Galois 接続との構造的関係</h3>
+      <div class="env-box env-thm">
+        <div class="env-title">定理 2.3（完備束との同値性）</div>
+        <ol>
+          <li>Moore の閉包系 $\mathcal{M} \subset \mathcal{P}(X)$ は包含関係 $\subset$ のもとで<strong>完備束</strong>をなす。任意族 $\{M_i\}_{i \in I} \subset \mathcal{M}$ の下限・上限は次で与えられる：
+          $$\bigwedge_{i \in I} M_i = \bigcap_{i \in I} M_i, \qquad \bigvee_{i \in I} M_i = c_{\mathcal{M}}\!\left(\bigcup_{i \in I} M_i\right).$$</li>
+          <li>逆に、任意の完備束 $(L, \le)$ は、台集合 $X = L$ 上のある Moore の閉包系 $(\mathcal{M}, \subset)$ に順序同型である。</li>
+        </ol>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        (1) 任意の $\{M_i\} \subset \mathcal{M}$ の共通部分 $\bigcap_i M_i$ は再び $\mathcal{M}$ に属し明らかに最大下界（下限）である。補題 0.3 より上限も存在し、$\bigcup_i M_i$ を含む最小の $\mathcal{M}$ の元は $c_{\mathcal{M}}(\bigcup_i M_i)$ に一致する。<br>
+        (2) 完備束 $(L, \le)$ に対し、各 $a \in L$ の主イデアル $\downarrow a := \{x \in L \mid x \le a\}$ を集めた族 $\mathcal{M} := \{\downarrow a \mid a \in L\} \subset \mathcal{P}(L)$ を考える。任意族 $\{a_i\}_{i \in I} \subset L$ に対し $\bigcap_{i \in I} (\downarrow a_i) = \downarrow \left(\bigwedge_{i \in I} a_i\right) \in \mathcal{M}$ なので $\mathcal{M}$ は Moore の閉包系であり、写像 $a \mapsto \downarrow a$ は $L$ と $\mathcal{M}$ の間の順序同型を与える。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 2.4（Galois 接続と Moore 閉包作用素）</div>
+        <p>集合 $X, Y$ 間の二項関係 $R \subset X \times Y$ に対し、極性写像（antitone <strong>Galois 接続</strong>）を</p>
+        $$A^{\triangleright} := \{y \in Y \mid \forall x \in A, \; (x, y) \in R\}, \qquad B^{\triangleleft} := \{x \in X \mid \forall y \in B, \; (x, y) \in R\}$$
+        <p>で定めると、合成写像 $c(A) := (A^{\triangleright})^{\triangleleft}$ は $X$ 上の Moore の閉包作用素になる。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        $A_1 \subset A_2 \implies A_2^{\triangleright} \subset A_1^{\triangleright}$ および $B_1 \subset B_2 \implies B_2^{\triangleleft} \subset B_1^{\triangleleft}$（反単調性）が定義より直ちに成り立つ。よって合成 $c(A) = A^{\triangleright\triangleleft}$ は単調（M2）である。また $x \in A$ ならば任意の $y \in A^{\triangleright}$ に対し $(x, y) \in R$ なので $x \in A^{\triangleright\triangleleft}$、すなわち $A \subset c(A)$（M1）。同様に $B \subset B^{\triangleleft\triangleright}$ も成り立つ。ここで $A \subset A^{\triangleright\triangleleft}$ に反単調な $(-)^{\triangleright}$ を施すと $(A^{\triangleright\triangleleft})^{\triangleright} \subset A^{\triangleright}$、一方 $B = A^{\triangleright}$ に $B \subset B^{\triangleleft\triangleright}$ を適用すると $A^{\triangleright} \subset (A^{\triangleright})^{\triangleleft\triangleright}$。ゆえに $A^{\triangleright\triangleleft\triangleright} = A^{\triangleright}$ となり、さらに $(-)^{\triangleleft}$ を施して $c(c(A)) = A^{\triangleright\triangleleft\triangleright\triangleleft} = A^{\triangleright\triangleleft} = c(A)$（M3）を得る。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="env-box env-def">
+        <div class="env-title">定義 2.5（代数的閉包作用素）</div>
+        <p>Moore の閉包作用素 $c: \mathcal{P}(X) \to \mathcal{P}(X)$ がさらに<strong>有限性条件</strong>
+        $$c(A) = \bigcup \{c(F) \mid F \subset A, \; F \text{ は有限集合}\}$$
+        を満たすとき、$c$ を<strong>代数的閉包作用素（algebraic closure operator）</strong>という。これは普遍代数学における部分代数の生成操作を特徴づける。</p>
+      </div>
+
+      <h3 id="sec2-3">2.3 代数学・幾何学・論理学における具体例</h3>
+      <div class="env-box env-ex">
+        <div class="env-title">例 2.6（Moore の閉包系・閉包作用素の代表的実例）</div>
+        <ul>
+          <li><strong>線型代数学：</strong> 体 $K$ 上のベクトル空間 $V$ の部分空間全体は Moore の閉包系をなし、対応する閉包作用素は線型包 $\mathrm{span}(A)$ である（代数的閉包作用素）。2 つの部分空間の和集合は一般に部分空間にならないため (F2) は成立せず、$\mathrm{span}(\emptyset) = \{0\} \neq \emptyset$ ゆえ (cl1) も成立しない。</li>
+          <li><strong>群論：</strong> 群 $G$ の部分群全体は Moore の閉包系であり、対応する閉包作用素は生成部分群 $\langle A \rangle$ である（やはり $c(\emptyset) = \{e\} \neq \emptyset$）。</li>
+          <li><strong>凸幾何学：</strong> <strong>Euclid</strong> 空間 $\mathbb{R}^n$ の凸集合全体は Moore の閉包系であり、対応する閉包作用素は凸包 $\mathrm{conv}(A)$ である。ここでは $\mathrm{conv}(\emptyset) = \emptyset$（(cl1) 成立）だが、(cl3b) が破れる。</li>
+          <li><strong>数理論理学：</strong> 論理式の集合 $A$ から有限個の推論規則で演繹可能な論理式の全体 $\mathrm{Cn}(A)$（<strong>Tarski</strong> の帰結作用素）は代数的 Moore 閉包作用素である。</li>
+          <li><strong>代数幾何学（Galois 接続）：</strong> $X = k^n$、$Y = k[x_1, \dots, x_n]$、関係 $(p, f) \in R \iff f(p) = 0$ による Galois 接続が誘導する閉包 $c(A) = V(I(A))$ は Zariski 位相の閉包に一致し、この場合は例外的に有限加法性 (cl3) も満たす。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 3 -->
+    <!-- ============================================================ -->
+    <section id="ch3">
+      <h2>第3章 Čech の前閉包空間と近傍フィルターの 1 対 1 対応</h2>
+      <p>Eduard <strong>Čech</strong>（1937 年のセミナー、および没後 1966 年刊行の <em>Topological Spaces</em>）が体系化した<strong>前閉包空間（Čech closure space / pretopological space）</strong>は、Kuratowski の閉包公理から<strong>べき等性 (cl4) だけを外した構造</strong>である。閉集合系だけでは元の前閉包作用素を復元できない一方、各点に「その点を含むフィルター」を割り当てる<strong>近傍フィルター系</strong>とは完全に 1 対 1 に対応する。</p>
+
+      <h3 id="sec3-1">3.1 定義と 1 対 1 対応の完全証明</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 3.1（Čech の前閉包作用素と近傍フィルター系）</div>
+        <ol>
+          <li>写像 $u: \mathcal{P}(X) \to \mathcal{P}(X)$ が以下の 3 公理を満たすとき、$u$ を <strong>Čech の前閉包作用素</strong>、$(X, u)$ を <strong>Čech の前閉包空間</strong>といい、その全体を $\mathfrak{C}(X)$ とおく。
+            <ul>
+              <li><strong>(C1) 空集合の保存：</strong> $u(\emptyset) = \emptyset$。</li>
+              <li><strong>(C2) 拡大性：</strong> $A \subset X \implies A \subset u(A)$。</li>
+              <li><strong>(C3) 有限加法性：</strong> $A, B \subset X \implies u(A \cup B) = u(A) \cup u(B)$（これより単調性 $A \subset B \implies u(A) \subset u(B)$ が従う）。</li>
+            </ul>
+          </li>
+          <li>各点 $x \in X$ への部分集合族の割当て $\mathcal{N} = \{\mathcal{N}(x)\}_{x \in X}$ が、各 $x \in X$ について以下を満たすとき、$\mathcal{N}$ を<strong>近傍フィルター系（前近傍系）</strong>といい、その全体を $\mathfrak{N}(X)$ とおく。
+            <ul>
+              <li><strong>(N1) 非空性：</strong> $X \in \mathcal{N}(x)$。</li>
+              <li><strong>(N2) 点の内包：</strong> $V \in \mathcal{N}(x) \implies x \in V$（これにより $\emptyset \notin \mathcal{N}(x)$）。</li>
+              <li><strong>(N3) 上方閉性：</strong> $V \in \mathcal{N}(x), \; V \subset W \subset X \implies W \in \mathcal{N}(x)$。</li>
+              <li><strong>(N4) 有限交叉性：</strong> $V_1, V_2 \in \mathcal{N}(x) \implies V_1 \cap V_2 \in \mathcal{N}(x)$。</li>
+            </ul>
+            すなわち各 $\mathcal{N}(x)$ は主フィルター $\dot{x}$ に含まれるフィルター（$\mathcal{N}(x) \subset \dot{x}$）である。
+          </li>
+        </ol>
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 3.2（Čech の前閉包作用素と近傍フィルター系の 1 対 1 対応）</div>
+        <p>次の 2 つの写像 $\Phi: \mathfrak{C}(X) \to \mathfrak{N}(X)$ と $\Psi: \mathfrak{N}(X) \to \mathfrak{C}(X)$ は well-defined であり、互いに逆写像をなす：</p>
+        $$\Phi(u) := \mathcal{N}_u, \quad \mathcal{N}_u(x) := \{V \subset X \mid x \notin u(X \setminus V)\},$$
+        $$\Psi(\mathcal{N}) := u_{\mathcal{N}}, \quad u_{\mathcal{N}}(A) := \{x \in X \mid \forall V \in \mathcal{N}(x), \; V \cap A \neq \emptyset\}.$$
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>Step 1 ($\Phi$ の well-defined 性)：</strong> $x \in X$ を固定する。
+        <ul>
+          <li><strong>(N1):</strong> (C1) より $u(X \setminus X) = u(\emptyset) = \emptyset$ ゆえ $x \notin u(X \setminus X)$、すなわち $X \in \mathcal{N}_u(x)$。</li>
+          <li><strong>(N2):</strong> $V \in \mathcal{N}_u(x)$ より $x \notin u(X \setminus V)$。(C2) の $X \setminus V \subset u(X \setminus V)$ の対偶により $x \notin X \setminus V$、すなわち $x \in V$。</li>
+          <li><strong>(N3):</strong> $V \in \mathcal{N}_u(x)$ かつ $V \subset W$ なら $X \setminus W \subset X \setminus V$。単調性より $u(X \setminus W) \subset u(X \setminus V)$ ゆえ $x \notin u(X \setminus W)$、よって $W \in \mathcal{N}_u(x)$。</li>
+          <li><strong>(N4):</strong> $V_1, V_2 \in \mathcal{N}_u(x)$ とすると De Morgan の法則と (C3) より
+          $$u(X \setminus (V_1 \cap V_2)) = u((X \setminus V_1) \cup (X \setminus V_2)) = u(X \setminus V_1) \cup u(X \setminus V_2).$$
+          $x$ は右辺のどちらにも属さないため $x \notin u(X \setminus (V_1 \cap V_2))$、すなわち $V_1 \cap V_2 \in \mathcal{N}_u(x)$。</li>
+        </ul>
+        <strong>Step 2 ($\Psi$ の well-defined 性)：</strong>
+        <ul>
+          <li><strong>(C1):</strong> 任意の $x \in X$ で (N1) より $X \in \mathcal{N}(x)$ かつ $X \cap \emptyset = \emptyset$ ゆえ $x \notin u_{\mathcal{N}}(\emptyset)$。</li>
+          <li><strong>(C2):</strong> $x \in A$ ならば任意の $V \in \mathcal{N}(x)$ で (N2) より $x \in V \cap A \neq \emptyset$ ゆえ $x \in u_{\mathcal{N}}(A)$。</li>
+          <li><strong>(C3):</strong> ($\supset$) $V \cap A \neq \emptyset \implies V \cap (A \cup B) \neq \emptyset$ より自明。($\subset$) 対偶を示す。$x \notin u_{\mathcal{N}}(A) \cup u_{\mathcal{N}}(B)$ なら $V_1, V_2 \in \mathcal{N}(x)$ で $V_1 \cap A = \emptyset$ かつ $V_2 \cap B = \emptyset$ なるものが存在する。(N4) より $V := V_1 \cap V_2 \in \mathcal{N}(x)$ であり $V \cap (A \cup B) = \emptyset$ ゆえ $x \notin u_{\mathcal{N}}(A \cup B)$。</li>
+        </ul>
+        <strong>Step 3 (互いに逆写像であること)：</strong>
+        <ul>
+          <li><strong>$\Psi(\Phi(u)) = u$：</strong> $x \notin u_{\mathcal{N}_u}(A) \iff \exists V \in \mathcal{N}_u(x), \; A \subset X \setminus V$。($\Rightarrow$) 単調性より $u(A) \subset u(X \setminus V)$ かつ $x \notin u(X \setminus V)$ ゆえ $x \notin u(A)$。($\Leftarrow$) $x \notin u(A)$ なら $V := X \setminus A$ とおけば $V \in \mathcal{N}_u(x)$ かつ $V \cap A = \emptyset$ ゆえ $x \notin u_{\mathcal{N}_u}(A)$。</li>
+          <li><strong>$\Phi(\Psi(\mathcal{N})) = \mathcal{N}$：</strong> $V \in \mathcal{N}_{u_{\mathcal{N}}}(x) \iff x \notin u_{\mathcal{N}}(X \setminus V) \iff \exists W \in \mathcal{N}(x), \; W \subset V$。($\Leftarrow$) は $W = V$ をとれば自明、($\Rightarrow$) は (N3) より従う。<span class="qed">$\blacksquare$</span></li>
+        </ul>
+      </div>
+
+      <h3 id="sec3-2">3.2 位相空間への制限と公理の双対対応</h3>
+      <div class="env-box env-thm">
+        <div class="env-title">定理 3.3（べき等性 (C4) と Hausdorff の内部近傍公理 (N5) の同値性）</div>
+        <p>定理 3.2 の 1 対 1 対応のもとで、前閉包作用素のべき等性</p>
+        <p style="margin-left:1rem;"><strong>(C4)</strong> $\forall A \subset X, \; u(u(A)) = u(A)$</p>
+        <p>は、近傍フィルター系の内部近傍公理（<strong>Hausdorff</strong> の近傍公理）</p>
+        <p style="margin-left:1rem;"><strong>(N5)</strong> $\forall x \in X, \; \forall V \in \mathcal{N}(x), \; \exists W \in \mathcal{N}(x), \; \forall y \in W, \; V \in \mathcal{N}(y)$</p>
+        <p>と完全に同値である。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>(C4) $\implies$ (N5)：</strong> $V \in \mathcal{N}_u(x)$ に対し $W := X \setminus u(X \setminus V)$ とおく。$X \setminus W = u(X \setminus V)$ なので (C4) より $u(X \setminus W) = u(u(X \setminus V)) = u(X \setminus V)$。仮定より $x \notin u(X \setminus V) = u(X \setminus W)$ ゆえ $W \in \mathcal{N}_u(x)$。また任意の $y \in W$ は $y \notin u(X \setminus V)$ ゆえ $V \in \mathcal{N}_u(y)$。<br>
+        <strong>(N5) $\implies$ (C4)：</strong> $u_{\mathcal{N}}(u_{\mathcal{N}}(A)) \subset u_{\mathcal{N}}(A)$ を対偶で示す。$x \notin u_{\mathcal{N}}(A)$ なら $V \cap A = \emptyset$ なる $V \in \mathcal{N}(x)$ がある。(N5) より、任意の $y \in W$ で $V \in \mathcal{N}(y)$ となる $W \in \mathcal{N}(x)$ がとれる。すべての $y \in W$ で $V \cap A = \emptyset$ ゆえ $y \notin u_{\mathcal{N}}(A)$、したがって $W \cap u_{\mathcal{N}}(A) = \emptyset$ となり $x \notin u_{\mathcal{N}}(u_{\mathcal{N}}(A))$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>構造</th>
+              <th>(cl1) 空集合保存</th>
+              <th>(cl2) 拡大性</th>
+              <th>(cl3a) 単調性</th>
+              <th>(cl3b) 劣加法性</th>
+              <th>(cl4) べき等性</th>
+              <th>1 対 1 対応する双対構造</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Kuratowski 位相空間</strong></td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td>閉集合系 (F1)–(F3) ／ 位身近傍系 (N1)–(N5)</td>
+            </tr>
+            <tr>
+              <td><strong>Moore 閉包空間</strong></td>
+              <td>一般に不要</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ng-cell">外す</td>
+              <td class="ok-cell">成立</td>
+              <td>Moore の閉包系（任意共通部分閉）</td>
+            </tr>
+            <tr>
+              <td><strong>Čech 前閉包空間</strong></td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ng-cell">外す</td>
+              <td>近傍フィルター系 (N1)–(N4)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec3-3">3.3 Čech の前閉包空間の具体例</h3>
+      <div class="env-box env-ex">
+        <div class="env-title">例 3.4（前閉包空間の代表的実例）</div>
+        <ul>
+          <li><strong>無向グラフの 1-近傍作用素：</strong> グラフ $G = (V, E)$ 上で $u(A) := A \cup \{y \in V \mid \exists x \in A, \; \{x, y\} \in E\}$ とおくと Čech の前閉包作用素になる。$u^k(A)$ はグラフ距離 $k$ 以内の頂点集合であり、反復極限は $A$ と交わる連結成分の和集合となる。</li>
+          <li><strong>デジタル幾何学・画像処理：</strong> 格子空間 $\mathbb{Z}^2$ 上で画素の 4-近傍や 8-近傍による 1 ステップ膨張は Čech の前閉包作用素である。べき等性を課すと 1 回で連結成分全体へ潰れてしまい、境界や隣接の離散構造が失われる。</li>
+          <li><strong>距離空間の $\varepsilon$-厚化：</strong> 距離空間 $(X, d)$ と $\varepsilon > 0$ に対し、$u(\emptyset) = \emptyset$、非空な $A$ で $u(A) := \{x \in X \mid d(x, A) \le \varepsilon\}$ とおくと Čech 前閉包作用素になる。</li>
+          <li><strong>列閉包（sequential closure）：</strong> 任意の位相空間における点列極限の操作 $\mathrm{scl}(A)$（第 4 章で詳述）。</li>
+        </ul>
+      </div>
+
+      <h3 id="sec3-4">3.4 有限集合上での Kuratowski・Moore・Čech の比較実験</h3>
+      <p>6 点集合 $X = \{1, 2, 3, 4, 5, 6\}$ 上で 3 種類の作用素を切り替え、部分集合 $A, B$ への反復適用や和集合の振る舞いを直接確認できる。</p>
+
+      <div class="widget-panel" id="closureWidget">
+        <div class="widget-header">
+          <div class="widget-title">インタラクティブ実験：6 点集合 $X = \{1,2,3,4,5,6\}$ 上の閉包作用素比較</div>
+          <div class="btn-group" id="modeBtns">
+            <button class="btn active" data-mode="Kuratowski">Kuratowski（位相閉包）</button>
+            <button class="btn" data-mode="Moore">Moore（順序区間凸包）</button>
+            <button class="btn" data-mode="Cech">Čech（グラフ 1-近傍）</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; margin-bottom:0.85rem; font-size:0.85rem;">
+          <div class="btn-group" id="editBtns">
+            <button class="btn btn-secondary active" data-target="A">クリックで $A$ を編集</button>
+            <button class="btn btn-secondary" data-target="B">クリックで $B$ を編集</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn" id="stepResetBtn">リセット ($k=0$)</button>
+            <button class="btn" id="stepDecBtn">−1 ステップ</button>
+            <button class="btn active" id="stepIncBtn">閉包を適用 (+1)</button>
+          </div>
+        </div>
+
+        <div id="modeDesc" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem;"></div>
+
+        <div class="node-stage" id="nodeStage"></div>
+
+        <div class="widget-grid" id="widgetMetrics"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 4 -->
+    <!-- ============================================================ -->
+    <section id="ch4">
+      <h2>第4章 列閉包の非べき等性と具体的反例</h2>
+      <p>位相空間論において「点列だけでは位相を捉えきれない」という古典的事実は、前閉包作用素の視点に立つと<strong>「列閉包 $\mathrm{scl}$ が Čech の前閉包作用素にとどまり、Kuratowski のべき等性 (cl4) を満たさない場合がある」</strong>と言い換えることができる。</p>
+
+      <h3 id="sec4-1">4.1 列閉包の定義と Čech 前閉包性</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 4.1（列閉包・Fréchet–Urysohn 空間・列空間）</div>
+        <p>位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、<strong>列閉包（sequential closure）</strong>を次で定義する。</p>
+        $$\mathrm{scl}(A) := \{x \in X \mid A \text{ 内に } x \text{ へ収束する点列 } (a_n)_{n=1}^\infty \text{ が存在する}\}.$$
+        <p>さらに、任意の $A \subset X$ で $\mathrm{scl}(A) = \mathrm{cl}(A)$ となる空間を <strong>Fréchet–Urysohn 空間</strong>といい、$\mathrm{scl}(F) = F$ を満たす集合（列閉集合）がすべて閉集合である（すなわち $\mathcal{F}_{\mathrm{scl}} = \mathcal{F}_X$）空間を<strong>列空間（sequential space）</strong>という。</p>
+      </div>
+
+      <div class="env-box env-lem">
+        <div class="env-title">命題 4.2（列閉包は常に Čech の前閉包作用素である）</div>
+        <p>任意の位相空間 $(X, \mathcal{O}_X)$ において、$\mathrm{scl}$ は (C1)–(C3) を満たし、さらに $\mathrm{scl}(A) \subset \mathrm{cl}(A)$ が成り立つ。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        (C1) 空集合には点列が存在しないため $\mathrm{scl}(\emptyset) = \emptyset$。(C2) 任意の $a \in A$ は定値列 $(a, a, \dots) \subset A$ により $a$ へ収束するため $A \subset \mathrm{scl}(A)$。(C3) $A \subset A \cup B$ より $\mathrm{scl}(A) \cup \mathrm{scl}(B) \subset \mathrm{scl}(A \cup B)$ は自明。逆向き：$x \in \mathrm{scl}(A \cup B)$ とし、$A \cup B$ 内の点列 $(c_n)$ が $x$ へ収束するとする。鳩の巣原理により、$A$ または $B$ の少なくとも一方に $(c_n)$ の項が無限個含まれる。その無限個を取り出した部分列も $x$ へ収束するので $x \in \mathrm{scl}(A) \cup \mathrm{scl}(B)$。最後に、$a_n \to x$ なら $x$ の任意の開近傍が $A$ と交わるため $\mathrm{scl}(A) \subset \mathrm{cl}(A)$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <p>第 1 可算空間（特に距離空間）では常に $\mathrm{scl}(A) = \mathrm{cl}(A)$ が成り立つため $\mathrm{scl}$ はべき等になる。しかし一般の位相空間では、以下の反例が示す通りべき等性 $\mathrm{scl}(\mathrm{scl}(A)) = \mathrm{scl}(A)$ が破れる。</p>
+
+      <h3 id="sec4-2">4.2 最も標準的な反例：Arens の空間 $S_2$</h3>
+      <p>Richard <strong>Arens</strong>（1950 年）が構成した可算空間 $S_2$ は、可算かつ正規な <strong>Hausdorff</strong> 空間であり、列空間でもあるにもかかわらず、列閉包をちょうど 2 回適用しないと位相的閉包に到達しない最も簡潔な例である。</p>
+
+      <div class="env-box env-def">
+        <div class="env-title">定義 4.3（Arens の空間 $S_2$）</div>
+        <p>台集合を可算集合 $X := \{\infty\} \cup \{x_m \mid m \in \mathbb{N}\} \cup \{x_{m,n} \mid m, n \in \mathbb{N}\}$ とし、各点の基本開近傍を次のように定める。</p>
+        <ol>
+          <li><strong>格子点 $x_{m,n}$：</strong> 孤立点とする（$\{x_{m,n}\}$ を開集合とする）。</li>
+          <li><strong>第 1 極限点 $x_m$：</strong> 各 $n_0 \in \mathbb{N}$ に対し $U(x_m, n_0) := \{x_m\} \cup \{x_{m,n} \mid n \ge n_0\}$ を基本開近傍とする。これにより各 $m$ で $\lim_{n \to \infty} x_{m,n} = x_m$。</li>
+          <li><strong>第 2 極限点 $\infty$：</strong> 自然数 $m_0 \in \mathbb{N}$ と任意の関数 $f: \mathbb{N} \to \mathbb{N}$ の組に対し
+          $$V(m_0, f) := \{\infty\} \cup \bigcup_{m \ge m_0} U(x_m, f(m)) = \{\infty\} \cup \{x_m \mid m \ge m_0\} \cup \{x_{m,n} \mid m \ge m_0, \; n \ge f(m)\}$$
+          を基本開近傍とする。</li>
+        </ol>
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 4.4（Arens の空間 $S_2$ における列閉包の非べき等性）</div>
+        <p>$A := \{x_{m,n} \mid m, n \in \mathbb{N}\}$ とおくと、</p>
+        $$\mathrm{scl}(A) = X \setminus \{\infty\} \subsetneq X = \mathrm{scl}(\mathrm{scl}(A)) = \mathrm{cl}(A).$$
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>(1) $x_m \in \mathrm{scl}(A)$：</strong> 各 $m$ に対し $(x_{m,n})_{n=1}^\infty \subset A$ は $x_m$ に収束するため、すべての $x_m$ は $\mathrm{scl}(A)$ に属する。<br>
+        <strong>(2) $\infty \notin \mathrm{scl}(A)$（対角線論法）：</strong> 仮に $A$ 内の点列 $(y_k)_{k=1}^\infty$ が $\infty$ に収束するとする。まず、固定した任意の列 $m_1$ に $(y_k)$ の項は有限個しか現れない（もし無限個現れれば、開近傍 $V(m_1 + 1, f)$ が第 $m_1$ 列を丸ごと避けるため収束に反する）。したがって各 $m \in \mathbb{N}$ に対し、第 $m$ 列に現れる $(y_k)$ の項 $x_{m,n}$ の添字 $n$ の最大値 $N_m$ が定まる（項がなければ $N_m := 0$）。そこで関数 $f(m) := N_m + 1$ を定義し、$\infty$ の開近傍 $V(1, f)$ をとると、$(y_k)$ のどの項 $x_{m,n}$ も $n \le N_m < f(m)$ であるため、<strong>$V(1, f)$ は $(y_k)$ の項を 1 つも含まない</strong>。これは $y_k \to \infty$ に矛盾する。よって $\mathrm{scl}(A) = A \cup \{x_m \mid m \in \mathbb{N}\} = X \setminus \{\infty\}$。<br>
+        <strong>(3) $\infty \in \mathrm{scl}(\mathrm{scl}(A))$：</strong> 任意の開近傍 $V(m_0, f)$ は $m \ge m_0$ なるすべての $x_m$ を含むため、点列 $(x_m)_{m=1}^\infty \subset \mathrm{scl}(A)$ は $\infty$ に収束する。よって $\mathrm{scl}(\mathrm{scl}(A)) = X = \mathrm{cl}(A)$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <!-- SVG Diagram for Arens Space S_2 -->
+      <div class="widget-panel">
+        <div class="widget-header">
+          <div class="widget-title">図解：Arens の空間 $S_2$ における対角線遮断と 2 段階列閉包</div>
+          <div class="btn-group" id="arensBtns">
+            <button class="btn active" data-stage="0">1. 初期集合 $A$</button>
+            <button class="btn" data-stage="1">2. 1回目 $\mathrm{scl}(A)$</button>
+            <button class="btn" data-stage="2">3. 対角線遮断 $V(1,f)$</button>
+            <button class="btn" data-stage="3">4. 2回目 $\mathrm{scl}^2(A)$</button>
+          </div>
+        </div>
+        <div class="svg-container">
+          <svg id="arensSvg" viewBox="0 0 740 310" width="740" height="310" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div id="arensCaption" class="caption"></div>
+      </div>
+
+      <h3 id="sec4-3">4.3 解析学の反例 1：Hilbert 空間の弱位相（von Neumann の例）</h3>
+      <p>無限次元の可分 <strong>Hilbert</strong> 空間 $H$（例：$\ell^2$）に<strong>弱位相</strong>（すべての連続線型汎関数 $x \mapsto \langle x, y \rangle$ を連続にする最弱の位相）を入れ、正規直交基底 $\{e_n\}_{n=1}^\infty$ をとる。John <strong>von Neumann</strong>（1929 年）は部分集合</p>
+      $$A := \{e_m + m e_n \mid 1 \le m < n\}$$
+      <p>により、弱位相の列閉包 $\mathrm{scl}_w$ がべき等でないことを示した。</p>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 4.5（von Neumann の例における弱列閉包の非べき等性）</div>
+        <p>$A = \{e_m + m e_n \mid 1 \le m < n\} \subset H$ に対し、$0 \notin \mathrm{scl}_w(A)$ かつ $0 \in \mathrm{scl}_w(\mathrm{scl}_w(A))$ が成り立つ。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>(1) $e_m \in \mathrm{scl}_w(A)$：</strong> 正規直交列は Bessel の不等式より任意の $y \in H$ で $\langle e_n, y \rangle \to 0$（すなわち $e_n \rightharpoonup 0$）を満たす。よって $m$ を固定し $n \to \infty$ とすると $e_m + m e_n \rightharpoonup e_m$ となり、すべての $e_m \in \mathrm{scl}_w(A)$。<br>
+        <strong>(2) $0 \notin \mathrm{scl}_w(A)$：</strong> 仮に点列 $(e_{m_k} + m_k e_{n_k})_{k=1}^\infty \subset A$ が $0$ に弱収束するとする。<strong>Banach–Steinhaus</strong> の定理（一様有界性原理）より、弱収束列は必ずノルム有界でなければならない。直交性から $\|e_{m_k} + m_k e_{n_k}\|^2 = 1 + m_k^2$ であるため数列 $(m_k)$ は有界であり、ある自然数 $m_0$ が無限回現れる。その部分列をとると常に $\langle e_{m_0} + m_0 e_{n_k}, e_{m_0} \rangle = 1 \not\to 0$ となり $0$ への弱収束に矛盾する。<br>
+        <strong>(3) $0 \in \mathrm{scl}_w(\mathrm{scl}_w(A))$：</strong> すべての $e_m$ は $\mathrm{scl}_w(A)$ に属し $e_m \rightharpoonup 0$ なので、2 回目の弱列閉包で $0$ に到達する。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec4-4">4.4 解析学の反例 2：各点収束位相と Baire 階級関数</h3>
+      <p>区間 $[0, 1]$ 上の実数値関数全体 $\mathbb{R}^{[0,1]}$ に<strong>各点収束位相（積位相）</strong>を入れ、連続関数全体 $A := C([0, 1])$ の列閉包を考える。</p>
+      <ul>
+        <li><strong>1 回目 $\mathrm{scl}(A)$：</strong> 連続関数列の各点極限全体（<strong>Baire 1 級関数</strong>）。</li>
+        <li><strong>2 回目 $\mathrm{scl}^2(A)$：</strong> Baire 1 級関数列の各点極限全体（<strong>Baire 2 級関数</strong>）。</li>
+      </ul>
+      <div class="env-box env-ex">
+        <div class="env-title">例 4.6（Dirichlet 関数と超限回数の反復）</div>
+        <p>有理数上の指示関数（<strong>Dirichlet</strong> 関数）$1_{\mathbb{Q}}(x)$ は、連続関数族 $f_{m,n}(x) := (\cos(m!\,\pi x))^{2n} \in C([0,1])$ に対し</p>
+        $$g_m(x) := \lim_{n \to \infty} f_{m,n}(x) = \begin{cases} 1 & (m!\,x \in \mathbb{Z}) \\ 0 & (m!\,x \notin \mathbb{Z}) \end{cases} \in \mathrm{scl}(A), \qquad 1_{\mathbb{Q}}(x) = \lim_{m \to \infty} g_m(x) \in \mathrm{scl}^2(A)$$
+        <p>を満たす。一方、<strong>Baire</strong> の範疇定理から「Baire 1 級関数の連続点の集合は $[0, 1]$ で稠密である」ことが従うが、$1_{\mathbb{Q}}$ は至る所不連続であるため $1_{\mathbb{Q}} \notin \mathrm{scl}(A)$ である。さらに <strong>Lebesgue</strong> の定理により、Baire $\alpha$ 級関数族 $\mathrm{scl}^\alpha(C([0,1]))$ は<strong>すべての可算順序数 $\alpha < \omega_1$ について真に増加し続ける</strong>（$\mathrm{scl}^\alpha(A) \subsetneq \mathrm{scl}^{\alpha+1}(A)$）。これは第 6 章の超限帰納法による位相的修正において、非可算順序数 $\omega_1$ に至る反復が実際に必要になり得ることを示す歴史的実例である。</p>
+      </div>
+
+      <h3 id="sec4-5">4.5 混同しやすい関連空間の整理</h3>
+      <p>「$\mathrm{scl} \neq \mathrm{cl}$」と「$\mathrm{scl}^2 \neq \mathrm{scl}$」は別概念である。特に <strong>Arens–Fort</strong> 空間は名前が似ているが、そこでは非自明な収束列がそもそも存在せず $\mathrm{scl}(A) = A$ となるため $\mathrm{scl}$ 自体はべき等である。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>位相空間の例</th>
+              <th>Fréchet–Urysohn ($\mathrm{scl} = \mathrm{cl}$)</th>
+              <th>べき等性 ($\mathrm{scl}^2 = \mathrm{scl}$)</th>
+              <th>列空間 ($\mathcal{F}_{\mathrm{scl}} = \mathcal{F}$)</th>
+              <th>構造的特徴</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>距離空間・第 1 可算空間</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td>1 回の列閉包で常に位相的閉包に一致</td>
+            </tr>
+            <tr>
+              <td>可算扇 $S_\omega$（可算本の収束列の極限を 1 点に同一視）</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td class="ok-cell">成立</td>
+              <td>非第 1 可算だが Fréchet–Urysohn</td>
+            </tr>
+            <tr>
+              <td><strong>Arens</strong> の空間 $S_2$</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ok-cell">成立</td>
+              <td>ちょうど 2 回（$\mathrm{scl}^2 = \mathrm{cl}$）で閉じる</td>
+            </tr>
+            <tr>
+              <td><strong>Hilbert</strong> 空間 $\ell^2$ の弱位相</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ng-cell">不成立</td>
+              <td><strong>von Neumann</strong> の例で $\mathrm{scl}_w^2 \neq \mathrm{scl}_w$</td>
+            </tr>
+            <tr>
+              <td>$C([0,1]) \subset \mathbb{R}^{[0,1]}$（各点収束位相）</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ng-cell">不成立</td>
+              <td>すべての $\alpha < \omega_1$ で真に増大</td>
+            </tr>
+            <tr>
+              <td><strong>Arens–Fort</strong> 空間 ／ 非可算集合の補可算位相</td>
+              <td class="ng-cell">不成立</td>
+              <td class="ok-cell">成立（自明）</td>
+              <td class="ng-cell">不成立</td>
+              <td>収束列が定値列のみのため $\mathrm{scl}(A) = A$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 5 -->
+    <!-- ============================================================ -->
+    <section id="ch5">
+      <h2>第5章 ネットとフィルターの収束理論：閉包が 1 回で閉じる理由</h2>
+      <p>点列閉包 $\mathrm{scl}$ が一般の位相空間でべき等性を失う根本原因は、点列の添字集合が可算全順序集合 $(\mathbb{N}, \le)$ に固定されている点にある。<strong>ネット（Moore–Smith 列）</strong>および<strong>フィルター（Cartan フィルター）</strong>を用いると、空間の近傍系自身の複雑さをそのまま収束の道具に取り込めるため、任意の位相空間で極限閉包が位相的閉包 $\mathrm{cl}(A)$ と完全に一致し、必ず 1 回で閉じる。</p>
+
+      <h3 id="sec5-1">5.1 ネット（Moore–Smith 列）による閉包と Kelley の反復極限</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 5.1（ネットとネット収束）</div>
+        <p>有向集合 $(\Lambda, \preceq)$（定義 0.2）から位相空間 $X$ への写像 $\lambda \mapsto x_\lambda$ を<strong>ネット（Moore–Smith 列）</strong>といい $(x_\lambda)_{\lambda \in \Lambda}$ と書く。$x \in X$ の任意の開近傍 $U$ に対し、ある $\lambda_0 \in \Lambda$ が存在して「$\lambda \succeq \lambda_0 \implies x_\lambda \in U$」が成り立つとき、$(x_\lambda)$ は $x$ に<strong>収束する</strong>といい $x_\lambda \to x$ と表す。部分集合 $A \subset X$ のネット閉包を次で定める：</p>
+        $$\mathrm{cl}_{\mathrm{net}}(A) := \{x \in X \mid A \text{ 内に } x \text{ へ収束するネットが存在する}\}.$$
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 5.2（ネットによる位相的閉包の特徴づけ）</div>
+        <p>任意の位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、$\mathrm{cl}_{\mathrm{net}}(A) = \mathrm{cl}(A)$ が成り立つ。したがって $\mathrm{cl}_{\mathrm{net}}$ は常にべき等である。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>($\subset$)</strong> $A$ 内のネット $(x_\lambda)_{\lambda \in \Lambda}$ が $x$ に収束するとする。$x$ の任意の開近傍 $U$ に対しある $\lambda_0 \in \Lambda$ で $x_{\lambda_0} \in U \cap A \neq \emptyset$ となるため $x \in \mathrm{cl}(A)$。<br>
+        <strong>($\supset$)</strong> $x \in \mathrm{cl}(A)$ とする。$x$ の全近傍系 $\mathcal{N}(x)$ に包含の逆順序 $U \preceq V \iff V \subset U$ を入れると、任意の $U_1, U_2 \in \mathcal{N}(x)$ に対し $U_1 \cap U_2 \in \mathcal{N}(x)$ が共通上界を与えるため $(\mathcal{N}(x), \preceq)$ は有向集合である。$x \in \mathrm{cl}(A)$ より各 $U \in \mathcal{N}(x)$ で $U \cap A \neq \emptyset$ なので、選択公理により $x_U \in U \cap A$ を 1 つずつ選ぶ。任意の開近傍 $U_0 \in \mathcal{N}(x)$ に対し $U \succeq U_0$（すなわち $U \subset U_0$）ならば $x_U \in U \subset U_0$ ゆえ、ネット $(x_U)_{U \in \mathcal{N}(x)} \subset A$ は $x$ に収束する。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 5.3（Kelley の反復極限の定理：直接的べき等性）</div>
+        <p>ネット $(x_\lambda)_{\lambda \in \Lambda}$ が $x$ に収束し、各 $\lambda \in \Lambda$ に対し $A$ 内のネット $(y_{\lambda, \mu})_{\mu \in M_\lambda}$ が $x_\lambda$ に収束するとする。このとき直積有向集合 $D := \Lambda \times \prod_{\lambda \in \Lambda} M_\lambda$（成分ごとの順序）上の対角線ネット $\varphi(\lambda, f) := y_{\lambda, f(\lambda)} \in A$ は直接 $x$ に収束する。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        $x$ の任意の開近傍 $U$ をとる。$x_\lambda \to x$ よりある $\lambda_0 \in \Lambda$ が存在して $\lambda \succeq \lambda_0 \implies x_\lambda \in U$。各 $\lambda \in \Lambda$ に対し、$x_\lambda \in U$ ならば $U$ は $x_\lambda$ の開近傍でもあるため、$y_{\lambda, \mu} \to x_\lambda$ より「$\mu \succeq f_0(\lambda) \implies y_{\lambda, \mu} \in U$」となる $f_0(\lambda) \in M_\lambda$ を選ぶ（$x_\lambda \notin U$ の場合は任意の元を $f_0(\lambda)$ とする）。すると $(\lambda, f) \succeq (\lambda_0, f_0)$ のとき $\lambda \succeq \lambda_0$（よって $x_\lambda \in U$）かつ $f(\lambda) \succeq f_0(\lambda)$ なので $\varphi(\lambda, f) = y_{\lambda, f(\lambda)} \in U$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec5-2">5.2 フィルター（Cartan フィルター）による閉包</h3>
+      <div class="env-box env-def">
+        <div class="env-title">定義 5.4（フィルター収束とフィルター閉包）</div>
+        <p>位相空間 $(X, \mathcal{O}_X)$ 上のフィルター $\mathcal{F} \in \mathbb{F}(X)$ が $x$ の近傍系を含む（$\mathcal{N}(x) \subset \mathcal{F}$）とき、$\mathcal{F}$ は $x$ に<strong>収束する</strong>といい $\mathcal{F} \to x$ と表す。部分集合 $A \subset X$ のフィルター閉包を次で定める：</p>
+        $$\mathrm{cl}_{\mathrm{filt}}(A) := \{x \in X \mid \exists \mathcal{F} \in \mathbb{F}(X), \; A \in \mathcal{F} \text{ かつ } \mathcal{F} \to x\}.$$
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 5.5（フィルターによる位相的閉包の特徴づけ）</div>
+        <p>任意の位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、$\mathrm{cl}_{\mathrm{filt}}(A) = \mathrm{cl}(A)$ が成り立つ（しかもこの証明は選択公理を一切使わない）。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>($\subset$)</strong> $A \in \mathcal{F}$ かつ $\mathcal{N}(x) \subset \mathcal{F}$ とする。任意の $V \in \mathcal{N}(x)$ に対し $V, A \in \mathcal{F}$ なので $V \cap A \in \mathcal{F}$、$\emptyset \notin \mathcal{F}$ より $V \cap A \neq \emptyset$。ゆえに $x \in \mathrm{cl}(A)$。<br>
+        <strong>($\supset$)</strong> $x \in \mathrm{cl}(A)$ とすると、任意の $V \in \mathcal{N}(x)$ で $V \cap A \neq \emptyset$ であり、$(V_1 \cap A) \cap (V_2 \cap A) = (V_1 \cap V_2) \cap A$ なので $\mathcal{B} := \{V \cap A \mid V \in \mathcal{N}(x)\}$ はフィルター基をなす。生成フィルター $\mathcal{F} := \langle \mathcal{B} \rangle$ は、$X \cap A = A$ より $A \in \mathcal{F}$ であり、任意の $V \in \mathcal{N}(x)$ で $V \cap A \subset V$ より $V \in \mathcal{F}$（すなわち $\mathcal{N}(x) \subset \mathcal{F}$）を満たす。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec5-3">5.3 Arens の空間 $S_2$ における点列・ネット・フィルターの対比</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>収束の道具</th>
+              <th>添字・対象の構造</th>
+              <th>閉包一致 $\mathrm{cl}_* = \mathrm{cl}$</th>
+              <th>べき等性 $\mathrm{cl}_*^2 = \mathrm{cl}_*$</th>
+              <th>Arens の空間 $S_2$ で $\infty$ へ到達する仕組み</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>点列</strong></td>
+              <td>固定された可算全順序 $(\mathbb{N}, \le)$</td>
+              <td class="ng-cell">一般に不成立</td>
+              <td class="ng-cell">一般に不成立</td>
+              <td>1 本の点列は開近傍 $V(1, f)$ に遮断されるため、$x_m$ を経由する 2 段階が必要</td>
+            </tr>
+            <tr>
+              <td><strong>ネット</strong></td>
+              <td>任意の有向集合 $(\Lambda, \preceq)$</td>
+              <td class="ok-cell">常に成立</td>
+              <td class="ok-cell">常に成立</td>
+              <td>基本開近傍 $V(m_0, f)$ 自体を添字とし $x_{m_0, f(m_0)} \in A$ を選ぶネットが 1 回で直接 $\infty$ に収束</td>
+            </tr>
+            <tr>
+              <td><strong>フィルター</strong></td>
+              <td>$\mathcal{P}(X)$ 上のフィルター $\mathcal{F}$</td>
+              <td class="ok-cell">常に成立</td>
+              <td class="ok-cell">常に成立</td>
+              <td>$\{V(m_0, f) \cap A\}$ が生成するフィルターが $A \in \mathcal{F}$ と $\mathcal{N}(\infty) \subset \mathcal{F}$ を同時に満たす</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 6 -->
+    <!-- ============================================================ -->
+    <section id="ch6">
+      <h2>第6章 前閉包空間からの位相的修正とフィルター収束空間の階層</h2>
+      <p>本章では、<strong>Čech</strong> の前閉包空間から超限帰納法によって位相空間を生成する<strong>位相的修正</strong>を厳密に証明し、さらに前閉包空間を一般化した<strong>フィルター収束空間の 5 段階階層</strong>の全貌を明らかにする。</p>
+
+      <h3 id="sec6-1">6.1 超限帰納法による位相的修正</h3>
+      <p>Čech の前閉包空間 $(X, u)$ に対し、不動点の族 $\mathcal{F}_u := \{F \subset X \mid u(F) = F\}$ は定理 1.2 の Step 2 とまったく同じ議論（(cl4) 不使用）により閉集合系の公理 (F1)–(F3) を満たす。よって $\mathcal{O}_u := \{X \setminus F \mid F \in \mathcal{F}_u\}$ は $X$ 上の位相をなす。これを $(X, u)$ の<strong>位相的修正（topological modification）</strong>といい、その Kuratowski 閉包を $\mathrm{cl}_u$ と表す。</p>
+
+      <div class="env-box env-def">
+        <div class="env-title">定義 6.1（超限反復閉包列 $\{u^\alpha(A)\}$）</div>
+        <p>部分集合 $A \subset X$ に対し、順序数 $\alpha$ に関する超限帰納法で部分集合列を次で定める：</p>
+        $$u^0(A) := A, \qquad u^{\beta+1}(A) := u(u^\beta(A)), \qquad u^\lambda(A) := \bigcup_{\beta < \lambda} u^\beta(A) \quad (\lambda \text{ は極限順序数}).$$
+      </div>
+
+      <div class="env-box env-thm">
+        <div class="env-title">定理 6.2（停止性と位相的修正 $\mathrm{cl}_u$ との一致）</div>
+        <p>任意の $A \subset X$ に対し、後続基数 $|X|^+$ 未満のある順序数 $\gamma$ が存在して $u^{\gamma+1}(A) = u^\gamma(A)$ となり、さらにそのような任意の $\gamma$ について次が成り立つ：</p>
+        $$u^\gamma(A) = \mathrm{cl}_u(A) = \bigcap \{F \subset X \mid A \subset F \text{ かつ } u(F) = F\}.$$
+        <p>また $\mathrm{cl}_u$ は、任意の $A \subset X$ で $u(A) \subset c(A)$ を満たす Kuratowski 閉包作用素 $c$ の中で最小（位相としては最も細かい）である。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>Step 1（単調増大性 $\beta \le \alpha \implies u^\beta(A) \subset u^\alpha(A)$）：</strong> $\alpha$ に関する超限帰納法。$\alpha = 0$ は自明。$\alpha = \delta + 1$ のとき、$\beta \le \delta$ なら帰納法の仮定と (C2) より $u^\beta(A) \subset u^\delta(A) \subset u(u^\delta(A)) = u^{\delta+1}(A)$。$\alpha = \lambda$ が極限順序数なら和集合の定義よりすべての $\beta < \lambda$ で $u^\beta(A) \subset u^\lambda(A)$。<br>
+        <strong>Step 2（停止性）：</strong> 仮にすべての $\alpha < |X|^+$ で真の包含 $u^\alpha(A) \subsetneq u^{\alpha+1}(A)$ が成り立つとすると、各 $\alpha < |X|^+$ で $x_\alpha \in u^{\alpha+1}(A) \setminus u^\alpha(A)$ を選ぶことで単射 $\alpha \mapsto x_\alpha$（$|X|^+ \to X$）が得られ $|X|^+ \le |X|$ となり矛盾。ゆえにある $\gamma < |X|^+$ で $u(u^\gamma(A)) = u^{\gamma+1}(A) = u^\gamma(A)$。<br>
+        <strong>Step 3（$\mathrm{cl}_u(A) \subset u^\gamma(A)$）：</strong> $u^\gamma(A) \in \mathcal{F}_u$ かつ $A = u^0(A) \subset u^\gamma(A)$ なので、$\mathrm{cl}_u(A)$ の最小性より $\mathrm{cl}_u(A) \subset u^\gamma(A)$。<br>
+        <strong>Step 4（$u^\gamma(A) \subset \mathrm{cl}_u(A)$）：</strong> $A \subset F \in \mathcal{F}_u$ に対し、すべての順序数 $\alpha$ で $u^\alpha(A) \subset F$ を超限帰納法で示す。$\alpha = 0$ は $A \subset F$。$\alpha = \beta+1$ は $u^{\beta+1}(A) = u(u^\beta(A)) \subset u(F) = F$（単調性と不動点性）。極限順序数 $\lambda$ は和集合より明らか。$F = \mathrm{cl}_u(A)$、$\alpha = \gamma$ として $u^\gamma(A) \subset \mathrm{cl}_u(A)$ を得る。<br>
+        <strong>Step 5（最小性）：</strong> 任意の Kuratowski 閉包 $c$ が $u \le c$ を満たすとする。$c(F) = F$ ならば $F \subset u(F) \subset c(F) = F$ より $F \in \mathcal{F}_u$。よって $\mathcal{F}_c \subset \mathcal{F}_u$ となり、共通部分の包含反転から $\mathrm{cl}_u(A) \subset c(A)$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <h3 id="sec6-2">6.2 フィルター収束空間の 5 段階階層</h3>
+      <p>定理 3.2 より、Čech の前閉包空間は「各点 $x$ に最小の収束フィルター $\mathcal{N}(x)$ が存在する空間（前位相空間）」に他ならない。これをさらに一般化し、集合 $X$ 上のフィルター族 $\mathbb{F}(X)$ と点 $x \in X$ の間の関係 $\mathcal{F} \to x$ を直接公理化すると、次の厳密な 5 段階階層が得られる：</p>
+      $$\mathbf{Top} \subsetneq \mathbf{PrTop} \subsetneq \mathbf{PsTop} \subsetneq \mathbf{Lim} \subsetneq \mathbf{Conv}.$$
+
+      <div class="env-box env-def">
+        <div class="env-title">定義 6.3（フィルター収束空間の 5 階層）</div>
+        <p>集合 $X$ と関係 $\to \;\subset \mathbb{F}(X) \times X$ の組 $(X, \to)$ に対し、以下の公理を順次課す（$\dot{x}$ は $x$ の主フィルター）。</p>
+        <ol>
+          <li><strong>収束空間（Convergence space, $\mathbf{Conv}$）：</strong>
+            <ul>
+              <li><strong>(L1) 中心性：</strong> 任意の $x \in X$ に対し $\dot{x} \to x$。</li>
+              <li><strong>(L2) 上方単調性：</strong> $\mathcal{F} \to x$ かつ $\mathcal{F} \subset \mathcal{G} \implies \mathcal{G} \to x$。</li>
+            </ul>
+            （Darrell C. <strong>Kent</strong> の流儀では $\mathcal{F} \to x \implies \mathcal{F} \cap \dot{x} \to x$ を併せて課すこともある。）
+          </li>
+          <li><strong>極限空間（Limit space, $\mathbf{Lim}$ — Kowalsky / Fischer）：</strong> (L1), (L2) に加え、
+            <ul>
+              <li><strong>(L3) 有限交叉閉性：</strong> $\mathcal{F} \to x$ かつ $\mathcal{G} \to x \implies \mathcal{F} \cap \mathcal{G} \to x$。</li>
+            </ul>
+          </li>
+          <li><strong>擬位相空間 / Choquet 空間（Pseudotopological space, $\mathbf{PsTop}$）：</strong> (L1), (L2) に加え、
+            <ul>
+              <li><strong>(L4) 超フィルター決定性（Choquet の公理）：</strong> $\mathcal{F} \to x \iff (\mathcal{F} \subset \mathcal{U} \text{ なる任意の超フィルター } \mathcal{U} \text{ で } \mathcal{U} \to x)$。</li>
+            </ul>
+          </li>
+          <li><strong>前位相空間 / Čech 前閉包空間（Pretopological space, $\mathbf{PrTop}$）：</strong> (L1), (L2) に加え、
+            <ul>
+              <li><strong>(L5) 任意交叉閉性（近傍フィルターの存在）：</strong> $\mathcal{N}(x) := \bigcap \{\mathcal{F} \in \mathbb{F}(X) \mid \mathcal{F} \to x\}$ が $\mathcal{N}(x) \to x$ を満たす。</li>
+            </ul>
+          </li>
+          <li><strong>位相空間（Topological space, $\mathbf{Top}$）：</strong> (L5) に加え、<strong>(L6) Kowalsky の対角線公理</strong>（$\mathbf{PrTop}$ 上では (N5) および (C4) と同値）：添字集合 $J$、写像 $\sigma: J \to X$、$J$ 上のフィルター $\mathcal{F}$、各 $j \in J$ のフィルター $\mathcal{G}_j \in \mathbb{F}(X)$ に対し、$\sigma(\mathcal{F}) \to x$ かつ $\forall j \in J, \; \mathcal{G}_j \to \sigma(j)$ ならば対角線フィルター $\bigcup_{F \in \mathcal{F}} \bigcap_{j \in F} \mathcal{G}_j$ が $x$ に収束する。</li>
+        </ol>
+      </div>
+
+      <!-- Interactive Hierarchy Widget -->
+      <div class="widget-panel" id="hierWidget">
+        <div class="widget-header">
+          <div class="widget-title">インタラクティブ構造図：フィルター収束空間の 5 階層と反射的修正</div>
+          <div class="btn-group" id="hierModeBtns">
+            <button class="btn active" data-hmode="hierarchy">5 階層の公理と反例</button>
+            <button class="btn" data-hmode="ordinal">超限帰納法（$\mathbf{PrTop} \to \mathbf{Top}$）</button>
+          </div>
+        </div>
+        <div id="hierPanelHierarchy">
+          <div class="hier-bar" id="hierBar"></div>
+          <div class="hier-detail" id="hierDetail"></div>
+        </div>
+        <div id="hierPanelOrdinal" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+            <div style="font-size:0.88rem; font-weight:700; color:var(--accent-primary);" id="ordStepTitle"></div>
+            <div class="btn-group">
+              <button class="btn" id="ordPrevBtn">◀ 前へ</button>
+              <button class="btn active" id="ordNextBtn">次へ ▶</button>
+            </div>
+          </div>
+          <div class="svg-container">
+            <svg id="ordSvg" viewBox="0 0 700 220" width="700" height="220" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div id="ordDesc" class="caption"></div>
+        </div>
+      </div>
+
+      <h3 id="sec6-3">6.3 階層間の包含証明と厳密な分離反例</h3>
+      <div class="env-box env-thm">
+        <div class="env-title">命題 6.4（階層包含関係の証明）</div>
+        <p>(L1), (L2) のもとで、(L5) $\implies$ (L4) $\implies$ (L3) が成り立つ。</p>
+      </div>
+      <div class="proof-box">
+        <span class="proof-label">証明.</span>
+        <strong>(L5) $\implies$ (L4)：</strong> $\mathcal{F} \to x \implies$ 上位超フィルターが収束することは (L2) より自明。逆向き：$\mathcal{F} \subset \mathcal{U}$ なるすべての超フィルター $\mathcal{U}$ が $\mathcal{U} \to x$ を満たすとする。(L5) より各 $\mathcal{U}$ について $\mathcal{N}(x) \subset \mathcal{U}$。補題 0.6(4) より $\mathcal{F} = \bigcap_{\mathcal{F} \subset \mathcal{U}} \mathcal{U}$ であるから $\mathcal{N}(x) \subset \mathcal{F}$。よって (L5) と (L2) より $\mathcal{F} \to x$。<br>
+        <strong>(L4) $\implies$ (L3)：</strong> $\mathcal{F} \to x$ かつ $\mathcal{G} \to x$ とする。$\mathcal{F} \cap \mathcal{G} \subset \mathcal{U}$ を満たす任意の超フィルター $\mathcal{U}$ に対し、補題 0.6(3) より $\mathcal{F} \subset \mathcal{U}$ または $\mathcal{G} \subset \mathcal{U}$。いずれの場合も (L2) より $\mathcal{U} \to x$ となるため、(L4) から $\mathcal{F} \cap \mathcal{G} \to x$。<span class="qed">$\blacksquare$</span>
+      </div>
+
+      <div class="env-box env-cex">
+        <div class="env-title">反例 6.5（5 階層がすべて真に異なることの分離反例）</div>
+        <ol>
+          <li><strong>$\mathbf{Conv} \setminus \mathbf{Lim}$：</strong> $\mathbb{R}$ 上で $x \neq 0$ は通常位相とし、$0$ には「右側近傍フィルター $\mathcal{N}_+(0)$ を含むフィルター」または「左側近傍フィルター $\mathcal{N}_-(0)$ を含むフィルター」のみが収束すると定める。$\mathcal{N}_+(0) \to 0$ かつ $\mathcal{N}_-(0) \to 0$ だが、その共通部分（通常の両側近傍フィルター $\mathcal{N}(0)$）はどちらも含まないため $0$ に収束しない（(L3) の破れ）。</li>
+          <li><strong>$\mathbf{Lim} \setminus \mathbf{PsTop}$：</strong> 無限集合 $X$ と特定点 $x_0 \in X$ に対し、$x_0$ に収束するフィルターを「$\dot{x}_0$ と有限個の超フィルターの共通部分 $\dot{x}_0 \cap \mathcal{U}_1 \cap \dots \cap \mathcal{U}_k$ より細かいフィルター」と定義する。有限交叉で閉じるため $\mathbf{Lim}$ に属し、さらに<strong>すべての超フィルター</strong>が $x_0$ に収束する。しかし最小フィルター $\{X\}$ は有限個の超フィルターの共通部分を含まないため $x_0$ に収束せず、(L4) に反する。</li>
+          <li><strong>$\mathbf{PsTop} \setminus \mathbf{PrTop}$：</strong> $X = \mathbb{N} \cup \{\infty\}$ 上で、$\mathbb{N}$ 上の非単項超フィルター $\mathcal{U}_0$ を 1 つ固定し、$\infty$ に収束する超フィルターを「$\dot{\infty}$ と、$\mathcal{U}_0$ 以外のすべての非単項超フィルター」と定め、(L4) により一般フィルターの収束を定義する。これは $\mathbf{PsTop}$ に属するが、$\infty$ に収束するフィルター全体の共通部分 $\mathcal{N}(\infty)$ は $\mathbb{N}$ の補有限フィルター（$\infty$ を付加）になる。ところが補有限フィルターは $\mathcal{U}_0$ に含まれるのに $\mathcal{U}_0 \not\to \infty$ なので $\mathcal{N}(\infty) \not\to \infty$ となり (L5) が破れる。</li>
+          <li><strong>$\mathbf{PrTop} \setminus \mathbf{Top}$：</strong> 第 4 章の <strong>Arens</strong> の空間 $S_2$ の列閉包 $\mathrm{scl}$ が定める前位相空間。</li>
+        </ol>
+      </div>
+
+      <h3 id="sec6-4">6.4 反射的修正関手と Cartesian 閉性・概収束</h3>
+      <p>写像 $f: (X, \to_X) \to (Y, \to_Y)$ が「$\mathcal{F} \to_X x \implies f(\mathcal{F}) \to_Y f(x)$」を満たすとき連続と定めると、5 つの圏はすべて右から左へ向かう<strong>反射的部分圏</strong>をなす：</p>
+      $$\mathbf{Conv} \xrightarrow{\text{有限交叉閉包}} \mathbf{Lim} \xrightarrow{\;\psi\;} \mathbf{PsTop} \xrightarrow{\;\pi\;} \mathbf{PrTop} \xrightarrow{\;\tau\;} \mathbf{Top}.$$
+      <p>特に前位相的修正 $\pi$ は $\mathcal{N}(x) := \bigcap_{\mathcal{F} \to x} \mathcal{F}$ を与える操作であり、対応する前閉包 $u(A) = \{x \mid \exists \mathcal{F} \to x, \; A \in \mathcal{F}\}$ に第 6.1 節の超限帰納法 $\tau$ を施すことで、任意の収束空間から位相的修正が得られる。</p>
+
+      <div class="env-box env-rem">
+        <div class="env-title">なぜ位相空間より広い圏を考えるのか（Cartesian 閉性と概収束）</div>
+        <ol>
+          <li><strong>Cartesian 閉性（関数空間の指数法則）：</strong> 位相空間の圏 $\mathbf{Top}$ および $\mathbf{PrTop}$ は <strong>Cartesian 閉ではない</strong>（一般の空間 $X, Y$ に対し、連続写像空間 $C(X, Y)$ 上に評価写像 $\mathrm{ev}: C(X, Y) \times X \to Y$ を連続にしつつ自然な指数法則 $C(X \times Y, Z) \cong C(X, C(Y, Z))$ を成り立たせる位相が存在しない。例えば $X = \mathbb{Q}$ が局所コンパクトでないことから反例が作れる）。これに対し <strong>$\mathbf{PsTop}, \mathbf{Lim}, \mathbf{Conv}$ はすべて Cartesian 閉圏</strong>であり、特に $\mathbf{PsTop}$ は<strong>準トポス（quasitopos）</strong>をなす。$C(X, Y)$ に<strong>連続収束（continuous convergence）</strong>
+          $$\Phi \to f \iff \forall x \in X, \; \forall \mathcal{F} \to_X x, \; \Phi(\mathcal{F}) \to_Y f(x)$$
+          を入れるだけで無条件に指数法則が成立する。</li>
+          <li><strong>位相化不可能な収束の表現（概収束）：</strong> 測度空間 $([0, 1], \mu)$ 上の可測関数列の<strong>概収束（a.e. 収束）</strong>は、「任意の部分列がさらに a.e. 収束部分列を持てば元の列も測度収束する（<strong>Riesz</strong> の定理）」という性質により、もし位相から来ていたとすれば測度収束位相と一致せざるを得ないが、実際には測度収束するが a.e. 収束しない列（タイプライター列）が存在するため<strong>いかなる位相からも誘導されない</strong>。しかしフィルター収束空間（$\mathbf{Lim}$ や $\mathbf{PsTop}$）の枠組みでは自然な収束構造として直接定式化できる。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CHAPTER 7 -->
+    <!-- ============================================================ -->
+    <section id="ch7">
+      <h2>第7章 位相空間のさらなる一般化・抽象化に対する批判と方法論的検討</h2>
+      <p>ここまでの章では、閉集合系・Kuratowski 閉包作用素を起点に、<strong>Moore</strong> 閉包系、<strong>Čech</strong> 前閉包空間、<strong>Choquet</strong> 擬位相空間、極限空間、一般の収束空間へと公理を段階的に緩めていく理論の美しさと整合性を見てきた。しかし数学史および現代数学の実践においては、こうした<strong>位相空間概念の過度な一般化・抽象化に対して、極めて本質的かつ厳しい批判</strong>も繰り返し向けられてきた。本章ではその批判を 5 つの視点から整理し、最後にそれらを踏まえた均衡ある評価を与える。</p>
+
+      <h3 id="sec7-1">7.1 「定義のインフレーション」と不毛な一般化への批判</h3>
+      <div class="env-box env-crit">
+        <div class="env-title">批判 1：公理の機械的削除による「一般化のための一般化」</div>
+        <p>Kuratowski の 4 公理 (cl1)–(cl4) やフィルター収束の公理 (L1)–(L6) から条件を 1 つずつ落としたり、弱めた変種を組み合わせたりすれば、原理的には数十〜数百種類の「一般化位相空間」を機械的に量産できる。実際、20 世紀中盤以降の一般位相空間論（point-set topology）の一部では、前位相空間・半位相空間・準位相空間・近接空間・弱収束空間など膨大な定義と微妙な包含図式が生産された。</p>
+      </div>
+      <p>このような傾向に対し、<strong>Bourbaki</strong> の中核メンバーであった Jean <strong>Dieudonné</strong> や圏論の創始者 Saunders <strong>Mac Lane</strong> をはじめ、解析学・幾何学の主流派からは「<strong>不毛な一般化（sterile generalization）</strong>」への強い警戒が表明されてきた。数学における価値ある一般化とは、単に公理を弱めて定義域を広げることではなく、<em>「一見無関係だった複数の非自明な現象を統一し、元の枠組みでは証明できなかった強力な定理や計算手法をもたらすもの」</em>でなければならない。反例を構成して包含鎖 $\mathbf{Top} \subsetneq \mathbf{PrTop} \subsetneq \mathbf{PsTop} \subsetneq \mathbf{Lim} \subsetneq \mathbf{Conv}$ の各隙間が非空であることを示すこと自体は論理的パズルとして完結していても、それだけでは他分野の問題解決に直結しないという批判である。</p>
+
+      <h3 id="sec7-2">7.2 強力な定理群と計算道具の喪失</h3>
+      <div class="env-box env-crit">
+        <div class="env-title">批判 2：公理を 1 つ落とす代償としての「定理の崩壊」</div>
+        <p>公理を緩めれば適用対象は広がるが、引き換えに証明できる定理は急激に痩せ細る（抽象化における「対象と定理のトレードオフ」）。</p>
+      </div>
+      <ul>
+        <li><strong>分離公理と延長定理の喪失：</strong> 通常の位相空間（特に正規空間や局所コンパクト空間）で解析学を支える <strong>Urysohn</strong> の補題、<strong>Tietze</strong> の拡張定理、<strong>Baire</strong> の範疇定理などは、開集合の内部にさらに開近傍を入れ子でとれること（公理 (N5)＝べき等性 (cl4)）に本質的に依存している。Čech の前閉包空間では、連続写像 $f: (X, u_X) \to (Y, u_Y)$ の定義 $f(u_X(A)) \subset u_Y(f(A))$ が「開集合の逆像が開集合」という簡明な条件と一致しなくなり、関数構成や貼り合わせの議論が格段に煩雑になる。</li>
+        <li><strong>代数的位相幾何学との断絶：</strong> ホモトピー論・ホモロジー論・コホモロジー論・層論といった現代幾何学の中核ツールは、開被覆と貼り合わせ（局所性）の精密な整合性に立脚している。有限加法性 (cl3) を欠く Moore 閉包系では「開被覆」の概念自体が機能せず、べき等性を欠く前閉包空間では局所と大域の橋渡しが不安定になる。</li>
+        <li><strong>超限帰納法コストの非構成性：</strong> 第 6 章で見たように、前閉包空間から位相的修正へ戻すには一般には非可算順序数に及ぶ超限反復が必要となり、具体的な解析学や計算機科学で陽に計算することが困難な場合が多い。</li>
+      </ul>
+
+      <h3 id="sec7-3">7.3 「拡大」ではなく「制限」による圏論的代替案の勝利</h3>
+      <div class="env-box env-crit">
+        <div class="env-title">批判 3：Cartesian 閉性を得るために位相空間を捨てる必要はない</div>
+        <p>フィルター収束空間（$\mathbf{PsTop}, \mathbf{Lim}$）を擁護する最大の論拠は「$\mathbf{Top}$ は Cartesian 閉でないため、関数空間を扱うには $\mathbf{Top}$ を外へ拡張すべきだ」というものであった。しかし現代数学の主流は、<strong>まったく逆の戦略</strong>を選択した。</p>
+      </div>
+      <p>Norman <strong>Steenrod</strong>（1967 年）が「便利な位相空間の圏（a convenient category of topological spaces）」として提唱した通り、代数的位相幾何学やホモトピー論では $\mathbf{Top}$ を外へ一般化するのではなく、逆に $\mathbf{Top}$ の内部で<strong>コンパクト生成弱 Hausdorff 空間（CGWH）</strong>という部分圏へ<strong>制限</strong>することで、既存の位相空間の直観と強力な定理群を一切失わずに Cartesian 閉性を手に入れた。また、無限次元空間の微分幾何学でも、一般の収束空間ではなく <strong>Frölicher</strong> 空間や <strong>Souriau</strong> / <strong>Iglesias-Zemmour</strong> の diffeological 空間のように「曲線や Euclid 空間からの滑らかな写像によるプローブ」に基づく枠組みが広く採用されている。すなわち、関数空間の問題解決という点では「公理を弱めて外へ広げる」アプローチは必ずしも唯一の解でも最も実用的な解でもない、という批判が成立する。</p>
+
+      <h3 id="sec7-4">7.4 点集合論的パラダイム自体への根本的批判（ポイントレス位相・トポス論）</h3>
+      <div class="env-box env-crit">
+        <div class="env-title">批判 4：「点とフィルター」に固執する限り、真の現代的一般化には届かない</div>
+        <p>Moore 閉包系、Čech 前閉包空間、Choquet 擬位相空間、極限空間はすべて、「まず点の集合 $X$ が存在し、そのべき集合 $\mathcal{P}(X)$ やフィルター上に構造を載せる」という 20 世紀前半の<strong>点集合論的パラダイム</strong>の延長線上にある。</p>
+      </div>
+      <ul>
+        <li><strong>Grothendieck トポスとサイトからの視点：</strong> Alexander <strong>Grothendieck</strong> が代数幾何学で導入した「サイト（圏＋Grothendieck 位相）」と「トポス」は、位相の本質を「点への収束」ではなく<strong>「被覆と層の貼り合わせ」</strong>として再定義した。この立場から見れば、点の上のフィルター収束公理を細かくいじる一般化は、代数幾何学や論理の要請から外れた方向への拡張と映る。</li>
+        <li><strong>ポイントレス位相（ロケール・フレーム）からの視点：</strong> Charles <strong>Ehresmann</strong> や Peter <strong>Johnstone</strong> らが発展させたポイントレス位相空間論では、開集合のなす完備 <strong>Heyting</strong> 代数（フレーム）を空間の本体とみなし、「点」を副次的概念へ退ける。この枠組みでは <strong>Tychonoff</strong> の定理などが選択公理なしで成立する。対照的に、<strong>Choquet</strong> 空間（$\mathbf{PsTop}$）の公理 (L4) は超フィルターの存在（Ultrafilter Lemma、すなわち弱い選択公理）に深く依存しており、構成的数学や一般のトポス内部の数学とは相性が悪いという深刻な基礎論的批判がある。</li>
+      </ul>
+
+      <h3 id="sec7-5">7.5 用語の乱立と、均衡点としての位相空間 $\mathbf{Top}$ の再評価</h3>
+      <p>さらに実務的な問題として、一般化位相構造の分野では歴史的経緯から<strong>用語と公理の流儀が統一されていない</strong>（例：Čech 前閉包空間は pretopological space / closure space / neighborhood space とも呼ばれ、convergence space の定義に (L3) を含めるか否かも文献により異なる）。この用語の断片化が他分野からの参入障壁を高め、共通言語としての定着を妨げてきた側面は否定できない。</p>
+
+      <div class="env-box env-thm">
+        <div class="env-title">結論的評価：批判を踏まえた上での各構造の正当な位置づけ</div>
+        <p>以上の批判は、<strong>「無目的な公理の緩和」</strong>に対しては完全に的を射ている。しかし同時に、本稿で扱った各一般化構造がそれぞれ明確な必然性を持つ固有の領域も厳然として存在する。</p>
+        <ul>
+          <li><strong>Moore の閉包系：</strong> 位相空間の弱い亜種としてではなく、線型代数学・群論・凸幾何学・束論・数理論理学（<strong>Tarski</strong> 帰結）・形式概念分析（FCA）を貫く<strong>代数的・順序論的普遍構造</strong>として確固たる地位を占めている。</li>
+          <li><strong>Čech の前閉包空間：</strong> グラフ理論の 1-近傍、デジタル画像処理（$\mathbb{Z}^2$ の画素隣接）、ネットワーク拡散モデルなど、<strong>離散的な 1 ステップ近接</strong>が本質である応用分野では、べき等性 (cl4) はむしろ幾何学的情報を破壊する邪魔な制約であり、Čech の公理系こそが最も自然な言語である。</li>
+          <li><strong>フィルター収束空間（$\mathbf{Lim}, \mathbf{PsTop}$）：</strong> 測度論の概収束や関数空間の連続収束のように、位相化が原理的に不可能な収束現象の正体を正確に診断・分類するための「理論的座標系」として不可欠な価値を持つ。</li>
+        </ul>
+        <p>そして何より、これら一般化構造とその限界を鳥瞰することで初めて、<strong>Kuratowski の位相空間（$\mathbf{Top}$）がなぜ 100 年以上にわたり現代数学の「黄金の均衡点（スイートスポット）」であり続けているか</strong>が鮮明になる。$\mathbf{Top}$ は、代数的・順序論的な「生成の完結性」（Moore の系譜）と、幾何学的な「局所的近接・フィルター整合性」（Čech の系譜）のちょうど交差点に位置し、<strong>開集合・閉集合・閉包・開核・近傍・ネット・フィルターの 7 つの言語が一切の情報の欠落なく 1 対 1 で調和する稀有な構造</strong>なのである。</p>
+      </div>
+    </section>
+
+    <footer>
+      位相空間における閉包作用素・一般化構造・収束空間の体系的講義ノート — Self-Contained HTML Edition
+    </footer>
+  </main>
+</div>
+
+<script>
+// ==================== Mobile TOC Toggle ====================
+(function() {
+  const btn = document.getElementById('mobileTocBtn');
+  const sidebar = document.getElementById('tocSidebar');
+  if (btn && sidebar) {
+    btn.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+      btn.textContent = isOpen ? '目次を隠す ▴' : '目次を表示 / 非表示 ▾';
+    });
+    sidebar.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth <= 960) {
+          sidebar.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.textContent = '目次を表示 / 非表示 ▾';
+        }
+      });
+    });
+  }
+})();
+
+// ==================== Widget 1: Kuratowski / Moore / Cech ====================
+(function() {
+  const X = [1, 2, 3, 4, 5, 6];
+  const state = {
+    mode: 'Kuratowski',
+    editTarget: 'A',
+    setA: new Set([1]),
+    setB: new Set([4]),
+    step: 1
+  };
+
+  const modeMeta = {
+    Kuratowski: {
+      desc: '有向推移関係 1→2→3, 1→3, 4→5, 6（孤立）に基づく位相閉包：cl({1})={1,2,3}, cl({2})={2,3}, cl({3})={3}, cl({4})={4,5}, cl({5})={5}, cl({6})={6}。全公理 (cl1)–(cl4) が成立。',
+      defA: [1], defB: [4]
+    },
+    Moore: {
+      desc: '順序区間の凸包：非空集合 S に対し c(S) = {k ∈ X | min(S) ≤ k ≤ max(S)}。べき等性 (cl4) は成立するが、劣加法性 (cl3b) が破れる（離れた 2 集合の和で中間点が新規生成される）。',
+      defA: [1], defB: [5]
+    },
+    Cech: {
+      desc: '無向パスグラフ 1−2−3−4−5−6 の 1-近傍作用素：u(S) = S ∪ {y | ∃x ∈ S, |x−y| = 1}。有限加法性 (cl3) は成立するが、べき等性 (cl4) が破れ反復ごとに 1 マスずつ広がる。',
+      defA: [1], defB: [6]
+    }
+  };
+
+  function applyOp(mode, arr) {
+    if (arr.length === 0) return [];
+    const s = new Set(arr);
+    if (mode === 'Kuratowski') {
+      const map = { 1:[1,2,3], 2:[2,3], 3:[3], 4:[4,5], 5:[5], 6:[6] };
+      const out = new Set();
+      s.forEach(x => map[x].forEach(y => out.add(y)));
+      return Array.from(out).sort((a,b)=>a-b);
+    }
+    if (mode === 'Moore') {
+      const mn = Math.min(...arr), mx = Math.max(...arr);
+      const out = [];
+      for (let k = mn; k <= mx; k++) out.push(k);
+      return out;
+    }
+    if (mode === 'Cech') {
+      const out = new Set(arr);
+      s.forEach(x => {
+        if (x > 1) out.add(x - 1);
+        if (x < 6) out.add(x + 1);
+      });
+      return Array.from(out).sort((a,b)=>a-b);
+    }
+    return [];
+  }
+
+  function applyStep(mode, arr, k) {
+    let cur = [...arr].sort((a,b)=>a-b);
+    for (let i = 0; i < k; i++) cur = applyOp(mode, cur);
+    return cur;
+  }
+
+  function fmtSet(arr) {
+    return arr.length === 0 ? '∅' : '{' + arr.join(', ') + '}';
+  }
+
+  function eqSet(a, b) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+
+  function render() {
+    const arrA = Array.from(state.setA).sort((a,b)=>a-b);
+    const arrB = Array.from(state.setB).sort((a,b)=>a-b);
+    const clA1 = applyOp(state.mode, arrA);
+    const clA2 = applyOp(state.mode, clA1);
+    const clAk = applyStep(state.mode, arrA, state.step);
+    const clB1 = applyOp(state.mode, arrB);
+    const unionAB = Array.from(new Set([...arrA, ...arrB])).sort((a,b)=>a-b);
+    const clUnion = applyOp(state.mode, unionAB);
+    const unionCl = Array.from(new Set([...clA1, ...clB1])).sort((a,b)=>a-b);
+
+    const cl3Holds = eqSet(clUnion, unionCl);
+    const cl4Holds = eqSet(clA1, clA2);
+    const isFixed = eqSet(clAk, applyOp(state.mode, clAk));
+
+    document.getElementById('modeDesc').textContent = modeMeta[state.mode].desc;
+
+    const stage = document.getElementById('nodeStage');
+    stage.innerHTML = '';
+    const clAkSet = new Set(clAk);
+    const unionDiff = new Set(clUnion.filter(x => !unionCl.includes(x)));
+
+    X.forEach(n => {
+      const div = document.createElement('div');
+      div.className = 'point-node';
+      if (state.setA.has(n)) div.classList.add('in-A');
+      if (state.setB.has(n)) div.classList.add('in-B');
+      if (clAkSet.has(n)) div.classList.add('in-cl');
+      if (state.mode === 'Moore' && unionDiff.has(n) && !clAkSet.has(n)) {
+        div.classList.add('in-union-diff');
+      }
+      div.textContent = String(n);
+
+      const tags = [];
+      if (state.setA.has(n)) tags.push('A');
+      if (state.setB.has(n)) tags.push('B');
+      if (clAkSet.has(n) && !state.setA.has(n)) tags.push('cl^' + state.step + '(A)');
+      if (state.mode === 'Moore' && unionDiff.has(n)) tags.push('新規生成');
+
+      const tagEl = document.createElement('span');
+      tagEl.className = 'node-tag';
+      tagEl.textContent = tags.join(' / ');
+      div.appendChild(tagEl);
+
+      div.addEventListener('click', () => {
+        const targetSet = state.editTarget === 'A' ? state.setA : state.setB;
+        if (targetSet.has(n)) targetSet.delete(n);
+        else targetSet.add(n);
+        render();
+      });
+      stage.appendChild(div);
+    });
+
+    const metrics = document.getElementById('widgetMetrics');
+    metrics.innerHTML = `
+      <div class="info-card">
+        <div class="info-card-label">現在の反復ステップ (k = ${state.step})</div>
+        <div><strong>A</strong> = ${fmtSet(arrA)}，<strong>B</strong> = ${fmtSet(arrB)}</div>
+        <div><strong>cl<sup>${state.step}</sup>(A)</strong> = ${fmtSet(clAk)} ${isFixed ? '<span class="badge badge-ok">不動点到達</span>' : '<span class="badge badge-ng">未収束</span>'}</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">公理 (cl3) 有限加法性：cl(A∪B) = cl(A)∪cl(B)</div>
+        <div>cl(A)∪cl(B) = ${fmtSet(unionCl)}</div>
+        <div>cl(A∪B) = ${fmtSet(clUnion)} ${cl3Holds ? '<span class="badge badge-ok">一致</span>' : '<span class="badge badge-ng">反例発生</span>'}</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">公理 (cl4) べき等性：cl(cl(A)) = cl(A)</div>
+        <div>cl(A) = ${fmtSet(clA1)}</div>
+        <div>cl(cl(A)) = ${fmtSet(clA2)} ${cl4Holds ? '<span class="badge badge-ok">一致</span>' : '<span class="badge badge-ng">反例発生</span>'}</div>
+      </div>
+    `;
+  }
+
+  document.querySelectorAll('#modeBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#modeBtns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      state.setA = new Set(modeMeta[state.mode].defA);
+      state.setB = new Set(modeMeta[state.mode].defB);
+      state.step = 1;
+      render();
+    });
+  });
+
+  document.querySelectorAll('#editBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#editBtns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.editTarget = btn.dataset.target;
+    });
+  });
+
+  document.getElementById('stepResetBtn').addEventListener('click', () => { state.step = 0; render(); });
+  document.getElementById('stepDecBtn').addEventListener('click', () => { state.step = Math.max(0, state.step - 1); render(); });
+  document.getElementById('stepIncBtn').addEventListener('click', () => { state.step = Math.min(6, state.step + 1); render(); });
+
+  render();
+})();
+
+// ==================== Widget 2: Arens Space S_2 SVG ====================
+(function() {
+  const svg = document.getElementById('arensSvg');
+  const cap = document.getElementById('arensCaption');
+  const cols = [
+    { m: 1, x: 110, maxSeqN: 2, f: 3 },
+    { m: 2, x: 240, maxSeqN: 1, f: 2 },
+    { m: 3, x: 370, maxSeqN: 3, f: 4 },
+    { m: 4, x: 500, maxSeqN: 2, f: 3 }
+  ];
+  const rowY = { 1: 265, 2: 220, 3: 175, 4: 130 };
+  const limY = 65;
+  const infX = 665, infY = 65;
+
+  const captions = [
+    'ステージ 1（初期集合 A）：孤立格子点 x_{m,n}（青色）のみが A に属する。各列の上端にある第 1 極限点 x_m と右上の最終極限点 ∞ はまだ属していない。',
+    'ステージ 2（1 回目の列閉包 scl(A)）：各列 m ごとに縦方向の点列 (x_{m,n})_n が x_m に収束するため、すべての x_m（緑色）が scl(A) に加わる。しかし ∞ はまだ属さない（scl(A) = X \\ {∞}）。',
+    'ステージ 3（対角線論法による ∞ の遮断）：A 内の任意の試行点列 (y_k)（赤枠）は各列に有限個しか現れない。各列の最大添字 N_m より 1 つ大きい閾値 f(m)=N_m+1 をとった開近傍 V(1, f)（薄紫の領域）は (y_k) の項を 1 つも含まず、y_k → ∞ が不可能となる。',
+    'ステージ 4（2 回目の列閉包 scl²(A)）：すでに scl(A) に属する第 1 極限点の列 (x_m) が横方向に ∞ へ収束する。どの開近傍 V(m₀, f) も m ≥ m₀ の x_m をすべて捕獲するため、2 回目の列閉包で初めて ∞ に到達し scl²(A) = X = cl(A) となる。'
+  ];
+
+  function draw(stage) {
+    let s = '';
+    s += `<defs>
+      <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+      </marker>
+      <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+      </marker>
+    </defs>`;
+
+    // Background neighborhood V(1, f) in stage 2 & 3
+    if (stage === 2 || stage === 3) {
+      // Top band containing x_m and infinity
+      s += `<rect x="70" y="32" width="635" height="62" rx="14" fill="rgba(124,58,237,0.11)" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+      cols.forEach(c => {
+        const bottomY = rowY[c.f] + 18;
+        s += `<rect x="${c.x - 32}" y="94" width="64" height="${bottomY - 94}" rx="8" fill="rgba(124,58,237,0.10)" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+        s += `<text x="${c.x}" y="${bottomY + 13}" text-anchor="middle" font-size="11" fill="#6d28d9" font-weight="700">n ≥ f(${c.m})=${c.f}</text>`;
+      });
+      s += `<text x="688" y="24" text-anchor="end" font-size="12" fill="#6d28d9" font-weight="700">開近傍 V(1, f)</text>`;
+    }
+
+    // Columns
+    cols.forEach(c => {
+      // Vertical convergence arrows in stage >= 1
+      if (stage >= 1) {
+        s += `<line x1="${c.x}" y1="115" x2="${c.x}" y2="85" stroke="#0f766e" stroke-width="2" marker-end="url(#arrTeal)"/>`;
+      }
+      // Grid points n=1..4
+      [1, 2, 3, 4].forEach(n => {
+        const y = rowY[n];
+        const isSeqSample = (stage === 2 && n <= c.maxSeqN);
+        const fill = isSeqSample ? '#fee2e2' : '#dbeafe';
+        const stroke = isSeqSample ? '#dc2626' : '#2563eb';
+        const sw = isSeqSample ? 2.5 : 1.6;
+        s += `<circle cx="${c.x}" cy="${y}" r="14" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        s += `<text x="${c.x}" y="${y + 4}" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="600">x${c.m},${n}</text>`;
+      });
+      // Limit point x_m
+      const xmIn = stage >= 1;
+      s += `<circle cx="${c.x}" cy="${limY}" r="17" fill="${xmIn ? '#ccfbf1' : '#f1f5f9'}" stroke="${xmIn ? '#0f766e' : '#94a3b8'}" stroke-width="2.2"/>`;
+      s += `<text x="${c.x}" y="${limY + 5}" text-anchor="middle" font-size="13" fill="#0f172a" font-weight="700">x${c.m}</text>`;
+    });
+
+    // Ellipsis
+    s += `<text x="580" y="${limY + 5}" text-anchor="middle" font-size="22" fill="#64748b">…</text>`;
+    s += `<text x="580" y="200" text-anchor="middle" font-size="22" fill="#64748b">…</text>`;
+
+    // Horizontal convergence arrow in stage 3
+    if (stage === 3) {
+      s += `<line x1="130" y1="${limY}" x2="218" y2="${limY}" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrBlue)"/>`;
+      s += `<line x1="260" y1="${limY}" x2="348" y2="${limY}" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrBlue)"/>`;
+      s += `<line x1="390" y1="${limY}" x2="478" y2="${limY}" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrBlue)"/>`;
+      s += `<line x1="600" y1="${limY}" x2="638" y2="${limY}" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrBlue)"/>`;
+    }
+
+    // Infinity node
+    const infIn = (stage === 3);
+    s += `<circle cx="${infX}" cy="${infY}" r="20" fill="${infIn ? '#bfdbfe' : '#f1f5f9'}" stroke="${infIn ? '#1d4ed8' : '#94a3b8'}" stroke-width="2.6"/>`;
+    s += `<text x="${infX}" y="${infY + 6}" text-anchor="middle" font-size="18" fill="#0f172a" font-weight="700">∞</text>`;
+
+    // Legend
+    s += `<text x="20" y="298" font-size="11.5" fill="#475569">凡例：青＝A の点，緑＝1回目 scl(A) で追加，赤枠＝試行点列 (y_k) ⊂ A，薄紫＝開近傍 V(1,f)</text>`;
+
+    svg.innerHTML = s;
+    cap.textContent = captions[stage];
+  }
+
+  document.querySelectorAll('#arensBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#arensBtns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      draw(Number(btn.dataset.stage));
+    });
+  });
+
+  draw(0);
+})();
+
+// ==================== Widget 3: Convergence Hierarchy & Ordinal ====================
+(function() {
+  const nodes = [
+    {
+      code: 'Conv', name: '収束空間',
+      arrow: '有限交叉閉包 →',
+      axiom: '(L1) 中心性 ẋ → x，(L2) 上方単調性 (F → x, F ⊂ G ⇒ G → x)',
+      cartesian: true,
+      note: '最小限のフィルター収束公理のみ。各点に最小収束フィルターは存在しない。',
+      cex: 'R 上で右側・左側近傍フィルターのみ 0 に収束し、その共通部分は 0 に収束しない構造（∉ Lim）。'
+    },
+    {
+      code: 'Lim', name: '極限空間',
+      arrow: 'ψ (擬位相修正) →',
+      axiom: '(L3) 有限交叉閉性：F → x かつ G → x ⇒ F ∩ G → x',
+      cartesian: true,
+      note: 'Kowalsky / Fischer による極限空間。測度論の概収束など位相化不能な収束を包含。',
+      cex: '無限集合 X で「x₀ の主フィルターと有限個の超フィルターの共通部分より細かいもの」のみ x₀ に収束（∉ PsTop）。'
+    },
+    {
+      code: 'PsTop', name: 'Choquet 空間',
+      arrow: 'π (前位相修正) →',
+      axiom: '(L4) 超フィルター決定性：F → x ⇔ ∀U ⊃ F (超フィルター), U → x',
+      cartesian: true,
+      note: '超フィルターの収束だけで全体が決定される。準トポス（quasitopos）かつ Cartesian 閉圏。',
+      cex: 'N ∪ {∞} で特定の非単項超フィルター U₀ のみを除いた全非単項超フィルターを ∞ に収束させる構造（∉ PrTop）。'
+    },
+    {
+      code: 'PrTop', name: '前位相 / Čech',
+      arrow: 'τ (超限反復) →',
+      axiom: '(L5) 任意交叉閉性：N(x) = ⋂{F | F → x} → x（近傍フィルターの存在）',
+      cartesian: false,
+      note: 'Čech の前閉包作用素 u（(C1)–(C3)）と 1 対 1 対応。ただしべき等性は未保証。',
+      cex: 'Arens の空間 S₂ の列閉包 scl（2 回で閉じるため (C4)／(N5) を満たさない、∉ Top）。'
+    },
+    {
+      code: 'Top', name: '位相空間',
+      arrow: '',
+      axiom: '(L6) Kowalsky の対角線公理 ／ (N5) 内部近傍公理 ／ (C4) べき等性',
+      cartesian: false,
+      note: 'Kuratowski の閉包空間。開集合・閉集合・閉包・開核・近傍・ネット・フィルターが 1 対 1 で調和する均衡点。',
+      cex: '距離空間・Euclid 空間・一般の位相空間。'
+    }
+  ];
+
+  let activeIdx = 3; // Start on PrTop
+  const bar = document.getElementById('hierBar');
+  const detail = document.getElementById('hierDetail');
+
+  function renderHier() {
+    bar.innerHTML = '';
+    nodes.forEach((nd, i) => {
+      const el = document.createElement('div');
+      el.className = 'hier-node' + (i === activeIdx ? ' active' : '');
+      el.innerHTML = `<div style="font-weight:700; font-size:0.95rem;">${nd.code}</div><div style="font-size:0.75rem; opacity:0.88;">${nd.name}</div>`;
+      el.addEventListener('click', () => { activeIdx = i; renderHier(); });
+      bar.appendChild(el);
+      if (nd.arrow) {
+        const ar = document.createElement('div');
+        ar.className = 'hier-arrow';
+        ar.textContent = nd.arrow;
+        bar.appendChild(ar);
+      }
+    });
+    const cur = nodes[activeIdx];
+    detail.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+        <strong style="font-size:1rem; color:var(--accent-primary);">${cur.code}（${cur.name}）</strong>
+        <span class="badge ${cur.cartesian ? 'badge-ok' : 'badge-ng'}">Cartesian 閉性：${cur.cartesian ? '成立' : '不成立'}</span>
+      </div>
+      <p style="margin:0.35rem 0;"><strong>追加公理：</strong>${cur.axiom}</p>
+      <p style="margin:0.35rem 0;"><strong>構造の特徴：</strong>${cur.note}</p>
+      <p style="margin:0.35rem 0;"><strong>代表例・分離反例：</strong>${cur.cex}</p>
+    `;
+  }
+
+  // Ordinal transfinite induction visualizer
+  const ordSteps = [
+    { label: 'α = 0', formula: 'u⁰(A) = A', r: 32, desc: '出発点の部分集合 A。まだ前閉包作用素 u を 1 回も適用していない状態。' },
+    { label: 'α = 1', formula: 'u¹(A) = u(A)', r: 52, desc: '前閉包 u を 1 回適用。収束空間からの前位相的修正 π で得られる第 1 層の極限点（例：Arens の空間の x_m）。' },
+    { label: 'α = 2', formula: 'u²(A) = u(u(A))', r: 70, desc: '2 回目の適用。Arens の空間 S₂ の列閉包 scl はここで不動点 X に達して停止する。' },
+    { label: 'α = ω（極限順序数）', formula: 'u^ω(A) = ⋃_{n < ω} u^n(A)', r: 88, desc: '有限回の反復で到達した点をすべて和集合として統合する（極限順序数ステップ）。まだ閉じていない場合がある。' },
+    { label: 'α = ω + 1', formula: 'u^{ω+1}(A) = u(u^ω(A))', r: 102, desc: '極限順序数での和集合に対し、さらにもう 1 回 u を適用して新しい極限点を取り込む（Baire 階級関数などでは ω₁ まで継続）。' },
+    { label: 'α = γ (< |X|⁺)', formula: 'u^{γ+1}(A) = u^γ(A) = cl_u(A)', r: 102, fixed: true, desc: '集合 X の濃度制約により必ずある順序数 γ < |X|⁺ で拡大が停止し、最小の Kuratowski 閉包 cl_u(A)（位相的修正 O_u の閉包）に一致する。' }
+  ];
+  let ordIdx = 0;
+
+  function renderOrd() {
+    const st = ordSteps[ordIdx];
+    document.getElementById('ordStepTitle').textContent = `ステップ ${ordIdx + 1} / ${ordSteps.length}：${st.label} — ${st.formula}`;
+    document.getElementById('ordDesc').textContent = st.desc;
+    const svg = document.getElementById('ordSvg');
+    const cx = 350, cy = 110;
+    let s = '';
+    // Draw outer box representing X
+    s += `<rect x="40" y="10" width="620" height="200" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+    s += `<text x="645" y="30" text-anchor="end" font-size="13" fill="#64748b" font-weight="700">全体集合 X</text>`;
+
+    // Concentric rings up to current ordIdx
+    const colors = ['#bfdbfe', '#99f6e4', '#a7f3d0', '#fde68a', '#ddd6fe', '#c7d2fe'];
+    const strokes = ['#1d4ed8', '#0f766e', '#059669', '#d97706', '#7c3aed', '#1e3a5f'];
+    for (let i = Math.min(ordIdx, 4); i >= 0; i--) {
+      const r = ordSteps[i].r;
+      const isLatest = (i === Math.min(ordIdx, 4));
+      const strokeW = (st.fixed && isLatest) ? 3.5 : (isLatest ? 2.4 : 1.2);
+      const dash = (i === 3 && !st.fixed) ? '5,4' : '';
+      s += `<ellipse cx="${cx}" cy="${cy}" rx="${r * 2.3}" ry="${r * 0.88}" fill="${colors[i]}" fill-opacity="0.55" stroke="${strokes[i]}" stroke-width="${strokeW}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
+    }
+    s += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="700">A</text>`;
+    if (ordIdx >= 1) s += `<text x="${cx + 95}" y="${cy + 5}" text-anchor="middle" font-size="11.5" fill="#0f766e" font-weight="700">u¹</text>`;
+    if (ordIdx >= 2) s += `<text x="${cx + 140}" y="${cy + 5}" text-anchor="middle" font-size="11.5" fill="#047857" font-weight="700">u²</text>`;
+    if (ordIdx >= 3) s += `<text x="${cx + 182}" y="${cy + 5}" text-anchor="middle" font-size="11.5" fill="#b45309" font-weight="700">u^ω</text>`;
+    if (ordIdx >= 4) s += `<text x="${cx + 216}" y="${cy + 5}" text-anchor="middle" font-size="11.5" fill="#5b21b6" font-weight="700">${st.fixed ? 'cl_u(A)' : 'u^{ω+1}'}</text>`;
+    if (st.fixed) {
+      s += `<text x="${cx}" y="26" text-anchor="middle" font-size="12.5" fill="#1e3a5f" font-weight="700">不動点確定：u(cl_u(A)) = cl_u(A) ∈ F_u</text>`;
+    }
+    svg.innerHTML = s;
+  }
+
+  document.querySelectorAll('#hierModeBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#hierModeBtns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = btn.dataset.hmode;
+      document.getElementById('hierPanelHierarchy').style.display = m === 'hierarchy' ? 'block' : 'none';
+      document.getElementById('hierPanelOrdinal').style.display = m === 'ordinal' ? 'block' : 'none';
+    });
+  });
+
+  document.getElementById('ordPrevBtn').addEventListener('click', () => {
+    ordIdx = Math.max(0, ordIdx - 1);
+    renderOrd();
+  });
+  document.getElementById('ordNextBtn').addEventListener('click', () => {
+    ordIdx = Math.min(ordSteps.length - 1, ordIdx + 1);
+    renderOrd();
+  });
+
+  renderHier();
+  renderOrd();
+})();
+</script>
+</body>
+</html>

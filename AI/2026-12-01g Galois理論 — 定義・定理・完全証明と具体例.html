@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galois理論 — 定義・定理・完全証明と具体例</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'none'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <style>
+    :root {
+      --bg-page: #fafaf8;
+      --bg-surface: #ffffff;
+      --bg-toc: #f4f3ef;
+      --text-primary: #1c1d21;
+      --text-secondary: #4a4d55;
+      --text-muted: #6e727d;
+      --border-light: #e2e0d8;
+      --border-strong: #c8c4b8;
+      --accent-navy: #1e3a5f;
+      --accent-slate: #335c67;
+      --accent-burgundy: #7a2e3b;
+      --accent-forest: #2b5944;
+      --bg-def: #f5f8fb;
+      --bg-thm: #fbf6f7;
+      --bg-lem: #f6f9f7;
+      --bg-proof: #fcfcfa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", "Times New Roman", Georgia, serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header.doc-header {
+      background: linear-gradient(135deg, #162942 0%, #1e3a5f 60%, #2a4d7a 100%);
+      color: #ffffff;
+      padding: 3.2rem 1.5rem 2.8rem;
+      border-bottom: 4px solid #b89b5e;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .doc-category {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #d8c79e;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+
+    header.doc-header h1 {
+      margin: 0 0 0.8rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+
+    header.doc-header p.subtitle {
+      margin: 0;
+      font-size: 1rem;
+      color: #e4eaf2;
+      max-width: 780px;
+      line-height: 1.7;
+    }
+
+    /* Layout Container */
+    .layout-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.2rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    nav.toc {
+      position: sticky;
+      top: 1.5rem;
+      background: var(--bg-toc);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 1.25rem 1.2rem;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 0.85rem;
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.85rem;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-navy);
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 0.45rem;
+    }
+
+    nav.toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav.toc > ul > li {
+      margin-bottom: 0.55rem;
+    }
+
+    nav.toc a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      display: block;
+      padding: 0.2rem 0.35rem;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      line-height: 1.45;
+    }
+
+    nav.toc a:hover {
+      background-color: #e7e4da;
+      color: var(--accent-navy);
+    }
+
+    nav.toc ul ul {
+      margin-top: 0.25rem;
+      padding-left: 0.85rem;
+      border-left: 1px solid var(--border-strong);
+    }
+
+    nav.toc ul ul li {
+      margin-bottom: 0.25rem;
+      font-size: 0.79rem;
+    }
+
+    /* Main Content */
+    main.content {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 2.5rem 2.8rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .lead-box {
+      background: #f7f6f2;
+      border-left: 4px solid var(--accent-navy);
+      padding: 1.1rem 1.4rem;
+      margin-bottom: 2.2rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.98rem;
+    }
+
+    section.chapter {
+      margin-bottom: 3rem;
+    }
+
+    section.chapter:last-child {
+      margin-bottom: 0;
+    }
+
+    h2.section-title {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--accent-navy);
+      border-bottom: 2px solid var(--accent-navy);
+      padding-bottom: 0.45rem;
+      margin: 0 0 1.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    h3.subsection-title {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 1.8rem 0 0.8rem;
+    }
+
+    p {
+      margin: 0 0 1.05rem;
+    }
+
+    ol, ul {
+      margin: 0 0 1.15rem;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Mathematical Environments */
+    .math-env {
+      margin: 1.5rem 0 0.9rem;
+      padding: 1.15rem 1.4rem;
+      border-radius: 0 6px 6px 0;
+      border-left: 4px solid var(--accent-navy);
+      background-color: var(--bg-def);
+    }
+
+    .math-env.env-prop,
+    .math-env.env-lem {
+      border-left-color: var(--accent-forest);
+      background-color: var(--bg-lem);
+    }
+
+    .math-env.env-thm {
+      border-left-color: var(--accent-burgundy);
+      background-color: var(--bg-thm);
+    }
+
+    .env-header {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .env-def .env-header {
+      color: var(--accent-navy);
+    }
+
+    .env-prop .env-header,
+    .env-lem .env-header {
+      color: var(--accent-forest);
+    }
+
+    .env-thm .env-header {
+      color: var(--accent-burgundy);
+    }
+
+    .math-env > *:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Proof Environment */
+    .proof-box {
+      margin: 0.6rem 0 1.8rem;
+      padding: 1.1rem 1.4rem;
+      background-color: var(--bg-proof);
+      border: 1px solid var(--border-light);
+      border-left: 3px solid #9aa0ac;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .proof-title {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-weight: 700;
+      font-style: normal;
+      color: var(--text-secondary);
+      margin-bottom: 0.6rem;
+      display: block;
+      font-size: 0.96rem;
+    }
+
+    .proof-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .qed {
+      float: right;
+      font-weight: bold;
+      color: var(--text-primary);
+      margin-left: 0.5rem;
+    }
+
+    .proof-box::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    /* Display Math Container */
+    .display-math {
+      margin: 1.15rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.2rem 0;
+    }
+
+    /* Table Styling */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.4rem 0 1.6rem;
+    }
+
+    table.galois-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: #ffffff;
+    }
+
+    table.galois-table th,
+    table.galois-table td {
+      border: 1px solid var(--border-strong);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.galois-table th {
+      background-color: #eef1f5;
+      color: var(--accent-navy);
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-weight: 700;
+    }
+
+    table.galois-table tr:nth-child(even) td {
+      background-color: #fafaf8;
+    }
+
+    table.galois-table td.center,
+    table.galois-table th.center {
+      text-align: center;
+    }
+
+    /* Lattice Diagram Box */
+    .diagram-card {
+      margin: 1.6rem 0;
+      padding: 1.3rem 1rem 1rem;
+      background: #fcfcfa;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.6rem;
+    }
+
+    /* Outlook / Closing Box */
+    .outlook-box {
+      background: #f5f7fa;
+      border: 1px solid #d5deea;
+      border-radius: 6px;
+      padding: 1.35rem 1.6rem;
+    }
+
+    footer.doc-footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2.5rem;
+      text-align: center;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .layout-wrapper {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      nav.toc {
+        position: static;
+      }
+      main.content {
+        padding: 1.6rem 1.3rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      header.doc-header {
+        background: #1e3a5f !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 1.5rem;
+      }
+      .layout-wrapper {
+        display: block;
+        padding: 1rem 0;
+      }
+      nav.toc {
+        display: none;
+      }
+      main.content {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .math-env, .proof-box {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="header-inner">
+      <div class="doc-category">Abstract Algebra &middot; Field Theory</div>
+      <h1>Galois理論</h1>
+      <p class="subtitle">体の拡大における中間体の包含構造と自己同型群の部分群構造の双対対応 &mdash; 基本概念・完全証明・具体例による自己完結的解説</p>
+    </div>
+  </header>
+
+  <div class="layout-wrapper">
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ul>
+        <li>
+          <a href="#sec-1">1. 体の拡大と自己同型群</a>
+          <ul>
+            <li><a href="#def-1-1">定義 1.1（体の拡大・拡大次数・中間体）</a></li>
+            <li><a href="#prop-1-2">命題 1.2（次数の乗法性）</a></li>
+            <li><a href="#def-1-3">定義 1.3（$K$ 準同型・自己同型群・固定体）</a></li>
+            <li><a href="#prop-1-4">命題 1.4（体準同型の単射性と固定体）</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-2">2. Dedekindの独立性補題とArtinの定理</a>
+          <ul>
+            <li><a href="#lem-2-1">補題 2.1（Dedekindの独立性補題）</a></li>
+            <li><a href="#prop-2-2">命題 2.2（自己同型群の位数の上界）</a></li>
+            <li><a href="#thm-2-3">定理 2.3（Artinの定理）</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-3">3. 有限次Galois拡大の特徴づけ</a>
+          <ul>
+            <li><a href="#def-3-1">定義 3.1（有限次Galois拡大とGalois群）</a></li>
+            <li><a href="#def-3-2">定義 3.2（最小多項式・分解体・分離性・正規性）</a></li>
+            <li><a href="#lem-3-3">補題 3.3（分離多項式と重根の非存在）</a></li>
+            <li><a href="#lem-3-4">補題 3.4（単拡大の準同型延長）</a></li>
+            <li><a href="#lem-3-5">補題 3.5（分解体の存在と延長の個数）</a></li>
+            <li><a href="#thm-3-6">定理 3.6（有限次Galois拡大の特徴づけ）</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-4">4. Galois理論の基本定理</a>
+          <ul>
+            <li><a href="#thm-4-1">定理 4.1（Galois理論の基本定理）</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-5">5. 具体例：$X^3 - 2 \in \mathbb{Q}[X]$ の分解体</a>
+          <ul>
+            <li><a href="#ex-5-1">既約性と分離性の確認</a></li>
+            <li><a href="#ex-5-2">分解体と拡大次数</a></li>
+            <li><a href="#ex-5-3">Galois群の構造</a></li>
+            <li><a href="#ex-5-4">部分群と中間体の完全なGalois対応</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-6">6. 発展的展望：冪根による可解性</a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <div class="lead-box">
+        Galois理論は、体の拡大における中間体の包含構造と、その拡大の自己同型群における部分群の包含構造との間の厳密な対応関係を記述する理論である。以下では、体・環・群および有限次元線型代数の基本事項を前提とし、有限次Galois理論の基本定理に至るまでを自己完結的に定式化し、すべての命題と定理に完全な証明を与える。
+      </div>
+
+      <!-- SECTION 1 -->
+      <section class="chapter" id="sec-1">
+        <h2 class="section-title">1. 体の拡大と自己同型群</h2>
+
+        <div class="math-env env-def" id="def-1-1">
+          <span class="env-header">定義 1.1（体の拡大・拡大次数・中間体）</span>
+          <p>体 $K$ が体 $L$ の部分体であるとき、対 $L/K$ を <strong>体の拡大 (field extension)</strong> と呼ぶ。このとき $L$ は自然に $K$ 線型空間の構造を持つ。その次元 $\dim_K L$ を $L/K$ の <strong>拡大次数 (degree of extension)</strong> と呼び、 $[L : K]$ で表す。 $[L : K] < \infty$ であるとき、 $L/K$ は <strong>有限次拡大 (finite extension)</strong> であるという。</p>
+          <p>また、体の拡大 $L/K$ に対し、 $K \subset M \subset L$ を満たす $L$ の部分体 $M$ を $L/K$ の <strong>中間体 (intermediate field)</strong> と呼ぶ。</p>
+        </div>
+
+        <div class="math-env env-prop" id="prop-1-2">
+          <span class="env-header">命題 1.2（次数の乗法性）</span>
+          <p>体の拡大 $K \subset M \subset L$ に対して以下が成り立つ。</p>
+          <ol>
+            <li>$L/K$ が有限次拡大であるための必要十分条件は、 $L/M$ および $M/K$ がともに有限次拡大であることである。</li>
+            <li>$[L : K] < \infty$ のとき、次が成り立つ。</li>
+          </ol>
+          <div class="display-math">
+            $$[L : K] = [L : M][M : K]$$
+          </div>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>まず $L/K$ が有限次拡大であると仮定する。 $M$ は $L$ の $K$ 線型部分空間であるから、 $[M : K] \le [L : K] < \infty$ である。また、 $L$ の $K$ 上の有限基底は $M$ 上でも $L$ を生成するから、 $[L : M] \le [L : K] < \infty$ である。</p>
+          <p>逆に $[L : M] = m < \infty$ かつ $[M : K] = n < \infty$ と仮定する。 $\{ x_1, \dots, x_m \}$ を $L$ の $M$ 基底、 $\{ y_1, \dots, y_n \}$ を $M$ の $K$ 基底とする。添字の組 $(i, j)$ （ $1 \le i \le m$ 、 $1 \le j \le n$ ）によって添字付けられた $L$ の元の族 $(x_i y_j)_{i, j}$ が $L$ の $K$ 基底であることを示す。</p>
+          <p>任意の $z \in L$ は、ある $c_1, \dots, c_m \in M$ を用いて $z = \sum_{i=1}^m c_i x_i$ と表される。さらに各 $c_i \in M$ は、ある $a_{ij} \in K$ を用いて $c_i = \sum_{j=1}^n a_{ij} y_j$ と表される。よって</p>
+          <div class="display-math">
+            $$z = \sum_{i=1}^m \sum_{j=1}^n a_{ij} x_i y_j$$
+          </div>
+          <p>となり、 $(x_i y_j)_{i, j}$ は $L$ を $K$ 上生成する。</p>
+          <p>次に $a_{ij} \in K$ が $\sum_{i=1}^m \sum_{j=1}^n a_{ij} x_i y_j = 0$ を満たすとする。これを書き換えると</p>
+          <div class="display-math">
+            $$\sum_{i=1}^m \left( \sum_{j=1}^n a_{ij} y_j \right) x_i = 0$$
+          </div>
+          <p>となる。各括弧内の元 $\sum_{j=1}^n a_{ij} y_j$ は $M$ に属し、 $\{ x_1, \dots, x_m \}$ は $M$ 上線型独立であるから、すべての $i$ について $\sum_{j=1}^n a_{ij} y_j = 0$ である。さらに $\{ y_1, \dots, y_n \}$ は $K$ 上線型独立であるから、すべての $i, j$ について $a_{ij} = 0$ を得る。</p>
+          <p>以上より $(x_i y_j)_{i, j}$ は $L$ の $K$ 基底をなす（特に線型独立性より各 $x_i y_j$ は相異なる）。したがって $[L : K] = mn = [L : M][M : K] < \infty$ である。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-def" id="def-1-3">
+          <span class="env-header">定義 1.3（ $K$ 準同型写像・自己同型群・固定体）</span>
+          <p>体の拡大 $L/K$ および $L'/K$ に対し、環準同型写像 $\sigma : L \to L'$ がすべての $a \in K$ に対して $\sigma(a) = a$ を満たすとき、 $\sigma$ を <strong>$K$ 準同型写像 ($K$-homomorphism)</strong> と呼ぶ。全単射な $K$ 準同型写像を <strong>$K$ 同型写像 ($K$-isomorphism)</strong> という。</p>
+          <p>体の拡大 $L/K$ に対し、 $L$ から $L$ 自身への $K$ 同型写像全体の集合を $\mathrm{Aut}(L/K)$ と書く。写像の合成に関して $\mathrm{Aut}(L/K)$ は群をなす。また、体 $L$ の環自己同型写像全体のなす群を $\mathrm{Aut}(L)$ と書く。</p>
+          <p>$H$ を $\mathrm{Aut}(L)$ の部分群とするとき、</p>
+          <div class="display-math">
+            $$L^H = \{ x \in L \mid \forall \sigma \in H,\; \sigma(x) = x \}$$
+          </div>
+          <p>を $H$ の <strong>固定体 (fixed field)</strong> と呼ぶ。</p>
+        </div>
+
+        <div class="math-env env-prop" id="prop-1-4">
+          <span class="env-header">命題 1.4（体準同型の単射性および固定体の基本性質）</span>
+          <ol>
+            <li>任意の体準同型写像 $\sigma : L \to L'$ は単射である。特に $[L : K] < \infty$ のとき、任意の $K$ 準同型写像 $\sigma : L \to L$ は $K$ 同型写像である。</li>
+            <li>任意の部分群 $H \subset \mathrm{Aut}(L)$ に対し、 $L^H$ は $L$ の部分体である。特に $H \subset \mathrm{Aut}(L/K)$ ならば $L^H$ は $L/K$ の中間体である。</li>
+          </ol>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>1. $\ker \sigma$ は体 $L$ のイデアルである。体準同型の定義より $\sigma(1) = 1 \neq 0$ であるから $\ker \sigma \neq L$ であり、体のイデアルは $\{ 0 \}$ と $L$ のみゆえ $\ker \sigma = \{ 0 \}$ を得る。よって $\sigma$ は単射である。さらに $[L : K] < \infty$ かつ $\sigma : L \to L$ が $K$ 準同型であるとき、 $\sigma$ は有限次元 $K$ 線型空間 $L$ から自身への単射 $K$ 線型写像であるから、次元定理により全射でもあり、 $K$ 同型写像である。</p>
+          <p>2. 任意の $\sigma \in H$ は環同型ゆえ $\sigma(0) = 0$ および $\sigma(1) = 1$ を満たすので $0, 1 \in L^H$ である。また $x, y \in L^H$ かつ $\sigma \in H$ とすると、 $\sigma(x - y) = \sigma(x) - \sigma(y) = x - y$ 、 $\sigma(xy) = \sigma(x)\sigma(y) = xy$ であり、さらに $x \neq 0$ ならば $\sigma(x^{-1}) = \sigma(x)^{-1} = x^{-1}$ である。よって $L^H$ は $L$ の部分体である。 $H \subset \mathrm{Aut}(L/K)$ のときはすべての $a \in K$ と $\sigma \in H$ に対し $\sigma(a) = a$ ゆえ $K \subset L^H \subset L$ である。<span class="qed">$\square$</span></p>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section class="chapter" id="sec-2">
+        <h2 class="section-title">2. Dedekindの独立性補題とArtinの定理</h2>
+        <p>Galois対応の骨格は、純粋な線型代数と群作用の議論のみから導かれるArtinの定理によって与えられる。</p>
+
+        <div class="math-env env-lem" id="lem-2-1">
+          <span class="env-header">補題 2.1（Dedekindの独立性補題）</span>
+          <p>$L, E$ を体とし、 $\sigma_1, \dots, \sigma_n : L \to E$ を互いに相異なる体準同型写像とする。このとき $\sigma_1, \dots, \sigma_n$ は写像空間 $E^L$ において $E$ 上線型独立である。すなわち、 $c_1, \dots, c_n \in E$ がすべての $x \in L$ に対して</p>
+          <div class="display-math">
+            $$c_1 \sigma_1(x) + \dots + c_n \sigma_n(x) = 0$$
+          </div>
+          <p>を満たすならば、 $c_1 = \dots = c_n = 0$ である。</p>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>背理法により示す。非自明な線型関係が存在すると仮定し、そのうち非ゼロ係数の個数 $r \ge 1$ が最小であるものを一つ選ぶ。添字を付け替えて、 $c_1, \dots, c_r \in E \smallsetminus \{ 0 \}$ がすべての $x \in L$ に対して</p>
+          <div class="display-math">
+            $$\sum_{i=1}^r c_i \sigma_i(x) = 0$$
+          </div>
+          <p>を満たすとする。</p>
+          <p>もし $r = 1$ ならば、 $x = 1$ を代入して $c_1 \sigma_1(1) = c_1 = 0$ となり矛盾する。よって $r \ge 2$ である。</p>
+          <p>$\sigma_1 \neq \sigma_r$ であるから、ある $y \in L$ が存在して $\sigma_1(y) \neq \sigma_r(y)$ を満たす。任意の $x \in L$ に対し、上の関係式において $x$ を $yx$ で置き換えると、各 $\sigma_i$ が乗法を保つことから</p>
+          <div class="display-math">
+            $$\sum_{i=1}^r c_i \sigma_i(y) \sigma_i(x) = 0$$
+          </div>
+          <p>を得る。一方、元の関係式の両辺に $\sigma_r(y)$ を掛けると</p>
+          <div class="display-math">
+            $$\sum_{i=1}^r c_i \sigma_r(y) \sigma_i(x) = 0$$
+          </div>
+          <p>となる。両式の辺々を引くと、 $i = r$ の項が消去されて</p>
+          <div class="display-math">
+            $$\sum_{i=1}^{r-1} c_i \bigl( \sigma_i(y) - \sigma_r(y) \bigr) \sigma_i(x) = 0$$
+          </div>
+          <p>がすべての $x \in L$ に対して成り立つ。ここで $i = 1$ の係数は $c_1 (\sigma_1(y) - \sigma_r(y))$ であり、 $c_1 \neq 0$ かつ $\sigma_1(y) - \sigma_r(y) \neq 0$ 、さらに $E$ は体ゆえ整域であるから、この係数は $0$ でない。したがってこれは非ゼロ係数の個数が $1$ 以上 $r - 1$ 以下の非自明な線型関係を与え、 $r$ の最小性に矛盾する。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-prop" id="prop-2-2">
+          <span class="env-header">命題 2.2（自己同型群の位数の上界）</span>
+          <p>$L/K$ を有限次拡大とする。このとき $\mathrm{Aut}(L/K)$ は有限群であり、</p>
+          <div class="display-math">
+            $$|\mathrm{Aut}(L/K)| \le [L : K]$$
+          </div>
+          <p>が成り立つ。</p>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>$m = [L : K]$ とし、 $\{ x_1, \dots, x_m \}$ を $L$ の $K$ 基底とする。背理法により $|\mathrm{Aut}(L/K)| > m$ と仮定すると、相異なる $n = m + 1$ 個の元 $\sigma_1, \dots, \sigma_n \in \mathrm{Aut}(L/K)$ をとることができる。未知数 $c_1, \dots, c_n \in L$ に関する次の $m$ 個の斉次線型方程式系を考える。</p>
+          <div class="display-math">
+            $$\sum_{i=1}^n \sigma_i(x_j) c_i = 0 \quad (j = 1, \dots, m)$$
+          </div>
+          <p>未知数の個数 $n$ が方程式の個数 $m$ より真に大きいため、この方程式系は非自明解 $(c_1, \dots, c_n) \in L^n \smallsetminus \{ 0 \}$ を持つ。</p>
+          <p>任意の $x \in L$ は、ある $a_1, \dots, a_m \in K$ を用いて $x = \sum_{j=1}^m a_j x_j$ と表される。各 $\sigma_i \in \mathrm{Aut}(L/K)$ は $K$ の元を固定するから、</p>
+          <div class="display-math">
+            $$\sum_{i=1}^n c_i \sigma_i(x) = \sum_{i=1}^n c_i \sum_{j=1}^m a_j \sigma_i(x_j) = \sum_{j=1}^m a_j \left( \sum_{i=1}^n \sigma_i(x_j) c_i \right) = 0$$
+          </div>
+          <p>がすべての $x \in L$ に対して成り立つ。しかしこれは相異なる体準同型 $\sigma_1, \dots, \sigma_n : L \to L$ の $L$ 上の非自明な線型関係であり、補題 2.1 に矛盾する。よって $|\mathrm{Aut}(L/K)| \le m = [L : K]$ である。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-thm" id="thm-2-3">
+          <span class="env-header">定理 2.3（Artinの定理）</span>
+          <p>$L$ を体、 $G \subset \mathrm{Aut}(L)$ を有限部分群とし、 $K = L^G$ とおく。このとき拡大 $L/K$ は有限次であり、</p>
+          <div class="display-math">
+            $$[L : K] = |G| \quad \text{かつ} \quad G = \mathrm{Aut}(L/K)$$
+          </div>
+          <p>が成り立つ。</p>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>まず $[L : K] \le |G|$ を示す。 $n = |G|$ とし、 $G = \{ \sigma_1, \dots, \sigma_n \}$ とおく。背理法により $[L : K] > n$ と仮定すると、 $L$ の中に $K$ 上線型独立な $n + 1$ 個の元 $x_1, \dots, x_{n+1}$ を選ぶことができる。</p>
+          <p>未知数 $u_1, \dots, u_{n+1} \in L$ に関する次の $n$ 個の斉次線型方程式系を考える。</p>
+          <div class="display-math">
+            $$\sum_{j=1}^{n+1} \sigma_i(x_j) u_j = 0 \quad (i = 1, \dots, n)$$
+          </div>
+          <p>未知数の個数 $n + 1$ が方程式の個数 $n$ より真に大きいため、非自明解 $(u_1, \dots, u_{n+1}) \in L^{n+1} \smallsetminus \{ 0 \}$ が存在する。すべての非自明解のうち、非ゼロ成分の個数 $r \ge 1$ が最小のものを一つ選ぶ。必要ならば $x_1, \dots, x_{n+1}$ の番号を付け替えることにより、 $u_1, \dots, u_r \neq 0$ かつ $u_{r+1} = \dots = u_{n+1} = 0$ であるとしてよい。さらに方程式の斉次性より、この解全体に $u_1^{-1} \in L$ を掛けたものも非ゼロ成分の個数が $r$ である非自明解となるため、最初から $u_1 = 1$ であると仮定してよい。</p>
+          <p>もしすべての $j \in \{ 1, \dots, r \}$ について $u_j \in K$ であれば、 $\sigma_{i_0} = \mathrm{id}_L$ となる番号 $i_0$ に対応する方程式は</p>
+          <div class="display-math">
+            $$\sum_{j=1}^r x_j u_j = 0$$
+          </div>
+          <p>となる。 $u_1 = 1 \neq 0$ ゆえ、これは $x_1, \dots, x_{n+1}$ の $K$ 上の非自明な線型関係を与え、線型独立性に矛盾する。</p>
+          <p>したがって、ある $j_0 \in \{ 2, \dots, r \}$ に対して $u_{j_0} \notin K = L^G$ である。ゆえに、ある $\tau \in G$ が存在して $\tau(u_{j_0}) \neq u_{j_0}$ となる。方程式系の各式 $\sum_{j=1}^r \sigma_i(x_j) u_j = 0$ の両辺に $\tau$ を施すと、</p>
+          <div class="display-math">
+            $$\sum_{j=1}^r (\tau \circ \sigma_i)(x_j) \tau(u_j) = 0 \quad (i = 1, \dots, n)$$
+          </div>
+          <p>を得る。 $G$ は群であるから、 $\sigma_i$ が $G$ 全体を動くとき $\tau \circ \sigma_i$ も $G$ 全体を動く。したがって、ベクトル $(\tau(u_1), \dots, \tau(u_r), 0, \dots, 0)$ も元の方程式系の解である。解空間は $L$ 線型空間であるから、差をとったベクトル</p>
+          <div class="display-math">
+            $$\bigl( u_1 - \tau(u_1),\; \dots,\; u_r - \tau(u_r),\; 0,\; \dots,\; 0 \bigr)$$
+          </div>
+          <p>も元の方程式系の解である。ここで $u_1 = 1$ より $u_1 - \tau(u_1) = 1 - 1 = 0$ であり、一方 $j_0$ 番目の成分は $u_{j_0} - \tau(u_{j_0}) \neq 0$ である。よってこの差ベクトルは非ゼロ成分の個数が $1$ 以上 $r - 1$ 以下の非自明解となり、 $r$ の最小性に矛盾する。以上により $[L : K] \le |G| < \infty$ が証明された。</p>
+          <p>最後に、固定体の定義より $G \subset \mathrm{Aut}(L/K)$ である。 $[L : K] < \infty$ が既に示されたので、命題 2.2 より $|\mathrm{Aut}(L/K)| \le [L : K]$ が成り立つ。したがって</p>
+          <div class="display-math">
+            $$|G| \le |\mathrm{Aut}(L/K)| \le [L : K] \le |G|$$
+          </div>
+          <p>となり、すべての不等号は等号となる。ゆえに $[L : K] = |G|$ かつ $|G| = |\mathrm{Aut}(L/K)|$ であり、有限集合の包含関係 $G \subset \mathrm{Aut}(L/K)$ から $G = \mathrm{Aut}(L/K)$ が従う。<span class="qed">$\square$</span></p>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section class="chapter" id="sec-3">
+        <h2 class="section-title">3. 有限次Galois拡大の特徴づけ</h2>
+        <p>次に、Artinの定理に基づくGalois拡大の定義を与え、多項式の根・分解体・正規性・分離性との同値性を確立する。</p>
+
+        <div class="math-env env-def" id="def-3-1">
+          <span class="env-header">定義 3.1（有限次Galois拡大とGalois群）</span>
+          <p>有限次拡大 $L/K$ が $L^{\mathrm{Aut}(L/K)} = K$ を満たすとき、 $L/K$ は <strong>Galois拡大 (Galois extension)</strong> であるという。このとき $\mathrm{Aut}(L/K)$ を $L/K$ の <strong>Galois群 (Galois group)</strong> と呼び、 $\mathrm{Gal}(L/K)$ と記す。</p>
+        </div>
+
+        <div class="math-env env-def" id="def-3-2">
+          <span class="env-header">定義 3.2（最小多項式・分解体・分離性・正規性）</span>
+          <p>$L/K$ を体の拡大とする。</p>
+          <ol>
+            <li>$\alpha \in L$ に対し、 $f(\alpha) = 0$ となる非ゼロ多項式 $f \in K[X]$ が存在するとき、 $\alpha$ は $K$ 上 <strong>代数的 (algebraic)</strong> であるという。このとき、イデアル $I_\alpha = \{ f \in K[X] \mid f(\alpha) = 0 \}$ は単項イデアル整域 $K[X]$ の非ゼロイデアルゆえ、唯一のモニック生成元 $m_{\alpha, K}(X) \in K[X]$ を持つ。これを $\alpha$ の $K$ 上の <strong>最小多項式 (minimal polynomial)</strong> と呼ぶ。 $m_{\alpha, K}$ は $K[X]$ で既約であり、評価準同型 $K[X] \to L$ （ $f \mapsto f(\alpha)$ ）は体同型 $K[X]/(m_{\alpha, K}) \xrightarrow{\sim} K(\alpha)$ を誘導する（ここで $K(\alpha)$ は $K$ と $\alpha$ を含む最小の $L$ の部分体である）。したがって $[K(\alpha) : K] = \deg m_{\alpha, K}$ である。なお、 $[L : K] = n < \infty$ のとき、任意の $\alpha \in L$ に対して $1, \alpha, \dots, \alpha^n$ は $K$ 上線型従属であるから、有限次拡大のすべての元は $K$ 上代数的である。</li>
+            <li>非定数多項式 $f \in K[X]$ に対し、拡大 $L/K$ において $f$ が $1$ 次式の積 $f(X) = c \prod_{i=1}^d (X - \alpha_i)$ （ $c \in K^\times$ 、 $\alpha_1, \dots, \alpha_d \in L$ ）に分解し、かつ $L = K(\alpha_1, \dots, \alpha_d)$ を満たすとき、 $L$ を $f$ の $K$ 上の <strong>分解体 (splitting field)</strong> という。</li>
+            <li>非定数多項式 $f(X) = \sum_{k=0}^d a_k X^k \in K[X]$ の形式的微分を $f'(X) = \sum_{k=1}^d k a_k X^{k-1} \in K[X]$ と定める。 $K[X]$ における $f$ と $f'$ のモニック最大公約多項式が $\gcd(f, f') = 1$ を満たすとき、 $f$ は <strong>分離多項式 (separable polynomial)</strong> であるという。</li>
+            <li>有限次拡大 $L/K$ の元 $\alpha \in L$ が $K$ 上 <strong>分離的 (separable)</strong> であるとは、 $m_{\alpha, K}$ が分離多項式であることをいう。 $L$ のすべての元が $K$ 上分離的であるとき、 $L/K$ を <strong>分離拡大 (separable extension)</strong> という。</li>
+            <li>有限次拡大 $L/K$ が <strong>正規拡大 (normal extension)</strong> であるとは、 $L$ に少なくとも $1$ つの根を持つ任意の既約多項式 $p \in K[X]$ が $L[X]$ において $1$ 次式の積に分解することをいう。</li>
+          </ol>
+        </div>
+
+        <div class="math-env env-lem" id="lem-3-3">
+          <span class="env-header">補題 3.3（分離多項式と重根の非存在）</span>
+          <p>$f \in K[X]$ を次数 $d \ge 1$ の多項式とし、拡大体 $E/K$ において $f(X) = c \prod_{i=1}^d (X - \alpha_i)$ （ $c \in K^\times$ 、 $\alpha_i \in E$ ）と分解するとする。このとき、 $f$ が分離多項式であるための必要十分条件は、 $\alpha_1, \dots, \alpha_d$ が互いに相異なることである。</p>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>まず $\gcd(f, f') = 1$ と仮定する。 $K[X]$ はEuclid環であるから、Bézoutの等式より $u f + v f' = 1$ を満たす $u, v \in K[X]$ が存在する。この等式は $E[X]$ においても成り立つ。もし $\alpha \in E$ が $f$ の重根であるとすると、 $E[X]$ において $f(X) = (X - \alpha)^2 g(X)$ と書ける。積の微分法則より</p>
+          <div class="display-math">
+            $$f'(X) = 2(X - \alpha) g(X) + (X - \alpha)^2 g'(X)$$
+          </div>
+          <p>となるから、 $f(\alpha) = f'(\alpha) = 0$ である。これを $u f + v f' = 1$ に代入すると $0 = 1$ となり矛盾する。よって $\alpha_1, \dots, \alpha_d$ は互いに相異なる。</p>
+          <p>逆に $h = \gcd(f, f') \in K[X]$ が $\deg h \ge 1$ を満たすとする。 $h$ は $f$ を割り切り、 $f$ は $E[X]$ で $1$ 次式の積に分解するから、 $h$ も $E[X]$ で $1$ 次式の積に分解する。したがって $h$ はある根 $\alpha \in E$ を持つ。 $h \mid f$ かつ $h \mid f'$ ゆえ $f(\alpha) = 0$ かつ $f'(\alpha) = 0$ である。因数定理より $E[X]$ において $f(X) = (X - \alpha) q(X)$ と書ける。両辺を形式的に微分すると</p>
+          <div class="display-math">
+            $$f'(X) = q(X) + (X - \alpha) q'(X)$$
+          </div>
+          <p>であり、 $X = \alpha$ を代入すると $0 = f'(\alpha) = q(\alpha)$ を得る。再び因数定理より $(X - \alpha) \mid q(X)$ となるため、 $(X - \alpha)^2 \mid f(X)$ である。よって $\alpha_1, \dots, \alpha_d$ の中に重複がある。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-lem" id="lem-3-4">
+          <span class="env-header">補題 3.4（単拡大の準同型延長）</span>
+          <p>$\tau : K \xrightarrow{\sim} K'$ を体同型写像とし、多項式 $f \in K[X]$ の各係数に $\tau$ を施して得られる $K'[X]$ の多項式を $\tau(f)$ で表す。 $p \in K[X]$ を既約多項式、 $\alpha$ をある拡大体 $L/K$ における $p$ の根、 $\beta$ をある拡大体 $L'/K'$ における $\tau(p)$ の根とする。このとき、 $\tau$ を延長し $\tilde{\tau}(\alpha) = \beta$ を満たす体準同型写像 $\tilde{\tau} : K(\alpha) \to L'$ が一意に存在する。</p>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>$\tau$ は環同型写像 $\hat{\tau} : K[X] \xrightarrow{\sim} K'[X]$ （ $f \mapsto \tau(f)$ ）を誘導する。 $p$ は $K[X]$ で既約ゆえ $\tau(p) = \hat{\tau}(p)$ も $K'[X]$ で既約である。したがって、 $\hat{\tau}$ は剰余環の間の体同型写像</p>
+          <div class="display-math">
+            $$\bar{\tau} : K[X]/(p) \xrightarrow{\sim} K'[X]/(\tau(p)), \quad f + (p) \mapsto \tau(f) + (\tau(p))$$
+          </div>
+          <p>を誘導する。</p>
+          <p>一方、評価準同型 $\mathrm{ev}_\alpha : K[X] \to K(\alpha)$ および $\mathrm{ev}_\beta : K'[X] \to K'(\beta)$ の核はそれぞれ $(p)$ および $(\tau(p))$ であるから、準同型定理により体同型写像</p>
+          <div class="display-math">
+            $$\overline{\mathrm{ev}}_\alpha : K[X]/(p) \xrightarrow{\sim} K(\alpha), \qquad \overline{\mathrm{ev}}_\beta : K'[X]/(\tau(p)) \xrightarrow{\sim} K'(\beta)$$
+          </div>
+          <p>が得られる。これらの合成 $\tilde{\tau} = \overline{\mathrm{ev}}_\beta \circ \bar{\tau} \circ \overline{\mathrm{ev}}_\alpha^{-1} : K(\alpha) \xrightarrow{\sim} K'(\beta) \subset L'$ を考えれば、任意の $a \in K$ に対して $\tilde{\tau}(a) = \tau(a)$ であり、かつ $\tilde{\tau}(\alpha) = \beta$ を満たす。</p>
+          <p>一意性を示す。 $\tilde{\tau}_1, \tilde{\tau}_2 : K(\alpha) \to L'$ がともに $\tau$ の延長であり $\alpha$ を $\beta$ に移すとする。 $K(\alpha)$ の任意の元は $g(\alpha)$ （ $g \in K[X]$ ）の形に書けるから、</p>
+          <div class="display-math">
+            $$\tilde{\tau}_1(g(\alpha)) = \tau(g)(\beta) = \tilde{\tau}_2(g(\alpha))$$
+          </div>
+          <p>となり、 $\tilde{\tau}_1 = \tilde{\tau}_2$ である。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-lem" id="lem-3-5">
+          <span class="env-header">補題 3.5（分解体の存在と準同型延長の個数）</span>
+          <ol>
+            <li>任意の体 $K$ と次数 $d \ge 1$ の多項式 $f \in K[X]$ に対し、 $f$ の $K$ 上の分解体 $L$ が存在する。</li>
+            <li>$\tau : K \xrightarrow{\sim} K'$ を体同型写像、 $f \in K[X]$ を非定数多項式、 $L$ を $f$ の $K$ 上の分解体、 $L'$ を $\tau(f)$ の $K'$ 上の分解体とする。このとき $\tau$ を延長する体同型写像 $\tilde{\tau} : L \xrightarrow{\sim} L'$ が少なくとも $1$ つ存在する。さらに $f$ が分離多項式であるならば、 $\tau$ を延長する体同型写像 $\tilde{\tau} : L \xrightarrow{\sim} L'$ の総数はちょうど $[L : K]$ に等しい。</li>
+          </ol>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p>1. 次数 $d = \deg f \ge 1$ に関する数学的帰納法で示す。 $d = 1$ のとき、 $f$ は $K[X]$ において既に $1$ 次式であるから $L = K$ が分解体である。</p>
+          <p>$d > 1$ とし、次数 $d - 1$ 以下の多項式に対して任意の体上で分解体が存在すると仮定する。 $K[X]$ は一意分解整域であるから、 $f$ は既約因子 $p \in K[X]$ を持つ。 $(p)$ は $K[X]$ の極大イデアルゆえ $K_1 = K[X]/(p)$ は体であり、自然な単射 $K \hookrightarrow K_1$ によって $K_1$ を $K$ の拡大体とみなす。 $\alpha_1 = X + (p) \in K_1$ は $p(\alpha_1) = 0$ すなわち $f(\alpha_1) = 0$ を満たすから、 $K_1[X]$ において $f(X) = (X - \alpha_1) g(X)$ （ $\deg g = d - 1$ ）と表せる。帰納法の仮定より $g$ の $K_1$ 上の分解体 $L$ が存在し、 $L$ において $g(X) = c \prod_{i=2}^d (X - \alpha_i)$ かつ $L = K_1(\alpha_2, \dots, \alpha_d) = K(\alpha_1, \alpha_2, \dots, \alpha_d)$ となる。ゆえに $L$ は $f$ の $K$ 上の分解体である。</p>
+          <p>2. $[L : K]$ に関する数学的帰納法で示す（ $L$ は $f$ の有限個の代数的根で生成されるため $[L : K] < \infty$ であることは命題 1.2 と定義 3.2(1) より明らかである）。</p>
+          <p>$[L : K] = 1$ のとき、 $L = K$ であり $f$ は $K[X]$ で $1$ 次式の積に分解する。ゆえに $\tau(f)$ も $K'[X]$ で $1$ 次式の積に分解するため $L' = K'$ である。したがって $\tau$ 自身が唯一の延長 $\tilde{\tau} : L \xrightarrow{\sim} L'$ であり、その個数は $1 = [L : K]$ である。</p>
+          <p>$[L : K] > 1$ とし、拡大次数が $[L : K]$ より真に小さいすべての状況で主張が成り立つと仮定する。 $L \neq K$ であるから、 $f$ は $K[X]$ において次数 $r \ge 2$ の既約因子 $p$ を持つ（もしすべての既約因子が $1$ 次式ならば $f$ は $K$ で分解して $L = K$ となり矛盾する）。</p>
+          <p>$L$ は $f$ の分解体であるから $p$ の根 $\alpha \in L$ が存在する。このとき $[K(\alpha) : K] = \deg p = r \ge 2$ であり、命題 1.2 より $[L : K(\alpha)] = [L : K] / r < [L : K]$ である。一方、 $\tau(p)$ は $\tau(f)$ の $K'[X]$ における既約因子であり、 $L'$ は $\tau(f)$ の分解体ゆえ $\tau(p)$ は $L'[X]$ で $1$ 次式の積に分解する。特に $\tau(p)$ の根 $\beta \in L'$ が少なくとも $1$ つ存在する。</p>
+          <p>補題 3.4 により、 $\tau$ を延長し $\sigma(\alpha) = \beta$ を満たす体同型写像 $\sigma : K(\alpha) \xrightarrow{\sim} K'(\beta)$ が各根 $\beta$ ごとに一意に定まる。ここで $L$ は $f \in K(\alpha)[X]$ の $K(\alpha)$ 上の分解体であり、 $L'$ は $\sigma(f) = \tau(f) \in K'(\beta)[X]$ の $K'(\beta)$ 上の分解体である。 $[L : K(\alpha)] < [L : K]$ なので、帰納法の仮定により、各 $\sigma$ は体同型写像 $\tilde{\tau} : L \xrightarrow{\sim} L'$ に少なくとも $1$ つ延長できる。これにより存在が示された。</p>
+          <p>さらに $f$ が分離多項式であると仮定する。補題 3.3 より $f$ は $L$ において重根を持たないから、その因子 $p$ も $L$ において重根を持たず、したがって $\gcd(p, p') = 1$ である。環同型 $\hat{\tau}$ により $\gcd(\tau(p), \tau(p)') = 1$ でもあるから、再び補題 3.3 により $\tau(p)$ は $L'$ において相異なる $r = \deg p$ 個の根 $\beta_1, \dots, \beta_r \in L'$ を持つ。</p>
+          <p>$\tau$ の任意の延長 $\tilde{\tau} : L \xrightarrow{\sim} L'$ に対し、制限 $\tilde{\tau}|_{K(\alpha)}$ は $\alpha$ を $\tau(p)$ のいずれかの根 $\beta_k$ に移す。補題 3.4 の一意性より、 $\tilde{\tau}|_{K(\alpha)}$ として可能な写像 $\sigma_k : K(\alpha) \xrightarrow{\sim} K'(\beta_k)$ はちょうど $r$ 個存在する。また、 $u f + v f' = 1$ （ $u, v \in K[X]$ ）は $K(\alpha)[X]$ においても成立するから $f$ は $K(\alpha)[X]$ の元としても分離多項式である。ゆえに帰納法の仮定により、各 $\sigma_k$ を延長する体同型写像 $\tilde{\tau} : L \xrightarrow{\sim} L'$ の個数はちょうど $[L : K(\alpha)]$ 個である。したがって $\tau$ の延長の総数は</p>
+          <div class="display-math">
+            $$r \cdot [L : K(\alpha)] = [K(\alpha) : K] [L : K(\alpha)] = [L : K]$$
+          </div>
+          <p>に等しい。<span class="qed">$\square$</span></p>
+        </div>
+
+        <div class="math-env env-thm" id="thm-3-6">
+          <span class="env-header">定理 3.6（有限次Galois拡大の特徴づけ）</span>
+          <p>有限次拡大 $L/K$ に対し、以下の $4$ 条件は互いに同値である。</p>
+          <ol>
+            <li>$L/K$ はGalois拡大である（すなわち $L^{\mathrm{Aut}(L/K)} = K$ ）。</li>
+            <li>$|\mathrm{Aut}(L/K)| = [L : K]$ 。</li>
+            <li>$L/K$ は正規拡大かつ分離拡大である。</li>
+            <li>$L$ はある分離多項式 $f \in K[X]$ の $K$ 上の分解体である。</li>
+          </ol>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p><strong>$(1) \iff (2)$ ：</strong> $G = \mathrm{Aut}(L/K)$ とおく。命題 2.2 より $G$ は有限群である。定理 2.3（Artinの定理）より $[L : L^G] = |G|$ であり、命題 1.2 より $[L : K] = [L : L^G][L^G : K] = |G| [L^G : K]$ である。ゆえに</p>
+          <div class="display-math">
+            $$L^G = K \iff [L^G : K] = 1 \iff [L : K] = |G|$$
+          </div>
+          <p>が成り立つ。</p>
+
+          <p><strong>$(1) \Rightarrow (3)$ ：</strong> $G = \mathrm{Aut}(L/K)$ とし、 $L^G = K$ を仮定する。任意の $\alpha \in L$ をとり、軌道 $\{ \sigma(\alpha) \mid \sigma \in G \}$ の相異なる元を $\alpha_1, \dots, \alpha_d$ （ただし $\alpha_1 = \alpha$ ）とおく。多項式</p>
+          <div class="display-math">
+            $$g(X) = \prod_{i=1}^d (X - \alpha_i) \in L[X]$$
+          </div>
+          <p>を考える。任意の $\tau \in G$ に対し、 $\tau$ は集合 $\{ \alpha_1, \dots, \alpha_d \}$ の全単射置換を引き起こすから、 $\tau(g) = \prod_{i=1}^d (X - \tau(\alpha_i)) = g$ である。これは $g$ のすべての係数が $L^G = K$ に属することを意味するため、 $g \in K[X]$ である。</p>
+          <p>$g(\alpha) = 0$ であるから、最小多項式 $m_{\alpha, K}$ は $g$ を割り切る。逆に任意の $\sigma \in G$ に対し、 $m_{\alpha, K} \in K[X]$ より $m_{\alpha, K}(\sigma(\alpha)) = \sigma(m_{\alpha, K}(\alpha)) = 0$ となるから、相異なる元 $\alpha_1, \dots, \alpha_d$ はすべて $m_{\alpha, K}$ の根である。よって $g(X) = \prod_{i=1}^d (X - \alpha_i)$ は $m_{\alpha, K}$ を割り切る。両者はともにモニックであるから $m_{\alpha, K} = g$ を得る。</p>
+          <p>これにより、任意の $\alpha \in L$ の最小多項式 $m_{\alpha, K}$ は $L[X]$ において相異なる $1$ 次式の積に分解する。補題 3.3 より $m_{\alpha, K}$ は分離多項式であるから、 $L/K$ は分離拡大である。また、 $L$ に根 $\alpha$ を持つ任意の既約多項式 $p \in K[X]$ は非ゼロ定数倍を除いて $m_{\alpha, K}$ に一致するため、 $L[X]$ で $1$ 次式の積に分解する。よって $L/K$ は正規拡大である。</p>
+
+          <p><strong>$(3) \Rightarrow (4)$ ：</strong> $L/K$ が正規拡大かつ分離拡大であると仮定する。 $[L : K] < \infty$ ゆえ、 $L$ の $K$ 基底 $\{ \alpha_1, \dots, \alpha_m \}$ をとれば $L = K(\alpha_1, \dots, \alpha_m)$ である。各 $\alpha_i$ の最小多項式 $m_{\alpha_i, K} \in K[X]$ の族から重複を除いた相異なるモニック既約多項式を $q_1, \dots, q_s \in K[X]$ とし、</p>
+          <div class="display-math">
+            $$f(X) = q_1(X) q_2(X) \cdots q_s(X) \in K[X]$$
+          </div>
+          <p>とおく。各 $q_j$ は $L$ に根を持つ既約多項式ゆえ、 $L/K$ の正規性により $L[X]$ で $1$ 次式の積に分解する。したがって $f$ も $L[X]$ で $1$ 次式の積に分解し、 $f$ の根全体の集合は $\alpha_1, \dots, \alpha_m$ を含むため、 $f$ の根が $K$ 上生成する体は $L$ に一致する。すなわち $L$ は $f$ の $K$ 上の分解体である。</p>
+          <p>さらに $f$ が分離多項式であることを確認する。各 $q_j$ は $L$ の元の最小多項式であるから、 $L/K$ の分離性および補題 3.3 より、各 $q_j$ は $L$ において重根を持たない。また $j \neq k$ のとき $q_j$ と $q_k$ は相異なるモニック既約多項式ゆえ $\gcd(q_j, q_k) = 1$ であり、 $u q_j + v q_k = 1$ （ $u, v \in K[X]$ ）より $L$ において共通根を持たない。ゆえに $f = q_1 \cdots q_s$ は $L$ において重根を持たず、補題 3.3 により分離多項式である。</p>
+
+          <p><strong>$(4) \Rightarrow (2)$ ：</strong> $L$ が分離多項式 $f \in K[X]$ の $K$ 上の分解体であるとする。補題 3.5(2) を $K' = K$ 、 $\tau = \mathrm{id}_K$ 、 $L' = L$ に対して適用すると、 $\mathrm{id}_K$ を延長する体同型写像 $\tilde{\tau} : L \xrightarrow{\sim} L$ 、すなわち $\mathrm{Aut}(L/K)$ の元の総数はちょうど $[L : K]$ に等しい。よって $|\mathrm{Aut}(L/K)| = [L : K]$ である。<span class="qed">$\square$</span></p>
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section class="chapter" id="sec-4">
+        <h2 class="section-title">4. Galois理論の基本定理</h2>
+        <p>以上の準備により、Galois理論の中核である基本定理を完全に証明できる。</p>
+
+        <div class="math-env env-thm" id="thm-4-1">
+          <span class="env-header">定理 4.1（Galois理論の基本定理）</span>
+          <p>$L/K$ を有限次Galois拡大とし、 $G = \mathrm{Gal}(L/K)$ とおく。 $L/K$ の中間体全体の集合を $\mathcal{F}$ 、 $G$ の部分群全体の集合を $\mathcal{G}$ とし、写像</p>
+          <div class="display-math">
+            $$\Phi : \mathcal{F} \to \mathcal{G}, \quad M \mapsto \mathrm{Gal}(L/M)$$
+          </div>
+          <div class="display-math">
+            $$\Psi : \mathcal{G} \to \mathcal{F}, \quad H \mapsto L^H$$
+          </div>
+          <p>を定める。このとき以下が成り立つ。</p>
+          <ol>
+            <li>任意の $M \in \mathcal{F}$ に対して $L/M$ はGalois拡大であり（ゆえに $\Phi$ はwell-definedである）、 $\Phi$ と $\Psi$ は互いに逆写像である。さらに $\Phi$ と $\Psi$ は包含関係を逆転させる全単射である。すなわち、 $M_1, M_2 \in \mathcal{F}$ に対して $M_1 \subset M_2 \iff \Phi(M_2) \subset \Phi(M_1)$ である。</li>
+            <li>任意の $M \in \mathcal{F}$ と $H = \Phi(M) = \mathrm{Gal}(L/M)$ に対して、
+              <div class="display-math">
+                $$[L : M] = |H|, \qquad [M : K] = [G : H] = \frac{|G|}{|H|}$$
+              </div>
+              が成り立つ。
+            </li>
+            <li>任意の $M \in \mathcal{F}$ と任意の $\sigma \in G$ に対して、 $\sigma(M) \in \mathcal{F}$ であり、
+              <div class="display-math">
+                $$\Phi(\sigma(M)) = \sigma \Phi(M) \sigma^{-1}$$
+              </div>
+              が成り立つ。
+            </li>
+            <li>$M \in \mathcal{F}$ に対して、 $M/K$ がGalois拡大であること（あるいは同値であるが、 $M/K$ が正規拡大であること）と、 $H = \Phi(M)$ が $G$ の正規部分群（ $H \trianglelefteq G$ ）であることは同値である。このとき、制限写像
+              <div class="display-math">
+                $$\mathrm{res} : G \to \mathrm{Gal}(M/K), \quad \sigma \mapsto \sigma|_M$$
+              </div>
+              は全射群準同型写像であり、 $\ker(\mathrm{res}) = H$ を満たす。したがって自然な群同型
+              <div class="display-math">
+                $$G / H \xrightarrow{\sim} \mathrm{Gal}(M/K)$$
+              </div>
+              が誘導される。
+            </li>
+          </ol>
+        </div>
+
+        <div class="proof-box">
+          <span class="proof-title">証明</span>
+          <p><strong>1. の証明：</strong> 任意の $M \in \mathcal{F}$ をとる。 $L/K$ は有限次Galois拡大であるから、定理 3.6 より $L$ はある分離多項式 $f \in K[X]$ の $K$ 上の分解体である。 $K \subset M \subset L$ であるから $f$ は $M[X]$ の元としても分離多項式であり（ $K[X]$ における等式 $u f + v f' = 1$ はそのまま $M[X]$ でも成り立つ）、 $L$ 上で $1$ 次式の積に分解し、その根は $K$ 上（したがって $M$ 上でも） $L$ を生成する。よって $L$ は $f \in M[X]$ の $M$ 上の分解体であり、再び定理 3.6 により $L/M$ はGalois拡大である。これで $\Phi(M) = \mathrm{Gal}(L/M) \subset G$ がwell-definedであることが示された。</p>
+          <p>任意の $M \in \mathcal{F}$ に対し、 $L/M$ はGalois拡大なので定義 3.1 より $L^{\mathrm{Gal}(L/M)} = M$ である。すなわち $(\Psi \circ \Phi)(M) = M$ である。</p>
+          <p>逆に任意の $H \in \mathcal{G}$ に対し、 $H$ は $\mathrm{Aut}(L)$ の有限部分群であるから、定理 2.3（Artinの定理）より $\mathrm{Aut}(L/L^H) = H$ である。すなわち $(\Phi \circ \Psi)(H) = \mathrm{Gal}(L/L^H) = H$ である。ゆえに $\Phi$ と $\Psi$ は互いに逆写像であり、ともに全単射である。</p>
+          <p>包含関係の逆転については、 $M_1 \subset M_2$ ならば $M_2$ を各点固定する $L$ の自己同型は $M_1$ も各点固定するため $\Phi(M_2) \subset \Phi(M_1)$ である。逆に $H_1 \subset H_2$ ならば $H_2$ のすべての元で固定される $L$ の元は $H_1$ のすべての元でも固定されるため $\Psi(H_2) \subset \Psi(H_1)$ である。 $\Psi = \Phi^{-1}$ ゆえ $M_1 \subset M_2 \iff \Phi(M_2) \subset \Phi(M_1)$ が成り立つ。</p>
+
+          <p><strong>2. の証明：</strong> $L/M$ および $L/K$ はともにGalois拡大であるから、定理 3.6 より $[L : M] = |\mathrm{Gal}(L/M)| = |H|$ および $[L : K] = |G|$ が成り立つ。命題 1.2 より $[L : K] = [L : M][M : K]$ であるから、 $|G| = |H| [M : K]$ となり、Lagrangeの定理より $[M : K] = |G| / |H| = [G : H]$ を得る。</p>
+
+          <p><strong>3. の証明：</strong> $\sigma \in G$ は $K$ 自己同型写像であるから、 $K = \sigma(K) \subset \sigma(M) \subset \sigma(L) = L$ であり、 $\sigma(M)$ は $L/K$ の中間体である。任意の $\tau \in G$ に対して、</p>
+          <div class="display-math">
+            $$\begin{aligned}
+            \tau \in \Phi(\sigma(M))
+            &\iff \forall x \in M,\; \tau(\sigma(x)) = \sigma(x) \\
+            &\iff \forall x \in M,\; (\sigma^{-1} \tau \sigma)(x) = x \\
+            &\iff \sigma^{-1} \tau \sigma \in \Phi(M) \\
+            &\iff \tau \in \sigma \Phi(M) \sigma^{-1}
+            \end{aligned}$$
+          </div>
+          <p>が成り立つ。ゆえに $\Phi(\sigma(M)) = \sigma \Phi(M) \sigma^{-1}$ である。</p>
+
+          <p><strong>4. の証明：</strong> まず、 $L/K$ はGalois拡大ゆえ定理 3.6 より分離拡大である。したがってその部分体 $M$ の任意の元も $K$ 上分離的であり、 $M/K$ は常に分離拡大である。ゆえに定理 3.6 により、 $M/K$ がGalois拡大であることと $M/K$ が正規拡大であることは同値である。</p>
+          <p>次に、「 $M/K$ が正規拡大である $\iff$ すべての $\sigma \in G$ に対して $\sigma(M) = M$ である」ことを示す。</p>
+          <p>($\Rightarrow$) $M/K$ が正規拡大であると仮定し、任意の $\sigma \in G$ と任意の $\alpha \in M$ をとる。最小多項式 $p = m_{\alpha, K} \in K[X]$ は $M$ に根 $\alpha$ を持つから、 $M/K$ の正規性により $p$ は $M[X]$ において $1$ 次式の積に分解する。すなわち $p$ の $L$ におけるすべての根は $M$ に属する。一方 $p(\sigma(\alpha)) = \sigma(p(\alpha)) = 0$ であるから $\sigma(\alpha)$ は $p$ の $L$ における根であり、ゆえに $\sigma(\alpha) \in M$ である。よって $\sigma(M) \subset M$ である。さらに $\sigma$ は単射 $K$ 線型写像であるから $\dim_K \sigma(M) = \dim_K M < \infty$ であり、 $\sigma(M) = M$ を得る。</p>
+          <p>($\Leftarrow$) すべての $\sigma \in G$ に対して $\sigma(M) = M$ であると仮定する。 $p \in K[X]$ を $M$ に根 $\alpha \in M$ を持つ任意の既約多項式とする。 $L/K$ は正規拡大ゆえ $p$ は $L[X]$ において $1$ 次式の積に分解する。 $\beta \in L$ を $p$ の任意の根とする。補題 3.4 により、 $\mathrm{id}_K$ を延長し $\tau(\alpha) = \beta$ を満たす $K$ 同型写像 $\tau : K(\alpha) \xrightarrow{\sim} K(\beta)$ が存在する。ここで $L$ はある分離多項式 $f \in K[X]$ の $K$ 上の分解体であるから、 $K(\alpha)$ 上の $f$ の分解体であり、かつ $K(\beta)$ 上の $\tau(f) = f$ の分解体でもある。したがって補題 3.5(2) により、 $\tau$ はある体同型写像 $\sigma \in \mathrm{Aut}(L/K) = G$ に延長できる。すると仮定より $\beta = \tau(\alpha) = \sigma(\alpha) \in \sigma(M) = M$ となる。ゆえに $p$ の $L$ におけるすべての根は $M$ に属し、 $p$ は $M[X]$ で $1$ 次式の積に分解する。よって $M/K$ は正規拡大である。</p>
+          <p>以上の同値性と 1. の全単射性および 3. を組み合わせると、すべての $\sigma \in G$ に対して</p>
+          <div class="display-math">
+            $$\sigma(M) = M \iff \Phi(\sigma(M)) = \Phi(M) \iff \sigma H \sigma^{-1} = H$$
+          </div>
+          <p>が成り立つ。したがって $M/K$ がGalois拡大であることと $H \trianglelefteq G$ であることは同値である。</p>
+          <p>最後に $H \trianglelefteq G$ であるとする。このとき任意の $\sigma \in G$ に対して $\sigma(M) = M$ であるから、制限 $\sigma|_M$ は $M$ から $M$ への $K$ 同型写像である。よって写像 $\mathrm{res} : G \to \mathrm{Gal}(M/K)$ （ $\sigma \mapsto \sigma|_M$ ）はwell-definedな群準同型写像である。その核は</p>
+          <div class="display-math">
+            $$\ker(\mathrm{res}) = \{ \sigma \in G \mid \forall x \in M,\; \sigma(x) = x \} = \mathrm{Gal}(L/M) = H$$
+          </div>
+          <p>である。群の準同型定理により、単射群準同型写像 $G / H \hookrightarrow \mathrm{Gal}(M/K)$ が誘導される。ここで 2. より $|G / H| = [G : H] = [M : K]$ であり、一方 $M/K$ はGalois拡大ゆえ定理 3.6 より $|\mathrm{Gal}(M/K)| = [M : K]$ である。位数の等しい有限群の間の単射準同型は全単射であるから、 $G / H \xrightarrow{\sim} \mathrm{Gal}(M/K)$ は群同型写像であり、 $\mathrm{res}$ は全射である。<span class="qed">$\square$</span></p>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section class="chapter" id="sec-5">
+        <h2 class="section-title">5. 具体例： $X^3 - 2 \in \mathbb{Q}[X]$ の分解体とGalois対応</h2>
+        <p>多項式 $f(X) = X^3 - 2 \in \mathbb{Q}[X]$ を考える。</p>
+
+        <h3 class="subsection-title" id="ex-5-1">既約性と分離性の確認</h3>
+        <p>もし $f$ が有理根 $a/b$ （ $a, b \in \mathbb{Z}$ 、 $\gcd(a, b) = 1$ 、 $b > 0$ ）を持つとすると、 $a^3 = 2 b^3$ である。 $2 \mid a^3$ より $2 \mid a$ であるから $a = 2k$ （ $k \in \mathbb{Z}$ ）とおくと $8 k^3 = 2 b^3$ すなわち $b^3 = 4 k^3$ となり、 $2 \mid b$ が従い $\gcd(a, b) = 1$ に矛盾する。 $f$ は $3$ 次多項式ゆえ、 $1$ 次因子を持たないことから $\mathbb{Q}[X]$ において既約である。</p>
+        <p>また $f'(X) = 3 X^2$ であり、</p>
+        <div class="display-math">
+          $$-\frac{1}{2} (X^3 - 2) + \frac{1}{6} X (3 X^2) = 1$$
+        </div>
+        <p>が成り立つから $\gcd(f, f') = 1$ である。よって $f$ は分離多項式である。</p>
+
+        <h3 class="subsection-title" id="ex-5-2">分解体と拡大次数</h3>
+        <p>$\mathbb{C}$ における $f$ の根は $\alpha = \sqrt[3]{2} \in \mathbb{R}$ 、 $\omega \alpha$ 、 $\omega^2 \alpha$ の $3$ つである。ただし $\omega = e^{2\pi i / 3} = (-1 + \sqrt{-3}) / 2$ は $X^2 + X + 1 = 0$ の根である。 $\omega = (\omega \alpha) / \alpha$ であるから、 $f$ の $\mathbb{Q}$ 上の分解体は</p>
+        <div class="display-math">
+          $$L = \mathbb{Q}(\alpha, \omega \alpha, \omega^2 \alpha) = \mathbb{Q}(\alpha, \omega)$$
+        </div>
+        <p>である。</p>
+        <p>$f$ は既約ゆえ $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3$ である。また $\omega$ は $X^2 + X + 1 \in \mathbb{Q}(\alpha)[X]$ の根であるが、 $\mathbb{Q}(\alpha) \subset \mathbb{R}$ かつ $\omega \notin \mathbb{R}$ より $\omega \notin \mathbb{Q}(\alpha)$ である。よって $X^2 + X + 1$ は $\mathbb{Q}(\alpha)[X]$ で既約であり、 $[L : \mathbb{Q}(\alpha)] = 2$ を得る。命題 1.2 より</p>
+        <div class="display-math">
+          $$[L : \mathbb{Q}] = [L : \mathbb{Q}(\alpha)][\mathbb{Q}(\alpha) : \mathbb{Q}] = 2 \cdot 3 = 6$$
+        </div>
+        <p>である。 $L$ は分離多項式 $f$ の分解体ゆえ、定理 3.6 より $L/\mathbb{Q}$ は次数 $6$ のGalois拡大であり、 $|G| = |\mathrm{Gal}(L/\mathbb{Q})| = 6$ である。</p>
+
+        <h3 class="subsection-title" id="ex-5-3">Galois群の構造</h3>
+        <p>$R = \{ \alpha, \omega \alpha, \omega^2 \alpha \}$ とおく。任意の $\gamma \in G$ に対し、 $f(\gamma(r)) = \gamma(f(r)) = 0$ ゆえ $\gamma$ は $R$ の置換 $\rho(\gamma) \in \mathrm{Sym}(R) \cong S_3$ を定める。これにより群準同型写像 $\rho : G \to \mathrm{Sym}(R)$ が得られる。もし $\rho(\gamma) = \mathrm{id}_R$ ならば $\gamma$ は $R$ のすべての元を固定し、 $L = \mathbb{Q}(R)$ ゆえ $\gamma = \mathrm{id}_L$ である。よって $\rho$ は単射である。 $|G| = 6 = |\mathrm{Sym}(R)|$ であるから、 $\rho$ は群同型写像 $G \xrightarrow{\sim} \mathrm{Sym}(R) \cong S_3$ である。</p>
+        <p>したがって、以下の $2$ つの置換に対応する元 $\sigma, \tau \in G$ が一意に存在する。</p>
+        <ul>
+          <li>$\sigma$ ： $\alpha \mapsto \omega \alpha \mapsto \omega^2 \alpha \mapsto \alpha$ （位数 $3$ ）。このとき $\sigma(\omega) = \sigma((\omega \alpha) / \alpha) = (\omega^2 \alpha) / (\omega \alpha) = \omega$ である。</li>
+          <li>$\tau$ ： $\alpha \mapsto \alpha$ 、 $\omega \alpha \leftrightarrow \omega^2 \alpha$ （位数 $2$ 、複素共役の $L$ への制限に一致）。このとき $\tau(\omega) = \tau((\omega \alpha) / \alpha) = (\omega^2 \alpha) / \alpha = \omega^2$ である。</li>
+        </ul>
+        <p>$\alpha$ および $\omega$ への作用を直接比較すると、 $(\tau \sigma \tau^{-1})(\alpha) = \tau(\sigma(\alpha)) = \tau(\omega \alpha) = \omega^2 \alpha = \sigma^2(\alpha)$ および $(\tau \sigma \tau^{-1})(\omega) = \tau(\sigma(\omega^2)) = \tau(\omega^2) = \omega = \sigma^2(\omega)$ が成り立つから、関係式 $\tau \sigma \tau^{-1} = \sigma^2 = \sigma^{-1}$ を得る。よって</p>
+        <div class="display-math">
+          $$G = \{ \mathrm{id},\; \sigma,\; \sigma^2,\; \tau,\; \sigma\tau,\; \sigma^2\tau \}$$
+        </div>
+        <p>である。</p>
+
+        <h3 class="subsection-title" id="ex-5-4">部分群と中間体の完全なGalois対応</h3>
+        <p>$S_3$ の部分群は位数 $1, 2, 3, 6$ の計 $6$ 個であり、定理 4.1 により $L/\mathbb{Q}$ の中間体もちょうど $6$ 個である。各部分群 $H \subset G$ に対し、明示された中間体 $M$ が $M \subset L^H$ を満たすことを生成元への作用で確かめ、さらに $[M : \mathbb{Q}] = [G : H] = [L^H : \mathbb{Q}]$ と比較することで $M = L^H$ が確定する。</p>
+
+        <div class="table-wrapper">
+          <table class="galois-table">
+            <thead>
+              <tr>
+                <th>部分群 $H \subset G$</th>
+                <th class="center">$|H|$</th>
+                <th>正規性</th>
+                <th>対応する固定体 $L^H$</th>
+                <th class="center">$[L^H : \mathbb{Q}]$</th>
+                <th>$L^H / \mathbb{Q}$ の性質</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$G$</td>
+                <td class="center">$6$</td>
+                <td>正規</td>
+                <td>$\mathbb{Q}$</td>
+                <td class="center">$1$</td>
+                <td>Galois拡大</td>
+              </tr>
+              <tr>
+                <td>$\langle \sigma \rangle = \{ \mathrm{id}, \sigma, \sigma^2 \}$</td>
+                <td class="center">$3$</td>
+                <td>正規</td>
+                <td>$\mathbb{Q}(\omega)$</td>
+                <td class="center">$2$</td>
+                <td>Galois拡大</td>
+              </tr>
+              <tr>
+                <td>$\langle \tau \rangle = \{ \mathrm{id}, \tau \}$</td>
+                <td class="center">$2$</td>
+                <td>非正規</td>
+                <td>$\mathbb{Q}(\alpha)$</td>
+                <td class="center">$3$</td>
+                <td>非正規拡大</td>
+              </tr>
+              <tr>
+                <td>$\langle \sigma\tau \rangle = \{ \mathrm{id}, \sigma\tau \}$</td>
+                <td class="center">$2$</td>
+                <td>非正規</td>
+                <td>$\mathbb{Q}(\omega^2 \alpha)$</td>
+                <td class="center">$3$</td>
+                <td>非正規拡大</td>
+              </tr>
+              <tr>
+                <td>$\langle \sigma^2\tau \rangle = \{ \mathrm{id}, \sigma^2\tau \}$</td>
+                <td class="center">$2$</td>
+                <td>非正規</td>
+                <td>$\mathbb{Q}(\omega \alpha)$</td>
+                <td class="center">$3$</td>
+                <td>非正規拡大</td>
+              </tr>
+              <tr>
+                <td>$\{ \mathrm{id} \}$</td>
+                <td class="center">$1$</td>
+                <td>正規</td>
+                <td>$L = \mathbb{Q}(\alpha, \omega)$</td>
+                <td class="center">$6$</td>
+                <td>Galois拡大</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 760 280" width="100%" style="max-width: 720px; height: auto;" role="img" aria-label="中間体束と部分群束のGalois対応のハッセ図">
+            <!-- Left: Intermediate Fields -->
+            <text x="180" y="22" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="13" font-weight="bold" fill="#1e3a5f">中間体の包含束 F</text>
+            <!-- Edges -->
+            <line x1="180" y1="54" x2="70" y2="122" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="180" y1="54" x2="145" y2="146" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="180" y1="54" x2="225" y2="146" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="180" y1="54" x2="305" y2="146" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="70" y1="142" x2="180" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="145" y1="166" x2="180" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="225" y1="166" x2="180" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="305" y1="166" x2="180" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <!-- Nodes -->
+            <rect x="130" y="34" width="100" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="180" y="50" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">L = Q(α, ω)</text>
+
+            <rect x="38" y="122" width="64" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="70" y="138" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">Q(ω)</text>
+
+            <rect x="115" y="146" width="60" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="145" y="162" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">Q(α)</text>
+
+            <rect x="190" y="146" width="70" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="225" y="162" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">Q(ω²α)</text>
+
+            <rect x="272" y="146" width="66" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="305" y="162" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">Q(ωα)</text>
+
+            <rect x="155" y="232" width="50" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="180" y="248" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">Q</text>
+
+            <!-- Center Arrow -->
+            <text x="380" y="135" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="12" fill="#4a4d55">包含逆転全単射</text>
+            <text x="380" y="155" text-anchor="middle" font-family="serif" font-size="14" fill="#7a2e3b">Φ ⇄ Ψ</text>
+
+            <!-- Right: Subgroups -->
+            <text x="580" y="22" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="13" font-weight="bold" fill="#1e3a5f">Galois群の部分群束 G</text>
+            <!-- Edges -->
+            <line x1="580" y1="54" x2="470" y2="146" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="580" y1="54" x2="545" y2="122" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="580" y1="54" x2="625" y2="122" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="580" y1="54" x2="700" y2="122" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="470" y1="166" x2="580" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="545" y1="142" x2="580" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="625" y1="142" x2="580" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <line x1="700" y1="142" x2="580" y2="232" stroke="#8a94a6" stroke-width="1.5"/>
+            <!-- Nodes -->
+            <rect x="545" y="34" width="70" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="580" y="50" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">G ≅ S₃</text>
+
+            <rect x="442" y="146" width="56" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="470" y="162" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">⟨σ⟩</text>
+
+            <rect x="517" y="122" width="56" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="545" y="138" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">⟨τ⟩</text>
+
+            <rect x="595" y="122" width="60" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="625" y="138" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">⟨στ⟩</text>
+
+            <rect x="668" y="122" width="64" height="24" rx="4" fill="#f5f8fb" stroke="#1e3a5f" stroke-width="1.2"/>
+            <text x="700" y="138" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">⟨σ²τ⟩</text>
+
+            <rect x="552" y="232" width="56" height="24" rx="4" fill="#fbf6f7" stroke="#7a2e3b" stroke-width="1.3"/>
+            <text x="580" y="248" text-anchor="middle" font-family="serif" font-size="13" fill="#1c1d21">{id}</text>
+          </svg>
+          <div class="diagram-caption">図 1：$X^3 - 2$ の分解体 $L = \mathbb{Q}(\alpha, \omega)$ における中間体束と部分群束のGalois対応（赤枠は正規部分群および対応するGalois拡大を表す）</div>
+        </div>
+
+        <p>各行の固定体の検証は以下の通りである。</p>
+        <ul>
+          <li>$\langle \sigma \rangle$ について： $\sigma(\omega) = \omega$ ゆえ $\mathbb{Q}(\omega) \subset L^{\langle \sigma \rangle}$ 。 $[\mathbb{Q}(\omega) : \mathbb{Q}] = 2 = [G : \langle \sigma \rangle]$ より $L^{\langle \sigma \rangle} = \mathbb{Q}(\omega)$ である。指数 $2$ の部分群ゆえ正規部分群であり、実際 $\mathbb{Q}(\omega)/\mathbb{Q}$ は $X^2 + X + 1$ の分解体（Galois拡大）であり、 $\mathrm{Gal}(\mathbb{Q}(\omega)/\mathbb{Q}) \cong G / \langle \sigma \rangle \cong \mathbb{Z}/2\mathbb{Z}$ である。</li>
+          <li>$\langle \tau \rangle$ について： $\tau(\alpha) = \alpha$ ゆえ $\mathbb{Q}(\alpha) \subset L^{\langle \tau \rangle}$ 。 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3 = [G : \langle \tau \rangle]$ より $L^{\langle \tau \rangle} = \mathbb{Q}(\alpha)$ である。 $\sigma \tau \sigma^{-1} = \sigma^2 \tau \notin \langle \tau \rangle$ ゆえ正規部分群でなく、対応して $\mathbb{Q}(\alpha)/\mathbb{Q}$ は正規拡大でない（既約多項式 $X^3 - 2$ は実根 $\alpha \in \mathbb{Q}(\alpha)$ を持つが、非実根 $\omega \alpha, \omega^2 \alpha \notin \mathbb{Q}(\alpha)$ を含むため分解しない）。</li>
+          <li>$\langle \sigma\tau \rangle$ および $\langle \sigma^2\tau \rangle$ について： $(\sigma\tau)(\omega^2 \alpha) = \sigma(\omega \alpha) = \omega^2 \alpha$ および $(\sigma^2\tau)(\omega \alpha) = \sigma^2(\omega^2 \alpha) = \omega^4 \alpha = \omega \alpha$ であるから、次数比較（ともに $3$ ）によりそれぞれ $L^{\langle \sigma\tau \rangle} = \mathbb{Q}(\omega^2 \alpha)$ 、 $L^{\langle \sigma^2\tau \rangle} = \mathbb{Q}(\omega \alpha)$ を得る。また、 $\sigma(\mathbb{Q}(\alpha)) = \mathbb{Q}(\omega \alpha)$ かつ $\sigma \langle \tau \rangle \sigma^{-1} = \langle \sigma^2 \tau \rangle$ 、および $\sigma^2(\mathbb{Q}(\alpha)) = \mathbb{Q}(\omega^2 \alpha)$ かつ $\sigma^2 \langle \tau \rangle \sigma^{-2} = \langle \sigma\tau \rangle$ であり、定理 4.1(3) の共役対応も直接確認できる。</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section class="chapter" id="sec-6">
+        <h2 class="section-title">6. 発展的展望：代数方程式の冪根による可解性</h2>
+        <div class="outlook-box">
+          <p>歴史的な動機である代数方程式の可解性との接続を簡潔に整理する。以下はここまでの理論から導かれる発展的な定理の定式化であり、証明にはKummer理論（ $1$ の冪根を含む体上の巡回拡大と冪根添加の対応）および可解群の理論が必要となる。</p>
+          <p>標数 $0$ の体 $K$ 上の多項式 $f \in K[X]$ とその分解体 $L$ に対し、拡大の塔</p>
+          <div class="display-math">
+            $$K = F_0 \subset F_1 \subset \dots \subset F_r$$
+          </div>
+          <p>であって $L \subset F_r$ かつ各段が $F_i = F_{i-1}(\alpha_i)$ （ある正整数 $n_i$ に対し $\alpha_i^{n_i} \in F_{i-1}$ ）の形に書けるものが存在するとき、方程式 $f(X) = 0$ は <strong>冪根により可解 (solvable by radicals)</strong> であるという。</p>
+          <p>一方、有限群 $G$ に対し、部分群の列 $\{ e \} = G_0 \trianglelefteq G_1 \trianglelefteq \dots \trianglelefteq G_r = G$ であって各剰余群 $G_i / G_{i-1}$ が可換群（あるいは同値だが巡回群）であるものが存在するとき、 $G$ は <strong>可解群 (solvable group)</strong> であるという。</p>
+          <p>定理 4.1(4) の「正規部分群とGalois拡大・剰余群の対応」を繰り返し適用し、巡回Galois拡大を冪根添加で特徴づけることにより、<strong>Galoisの可解性定理</strong>：「標数 $0$ の体 $K$ 上の多項式 $f \in K[X]$ が冪根により可解であるための必要十分条件は、その分解体 $L$ のGalois群 $\mathrm{Gal}(L/K)$ が可解群であることである」が得られる。 $n \ge 5$ のとき対称群 $S_n$ は可解群でない（交代群 $A_n$ が非可換単純群であるため）ことから、Galois群が $S_5$ に同型な $5$ 次多項式（例えば $X^5 - 4X + 2 \in \mathbb{Q}[X]$ ）は冪根によって解けないことが直ちに従い、Abel-Ruffiniの定理が群論的な構造から完全に説明される。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="doc-footer">
+    Galois理論 &mdash; 自己完結的講義録（MathJax 3 による数式組版対応）
+  </footer>
+
+</body>
+</html>

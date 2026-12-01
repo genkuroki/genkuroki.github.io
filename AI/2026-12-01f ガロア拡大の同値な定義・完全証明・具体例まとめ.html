@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ガロア拡大の同値な定義・完全証明・具体例まとめ</title>
+  <!-- MathJax v3 設定 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --text: #1f2937;
+      --text-muted: #4b5563;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --proof-bg: #f9fafb;
+      --note-bg: #fffbeb;
+      --note-border: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.85;
+      color: var(--text);
+      background-color: var(--bg);
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 2.5rem 3rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    header {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      color: var(--primary);
+      margin: 0 0 0.75rem 0;
+      line-height: 1.35;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    nav.toc {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    nav.toc h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin: 0 0 0.6rem 0;
+      border: none;
+      padding: 0;
+    }
+
+    nav.toc ul {
+      margin: 0;
+      padding-left: 1.4rem;
+    }
+
+    nav.toc li {
+      margin: 0.3rem 0;
+    }
+
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav.toc a:hover {
+      text-decoration: underline;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      border-left: 5px solid var(--primary);
+      padding-left: 0.75rem;
+      margin-top: 3rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      color: #1e40af;
+      margin-top: 2rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+    }
+
+    h4 {
+      font-size: 1.05rem;
+      color: #111827;
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      margin: 0.85rem 0;
+    }
+
+    ul, ol {
+      margin: 0.75rem 0;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin: 0.45rem 0;
+    }
+
+    .def-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.25rem 0;
+    }
+
+    .def-box ul {
+      margin: 0;
+    }
+
+    .note-box {
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.25rem 0;
+      font-size: 0.96rem;
+    }
+
+    .theorem-box {
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 1.1rem 1.4rem;
+      margin: 1.5rem 0 0.75rem 0;
+      background: #ffffff;
+    }
+
+    .theorem-title {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .proof-box {
+      background: var(--proof-bg);
+      border-left: 3px solid #94a3b8;
+      padding: 1rem 1.4rem;
+      margin: 0 0 1.75rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .proof-label {
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .qed {
+      text-align: right;
+      font-weight: bold;
+      color: var(--primary);
+      margin-top: 0.5rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .badge-yes {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: bold;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .badge-no {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: bold;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    pre.lattice {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.25rem;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .example-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem 1.4rem;
+      margin: 1rem 0;
+      background: #fff;
+    }
+
+    .example-card h4 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 1.5rem 1.2rem;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ガロア拡大の同値な定義・完全証明・具体例</h1>
+      <p class="lead">
+        体 $K$ の拡大体 $L$ に対し、自己同型群 $G = \mathrm{Aut}(L/K)$ とその固定体 $L^G = \{ \alpha \in L \mid \forall \sigma \in G,\ \sigma(\alpha) = \alpha \}$ を用いた定義と、重根を持たない多項式の最小分解体による定義の関係を体系的にまとめたノートです。
+      </p>
+    </header>
+
+    <nav class="toc">
+      <h2>目次</h2>
+      <ul>
+        <li><a href="#sec1">1. 2つの定義の対比と数学的背景（エミール・アルティンと前提条件）</a></li>
+        <li><a href="#sec2">2. 有限次拡大における同値性の完全証明（Self-Contained）</a>
+          <ul>
+            <li><a href="#sec2-1">第1部：アルティンの補題（$|G| = [L:L^G]$）の証明</a></li>
+            <li><a href="#sec2-2">第2部：最小分解体の自己同型の個数（$|G| = [L:K]$）の証明</a></li>
+            <li><a href="#sec2-3">第3部：同値性 (A) &hArr; (B) の証明</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec3">3. ガロア拡大の具体例と反例（全9例）</a></li>
+        <li><a href="#sec4">4. 詳細ケーススタディ：$\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q}$ のガロア群とガロア対応</a></li>
+      </ul>
+    </nav>
+
+    <!-- 第1章 -->
+    <section id="sec1">
+      <h2>1. 2つの定義の対比と数学的背景</h2>
+      <p>拡大次数 $[L:K]$ が<strong>有限</strong>であるとき、次の2つの条件は完全に同値です。</p>
+
+      <div class="def-box">
+        <ul>
+          <li><strong>講義の定義 (A)（アルティン流）：</strong> $L^G = K$</li>
+          <li><strong>演習の定義 (B)（古典的・多項式流）：</strong> $L$ は $K$ 上の重根を持たない多項式 $f(x) \in K[x]$ の最小分解体である。</li>
+        </ul>
+      </div>
+
+      <p>
+        ここで「$L$ が $f(x) \in K[x]$ の最小分解体である」とは、$f(x)$ が $L[x]$ 内で1次式の積 $f(x) = c(x-\alpha_1)\cdots(x-\alpha_d)$（$c \in K^\times, \alpha_i \in L$）に分解し、かつ $L = K(\alpha_1, \dots, \alpha_d)$ が成り立つことを意味します。また「重根を持たない」とは $\alpha_1, \dots, \alpha_d$ がすべて相異なることです。
+      </p>
+
+      <h3>2つの流儀とエミール・アルティンについて</h3>
+      <ul>
+        <li>
+          <strong>歴史と人物：</strong> 講義の定義 (A) を確立した「アルティン」は、20世紀を代表する代数学者・整数論学者<strong>エミール・アルティン（Emil Artin, 1898–1962）</strong>です。オーストリア・ウィーン生まれで、ドイツのハンブルク大学教授を務めた後、1937年にナチス政権の迫害を避けてアメリカへ亡命し、ノートルダム大学・インディアナ大学・プリンストン大学などで教鞭をとりました（戦後の1958年にハンブルク大学へ復帰）。<br>
+          <small>（※代数幾何学や教科書『Algebra』で知られる<strong>マイケル・アルティン（Michael Artin）</strong>は息子にあたります。）</small>
+        </li>
+        <li>
+          <strong>理論構築の違い：</strong> 19世紀のガロア以来、「多項式の根の置換」（演習の定義 B）として複雑に扱われていたガロア理論を、エミール・アルティンは1942年のノートルダム大学での講義録 <em>Galois Theory</em> において<strong>「線形代数と体の自己同型群の固定体」</strong>（講義の定義 A）から出発する現代的・抽象的な理論へと再構築しました。講義では理論の統一性と見通しの良さを重視して (A) を採用し、演習では具体的な多項式 $f(x)$ のガロア群を計算するために (B) を採用しています。
+        </li>
+      </ul>
+
+      <h3>前提条件と無限次拡大への注意点</h3>
+      <div class="note-box">
+        <p style="margin-top:0;"><strong>重要：</strong> 講義の定義「$L^G = K$」を用いる際は、<strong>「$L/K$ が有限次拡大（あるいは代数拡大）である」という大前提</strong>が不可欠です。</p>
+        <ul style="margin-bottom:0;">
+          <li>
+            <strong>代数拡大の仮定がない場合：</strong> 有理関数体 $L = \mathbb{Q}(t)$ と $K = \mathbb{Q}$ のように超越元を含む拡大では、$t \mapsto t+1$ などの自己同型によって $L^G = \mathbb{Q}$ が成り立ってしまいますが、多項式の最小分解体ではないためガロア拡大とは呼びません。
+          </li>
+          <li>
+            <strong>無限次ガロア拡大への拡張：</strong> $[L:K] = \infty$ の代数拡大では、1つの多項式の最小分解体は常に有限次拡大になるため (B) は使えません。無限次まで含めて統一的に定義する場合、次の2つが同値になります。
+            <ol>
+              <li>$L/K$ は<strong>代数拡大</strong>であり、かつ $L^G = K$ を満たす。</li>
+              <li>$L$ は $K$ 上の重根を持たない多項式の<strong>族</strong> $\{f_i(x)\}_{i \in I}$ の最小分解体である。</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 第2章 -->
+    <section id="sec2">
+      <h2>2. 有限次拡大における同値性の完全証明（Self-Contained）</h2>
+      <p>外部の定理をブラックボックスとして使わず、線形代数の基本知識のみから (A) $\iff$ (B) を証明します。</p>
+
+      <h3 id="sec2-1">第1部：アルティンの補題（$|G| = [L:L^G]$）の証明</h3>
+
+      <div class="theorem-box">
+        <div class="theorem-title">補題 1.1（指標の線形独立性 / デデキントの補題）</div>
+        <p style="margin:0;">
+          体 $L$ から体 $L$ への相異なる体の準同型写像 $\sigma_1, \dots, \sigma_m$ は $L$ 上線形独立である。すなわち、$c_1, \dots, c_m \in L$ について
+          $$\text{すべての } x \in L \text{ に対して } c_1 \sigma_1(x) + c_2 \sigma_2(x) + \dots + c_m \sigma_m(x) = 0$$
+          が成り立つならば、$c_1 = c_2 = \dots = c_m = 0$ である。
+        </p>
+      </div>
+
+      <div class="proof-box">
+        <span class="proof-label">【証明】</span>
+        <p>
+          背理法を用いる。すべてが $0$ ではない係数 $(c_1, \dots, c_m)$ で上の恒等式を満たすものが存在すると仮定し、そのうち $c_i \neq 0$ となる項の個数 $r$ が<strong>最小</strong>のものを1つ選ぶ。添字を並べ替えて最初の $r$ 個が非零であるとする：
+          $$c_1 \sigma_1(x) + c_2 \sigma_2(x) + \dots + c_r \sigma_r(x) = 0 \quad (\forall x \in L, \ c_1, \dots, c_r \neq 0) \quad \text{…… ①}$$
+        </p>
+        <ul>
+          <li>$r = 1$ ならば、$c_1 \sigma_1(x) = 0$ に $x = 1$ を代入すると $\sigma_1(1) = 1$ より $c_1 = 0$ となり矛盾する。よって $r \ge 2$ である。</li>
+          <li>$\sigma_1 \neq \sigma_2$ なので、ある $y \in L$ が存在して $\sigma_1(y) \neq \sigma_2(y)$ となる。</li>
+          <li>①の $x$ に $yx$ を代入し、準同型性 $\sigma_i(yx) = \sigma_i(y)\sigma_i(x)$ を使うと、
+            $$c_1 \sigma_1(y)\sigma_1(x) + c_2 \sigma_2(y)\sigma_2(x) + \dots + c_r \sigma_r(y)\sigma_r(x) = 0 \quad \text{…… ②}$$
+          </li>
+          <li>①の両辺に $\sigma_1(y)$ を掛けると、
+            $$c_1 \sigma_1(y)\sigma_1(x) + c_2 \sigma_1(y)\sigma_2(x) + \dots + c_r \sigma_1(y)\sigma_r(x) = 0 \quad \text{…… ③}$$
+          </li>
+          <li>②から③を引くと第1項が消え、
+            $$c_2(\sigma_2(y) - \sigma_1(y))\sigma_2(x) + \dots + c_r(\sigma_r(y) - \sigma_1(y))\sigma_r(x) = 0 \quad (\forall x \in L)$$
+            を得る。$c_2(\sigma_2(y) - \sigma_1(y)) \neq 0$ なので、これは非零の項が $r-1$ 個以下の非自明な関係式となり、$r$ の最小性に矛盾する。よって $c_1 = \dots = c_m = 0$ である。
+          </li>
+        </ul>
+        <div class="qed">&blacksquare;</div>
+      </div>
+
+      <div class="theorem-box">
+        <div class="theorem-title">補題 1.2（アルティンの補題）</div>
+        <p style="margin:0;">
+          $[L:K] &lt; \infty$ とし、$G = \mathrm{Aut}(L/K)$ とおく。このとき $G$ は有限群であり、次が成り立つ。
+          $$|G| = [L : L^G]$$
+        </p>
+      </div>
+
+      <div class="proof-box">
+        <span class="proof-label">【証明】</span>
+        <p>$K \subseteq L^G \subseteq L$ より、$n = [L:L^G] \le [L:K] &lt; \infty$ である。</p>
+        <p><strong>（前半）$|G| \le [L : L^G]$ の証明：</strong></p>
+        <p>
+          $G$ から相異なる $m$ 個の元 $\sigma_1, \dots, \sigma_m$ をとり、$m &gt; n$ と仮定する。$L$ の $L^G$ 上の基底を $\{\omega_1, \dots, \omega_n\}$ とし、次の「$n$ 本の式・$m$ 個の未知数 $(x_1, \dots, x_m) \in L^m$」の同次連立一次方程式を考える：
+          $$\sum_{i=1}^m \sigma_i(\omega_j) x_i = 0 \quad (j = 1, \dots, n)$$
+          $m &gt; n$ より非自明解 $(x_1, \dots, x_m) \neq (0, \dots, 0)$ が存在する。$L$ の任意の元 $z$ は $z = \sum_{j=1}^n a_j \omega_j$（$a_j \in L^G$）と書け、$\sigma_i(a_j) = a_j$ であるから、
+          $$\sum_{i=1}^m x_i \sigma_i(z) = \sum_{j=1}^n a_j \left( \sum_{i=1}^m \sigma_i(\omega_j) x_i \right) = 0 \quad (\forall z \in L)$$
+          となる。補題 1.1 より $x_1 = \dots = x_m = 0$ となり矛盾する。よって $m \le n$ であり、$G$ は有限群で $|G| \le [L:L^G]$ である。
+        </p>
+
+        <p><strong>（後半）$[L : L^G] \le |G|$ の証明：</strong></p>
+        <p>
+          $G = \{\sigma_1, \dots, \sigma_m\}$（$\sigma_1 = \mathrm{id}_L$）とおく。$[L:L^G] &gt; m$ と仮定すると、$L$ に $L^G$ 上線形独立な $m+1$ 個の元 $\omega_1, \dots, \omega_{m+1}$ をとれる。次の「$m$ 本の式・$m+1$ 個の未知数 $(x_1, \dots, x_{m+1}) \in L^{m+1}$」の同次連立一次方程式を考える：
+          $$\sum_{j=1}^{m+1} \sigma_i(\omega_j) x_j = 0 \quad (i = 1, \dots, m)$$
+          非自明解の中で、非零成分の個数 $r$ が<strong>最小</strong>のものをとり、並べ替えと定数倍により $x_1, \dots, x_{r-1} \neq 0,\ x_r = 1,\ x_{r+1} = \dots = x_{m+1} = 0$ とする：
+          $$\sigma_i(\omega_1) x_1 + \dots + \sigma_i(\omega_{r-1}) x_{r-1} + \sigma_i(\omega_r) = 0 \quad (i = 1, \dots, m) \quad \text{…… ④}$$
+        </p>
+        <ul>
+          <li>もし $x_1, \dots, x_{r-1}$ がすべて $L^G$ に属していれば、$i=1$（$\sigma_1 = \mathrm{id}_L$）の式は $\omega_1 x_1 + \dots + \omega_{r-1} x_{r-1} + \omega_r = 0$ となり、$\omega_1, \dots, \omega_r$ の $L^G$ 上線形独立性に矛盾する（$r=1$ でも $\omega_1 = 0$ で矛盾）。</li>
+          <li>よってある $k$（$1 \le k \le r-1$）について $x_k \notin L^G$ であり、ある $\tau \in G$ に対して $\tau(x_k) \neq x_k$ となる。</li>
+          <li>④の両辺に $\tau$ を施すと、$\tau \circ \sigma_i$ も $G$ 全体を1対1に動くため、すべての $i = 1, \dots, m$ に対して
+            $$\sigma_i(\omega_1) \tau(x_1) + \dots + \sigma_i(\omega_{r-1}) \tau(x_{r-1}) + \sigma_i(\omega_r) = 0 \quad \text{…… ⑤}$$
+            が成り立つ。④から⑤を引くと定数項 $\sigma_i(\omega_r)$ が消え、
+            $$\sigma_i(\omega_1)(x_1 - \tau(x_1)) + \dots + \sigma_i(\omega_{r-1})(x_{r-1} - \tau(x_{r-1})) = 0 \quad (i = 1, \dots, m)$$
+            を得る。$x_k - \tau(x_k) \neq 0$ よりこれは非零成分が高々 $r-1$ 個の非自明解となり、$r$ の最小性に矛盾する。
+          </li>
+        </ul>
+        <p>よって $[L:L^G] \le m = |G|$ であり、前半と合わせて $|G| = [L:L^G]$ が成り立つ。</p>
+        <div class="qed">&blacksquare;</div>
+      </div>
+
+      <h3 id="sec2-2">第2部：最小分解体の自己同型の個数（$|G| = [L:K]$）の証明</h3>
+
+      <div class="theorem-box">
+        <div class="theorem-title">補題 2.1（単拡大への体の同型の延長）</div>
+        <p style="margin:0;">
+          $\varphi : K \xrightarrow{\sim} K'$ を体の同型写像とする（係数ごとに適用して $\varphi : K[x] \xrightarrow{\sim} K'[x]$ に拡張する）。$p(x) \in K[x]$ を既約多項式とし、$\alpha$ を $p(x)$ の根、$\beta$ を $\varphi(p)(x)$ の根とする。このとき、$\varphi$ を拡張し $\tilde{\varphi}(\alpha) = \beta$ を満たす体の同型写像 $\tilde{\varphi} : K(\alpha) \xrightarrow{\sim} K'(\beta)$ が<strong>ただ1つ</strong>存在する。
+        </p>
+      </div>
+
+      <div class="proof-box">
+        <span class="proof-label">【証明】</span>
+        <p>
+          $p(x)$ の既約性より、代入写像の準同型定理から体同型 $\psi_\alpha : K[x]/(p(x)) \xrightarrow{\sim} K(\alpha)$（$g(x) \bmod (p) \mapsto g(\alpha)$）および $\psi_\beta : K'[x]/(\varphi(p)(x)) \xrightarrow{\sim} K'(\beta)$（$h(x) \bmod (\varphi(p)) \mapsto h(\beta)$）が得られる。また $\varphi$ は剰余体の同型 $\bar{\varphi} : K[x]/(p(x)) \xrightarrow{\sim} K'[x]/(\varphi(p)(x))$ を誘導する。これらの合成 $\tilde{\varphi} = \psi_\beta \circ \bar{\varphi} \circ \psi_\alpha^{-1}$ は $\tilde{\varphi}(g(\alpha)) = \varphi(g)(\beta)$ を満たし、特に $\tilde{\varphi}|_K = \varphi,\ \tilde{\varphi}(\alpha) = \beta$ である。$K(\alpha)$ の任意の元は $g(\alpha)$ の形に書けるため、一意性も明らかである。
+        </p>
+        <div class="qed">&blacksquare;</div>
+      </div>
+
+      <div class="theorem-box">
+        <div class="theorem-title">補題 2.2（最小分解体への同型の延長の個数）</div>
+        <p style="margin:0;">
+          $\varphi : K \xrightarrow{\sim} K'$ を体の同型写像とする。$f(x) \in K[x]$ を重根を持たない多項式とし、$L$ を $f(x)$ の $K$ 上の最小分解体、$L'$ を $\varphi(f)(x) \in K'[x]$ の $K'$ 上の最小分解体とする。このとき、$\varphi$ を拡張する体の同型写像 $\tilde{\varphi} : L \xrightarrow{\sim} L'$ はちょうど $[L:K]$ 個存在する。
+        </p>
+      </div>
+
+      <div class="proof-box">
+        <span class="proof-label">【証明】</span>
+        <p>拡大次数 $n = [L:K]$ に関する帰納法で示す。</p>
+        <ul>
+          <li><strong>$n = 1$ のとき：</strong> $L = K$ なので $f(x)$ は $K[x]$ 内で1次式の積に分解し、$L' = K'$ となる。延長は $\varphi$ 自身のみで $1 = [L:K]$ 個である。</li>
+          <li><strong>$n &gt; 1$ のとき：</strong> $f(x)$ の次数 $d \ge 2$ の既約因子 $p(x) \in K[x]$ を1つ選ぶ。$f(x)$ が重根を持たないため、$p(x)$ は $L$ 内に相異なる $d$ 個の根 $\alpha_1, \dots, \alpha_d$ を持ち、$\varphi(p)(x)$ も $L'$ 内に相異なる $d$ 個の根 $\beta_1, \dots, \beta_d$ を持つ。<br>
+          任意の延長 $\tilde{\varphi} : L \xrightarrow{\sim} L'$ は $\tilde{\varphi}(\alpha_1) = \beta_j$（$1 \le j \le d$）を満たす。逆に各 $j$ を固定すると、補題 2.1 より $\varphi$ を拡張し $\sigma_j(\alpha_1) = \beta_j$ とする同型 $\sigma_j : K(\alpha_1) \xrightarrow{\sim} K'(\beta_j)$ がただ1つ存在する。<br>
+          $L$ は $f(x)$ の $K(\alpha_1)$ 上の最小分解体であり、$[L:K(\alpha_1)] = n/d &lt; n$ なので、帰納法の仮定より $\sigma_j$ を $L \xrightarrow{\sim} L'$ に拡張する同型はちょうど $n/d$ 個存在する。$j = 1, \dots, d$ について重複なく合計すると $d \times (n/d) = n = [L:K]$ 個となる。</li>
+        </ul>
+        <div class="qed">&blacksquare;</div>
+      </div>
+
+      <div class="theorem-box">
+        <div class="theorem-title">系 2.3</div>
+        <p style="margin:0;">
+          補題 2.2 で $K' = K,\ \varphi = \mathrm{id}_K$ とおくと、$f(x) \in K[x]$ が重根を持たず $L$ がその最小分解体であるとき、
+          $$|G| = |\mathrm{Aut}(L/K)| = [L:K]$$
+          が成り立つ。
+        </p>
+      </div>
+
+      <h3 id="sec2-3">第3部：同値性 (A) $\iff$ (B) の証明</h3>
+
+      <div class="proof-box">
+        <span class="proof-label">【1. (B) $\implies$ (A) の証明（演習の定義 $\implies$ 講義の定義）】</span>
+        <ol>
+          <li>系 2.3 より $|G| = [L:K]$ であり、補題 1.2（アルティンの補題）より $[L:L^G] = |G|$ である。</li>
+          <li>中間体の関係 $K \subseteq L^G \subseteq L$ に対する拡大次数の公式 $[L:K] = [L:L^G][L^G:K]$ にこれらを代入すると、$|G| = |G| \cdot [L^G:K]$ となる。</li>
+          <li>$|G| \ge 1$ より $[L^G:K] = 1$ を得るため、<strong>$L^G = K$</strong> である。</li>
+        </ol>
+        <div class="qed">&blacksquare;</div>
+      </div>
+
+      <div class="proof-box">
+        <span class="proof-label">【2. (A) $\implies$ (B) の証明（講義の定義 $\implies$ 演習の定義）】</span>
+        <ol>
+          <li>
+            <strong>$G$ 不変な有限集合からの分離多項式の構成：</strong><br>
+            $L$ の任意の有限部分集合 $S = \{\gamma_1, \dots, \gamma_N\}$（重複なし）が任意の $\tau \in G$ に対して $\tau(S) = S$ を満たすとき、多項式
+            $$F_S(x) = \prod_{k=1}^N (x - \gamma_k) \in L[x]$$
+            を考える。任意の $\tau \in G$ を係数に作用させると、根の集合 $\{\gamma_1, \dots, \gamma_N\}$ が置換されるだけなので $\tau(F_S)(x) = F_S(x)$ となる。よって係数はすべて $L^G = K$ に属し、$F_S(x) \in K[x]$ であって、根がすべて相異なるため<strong>重根を持たない</strong>。
+          </li>
+          <li>
+            <strong>$L$ 全体を生成する多項式の構成：</strong><br>
+            $[L:K] = n &lt; \infty$ より、$L$ の $K$ 上の基底 $\{e_1, \dots, e_n\}$ をとる。補題 1.2 より $G$ は有限群なので、各 $e_j$ の軌道 $O(e_j) = \{ \sigma(e_j) \mid \sigma \in G \}$ の和集合
+            $$S = \bigcup_{j=1}^n O(e_j) = \{\gamma_1, \dots, \gamma_N\}$$
+            は有限集合であり、任意の $\tau \in G$ に対して $\tau(S) = S$ を満たす。<br>
+            したがって $f(x) = F_S(x) = \prod_{k=1}^N (x - \gamma_k) \in K[x]$ は<strong>重根を持たず</strong>、$L[x]$ 内で1次式の積に分解する。さらに各基底元 $e_j \in O(e_j) \subseteq S$ であるから、
+            $$L = K(e_1, \dots, e_n) \subseteq K(\gamma_1, \dots, \gamma_N) \subseteq L$$
+            より $L = K(\gamma_1, \dots, \gamma_N)$ となり、$L$ は $f(x)$ の最小分解体である。
+          </li>
+        </ol>
+        <div class="qed">&blacksquare;</div>
+      </div>
+    </section>
+
+    <!-- 第3章 -->
+    <section id="sec3">
+      <h2>3. ガロア拡大の具体例と反例（全9例）</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">例</th>
+              <th>基礎体 $K$</th>
+              <th>拡大体 $L$</th>
+              <th class="center">$[L:K]$</th>
+              <th>群 $G = \mathrm{Aut}(L/K)$</th>
+              <th>固定体 $L^G$</th>
+              <th class="center">ガロア拡大か？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="center"><strong>1</strong></td>
+              <td>$\mathbb{R}$</td>
+              <td>$\mathbb{C} = \mathbb{R}(i)$</td>
+              <td class="center">$2$</td>
+              <td>$\mathbb{Z}/2\mathbb{Z}$（位数 $2$）</td>
+              <td>$\mathbb{R}$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>2</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(\sqrt{2}, \sqrt{3})$</td>
+              <td class="center">$4$</td>
+              <td>$(\mathbb{Z}/2\mathbb{Z})^2$（位数 $4$）</td>
+              <td>$\mathbb{Q}$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>3</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(\sqrt[3]{2}, \omega)$</td>
+              <td class="center">$6$</td>
+              <td>$S_3$（位数 $6$、非可換）</td>
+              <td>$\mathbb{Q}$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>4</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(\zeta_5)$</td>
+              <td class="center">$4$</td>
+              <td>$\mathbb{Z}/4\mathbb{Z}$（位数 $4$、巡回）</td>
+              <td>$\mathbb{Q}$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>5</strong></td>
+              <td>$\mathbb{F}_2$</td>
+              <td>$\mathbb{F}_8$</td>
+              <td class="center">$3$</td>
+              <td>$\mathbb{Z}/3\mathbb{Z}$（位数 $3$、巡回）</td>
+              <td>$\mathbb{F}_2$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>6</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(\sqrt[3]{2}) \subset \mathbb{R}$</td>
+              <td class="center">$3$</td>
+              <td>$\{1\}$（位数 $1$）</td>
+              <td>$\mathbb{Q}(\sqrt[3]{2})$</td>
+              <td class="center"><span class="badge-no">いいえ（正規性なし）</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>7</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(\sqrt[4]{2}) \subset \mathbb{R}$</td>
+              <td class="center">$4$</td>
+              <td>$\mathbb{Z}/2\mathbb{Z}$（位数 $2$）</td>
+              <td>$\mathbb{Q}(\sqrt{2})$</td>
+              <td class="center"><span class="badge-no">いいえ（正規性なし）</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>8</strong></td>
+              <td>$\mathbb{F}_2(t)$</td>
+              <td>$\mathbb{F}_2(t^{1/2})$</td>
+              <td class="center">$2$</td>
+              <td>$\{1\}$（位数 $1$）</td>
+              <td>$\mathbb{F}_2(t^{1/2})$</td>
+              <td class="center"><span class="badge-no">いいえ（分離性なし）</span></td>
+            </tr>
+            <tr>
+              <td class="center"><strong>9</strong></td>
+              <td>$\mathbb{Q}$</td>
+              <td>$\mathbb{Q}(t)$</td>
+              <td class="center">$\infty$</td>
+              <td>無限群</td>
+              <td>$\mathbb{Q}$</td>
+              <td class="center"><span class="badge-no">いいえ（超越拡大）</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>各例の解説</h3>
+
+      <div class="example-card">
+        <h4>例 1：$\mathbb{C}/\mathbb{R}$（最も身近なガロア拡大）</h4>
+        <p style="margin-bottom:0;">
+          $\mathbb{C} = \mathbb{R}(i)$ の基底は $\{1, i\}$ で次数 $2$。$G = \{\mathrm{id}, \tau\}$（$\tau(a+bi) = a-bi$ は複素共役）より $\mathbb{C}^G = \mathbb{R}$ であり、$f(x) = x^2 + 1 \in \mathbb{R}[x]$ の最小分解体です。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 2：$\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q}$（第3部の多項式構成アルゴリズムの実演）</h4>
+        <p style="margin-bottom:0;">
+          基底 $\{1, \sqrt{2}, \sqrt{3}, \sqrt{6}\}$ に対し、$\sqrt{2} \mapsto \pm\sqrt{2},\ \sqrt{3} \mapsto \pm\sqrt{3}$ の4通りの同型が存在し、$L^G = \mathbb{Q}$ です。第3部の構成法を基底の軌道和集合 $S = \{1, \pm\sqrt{2}, \pm\sqrt{3}, \pm\sqrt{6}\}$ に適用すると、
+          $$f(x) = \prod_{\gamma \in S}(x - \gamma) = (x - 1)(x^2 - 2)(x^2 - 3)(x^2 - 6) \in \mathbb{Q}[x]$$
+          という有理数係数で重根を持たない多項式が自動的に構成され、その最小分解体が $L$ に一致します（最小次数なら $(x^2-2)(x^2-3)$ でも可）。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 4：円分体 $\mathbb{Q}(\zeta_5)/\mathbb{Q}$（巡回ガロア群）</h4>
+        <p style="margin-bottom:0;">
+          $\zeta_5 = e^{2\pi i/5}$ は既約な円分多項式 $\Phi_5(x) = x^4+x^3+x^2+x+1$ の根で次数 $4$。$\sigma(\zeta_5) = \zeta_5^2$ が生成する位数 $4$ の巡回群 $G \cong \mathbb{Z}/4\mathbb{Z}$ が作用し、$1+\zeta_5+\zeta_5^2+\zeta_5^3+\zeta_5^4 = 0$ より固定体は $\mathbb{Q}$ となります。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 5：有限体 $\mathbb{F}_8/\mathbb{F}_2$（フロベニウス自己同型）</h4>
+        <p style="margin-bottom:0;">
+          既約多項式 $x^3 + x + 1 \in \mathbb{F}_2[x]$ の最小分解体（元を $2^3 = 8$ 個持つ体）。標数 $2$ のフロベニウス自己同型 $\varphi(x) = x^2$ が位数 $3$ の巡回群を生成し、$\varphi(z) = z \iff z^2 - z = 0 \iff z \in \{0, 1\} = \mathbb{F}_2$ となるため $L^G = \mathbb{F}_2$ です。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 6・7：$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ と $\mathbb{Q}(\sqrt[4]{2})/\mathbb{Q}$（正規性が欠けた反例）</h4>
+        <p style="margin-bottom:0;">
+          実数体 $\mathbb{R}$ の部分体としてとると、$x^3-2=0$ や $x^4-2=0$ の虚数根が体に含まれないため自己同型が足りません。$\mathbb{Q}(\sqrt[3]{2})$ では $|G| = 1,\ L^G = \mathbb{Q}(\sqrt[3]{2})$、$\mathbb{Q}(\sqrt[4]{2})$ では $|G| = 2,\ L^G = \mathbb{Q}(\sqrt{2})$ となり、どちらの定義も満たしません。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 8：$\mathbb{F}_2(t^{1/2})/\mathbb{F}_2(t)$（分離性が欠けた反例）</h4>
+        <p style="margin-bottom:0;">
+          標数 $2$ の有理関数体 $K = \mathbb{F}_2(t)$ に $t^{1/2}$ を添加すると、$x^2 - t = (x - t^{1/2})^2$ と<strong>重根を持つ</strong>最小分解体になります。このとき $\sigma(t^{1/2})^2 = t \implies (\sigma(t^{1/2}) - t^{1/2})^2 = 0$ より $\mathrm{Aut}(L/K) = \{\mathrm{id}\}$ となり、$L^G = L \neq K$ です（演習の定義に「重根を持たない」が必要な理由を示す決定的な反例です）。
+        </p>
+      </div>
+
+      <div class="example-card">
+        <h4>例 9：$\mathbb{Q}(t)/\mathbb{Q}$（超越拡大の反例）</h4>
+        <p style="margin-bottom:0;">
+          1変数有理関数体 $L = \mathbb{Q}(t)$ は、平行移動 $t \mapsto t+1$ などの自己同型によって $L^G = \mathbb{Q}$ を満たしますが、代数拡大ではないためガロア拡大ではありません。
+        </p>
+      </div>
+    </section>
+
+    <!-- 第4章 -->
+    <section id="sec4">
+      <h2>4. 詳細ケーススタディ：$\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q}$ のガロア群とガロア対応</h2>
+      <p>
+        例 3 の $K = \mathbb{Q}$、$L = \mathbb{Q}(\sqrt[3]{2}, \omega)$（$\omega = \frac{-1+\sqrt{-3}}{2}$ は $1$ の原始3乗根、$\omega^2 + \omega + 1 = 0$）は、非可換なガロア群を持つ最小の代表例です。拡大次数は $[L:\mathbb{Q}] = 6$ であり、$\mathbb{Q}$ 上の基底は $\{1, \sqrt[3]{2}, \sqrt[3]{4}, \omega, \omega\sqrt[3]{2}, \omega\sqrt[3]{4}\}$ です。
+      </p>
+
+      <h3>4.1 ガロア群 $G = \mathrm{Gal}(L/\mathbb{Q})$ の構造</h3>
+      <p>
+        $L$ は $f(x) = x^3 - 2 \in \mathbb{Q}[x]$（3根は $\alpha_1 = \sqrt[3]{2},\ \alpha_2 = \omega\sqrt[3]{2},\ \alpha_3 = \omega^2\sqrt[3]{2}$）の最小分解体です。次の2つの自己同型写像を定義します。
+      </p>
+      <ul>
+        <li><strong>$\sigma$（位数 $3$）：</strong> $\sqrt[3]{2} \mapsto \omega\sqrt[3]{2}, \quad \omega \mapsto \omega$</li>
+        <li><strong>$\tau$（位数 $2$、複素共役）：</strong> $\sqrt[3]{2} \mapsto \sqrt[3]{2}, \quad \omega \mapsto \omega^2$</li>
+      </ul>
+      <p>
+        これらは基本関係式 $\sigma^3 = e,\ \tau^2 = e,\ \tau\sigma = \sigma^2\tau$ を満たし、$G$ は<strong>3次対称群 $S_3$（位数 $6$ の非可換群）</strong>と同型になります。
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>$G$ の元</th>
+              <th>$\sqrt[3]{2}$ の行き先</th>
+              <th>$\omega$ の行き先</th>
+              <th class="center">位数</th>
+              <th>3根 $\{\alpha_1, \alpha_2, \alpha_3\}$ の置換表示</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$e$</strong></td>
+              <td>$\sqrt[3]{2}$</td>
+              <td>$\omega$</td>
+              <td class="center">$1$</td>
+              <td>$(1)$（恒等置換）</td>
+            </tr>
+            <tr>
+              <td><strong>$\sigma$</strong></td>
+              <td>$\omega\sqrt[3]{2}$</td>
+              <td>$\omega$</td>
+              <td class="center">$3$</td>
+              <td>$(1\ 2\ 3)$</td>
+            </tr>
+            <tr>
+              <td><strong>$\sigma^2$</strong></td>
+              <td>$\omega^2\sqrt[3]{2}$</td>
+              <td>$\omega$</td>
+              <td class="center">$3$</td>
+              <td>$(1\ 3\ 2)$</td>
+            </tr>
+            <tr>
+              <td><strong>$\tau$</strong></td>
+              <td>$\sqrt[3]{2}$</td>
+              <td>$\omega^2$</td>
+              <td class="center">$2$</td>
+              <td>$(2\ 3)$（$\alpha_1$ を固定）</td>
+            </tr>
+            <tr>
+              <td><strong>$\sigma\tau$</strong></td>
+              <td>$\omega\sqrt[3]{2}$</td>
+              <td>$\omega^2$</td>
+              <td class="center">$2$</td>
+              <td>$(1\ 2)$（$\alpha_3$ を固定）</td>
+            </tr>
+            <tr>
+              <td><strong>$\sigma^2\tau$</strong></td>
+              <td>$\omega^2\sqrt[3]{2}$</td>
+              <td>$\omega^2$</td>
+              <td class="center">$2$</td>
+              <td>$(1\ 3)$（$\alpha_2$ を固定）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.2 ガロア対応（部分群と中間体の1対1対応）</h3>
+      <p>
+        ガロア理論の基本定理により、$G$ の部分群 $H$ と $L/\mathbb{Q}$ の中間体 $M$ の間には、$H \mapsto L^H$、$M \mapsto \mathrm{Gal}(L/M)$ による1対1対応があり、常に $[L:L^H] = |H|$ および $[L^H:\mathbb{Q}] = 6/|H|$ が成り立ちます。
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>部分群 $H \le G$</th>
+              <th class="center">$|H|$</th>
+              <th class="center">正規部分群か？</th>
+              <th>対応する中間体 $M = L^H$</th>
+              <th class="center">$[M:\mathbb{Q}]$</th>
+              <th class="center">$[L:M]$</th>
+              <th>$M/\mathbb{Q}$ はガロア拡大か？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$G$</strong></td>
+              <td class="center">$6$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+              <td><strong>$\mathbb{Q}$</strong></td>
+              <td class="center">$1$</td>
+              <td class="center">$6$</td>
+              <td>はい（群 $\{e\}$）</td>
+            </tr>
+            <tr>
+              <td><strong>$H_5 = \{e, \sigma, \sigma^2\}$</strong></td>
+              <td class="center">$3$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+              <td><strong>$\mathbb{Q}(\omega) = \mathbb{Q}(\sqrt{-3})$</strong></td>
+              <td class="center">$2$</td>
+              <td class="center">$3$</td>
+              <td><strong>はい</strong>（群 $G/H_5 \cong \mathbb{Z}/2\mathbb{Z}$）</td>
+            </tr>
+            <tr>
+              <td><strong>$H_2 = \{e, \tau\}$</strong></td>
+              <td class="center">$2$</td>
+              <td class="center"><span class="badge-no">いいえ</span></td>
+              <td><strong>$\mathbb{Q}(\sqrt[3]{2})$</strong></td>
+              <td class="center">$3$</td>
+              <td class="center">$2$</td>
+              <td>いいえ</td>
+            </tr>
+            <tr>
+              <td><strong>$H_3 = \{e, \sigma\tau\}$</strong></td>
+              <td class="center">$2$</td>
+              <td class="center"><span class="badge-no">いいえ</span></td>
+              <td><strong>$\mathbb{Q}(\omega^2\sqrt[3]{2})$</strong></td>
+              <td class="center">$3$</td>
+              <td class="center">$2$</td>
+              <td>いいえ</td>
+            </tr>
+            <tr>
+              <td><strong>$H_4 = \{e, \sigma^2\tau\}$</strong></td>
+              <td class="center">$2$</td>
+              <td class="center"><span class="badge-no">いいえ</span></td>
+              <td><strong>$\mathbb{Q}(\omega\sqrt[3]{2})$</strong></td>
+              <td class="center">$3$</td>
+              <td class="center">$2$</td>
+              <td>いいえ</td>
+            </tr>
+            <tr>
+              <td><strong>$\{e\}$</strong></td>
+              <td class="center">$1$</td>
+              <td class="center"><span class="badge-yes">はい</span></td>
+              <td><strong>$L = \mathbb{Q}(\sqrt[3]{2}, \omega)$</strong></td>
+              <td class="center">$6$</td>
+              <td class="center">$1$</td>
+              <td>はい（群 $G \cong S_3$）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li>
+          <strong>固定体の決定：</strong> 例えば $H_5 = \{e, \sigma, \sigma^2\}$ は $\omega$ を固定するため $\mathbb{Q}(\omega) \subseteq L^{H_5}$ であり、両者とも $\mathbb{Q}$ 上の次数が $6/3 = 2$ であるため $L^{H_5} = \mathbb{Q}(\omega)$ と確定します。同様に $\tau, \sigma\tau, \sigma^2\tau$ はそれぞれ $\sqrt[3]{2}, \omega^2\sqrt[3]{2}, \omega\sqrt[3]{2}$ を固定し、次数比較（$6/2 = 3$）から各中間体が確定します。
+        </li>
+        <li>
+          <strong>正規性と包含関係の逆転：</strong> 指数 $2$ の $H_5$ は正規部分群であるため対応する $\mathbb{Q}(\omega)/\mathbb{Q}$ はガロア拡大になりますが、互いに共役な位数 $2$ の部分群 $H_2, H_3, H_4$ は正規部分群ではないため対応する3次拡大体はガロア拡大になりません。また、包含関係は次のように上下反転します。
+        </li>
+      </ul>
+
+      <pre class="lattice">【部分群の包含関係】                    【中間体の包含関係】
+
+         G                                 L = Q(∛2, ω)
+      /  |  \                                /   |   \
+     /   |   \                              /    |    \
+    /    |    \                            /     |     \
+  H₅    H₂  H₃  H₄    &larr;(対応)&rarr;    Q(ω)  Q(∛2) Q(ω²∛2) Q(ω∛2)
+    \    |    /                            \     |     /
+     \   |   /                              \    |    /
+      \  |  /                                \   |   /
+        {e}                                      Q</pre>
+    </section>
+  </div>
+</body>
+</html>

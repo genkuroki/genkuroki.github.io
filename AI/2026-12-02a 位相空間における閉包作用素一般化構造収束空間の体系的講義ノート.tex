@@ -1,0 +1,804 @@
+%\documentclass[11pt, a4paper]{article}
+%\usepackage[a4paper, margin=2.2cm]{geometry}
+%\usepackage{fontspec}
+%\usepackage[japanese, bidi=basic, provide=*]{babel}
+%\babelprovide[import, onchar=ids fonts]{japanese}
+%\babelprovide[import, onchar=ids fonts]{english}
+%\babelfont{rm}{Noto Sans}
+%\babelfont[japanese]{rm}{Noto Sans CJK JP}
+
+\documentclass[11pt, a4paper]{ltjsarticle}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1E3A5F}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={位相空間における閉包作用素・一般化構造・収束空間の体系的講義ノート}
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{lemma}[definition]{補題}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{example}[definition]{例}
+\newtheorem{counterexample}[definition]{反例}
+\newtheorem{remark}[definition]{注意}
+\newtheorem{critique}[definition]{批判}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+\title{\textcolor{accent}{\textbf{位相空間における閉包作用素・一般化構造・収束空間の体系的講義ノート}}\\[0.5em]
+\large 閉集合系から Kuratowski・Moore・Čech の閉包理論、Arens の空間、ネットとフィルター、超限位相的修正、フィルター収束空間の階層、および過度な抽象化への批判的検討まで}
+\author{自己完結（Self-Contained）講義ノート \quad 対象：位相空間論・順序論・収束空間論}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本稿は、集合 $X$ 上の\textbf{閉集合系}と \textbf{Kuratowski} の\textbf{閉包作用素}の同値性および各公理の独立性・必要性から出発し、公理を段階的に緩めることで現れる \textbf{Moore} の閉包系、\textbf{Čech} の前閉包空間（前位相空間）、さらには \textbf{Choquet} の擬位相空間や極限空間を含む\textbf{フィルター収束空間の階層}までを、必要な予備知識と完全な証明・具体的反例とともに自己完結（self-contained）な形で体系化したものである。最終章では、これら位相概念のさらなる一般化・抽象化に対して数学史および現代数学の実践から向けられてきた本質的な批判と、それに対する均衡の取れた評価を取り上げる。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\setcounter{section}{-1}
+
+% ============================================================
+% CHAPTER 0
+% ============================================================
+\section{第0章 予備知識と基礎概念}
+以下の各章の証明を完全に自己完結させるため、集合論・順序論・フィルター論・位相空間論の標準的な定義と基本補題を整理しておく。
+
+\subsection{集合・族の演算と規約}
+\begin{definition}[べき集合と族の共通部分・和集合]
+集合 $X$ の部分集合の全体を\textbf{べき集合（power set）}といい、$\mathcal{P}(X)$ と表す。添字集合 $I$ により添字づけられた部分集合族 $\{A_i\}_{i \in I} \subset \mathcal{P}(X)$ に対し、和集合と共通部分を次で定める。
+\[
+\bigcup_{i \in I} A_i := \{x \in X \mid \exists i \in I, \; x \in A_i\}, \qquad \bigcap_{i \in I} A_i := \{x \in X \mid \forall i \in I, \; x \in A_i\}.
+\]
+特に空族（$I = \emptyset$）については、上の論理式に従い $\bigcup_{i \in \emptyset} A_i = \emptyset$ および\textbf{全体集合 $X$ の中での共通部分として $\bigcap_{i \in \emptyset} A_i = X$} と規約する。また、部分集合 $A \subset X$ の補集合を $X \setminus A$ または $A^c$ と書く。
+\end{definition}
+
+任意の族 $\{A_i\}_{i \in I} \subset \mathcal{P}(X)$ に対して \textbf{De Morgan の法則}が成り立つ：
+\[
+X \setminus \left(\bigcup_{i \in I} A_i\right) = \bigcap_{i \in I} (X \setminus A_i), \qquad X \setminus \left(\bigcap_{i \in I} A_i\right) = \bigcup_{i \in I} (X \setminus A_i).
+\]
+また、包含関係 $\mathcal{S}_1 \subset \mathcal{S}_2 \subset \mathcal{P}(X)$ に対して共通部分は向きを反転させる：$\bigcap \mathcal{S}_2 \subset \bigcap \mathcal{S}_1$。
+
+\subsection{順序・完備束・有向集合・順序数}
+\begin{definition}[前順序・半順序・完備束・有向集合]
+\begin{enumerate}
+  \item 集合 $P$ 上の二項関係 $\le$ が\textbf{反射律}（$a \le a$）と\textbf{推移律}（$a \le b, b \le c \implies a \le c$）を満たすとき $(P, \le)$ を\textbf{前順序集合（preordered set）}といい、さらに\textbf{反対称律}（$a \le b, b \le a \implies a = b$）を満たすとき\textbf{半順序集合（poset）}という。
+  \item 半順序集合 $(L, \le)$ において、任意の部分集合 $S \subset L$ が最小上界（上限 $\bigvee S$）と最大下界（下限 $\bigwedge S$）を持つとき、$(L, \le)$ を\textbf{完備束（complete lattice）}という。
+  \item 前順序集合 $(\Lambda, \preceq)$ が、任意の $\lambda_1, \lambda_2 \in \Lambda$ に対し $\lambda_1 \preceq \lambda_3$ かつ $\lambda_2 \preceq \lambda_3$ を満たす $\lambda_3 \in \Lambda$ を持つとき、$(\Lambda, \preceq)$ を\textbf{有向集合（directed set）}という。
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[完備束の片側判定]
+半順序集合 $(L, \le)$ において、任意の部分集合 $S \subset L$（空集合 $S = \emptyset$ を含む）が下限 $\bigwedge S$ を持つならば、任意の部分集合 $S \subset L$ は上限 $\bigvee S$ も持ち、$(L, \le)$ は完備束になる。
+\end{lemma}
+\begin{proof}
+任意の部分集合 $S \subset L$ に対し、その上界の全体 $U(S) := \{u \in L \mid \forall s \in S, \; s \le u\}$ を考える（$S = \emptyset$ の下限 $\bigwedge \emptyset$ は $L$ の最大元であり常に $U(S)$ に属する）。仮定により $u_0 := \bigwedge U(S) \in L$ が存在する。任意の $s \in S$ は $U(S)$ のすべての元の下界なので $s \le u_0$、すなわち $u_0 \in U(S)$。また任意の $u \in U(S)$ に対し $u_0 \le u$ なので $u_0$ は最小上界 $\bigvee S$ である。
+\end{proof}
+
+\begin{definition}[順序数・超限帰納法・後続基数]
+整列集合の順序型を表す対象を\textbf{順序数（ordinal）}という。順序数 $\alpha$ は $0$、ある $\beta$ に対し $\alpha = \beta + 1$ となる\textbf{後続順序数}、および $0$ でも後続順序数でもない\textbf{極限順序数}（最小のものは自然数全体の順序型 $\omega$、最小の非可算順序数は $\omega_1$）の 3 種に分類される。
+
+ある性質 $P(\alpha)$ が (i) $P(0)$、(ii) $P(\beta) \implies P(\beta+1)$、(iii) 任意の極限順序数 $\lambda$ について $(\forall \beta < \lambda, P(\beta)) \implies P(\lambda)$ を満たせば、すべての順序数 $\alpha$ で $P(\alpha)$ が成り立つ（\textbf{超限帰納法}）。また、集合 $X$ の濃度 $|X|$ より真に大きい最小の基数を\textbf{後続基数} $|X|^+$ と表す。
+\end{definition}
+
+\subsection{フィルターと超フィルター}
+\begin{definition}[フィルター・フィルター基・超フィルター]
+非空集合 $X$ 上の部分集合族 $\mathcal{F} \subset \mathcal{P}(X)$ が以下の 4 条件を満たすとき、$\mathcal{F}$ を $X$ 上の\textbf{フィルター（Cartan フィルター）}といい、その全体を $\mathbb{F}(X)$ と表す。
+\begin{enumerate}
+  \item $\mathcal{F} \neq \emptyset$（特に $X \in \mathcal{F}$）。
+  \item $\emptyset \notin \mathcal{F}$。
+  \item $F_1, F_2 \in \mathcal{F} \implies F_1 \cap F_2 \in \mathcal{F}$（有限交叉閉性）。
+  \item $F \in \mathcal{F}$ かつ $F \subset G \subset X \implies G \in \mathcal{F}$（上方閉性）。
+\end{enumerate}
+また、空でない族 $\mathcal{B} \subset \mathcal{P}(X)$ が「$\emptyset \notin \mathcal{B}$」かつ「任意の $B_1, B_2 \in \mathcal{B}$ に対し $B_3 \subset B_1 \cap B_2$ なる $B_3 \in \mathcal{B}$ が存在する」を満たすとき $\mathcal{B}$ を\textbf{フィルター基}といい、$\langle \mathcal{B} \rangle := \{F \subset X \mid \exists B \in \mathcal{B}, \; B \subset F\}$ を $\mathcal{B}$ が生成するフィルターという。
+
+包含関係に関して極大なフィルター $\mathcal{U} \in \mathbb{F}(X)$ を\textbf{超フィルター（ultrafilter）}という。各点 $x \in X$ に対し $\dot{x} := \{F \subset X \mid x \in F\}$ を $x$ の\textbf{主フィルター（principal ultrafilter）}という。
+\end{definition}
+
+\begin{lemma}[超フィルターの基本性質と Ultrafilter Lemma]
+\begin{enumerate}
+  \item （\textbf{Ultrafilter Lemma}）選択公理（\textbf{Zorn} の補題）のもとで、任意のフィルター $\mathcal{F} \in \mathbb{F}(X)$ はある超フィルター $\mathcal{U} \in \mathbb{F}(X)$ に含まれる（$\mathcal{F} \subset \mathcal{U}$）。
+  \item フィルター $\mathcal{U} \in \mathbb{F}(X)$ が超フィルターであるための必要十分条件は、任意の $A \subset X$ に対して「$A \in \mathcal{U}$ または $X \setminus A \in \mathcal{U}$」が成り立つことである。
+  \item 超フィルター $\mathcal{U}$ について、$A \cup B \in \mathcal{U} \implies A \in \mathcal{U}$ または $B \in \mathcal{U}$。さらに $\mathcal{F}, \mathcal{G} \in \mathbb{F}(X)$ に対し $\mathcal{F} \cap \mathcal{G} \subset \mathcal{U} \implies \mathcal{F} \subset \mathcal{U}$ または $\mathcal{G} \subset \mathcal{U}$。
+  \item 任意のフィルター $\mathcal{F} \in \mathbb{F}(X)$ は、自身を含む超フィルターすべての共通部分に一致する：$\mathcal{F} = \bigcap \{\mathcal{U} \mid \mathcal{U} \text{ は超フィルターかつ } \mathcal{F} \subset \mathcal{U}\}$。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) $\mathcal{F}$ を含むフィルターの族は包含関係による鎖の和集合で上界を持つため、\textbf{Zorn} の補題より極大元 $\mathcal{U}$ が存在する。
+
+(2) ($\Rightarrow$) $A \notin \mathcal{U}$ とする。もしすべての $U \in \mathcal{U}$ で $U \cap A \neq \emptyset$ なら $\{U \cap A \mid U \in \mathcal{U}\}$ が生成するフィルターは $\mathcal{U}$ を真に含み極大性に反する。よって $U_0 \cap A = \emptyset$ なる $U_0 \in \mathcal{U}$ が存在し、$U_0 \subset X \setminus A$ より $X \setminus A \in \mathcal{U}$。($\Leftarrow$) $\mathcal{U} \subsetneq \mathcal{G}$ なるフィルターがあれば $A \in \mathcal{G} \setminus \mathcal{U}$ がとれ、仮定より $X \setminus A \in \mathcal{U} \subset \mathcal{G}$ となり $\emptyset = A \cap (X \setminus A) \in \mathcal{G}$ で矛盾。
+
+(3) 前半：$A \notin \mathcal{U}$ かつ $B \notin \mathcal{U}$ なら (2) より $X \setminus A, X \setminus B \in \mathcal{U}$ となり $(X \setminus A) \cap (X \setminus B) = X \setminus (A \cup B) \in \mathcal{U}$、ゆえに $A \cup B \notin \mathcal{U}$。後半：$\mathcal{F} \not\subset \mathcal{U}$ かつ $\mathcal{G} \not\subset \mathcal{U}$ とすると $A \in \mathcal{F} \setminus \mathcal{U}$、$B \in \mathcal{G} \setminus \mathcal{U}$ がとれ、上方閉性より $A \cup B \in \mathcal{F} \cap \mathcal{G} \subset \mathcal{U}$ となるが、前半から矛盾する。
+
+(4) ($\subset$) は自明。($\supset$) $A \notin \mathcal{F}$ とする。任意の $F \in \mathcal{F}$ について $F \not\subset A$ なので $F \cap (X \setminus A) \neq \emptyset$。よって $\{F \cap (X \setminus A) \mid F \in \mathcal{F}\}$ が生成するフィルターは $\mathcal{F}$ と $X \setminus A$ を含み、(1) よりそれを含む超フィルター $\mathcal{U}$ がとれる。$X \setminus A \in \mathcal{U}$ ゆえ $A \notin \mathcal{U}$ となり、$A$ は右辺に属さない。
+\end{proof}
+
+\subsection{位相空間の標準的定義}
+\begin{definition}[開集合系・位相空間・分離公理・第 1 可算性]
+集合 $X$ の部分集合族 $\mathcal{O}_X \subset \mathcal{P}(X)$ が以下の 3 条件を満たすとき、$\mathcal{O}_X$ を $X$ 上の\textbf{位相（開集合系）}、組 $(X, \mathcal{O}_X)$ を\textbf{位相空間}という。
+\begin{itemize}
+  \item \textbf{(O1)} $\emptyset \in \mathcal{O}_X$ かつ $X \in \mathcal{O}_X$。
+  \item \textbf{(O2)} $U, V \in \mathcal{O}_X \implies U \cap V \in \mathcal{O}_X$（有限交叉閉性）。
+  \item \textbf{(O3)} 任意の添字集合 $I$ に対し $U_i \in \mathcal{O}_X \; (i \in I) \implies \bigcup_{i \in I} U_i \in \mathcal{O}_X$（任意和閉性）。
+\end{itemize}
+点 $x \in X$ に対し、$x \in U \subset V$ を満たす開集合 $U \in \mathcal{O}_X$ が存在するとき $V \subset X$ を $x$ の\textbf{近傍}といい、その全体を $\mathcal{N}(x)$ と書く。異なる任意の 2 点が互いに素な開近傍を持つとき $(X, \mathcal{O}_X)$ を \textbf{Hausdorff 空間}といい、各点 $x$ の近傍系が可算基底（任意の $V \in \mathcal{N}(x)$ に対し $B_n \subset V$ となる可算族 $\{B_n\}_{n \in \mathbb{N}} \subset \mathcal{N}(x)$）を持つとき\textbf{第 1 可算空間}という。
+\end{definition}
+
+% ============================================================
+% CHAPTER 1
+% ============================================================
+\section{第1章 閉集合系と Kuratowski の閉包作用素}
+集合 $X$ 上の位相構造は、開集合系 $\mathcal{O}_X$ と補集合で双対に対応する\textbf{閉集合系 $\mathcal{F}_X$} によっても、また部分集合に「触点の全体」を割り当てる \textbf{Kuratowski}（1922 年）の\textbf{閉包作用素 $\mathrm{cl}$} によっても完全に特徴づけられる。本章では両者の 1 対 1 対応を厳密に証明し、各公理がなぜ不可欠なのかを欠落反例とともに解き明かす。
+
+\subsection{公理系と 1 対 1 対応}
+\begin{definition}[閉集合系と Kuratowski の閉包作用素]
+集合 $X$ 上の部分集合族 $\mathcal{F}_X \subset \mathcal{P}(X)$ が以下の公理 (F1)--(F3) を満たすとき、$\mathcal{F}_X$ を\textbf{閉集合系}という。
+\begin{itemize}
+  \item \textbf{(F1)} $X \in \mathcal{F}_X$ かつ $\emptyset \in \mathcal{F}_X$。
+  \item \textbf{(F2)} $A, B \in \mathcal{F}_X \implies A \cup B \in \mathcal{F}_X$（有限和閉性）。
+  \item \textbf{(F3)} 任意の添字集合 $I$ に対し $A_i \in \mathcal{F}_X \; (i \in I) \implies \bigcap_{i \in I} A_i \in \mathcal{F}_X$（任意共通部分閉性）。
+\end{itemize}
+一方、写像 $\mathrm{cl}: \mathcal{P}(X) \to \mathcal{P}(X)$ が以下の公理 (cl1)--(cl4) を満たすとき、$\mathrm{cl}$ を \textbf{Kuratowski の閉包作用素}という。
+\begin{itemize}
+  \item \textbf{(cl1)} $\mathrm{cl}(\emptyset) = \emptyset$（空集合の保存）。
+  \item \textbf{(cl2)} $A \subset X \implies A \subset \mathrm{cl}(A)$（拡大性）。
+  \item \textbf{(cl3)} $A, B \subset X \implies \mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$（有限加法性）。
+  \item \textbf{(cl4)} $A \subset X \implies \mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$（べき等性）。
+\end{itemize}
+\end{definition}
+
+De Morgan の法則により、$\mathcal{O}_X \mapsto \{X \setminus U \mid U \in \mathcal{O}_X\}$ は開集合系 (O1)--(O3) と閉集合系 (F1)--(F3) の間の全単射を与える。さらに、閉集合系の全体 $\mathfrak{F}(X)$ と Kuratowski 閉包作用素の全体 $\mathfrak{K}(X)$ の間には次の自然な写像が定まる。
+\[
+\Phi: \mathfrak{F}(X) \to \mathfrak{K}(X), \quad \mathrm{cl}_{\mathcal{F}}(A) := \bigcap \{F \in \mathcal{F}_X \mid A \subset F\},
+\]
+\[
+\Psi: \mathfrak{K}(X) \to \mathfrak{F}(X), \quad \mathcal{F}_{\mathrm{cl}} := \{F \subset X \mid \mathrm{cl}(F) = F\}.
+\]
+
+\begin{theorem}[閉集合系と Kuratowski 閉包作用素の同値性]
+写像 $\Phi$ と $\Psi$ はいずれも well-defined であり、互いに逆写像（$\Psi \circ \Phi = \mathrm{id}_{\mathfrak{F}(X)}$ かつ $\Phi \circ \Psi = \mathrm{id}_{\mathfrak{K}(X)}$）となる。したがって閉集合系の公理 (F1)--(F3) と Kuratowski の閉包公理 (cl1)--(cl4) は完全に同値である。
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{公理} & \textbf{証明で果たす決定的役割} & \textbf{外すと崩れる性質（対応する一般化構造）} \\
+\midrule
+\textbf{(F1)} $X, \emptyset \in \mathcal{F}_X$ & $X \in \mathcal{F}_X$ で共通部分が非空族になり、$\emptyset \in \mathcal{F}_X$ が (cl1) を導く & $\mathrm{cl}(\emptyset) \neq \emptyset$ または $\mathrm{cl}(A)$ の候補が空になる \\
+\textbf{(F2)} 有限和で閉じる & (cl3) の劣加法性 $\mathrm{cl}(A \cup B) \subset \mathrm{cl}(A) \cup \mathrm{cl}(B)$ を導く & (cl3) が崩れる（\textbf{Moore} の閉包系：部分空間・凸集合など） \\
+\textbf{(F3)} 任意共通部分で閉じる & $\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{F}_X$ を保証し、$\Psi(\Phi(\mathcal{F}_X)) = \mathcal{F}_X$ を導く & $\mathrm{cl}_{\mathcal{F}}$ から元の $\mathcal{F}_X$ を復元できない（閉基に退化） \\
+\textbf{(cl1)} $\mathrm{cl}(\emptyset) = \emptyset$ & (F1) の $\emptyset \in \mathcal{F}_{\mathrm{cl}}$ を導く & $\emptyset \notin \mathcal{F}_{\mathrm{cl}}$ となる \\
+\textbf{(cl2)} $A \subset \mathrm{cl}(A)$ & (F1) の $X \in \mathcal{F}_{\mathrm{cl}}$、(F3) の片側包含、$\Phi \circ \Psi = \mathrm{id}$ に必要 & $X \notin \mathcal{F}_{\mathrm{cl}}$ または (F3) が崩れる \\
+\textbf{(cl3)} $\mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$ & \textbf{単調性}（(F3)・$\Phi \circ \Psi = \mathrm{id}$）と \textbf{(F2)} を同時に導く & 単調性を欠くと (F3) が、劣加法性を欠くと (F2) が崩れる \\
+\textbf{(cl4)} $\mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$ & $\mathrm{cl}(A) \in \mathcal{F}_{\mathrm{cl}}$ を保証し、$\Phi(\Psi(\mathrm{cl})) = \mathrm{cl}$ を導く & $\mathcal{F}_{\mathrm{cl}}$ から元の $\mathrm{cl}$ を復元できない（\textbf{Čech} の前閉包空間） \\
+\bottomrule
+\end{tabularx}
+\caption{閉集合系と Kuratowski 閉包作用素の各公理の役割}
+\end{table}
+
+\subsection{同値性の完全証明と公理の依存関係}
+\begin{proof}[定理 1.2 の証明]
+\textbf{Step 1: $\Phi$ の well-defined 性（(F1)--(F3) $\implies$ (cl1)--(cl4)）}\\
+各 $A \subset X$ に対し $\mathcal{S}_A := \{F \in \mathcal{F}_X \mid A \subset F\}$ とおく。(F1) より $X \in \mathcal{S}_A$ なので $\mathcal{S}_A \neq \emptyset$ であり、$\mathrm{cl}_{\mathcal{F}}(A) = \bigcap \mathcal{S}_A$ は常に定まる。
+\begin{itemize}
+  \item \textbf{(cl1):} (F1) より $\emptyset \in \mathcal{S}_\emptyset$ なので $\mathrm{cl}_{\mathcal{F}}(\emptyset) \subset \emptyset$、すなわち $\mathrm{cl}_{\mathcal{F}}(\emptyset) = \emptyset$。
+  \item \textbf{(cl2):} すべての $F \in \mathcal{S}_A$ で $A \subset F$ ゆえ $A \subset \bigcap \mathcal{S}_A = \mathrm{cl}_{\mathcal{F}}(A)$。
+  \item \textbf{(cl3):} ($\supset$) $A \subset A \cup B$ より $\mathcal{S}_{A \cup B} \subset \mathcal{S}_A$、共通部分は包含を逆転させるため $\mathrm{cl}_{\mathcal{F}}(A) \subset \mathrm{cl}_{\mathcal{F}}(A \cup B)$。$B$ も同様なので $\mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B) \subset \mathrm{cl}_{\mathcal{F}}(A \cup B)$。($\subset$) (F3) より $\mathrm{cl}_{\mathcal{F}}(A), \mathrm{cl}_{\mathcal{F}}(B) \in \mathcal{F}_X$ であり、(F2) より $E := \mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B) \in \mathcal{F}_X$。(cl2) より $A \cup B \subset E$ なので $E \in \mathcal{S}_{A \cup B}$、よって $\mathrm{cl}_{\mathcal{F}}(A \cup B) \subset E$。
+  \item \textbf{(cl4):} (F3) より $\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{F}_X$ なので $\mathrm{cl}_{\mathcal{F}}(A) \in \mathcal{S}_{\mathrm{cl}_{\mathcal{F}}(A)}$。よって $\mathrm{cl}_{\mathcal{F}}(\mathrm{cl}_{\mathcal{F}}(A)) \subset \mathrm{cl}_{\mathcal{F}}(A)$。逆包含は (cl2) より従う。
+\end{itemize}
+
+\textbf{Step 2: $\Psi$ の well-defined 性（(cl1)--(cl3) $\implies$ (F1)--(F3)）}\\
+まず (cl3) から\textbf{単調性}（$A \subset B \implies \mathrm{cl}(A) \subset \mathrm{cl}(B)$）が直ちに従う：実際 $A \subset B$ なら $A \cup B = B$ より $\mathrm{cl}(B) = \mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B)$ ゆえ $\mathrm{cl}(A) \subset \mathrm{cl}(B)$。
+\begin{itemize}
+  \item \textbf{(F1):} (cl1) より $\emptyset \in \mathcal{F}_{\mathrm{cl}}$。(cl2) より $X \subset \mathrm{cl}(X) \subset X$ ゆえ $\mathrm{cl}(X) = X$、すなわち $X \in \mathcal{F}_{\mathrm{cl}}$。
+  \item \textbf{(F2):} $A, B \in \mathcal{F}_{\mathrm{cl}}$ なら (cl3) より $\mathrm{cl}(A \cup B) = \mathrm{cl}(A) \cup \mathrm{cl}(B) = A \cup B$ ゆえ $A \cup B \in \mathcal{F}_{\mathrm{cl}}$。
+  \item \textbf{(F3):} $A_i \in \mathcal{F}_{\mathrm{cl}} \; (i \in I)$ とし $A := \bigcap_{i \in I} A_i$ とおく（$I = \emptyset$ なら $A = X \in \mathcal{F}_{\mathrm{cl}}$）。(cl2) より $A \subset \mathrm{cl}(A)$。一方、各 $i \in I$ で $A \subset A_i$ なので単調性より $\mathrm{cl}(A) \subset \mathrm{cl}(A_i) = A_i$。すべての $i \in I$ で共通部分をとると $\mathrm{cl}(A) \subset \bigcap_{i \in I} A_i = A$。よって $\mathrm{cl}(A) = A$、すなわち $A \in \mathcal{F}_{\mathrm{cl}}$。
+\end{itemize}
+
+\textbf{Step 3: 互いに逆写像であること（復元性）}
+\begin{itemize}
+  \item $\Psi(\Phi(\mathcal{F}_X)) = \mathcal{F}_X$：($F \in \mathcal{F}_X \iff \mathrm{cl}_{\mathcal{F}}(F) = F$)。($\Rightarrow$) $F \in \mathcal{F}_X$ なら $F \in \mathcal{S}_F$ より $\mathrm{cl}_{\mathcal{F}}(F) \subset F$、かつ (cl2) より $F \subset \mathrm{cl}_{\mathcal{F}}(F)$。($\Leftarrow$) $\mathrm{cl}_{\mathcal{F}}(F) = F$ ならば、\textbf{(F3)} により $\mathrm{cl}_{\mathcal{F}}(F) = \bigcap \mathcal{S}_F \in \mathcal{F}_X$ ゆえ $F \in \mathcal{F}_X$。
+  \item $\Phi(\Psi(\mathrm{cl})) = \mathrm{cl}$：任意の $A \subset X$ で $\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A) = \mathrm{cl}(A)$。($\supset$) $A \subset F \in \mathcal{F}_{\mathrm{cl}}$ に対し単調性より $\mathrm{cl}(A) \subset \mathrm{cl}(F) = F$、共通部分をとって $\mathrm{cl}(A) \subset \mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A)$。($\subset$) \textbf{(cl4)} より $\mathrm{cl}(\mathrm{cl}(A)) = \mathrm{cl}(A)$ すなわち $\mathrm{cl}(A) \in \mathcal{F}_{\mathrm{cl}}$、かつ (cl2) より $A \subset \mathrm{cl}(A)$ なので $\mathrm{cl}(A)$ 自身が右辺の共通部分の候補に含まれ、$\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(A) \subset \mathrm{cl}(A)$。
+\end{itemize}
+\end{proof}
+
+\begin{remark}[(F3) と (cl4) の本質的な双対役割]
+Step 2 では \textbf{(cl4) を一度も使わずに} (F1)--(F3) を導いた。実は Step 1 でも、\textbf{(F3) を使わずに} (cl3) の ($\subset$) と (cl4) を直接示すことができる：
+\begin{itemize}
+  \item $x \notin \mathrm{cl}_{\mathcal{F}}(A) \cup \mathrm{cl}_{\mathcal{F}}(B)$ なら $F_1 \in \mathcal{S}_A, F_2 \in \mathcal{S}_B$ で $x \notin F_1, x \notin F_2$ なるものが存在し、(F2) より $F_1 \cup F_2 \in \mathcal{S}_{A \cup B}$ かつ $x \notin F_1 \cup F_2$ ゆえ $x \notin \mathrm{cl}_{\mathcal{F}}(A \cup B)$。
+  \item 任意の $F \in \mathcal{F}_X$ で「$A \subset F \iff \mathrm{cl}_{\mathcal{F}}(A) \subset F$」が成り立つため $\mathcal{S}_A = \mathcal{S}_{\mathrm{cl}_{\mathcal{F}}(A)}$、よって $\mathrm{cl}_{\mathcal{F}}(\mathrm{cl}_{\mathcal{F}}(A)) = \mathrm{cl}_{\mathcal{F}}(A)$。
+\end{itemize}
+すなわち、\textbf{(F3) と (cl4) が本質的に不可欠となるのは「相手方の公理を導く段階」ではなく、「往復して元の構造を復元できること（Step 3）」を保証する段階}である。
+\end{remark}
+
+\subsection{各公理の条件がなぜ必要か（欠落時の反例と解析）}
+\begin{counterexample}[(F1), (F2), (F3) を個別に外した場合]
+\begin{itemize}
+  \item \textbf{(F1) の $X \in \mathcal{F}_X$ を外す（(F3) を非空族 $I \neq \emptyset$ に限定）：} $X = \{1\}, \; \mathcal{F}_X = \{\emptyset\}$ では $\{1\}$ を含む閉集合が存在せず $\mathcal{S}_{\{1\}} = \emptyset$ となる（空族規約 $\bigcap \emptyset = X$ を採用すれば (F3) から自動導出される）。
+  \item \textbf{(F1) の $\emptyset \in \mathcal{F}_X$ を外す：} $X = \{1, 2\}, \; \mathcal{F}_X = \{\{1\}, \{1, 2\}\}$ は $X \in \mathcal{F}_X$ および (F2), (F3) をすべて満たすが、$\mathrm{cl}_{\mathcal{F}}(\emptyset) = \{1\} \neq \emptyset$ となり (cl1) が破れる。
+  \item \textbf{(F2) 有限和閉性を外す：} $X = \{a, b, c\}, \; \mathcal{F}_X = \{\emptyset, \{a\}, \{b\}, X\}$ は (F1), (F3) を満たすが、$\mathrm{cl}_{\mathcal{F}}(\{a\}) \cup \mathrm{cl}_{\mathcal{F}}(\{b\}) = \{a, b\} \neq X = \mathrm{cl}_{\mathcal{F}}(\{a, b\})$ となり (cl3) が崩れる（第 2 章の \textbf{Moore} の閉包系に相当）。なお、仮に (F2) を「任意個の和集合で閉じる」へ強めすぎると、一点集合が閉である \textbf{Euclid} 空間 $\mathbb{R}$ 等では任意の部分集合 $A = \bigcup_{x \in A} \{x\}$ が閉集合になり離散位相しか扱えなくなる。
+  \item \textbf{(F3) 任意共通部分閉性を外す：} $X = \mathbb{N}$ 上で $\mathcal{F}_X = \{\emptyset\} \cup \{A \subset \mathbb{N} \mid \mathbb{N} \setminus A \text{ は有限}\}$ とする。これは (F1), (F2) さらに\textbf{有限共通部分}でも閉じているが、$A_n = \{0\} \cup \{k \in \mathbb{N} \mid k \ge n\} \in \mathcal{F}_X$ の可算共通部分 $\bigcap_{n=1}^{\infty} A_n = \{0\} \notin \mathcal{F}_X$ となり (F3) が崩れる。このとき任意の $A \subset \mathbb{N}$ で $\mathrm{cl}_{\mathcal{F}}(A) = A$（離散位相の閉包作用素）となり、$\Psi(\Phi(\mathcal{F}_X)) = \mathcal{P}(\mathbb{N}) \neq \mathcal{F}_X$（復元性の崩壊）。
+\end{itemize}
+\end{counterexample}
+
+\begin{counterexample}[(cl1), (cl2), (cl3a), (cl3b), (cl4) を個別に外した場合]
+\begin{itemize}
+  \item \textbf{(cl1) $\mathrm{cl}(\emptyset) = \emptyset$ を外す：} 非空集合 $C \subset X$ を固定し $\mathrm{cl}(A) := A \cup C$ とおくと (cl2)--(cl4) をすべて満たすが、$\mathcal{F}_{\mathrm{cl}} = \{F \subset X \mid C \subset F\}$ となり $\emptyset \notin \mathcal{F}_{\mathrm{cl}}$。
+  \item \textbf{(cl2) 拡大性を外す（反例 1）：} すべての $A \subset X$ で $\mathrm{cl}(A) := \emptyset$ とおくと (cl1), (cl3), (cl4) を満たすが $\mathrm{cl}(X) = \emptyset \neq X$ となり $X \notin \mathcal{F}_{\mathrm{cl}}$。
+  \item \textbf{(cl2) 拡大性を外す（反例 2：$\mathrm{cl}(X) = X$ を別途課しても (F3) が崩れる）：} $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 2\}, \; \mathrm{cl}(\{2\}) = \emptyset, \; \mathrm{cl}(\{3\}) = \{2, 3\}$ とし $\mathrm{cl}(A) := \bigcup_{x \in A} \mathrm{cl}(\{x\})$ と拡張する。(cl1), (cl3), (cl4) および $\mathrm{cl}(X) = X$ はすべて成立するが、$\{1, 2\}, \{2, 3\} \in \mathcal{F}_{\mathrm{cl}}$ に対しその共通部分 $\{2\}$ は $\mathrm{cl}(\{2\}) = \emptyset \neq \{2\}$ ゆえ閉集合にならず (F3) が崩壊する。
+  \item \textbf{(cl3) を分解した (cl3a) 単調性を外す：} $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 3\}$、それ以外の全部分集合 $A$ で $\mathrm{cl}(A) = A$ と定める。(cl1), (cl2), (cl4) はすべて満たされるが、$\{1\} \subset \{1, 2\}$ なのに $\mathrm{cl}(\{1\}) = \{1, 3\} \not\subset \{1, 2\} = \mathrm{cl}(\{1, 2\})$。結果として $\mathcal{F}_{\mathrm{cl}} = \mathcal{P}(X) \setminus \{\{1\}\}$ となり、$\{1, 2\} \cap \{1, 3\} = \{1\} \notin \mathcal{F}_{\mathrm{cl}}$ で (F3) が崩壊する。
+  \item \textbf{(cl3) を分解した (cl3b) 劣加法性を外す：} $X = \mathbb{R}^2$ 上で $\mathrm{cl}(A) := \mathrm{conv}(A)$（凸包）と定める。(cl1), (cl2), 単調性 (cl3a), (cl4) をすべて満たすが、異なる 2 点 $p, q$ で $\mathrm{conv}(\{p, q\}) = [p, q] \neq \{p, q\}$ となり (cl3b) が破れ、凸集合の和集合は一般に凸でないため (F2) が崩壊する。
+  \item \textbf{(cl4) べき等性を外す（反例 1：有限集合）：} $X = \{1, 2, 3\}$ 上で $\mathrm{cl}(\{1\}) = \{1, 2\}, \; \mathrm{cl}(\{2\}) = \{2, 3\}, \; \mathrm{cl}(\{3\}) = \{3\}$、$\mathrm{cl}(A) := \bigcup_{x \in A} \mathrm{cl}(\{x\})$ とする。(cl1)--(cl3) を満たすが $\mathrm{cl}(\mathrm{cl}(\{1\})) = \{1, 2, 3\} \neq \{1, 2\} = \mathrm{cl}(\{1\})$。不動点族 $\mathcal{F}_{\mathrm{cl}} = \{\emptyset, \{3\}, \{2, 3\}, X\}$ から復元すると $\mathrm{cl}_{\mathcal{F}_{\mathrm{cl}}}(\{1\}) = \{1, 2, 3\} \neq \mathrm{cl}(\{1\})$ となり復元性が破れる。
+  \item \textbf{(cl4) べき等性を外す（反例 2：幾何学的直観）：} $X = \mathbb{R}$ 上で $\mathrm{cl}(\emptyset) = \emptyset$、非空な $A$ で $\mathrm{cl}(A) := \{x \in \mathbb{R} \mid \exists a \in A, \; |x - a| \le 1\}$ とおくと (cl1)--(cl3) を満たすが、適用ごとに幅 1 ずつ膨張し続け不動点は $\emptyset, \mathbb{R}$ のみになる（第 3 章の \textbf{Čech} の前閉包作用素）。
+\end{itemize}
+\end{counterexample}
+
+\subsection{開核作用素との双対関係}
+補集合操作を通じて、閉包作用素 $\mathrm{cl}$ は\textbf{開核作用素（interior operator）} $\mathrm{int}: \mathcal{P}(X) \to \mathcal{P}(X)$ と次の双対式で 1 対 1 に対応する：
+\[
+\mathrm{int}(A) := X \setminus \mathrm{cl}(X \setminus A), \qquad \mathrm{cl}(A) = X \setminus \mathrm{int}(X \setminus A).
+\]
+公理 (cl1)--(cl4) は、それぞれ (int1) $\mathrm{int}(X) = X$、(int2) $\mathrm{int}(A) \subset A$、(int3) $\mathrm{int}(A \cap B) = \mathrm{int}(A) \cap \mathrm{int}(B)$、(int4) $\mathrm{int}(\mathrm{int}(A)) = \mathrm{int}(A)$ へ完全に翻訳され、不動点族 $\{U \subset X \mid \mathrm{int}(U) = U\}$ が開集合系 $\mathcal{O}_X$ に一致する。
+
+% ============================================================
+% CHAPTER 2
+% ============================================================
+\section{第2章 Moore の閉包系と Moore の閉包作用素}
+E. H. \textbf{Moore}（1910 年）によって抽象解析学の枠組みで導入され、Garrett \textbf{Birkhoff} らによって束論・普遍代数学の基礎として整備された \textbf{Moore の閉包系}は、Kuratowski の公理から幾何学的な「有限和閉性 (F2)／劣加法性 (cl3b)」と「空集合保存 (cl1)」を外し、「ある条件を満たす最小の対象を生成する」操作だけを純粋に抽出した構造である。
+
+\subsection{定義と 1 対 1 対応}
+\begin{definition}[Moore の閉包系と Moore の閉包作用素]
+\begin{enumerate}
+  \item 集合 $X$ の部分集合族 $\mathcal{M} \subset \mathcal{P}(X)$ が、任意の添字集合 $I$（$I = \emptyset$ を含む。ゆえに自動的に $X = \bigcap \emptyset \in \mathcal{M}$）に対して
+  \[
+  A_i \in \mathcal{M} \; (i \in I) \implies \bigcap_{i \in I} A_i \in \mathcal{M}
+  \]
+  を満たすとき、$\mathcal{M}$ を \textbf{Moore の閉包系（Moore family / closure system）}という。
+  \item 写像 $c: \mathcal{P}(X) \to \mathcal{P}(X)$ が任意の $A, B \subset X$ に対して以下の 3 条件を満たすとき、$c$ を \textbf{Moore の閉包作用素}という。
+  \begin{itemize}
+    \item \textbf{(M1) 拡大性：} $A \subset c(A)$。
+    \item \textbf{(M2) 単調性：} $A \subset B \implies c(A) \subset c(B)$。
+    \item \textbf{(M3) べき等性：} $c(c(A)) = c(A)$。
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Moore の閉包系と閉包作用素の 1 対 1 対応]
+集合 $X$ 上の Moore の閉包系の全体と Moore の閉包作用素の全体は、Kuratowski の場合と同一の対応
+\[
+c_{\mathcal{M}}(A) := \bigcap \{M \in \mathcal{M} \mid A \subset M\}, \qquad \mathcal{M}_c := \{M \subset X \mid c(M) = M\}
+\]
+によって 1 対 1 に対応する。
+\end{theorem}
+\begin{proof}
+(1) $\mathcal{M}$ が Moore の閉包系ならば、$X \in \mathcal{M}$ より $c_{\mathcal{M}}(A)$ は常に定義され、$A \subset c_{\mathcal{M}}(A)$（拡大性）および $A \subset B \implies c_{\mathcal{M}}(A) \subset c_{\mathcal{M}}(B)$（単調性）は共通部分の定義から直ちに従う。さらに任意共通部分閉性より $c_{\mathcal{M}}(A) \in \mathcal{M}$ なので $c_{\mathcal{M}}(c_{\mathcal{M}}(A)) \subset c_{\mathcal{M}}(A)$、拡大性と合わせべき等性を得る。
+
+(2) $c$ が Moore の閉包作用素ならば、族 $\{M_i\}_{i \in I} \subset \mathcal{M}_c$ と $M := \bigcap_{i \in I} M_i$ に対し、各 $i$ で $M \subset M_i$ ゆえ単調性より $c(M) \subset c(M_i) = M_i$、共通部分をとって $c(M) \subset M$。拡大性より $M \subset c(M)$ なので $M \in \mathcal{M}_c$。
+
+(3) 復元性：$M \in \mathcal{M} \implies c_{\mathcal{M}}(M) = M$ かつ $c_{\mathcal{M}}(M) = M \implies M = \bigcap \{N \in \mathcal{M} \mid M \subset N\} \in \mathcal{M}$ より $\mathcal{M}_{c_{\mathcal{M}}} = \mathcal{M}$。逆に $c(A) \in \mathcal{M}_c$（べき等性）かつ $A \subset c(A)$ より $c_{\mathcal{M}_c}(A) \subset c(A)$、一方 $A \subset M \in \mathcal{M}_c$ なら単調性より $c(A) \subset c(M) = M$ ゆえ $c(A) \subset c_{\mathcal{M}_c}(A)$。
+\end{proof}
+
+\subsection{完備束および Galois 接続との構造的関係}
+\begin{theorem}[完備束との同値性]
+\begin{enumerate}
+  \item Moore の閉包系 $\mathcal{M} \subset \mathcal{P}(X)$ は包含関係 $\subset$ のもとで\textbf{完備束}をなす。任意族 $\{M_i\}_{i \in I} \subset \mathcal{M}$ の下限・上限は次で与えられる：
+  \[
+  \bigwedge_{i \in I} M_i = \bigcap_{i \in I} M_i, \qquad \bigvee_{i \in I} M_i = c_{\mathcal{M}}\!\left(\bigcup_{i \in I} M_i\right).
+  \]
+  \item 逆に、任意の完備束 $(L, \le)$ は、台集合 $X = L$ 上のある Moore の閉包系 $(\mathcal{M}, \subset)$ に順序同型である。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) 任意の $\{M_i\} \subset \mathcal{M}$ の共通部分 $\bigcap_i M_i$ は再び $\mathcal{M}$ に属し明らかに最大下界（下限）である。補題 0.3 より上限も存在し、$\bigcup_i M_i$ を含む最小の $\mathcal{M}$ の元は $c_{\mathcal{M}}(\bigcup_i M_i)$ に一致する。
+
+(2) 完備束 $(L, \le)$ に対し、各 $a \in L$ の主イデアル $\downarrow a := \{x \in L \mid x \le a\}$ を集めた族 $\mathcal{M} := \{\downarrow a \mid a \in L\} \subset \mathcal{P}(L)$ を考える。任意族 $\{a_i\}_{i \in I} \subset L$ に対し $\bigcap_{i \in I} (\downarrow a_i) = \downarrow \left(\bigwedge_{i \in I} a_i\right) \in \mathcal{M}$ なので $\mathcal{M}$ は Moore の閉包系であり、写像 $a \mapsto \downarrow a$ は $L$ と $\mathcal{M}$ の間の順序同型を与える。
+\end{proof}
+
+\begin{theorem}[Galois 接続と Moore 閉包作用素]
+集合 $X, Y$ 間の二項関係 $R \subset X \times Y$ に対し、極性写像（antitone \textbf{Galois 接続}）を
+\[
+A^{\triangleright} := \{y \in Y \mid \forall x \in A, \; (x, y) \in R\}, \qquad B^{\triangleleft} := \{x \in X \mid \forall y \in B, \; (x, y) \in R\}
+\]
+で定めると、合成写像 $c(A) := (A^{\triangleright})^{\triangleleft}$ は $X$ 上の Moore の閉包作用素になる。
+\end{theorem}
+\begin{proof}
+$A_1 \subset A_2 \implies A_2^{\triangleright} \subset A_1^{\triangleright}$ および $B_1 \subset B_2 \implies B_2^{\triangleleft} \subset B_1^{\triangleleft}$（反単調性）が定義より直ちに成り立つ。よって合成 $c(A) = A^{\triangleright\triangleleft}$ は単調（M2）である。また $x \in A$ ならば任意の $y \in A^{\triangleright}$ に対し $(x, y) \in R$ なので $x \in A^{\triangleright\triangleleft}$、すなわち $A \subset c(A)$（M1）。同様に $B \subset B^{\triangleleft\triangleright}$ も成り立つ。ここで $A \subset A^{\triangleright\triangleleft}$ に反単調な $(-)^{\triangleright}$ を施すと $(A^{\triangleright\triangleleft})^{\triangleright} \subset A^{\triangleright}$、一方 $B = A^{\triangleright}$ に $B \subset B^{\triangleleft\triangleright}$ を適用すると $A^{\triangleright} \subset (A^{\triangleright})^{\triangleleft\triangleright}$。ゆえに $A^{\triangleright\triangleleft\triangleright} = A^{\triangleright}$ となり、さらに $(-)^{\triangleleft}$ を施して $c(c(A)) = A^{\triangleright\triangleleft\triangleright\triangleleft} = A^{\triangleright\triangleleft} = c(A)$（M3）を得る。
+\end{proof}
+
+\begin{definition}[代数的閉包作用素]
+Moore の閉包作用素 $c: \mathcal{P}(X) \to \mathcal{P}(X)$ がさらに\textbf{有限性条件}
+\[
+c(A) = \bigcup \{c(F) \mid F \subset A, \; F \text{ は有限集合}\}
+\]
+を満たすとき、$c$ を\textbf{代数的閉包作用素（algebraic closure operator）}という。これは普遍代数学における部分代数の生成操作を特徴づける。
+\end{definition}
+
+\subsection{代数学・幾何学・論理学における具体例}
+\begin{example}[Moore の閉包系・閉包作用素の代表的実例]
+\begin{itemize}
+  \item \textbf{線型代数学：} 体 $K$ 上のベクトル空間 $V$ の部分空間全体は Moore の閉包系をなし、対応する閉包作用素は線型包 $\mathrm{span}(A)$ である（代数的閉包作用素）。2 つの部分空間の和集合は一般に部分空間にならないため (F2) は成立せず、$\mathrm{span}(\emptyset) = \{0\} \neq \emptyset$ ゆえ (cl1) も成立しない。
+  \item \textbf{群論：} 群 $G$ の部分群全体は Moore の閉包系であり、対応する閉包作用素は生成部分群 $\langle A \rangle$ である（やはり $c(\emptyset) = \{e\} \neq \emptyset$）。
+  \item \textbf{凸幾何学：} \textbf{Euclid} 空間 $\mathbb{R}^n$ の凸集合全体は Moore の閉包系であり、対応する閉包作用素は凸包 $\mathrm{conv}(A)$ である。ここでは $\mathrm{conv}(\emptyset) = \emptyset$（(cl1) 成立）だが、(cl3b) が破れる。
+  \item \textbf{数理論理学：} 論理式の集合 $A$ から有限個の推論規則で演繹可能な論理式の全体 $\mathrm{Cn}(A)$（\textbf{Tarski} の帰結作用素）は代数的 Moore 閉包作用素である。
+  \item \textbf{代数幾何学（Galois 接続）：} $X = k^n$、$Y = k[x_1, \dots, x_n]$、関係 $(p, f) \in R \iff f(p) = 0$ による Galois 接続が誘導する閉包 $c(A) = V(I(A))$ は Zariski 位相の閉包に一致し、この場合は例外的に有限加法性 (cl3) も満たす。
+\end{itemize}
+\end{example}
+
+% ============================================================
+% CHAPTER 3
+% ============================================================
+\section{第3章 Čech の前閉包空間と近傍フィルターの 1 対 1 対応}
+Eduard \textbf{Čech}（1937 年のセミナー、および没後 1966 年刊行の \textit{Topological Spaces}）が体系化した\textbf{前閉包空間（Čech closure space / pretopological space）}は、Kuratowski の閉包公理から\textbf{べき等性 (cl4) だけを外した構造}である。閉集合系だけでは元の前閉包作用素を復元できない一方、各点に「その点を含むフィルター」を割り当てる\textbf{近傍フィルター系}とは完全に 1 対 1 に対応する。
+
+\subsection{定義と 1 対 1 対応の完全証明}
+\begin{definition}[Čech の前閉包作用素と近傍フィルター系]
+\begin{enumerate}
+  \item 写像 $u: \mathcal{P}(X) \to \mathcal{P}(X)$ が以下の 3 公理を満たすとき、$u$ を \textbf{Čech の前閉包作用素}、$(X, u)$ を \textbf{Čech の前閉包空間}といい、その全体を $\mathfrak{C}(X)$ とおく。
+  \begin{itemize}
+    \item \textbf{(C1) 空集合の保存：} $u(\emptyset) = \emptyset$。
+    \item \textbf{(C2) 拡大性：} $A \subset X \implies A \subset u(A)$。
+    \item \textbf{(C3) 有限加法性：} $A, B \subset X \implies u(A \cup B) = u(A) \cup u(B)$（これより単調性 $A \subset B \implies u(A) \subset u(B)$ が従う）。
+  \end{itemize}
+  \item 各点 $x \in X$ への部分集合族の割当て $\mathcal{N} = \{\mathcal{N}(x)\}_{x \in X}$ が、各 $x \in X$ について以下を満たすとき、$\mathcal{N}$ を\textbf{近傍フィルター系（前近傍系）}といい、その全体を $\mathfrak{N}(X)$ とおく。
+  \begin{itemize}
+    \item \textbf{(N1) 非空性：} $X \in \mathcal{N}(x)$。
+    \item \textbf{(N2) 点の内包：} $V \in \mathcal{N}(x) \implies x \in V$（これにより $\emptyset \notin \mathcal{N}(x)$）。
+    \item \textbf{(N3) 上方閉性：} $V \in \mathcal{N}(x), \; V \subset W \subset X \implies W \in \mathcal{N}(x)$。
+    \item \textbf{(N4) 有限交叉性：} $V_1, V_2 \in \mathcal{N}(x) \implies V_1 \cap V_2 \in \mathcal{N}(x)$。
+  \end{itemize}
+  すなわち各 $\mathcal{N}(x)$ は主フィルター $\dot{x}$ に含まれるフィルター（$\mathcal{N}(x) \subset \dot{x}$）である。
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Čech の前閉包作用素と近傍フィルター系の 1 対 1 対応]
+次の 2 つの写像 $\Phi: \mathfrak{C}(X) \to \mathfrak{N}(X)$ と $\Psi: \mathfrak{N}(X) \to \mathfrak{C}(X)$ は well-defined であり、互いに逆写像をなす：
+\[
+\Phi(u) := \mathcal{N}_u, \quad \mathcal{N}_u(x) := \{V \subset X \mid x \notin u(X \setminus V)\},
+\]
+\[
+\Psi(\mathcal{N}) := u_{\mathcal{N}}, \quad u_{\mathcal{N}}(A) := \{x \in X \mid \forall V \in \mathcal{N}(x), \; V \cap A \neq \emptyset\}.
+\]
+\end{theorem}
+\begin{proof}
+\textbf{Step 1 ($\Phi$ の well-defined 性)：} $x \in X$ を固定する。
+\begin{itemize}
+  \item \textbf{(N1):} (C1) より $u(X \setminus X) = u(\emptyset) = \emptyset$ ゆえ $x \notin u(X \setminus X)$、すなわち $X \in \mathcal{N}_u(x)$。
+  \item \textbf{(N2):} $V \in \mathcal{N}_u(x)$ より $x \notin u(X \setminus V)$。(C2) の $X \setminus V \subset u(X \setminus V)$ の対偶により $x \notin X \setminus V$、すなわち $x \in V$。
+  \item \textbf{(N3):} $V \in \mathcal{N}_u(x)$ かつ $V \subset W$ なら $X \setminus W \subset X \setminus V$。単調性より $u(X \setminus W) \subset u(X \setminus V)$ ゆえ $x \notin u(X \setminus W)$、よって $W \in \mathcal{N}_u(x)$。
+  \item \textbf{(N4):} $V_1, V_2 \in \mathcal{N}_u(x)$ とすると De Morgan の法則と (C3) より
+  \[
+  u(X \setminus (V_1 \cap V_2)) = u((X \setminus V_1) \cup (X \setminus V_2)) = u(X \setminus V_1) \cup u(X \setminus V_2).
+  \]
+  $x$ は右辺のどちらにも属さないため $x \notin u(X \setminus (V_1 \cap V_2))$、すなわち $V_1 \cap V_2 \in \mathcal{N}_u(x)$。
+\end{itemize}
+
+\textbf{Step 2 ($\Psi$ の well-defined 性)：}
+\begin{itemize}
+  \item \textbf{(C1):} 任意の $x \in X$ で (N1) より $X \in \mathcal{N}(x)$ かつ $X \cap \emptyset = \emptyset$ ゆえ $x \notin u_{\mathcal{N}}(\emptyset)$。
+  \item \textbf{(C2):} $x \in A$ ならば任意の $V \in \mathcal{N}(x)$ で (N2) より $x \in V \cap A \neq \emptyset$ ゆえ $x \in u_{\mathcal{N}}(A)$。
+  \item \textbf{(C3):} ($\supset$) $V \cap A \neq \emptyset \implies V \cap (A \cup B) \neq \emptyset$ より自明。($\subset$) 対偶を示す。$x \notin u_{\mathcal{N}}(A) \cup u_{\mathcal{N}}(B)$ なら $V_1, V_2 \in \mathcal{N}(x)$ で $V_1 \cap A = \emptyset$ かつ $V_2 \cap B = \emptyset$ なるものが存在する。(N4) より $V := V_1 \cap V_2 \in \mathcal{N}(x)$ であり $V \cap (A \cup B) = \emptyset$ ゆえ $x \notin u_{\mathcal{N}}(A \cup B)$。
+\end{itemize}
+
+\textbf{Step 3 (互いに逆写像であること)：}
+\begin{itemize}
+  \item $\Psi(\Phi(u)) = u$：$x \notin u_{\mathcal{N}_u}(A) \iff \exists V \in \mathcal{N}_u(x), \; A \subset X \setminus V$。($\Rightarrow$) 単調性より $u(A) \subset u(X \setminus V)$ かつ $x \notin u(X \setminus V)$ ゆえ $x \notin u(A)$。($\Leftarrow$) $x \notin u(A)$ なら $V := X \setminus A$ とおけば $V \in \mathcal{N}_u(x)$ かつ $V \cap A = \emptyset$ ゆえ $x \notin u_{\mathcal{N}_u}(A)$。
+  \item $\Phi(\Psi(\mathcal{N})) = \mathcal{N}$：$V \in \mathcal{N}_{u_{\mathcal{N}}}(x) \iff x \notin u_{\mathcal{N}}(X \setminus V) \iff \exists W \in \mathcal{N}(x), \; W \subset V$。($\Leftarrow$) は $W = V$ をとれば自明、($\Rightarrow$) は (N3) より従う。
+\end{itemize}
+\end{proof}
+
+\subsection{位相空間への制限と公理の双対対応}
+\begin{theorem}[べき等性 (C4) と Hausdorff の内部近傍公理 (N5) の同値性]
+定理 3.2 の 1 対 1 対応のもとで、前閉包作用素のべき等性
+\begin{quote}
+\textbf{(C4)} $\forall A \subset X, \; u(u(A)) = u(A)$
+\end{quote}
+は、近傍フィルター系の内部近傍公理（\textbf{Hausdorff} の近傍公理）
+\begin{quote}
+\textbf{(N5)} $\forall x \in X, \; \forall V \in \mathcal{N}(x), \; \exists W \in \mathcal{N}(x), \; \forall y \in W, \; V \in \mathcal{N}(y)$
+\end{quote}
+と完全に同値である。
+\end{theorem}
+\begin{proof}
+\textbf{(C4) $\implies$ (N5)：} $V \in \mathcal{N}_u(x)$ に対し $W := X \setminus u(X \setminus V)$ とおく。$X \setminus W = u(X \setminus V)$ なので (C4) より $u(X \setminus W) = u(u(X \setminus V)) = u(X \setminus V)$。仮定より $x \notin u(X \setminus V) = u(X \setminus W)$ ゆえ $W \in \mathcal{N}_u(x)$。また任意の $y \in W$ は $y \notin u(X \setminus V)$ ゆえ $V \in \mathcal{N}_u(y)$。
+
+\textbf{(N5) $\implies$ (C4)：} $u_{\mathcal{N}}(u_{\mathcal{N}}(A)) \subset u_{\mathcal{N}}(A)$ を対偶で示す。$x \notin u_{\mathcal{N}}(A)$ なら $V \cap A = \emptyset$ なる $V \in \mathcal{N}(x)$ がある。(N5) より、任意の $y \in W$ で $V \in \mathcal{N}(y)$ となる $W \in \mathcal{N}(x)$ がとれる。すべての $y \in W$ で $V \cap A = \emptyset$ ゆえ $y \notin u_{\mathcal{N}}(A)$、したがって $W \cap u_{\mathcal{N}}(A) = \emptyset$ となり $x \notin u_{\mathcal{N}}(u_{\mathcal{N}}(A))$。
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l c c c c c X}
+\toprule
+\textbf{構造} & (cl1) & (cl2) & (cl3a) & (cl3b) & (cl4) & \textbf{1 対 1 対応する双対構造} \\
+\midrule
+\textbf{Kuratowski 位相空間} & 成立 & 成立 & 成立 & 成立 & 成立 & 閉集合系 (F1)--(F3) ／ 位身近傍系 (N1)--(N5) \\
+\textbf{Moore 閉包空間} & 一般に不要 & 成立 & 成立 & 外す & 成立 & Moore の閉包系（任意共通部分閉） \\
+\textbf{Čech 前閉包空間} & 成立 & 成立 & 成立 & 成立 & 外す & 近傍フィルター系 (N1)--(N4) \\
+\bottomrule
+\end{tabularx}
+\caption{3 つの閉包構造の公理比較}
+\end{table}
+
+\subsection{Čech の前閉包空間の具体例}
+\begin{example}[前閉包空間の代表的実例]
+\begin{itemize}
+  \item \textbf{無向グラフの 1-近傍作用素：} グラフ $G = (V, E)$ 上で $u(A) := A \cup \{y \in V \mid \exists x \in A, \; \{x, y\} \in E\}$ とおくと Čech の前閉包作用素になる。$u^k(A)$ はグラフ距離 $k$ 以内の頂点集合であり、反復極限は $A$ と交わる連結成分の和集合となる。
+  \item \textbf{デジタル幾何学・画像処理：} 格子空間 $\mathbb{Z}^2$ 上で画素の 4-近傍や 8-近傍による 1 ステップ膨張は Čech の前閉包作用素である。べき等性を課すと 1 回で連結成分全体へ潰れてしまい、境界や隣接の離散構造が失われる。
+  \item \textbf{距離空間の $\varepsilon$-厚化：} 距離空間 $(X, d)$ と $\varepsilon > 0$ に対し、$u(\emptyset) = \emptyset$、非空な $A$ で $u(A) := \{x \in X \mid d(x, A) \le \varepsilon\}$ とおくと Čech 前閉包作用素になる。
+  \item \textbf{列閉包（sequential closure）：} 任意の位相空間における点列極限の操作 $\mathrm{scl}(A)$（第 4 章で詳述）。
+\end{itemize}
+\end{example}
+
+\subsection{有限集合上での Kuratowski・Moore・Čech の比較例}
+6 点集合 $X = \{1, 2, 3, 4, 5, 6\}$ 上で 3 種類の作用素の振る舞いを直接比較する。
+\begin{itemize}
+  \item \textbf{Kuratowski（位相閉包）：} 有向推移関係 $1 \to 2 \to 3, \; 1 \to 3, \; 4 \to 5, \; 6$（孤立）に基づき $\mathrm{cl}(\{1\}) = \{1, 2, 3\}, \; \mathrm{cl}(\{2\}) = \{2, 3\}, \; \mathrm{cl}(\{3\}) = \{3\}, \; \mathrm{cl}(\{4\}) = \{4, 5\}, \; \mathrm{cl}(\{5\}) = \{5\}, \; \mathrm{cl}(\{6\}) = \{6\}$ と定める。全公理 (cl1)--(cl4) が成立し、任意の $A$ で 1 回の適用で不動点に到達する。
+  \item \textbf{Moore（順序区間凸包）：} 非空集合 $S$ に対し $c(S) := \{k \in X \mid \min(S) \le k \le \max(S)\}$ と定める。べき等性 (cl4) は成立するが、$A = \{1\}, \; B = \{5\}$ とすると $c(A) \cup c(B) = \{1, 5\} \neq \{1, 2, 3, 4, 5\} = c(A \cup B)$ となり劣加法性 (cl3b) が破れる。
+  \item \textbf{Čech（パスグラフ 1-近傍）：} 無向パスグラフ $1 - 2 - 3 - 4 - 5 - 6$ の 1-近傍作用素 $u(S) := S \cup \{y \mid \exists x \in S, \; |x - y| = 1\}$ と定める。有限加法性 (cl3) は成立するが、$A = \{1\}$ に対して $u(A) = \{1, 2\}, \; u^2(A) = \{1, 2, 3\}, \dots, u^5(A) = X$ となりべき等性 (cl4) が破れる。
+\end{itemize}
+
+% ============================================================
+% CHAPTER 4
+% ============================================================
+\section{第4章 列閉包の非べき等性と具体的反例}
+位相空間論において「点列だけでは位相を捉えきれない」という古典的事実は、前閉包作用素の視点に立つと\textbf{「列閉包 $\mathrm{scl}$ が Čech の前閉包作用素にとどまり、Kuratowski のべき等性 (cl4) を満たさない場合がある」}と言い換えることができる。
+
+\subsection{列閉包の定義と Čech 前閉包性}
+\begin{definition}[列閉包・Fréchet--Urysohn 空間・列空間]
+位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、\textbf{列閉包（sequential closure）}を次で定義する。
+\[
+\mathrm{scl}(A) := \{x \in X \mid A \text{ 内に } x \text{ へ収束する点列 } (a_n)_{n=1}^\infty \text{ が存在する}\}.
+\]
+さらに、任意の $A \subset X$ で $\mathrm{scl}(A) = \mathrm{cl}(A)$ となる空間を \textbf{Fréchet--Urysohn 空間}といい、$\mathrm{scl}(F) = F$ を満たす集合（列閉集合）がすべて閉集合である（すなわち $\mathcal{F}_{\mathrm{scl}} = \mathcal{F}_X$）空間を\textbf{列空間（sequential space）}という。
+\end{definition}
+
+\begin{proposition}[列閉包は常に Čech の前閉包作用素である]
+任意の位相空間 $(X, \mathcal{O}_X)$ において、$\mathrm{scl}$ は (C1)--(C3) を満たし、さらに $\mathrm{scl}(A) \subset \mathrm{cl}(A)$ が成り立つ。
+\end{proposition}
+\begin{proof}
+(C1) 空集合には点列が存在しないため $\mathrm{scl}(\emptyset) = \emptyset$。(C2) 任意の $a \in A$ は定値列 $(a, a, \dots) \subset A$ により $a$ へ収束するため $A \subset \mathrm{scl}(A)$。(C3) $A \subset A \cup B$ より $\mathrm{scl}(A) \cup \mathrm{scl}(B) \subset \mathrm{scl}(A \cup B)$ は自明。逆向き：$x \in \mathrm{scl}(A \cup B)$ とし、$A \cup B$ 内の点列 $(c_n)$ が $x$ へ収束するとする。鳩の巣原理により、$A$ または $B$ の少なくとも一方に $(c_n)$ の項が無限個含まれる。その無限個を取り出した部分列も $x$ へ収束するので $x \in \mathrm{scl}(A) \cup \mathrm{scl}(B)$。最後に、$a_n \to x$ なら $x$ の任意の開近傍が $A$ と交わるため $\mathrm{scl}(A) \subset \mathrm{cl}(A)$。
+\end{proof}
+
+第 1 可算空間（特に距離空間）では常に $\mathrm{scl}(A) = \mathrm{cl}(A)$ が成り立つため $\mathrm{scl}$ はべき等になる。しかし一般の位相空間では、以下の反例が示す通りべき等性 $\mathrm{scl}(\mathrm{scl}(A)) = \mathrm{scl}(A)$ が破れる。
+
+\subsection{最も標準的な反例：Arens の空間 $S_2$}
+Richard \textbf{Arens}（1950 年）が構成した可算空間 $S_2$ は、可算かつ正規な \textbf{Hausdorff} 空間であり、列空間でもあるにもかかわらず、列閉包をちょうど 2 回適用しないと位相的閉包に到達しない最も簡潔な例である。
+
+\begin{definition}[Arens の空間 $S_2$]
+台集合を可算集合 $X := \{\infty\} \cup \{x_m \mid m \in \mathbb{N}\} \cup \{x_{m,n} \mid m, n \in \mathbb{N}\}$ とし、各点の基本開近傍を次のように定める。
+\begin{enumerate}
+  \item \textbf{格子点 $x_{m,n}$：} 孤立点とする（$\{x_{m,n}\}$ を開集合とする）。
+  \item \textbf{第 1 極限点 $x_m$：} 各 $n_0 \in \mathbb{N}$ に対し $U(x_m, n_0) := \{x_m\} \cup \{x_{m,n} \mid n \ge n_0\}$ を基本開近傍とする。これにより各 $m$ で $\lim_{n \to \infty} x_{m,n} = x_m$。
+  \item \textbf{第 2 極限点 $\infty$：} 自然数 $m_0 \in \mathbb{N}$ と任意の関数 $f: \mathbb{N} \to \mathbb{N}$ の組に対し
+  \[
+  V(m_0, f) := \{\infty\} \cup \bigcup_{m \ge m_0} U(x_m, f(m)) = \{\infty\} \cup \{x_m \mid m \ge m_0\} \cup \{x_{m,n} \mid m \ge m_0, \; n \ge f(m)\}
+  \]
+  を基本開近傍とする。
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Arens の空間 $S_2$ における列閉包の非べき等性]
+$A := \{x_{m,n} \mid m, n \in \mathbb{N}\}$ とおくと、
+\[
+\mathrm{scl}(A) = X \setminus \{\infty\} \subsetneq X = \mathrm{scl}(\mathrm{scl}(A)) = \mathrm{cl}(A).
+\]
+\end{theorem}
+\begin{proof}
+\textbf{(1) $x_m \in \mathrm{scl}(A)$：} 各 $m$ に対し $(x_{m,n})_{n=1}^\infty \subset A$ は $x_m$ に収束するため、すべての $x_m$ は $\mathrm{scl}(A)$ に属する。
+
+\textbf{(2) $\infty \notin \mathrm{scl}(A)$（対角線論法）：} 仮に $A$ 内の点列 $(y_k)_{k=1}^\infty$ が $\infty$ に収束するとする。まず、固定した任意の列 $m_1$ に $(y_k)$ の項は有限個しか現れない（もし無限個現れれば、開近傍 $V(m_1 + 1, f)$ が第 $m_1$ 列を丸ごと避けるため収束に反する）。したがって各 $m \in \mathbb{N}$ に対し、第 $m$ 列に現れる $(y_k)$ の項 $x_{m,n}$ の添字 $n$ の最大値 $N_m$ が定まる（項がなければ $N_m := 0$）。そこで関数 $f(m) := N_m + 1$ を定義し、$\infty$ の開近傍 $V(1, f)$ をとると、$(y_k)$ のどの項 $x_{m,n}$ も $n \le N_m < f(m)$ であるため、\textbf{$V(1, f)$ は $(y_k)$ の項を 1 つも含まない}。これは $y_k \to \infty$ に矛盾する。よって $\mathrm{scl}(A) = A \cup \{x_m \mid m \in \mathbb{N}\} = X \setminus \{\infty\}$。
+
+\textbf{(3) $\infty \in \mathrm{scl}(\mathrm{scl}(A))$：} 任意の開近傍 $V(m_0, f)$ は $m \ge m_0$ なるすべての $x_m$ を含むため、点列 $(x_m)_{m=1}^\infty \subset \mathrm{scl}(A)$ は $\infty$ に収束する。よって $\mathrm{scl}(\mathrm{scl}(A)) = X = \mathrm{cl}(A)$。
+\end{proof}
+
+\subsection{解析学の反例 1：Hilbert 空間の弱位相（von Neumann の例）}
+無限次元の可分 \textbf{Hilbert} 空間 $H$（例：$\ell^2$）に\textbf{弱位相}（すべての連続線型汎関数 $x \mapsto \langle x, y \rangle$ を連続にする最弱の位相）を入れ、正規直交基底 $\{e_n\}_{n=1}^\infty$ をとる。John \textbf{von Neumann}（1929 年）は部分集合
+\[
+A := \{e_m + m e_n \mid 1 \le m < n\}
+\]
+により、弱位相の列閉包 $\mathrm{scl}_w$ がべき等でないことを示した。
+
+\begin{theorem}[von Neumann の例における弱列閉包の非べき等性]
+$A = \{e_m + m e_n \mid 1 \le m < n\} \subset H$ に対し、$0 \notin \mathrm{scl}_w(A)$ かつ $0 \in \mathrm{scl}_w(\mathrm{scl}_w(A))$ が成り立つ。
+\end{theorem}
+\begin{proof}
+\textbf{(1) $e_m \in \mathrm{scl}_w(A)$：} 正規直交列は Bessel の不等式より任意の $y \in H$ で $\langle e_n, y \rangle \to 0$（すなわち $e_n \rightharpoonup 0$）を満たす。よって $m$ を固定し $n \to \infty$ とすると $e_m + m e_n \rightharpoonup e_m$ となり、すべての $e_m \in \mathrm{scl}_w(A)$。
+
+\textbf{(2) $0 \notin \mathrm{scl}_w(A)$：} 仮に点列 $(e_{m_k} + m_k e_{n_k})_{k=1}^\infty \subset A$ が $0$ に弱収束するとする。\textbf{Banach--Steinhaus} の定理（一様有界性原理）より、弱収束列は必ずノルム有界でなければならない。直交性から $\|e_{m_k} + m_k e_{n_k}\|^2 = 1 + m_k^2$ であるため数列 $(m_k)$ は有界であり、ある自然数 $m_0$ が無限回現れる。その部分列をとると常に $\langle e_{m_0} + m_0 e_{n_k}, e_{m_0} \rangle = 1 \not\to 0$ となり $0$ への弱収束に矛盾する。
+
+\textbf{(3) $0 \in \mathrm{scl}_w(\mathrm{scl}_w(A))$：} すべての $e_m$ は $\mathrm{scl}_w(A)$ に属し $e_m \rightharpoonup 0$ なので、2 回目の弱列閉包で $0$ に到達する。
+\end{proof}
+
+\subsection{解析学の反例 2：各点収束位相と Baire 階級関数}
+区間 $[0, 1]$ 上の実数値関数全体 $\mathbb{R}^{[0,1]}$ に\textbf{各点収束位相（積位相）}を入れ、連続関数全体 $A := C([0, 1])$ の列閉包を考える。
+\begin{itemize}
+  \item \textbf{1 回目 $\mathrm{scl}(A)$：} 連続関数列の各点極限全体（\textbf{Baire 1 級関数}）。
+  \item \textbf{2 回目 $\mathrm{scl}^2(A)$：} Baire 1 級関数列の各点極限全体（\textbf{Baire 2 級関数}）。
+\end{itemize}
+
+\begin{example}[Dirichlet 関数と超限回数の反復]
+有理数上の指示関数（\textbf{Dirichlet} 関数）$1_{\mathbb{Q}}(x)$ は、連続関数族 $f_{m,n}(x) := (\cos(m!\,\pi x))^{2n} \in C([0,1])$ に対し
+\[
+g_m(x) := \lim_{n \to \infty} f_{m,n}(x) = \begin{cases} 1 & (m!\,x \in \mathbb{Z}) \\ 0 & (m!\,x \notin \mathbb{Z}) \end{cases} \in \mathrm{scl}(A), \qquad 1_{\mathbb{Q}}(x) = \lim_{m \to \infty} g_m(x) \in \mathrm{scl}^2(A)
+\]
+を満たす。一方、\textbf{Baire} の範疇定理から「Baire 1 級関数の連続点の集合は $[0, 1]$ で稠密である」ことが従うが、$1_{\mathbb{Q}}$ は至る所不連続であるため $1_{\mathbb{Q}} \notin \mathrm{scl}(A)$ である。さらに \textbf{Lebesgue} の定理により、Baire $\alpha$ 級関数族 $\mathrm{scl}^\alpha(C([0,1]))$ は\textbf{すべての可算順序数 $\alpha < \omega_1$ について真に増加し続ける}（$\mathrm{scl}^\alpha(A) \subsetneq \mathrm{scl}^{\alpha+1}(A)$）。これは第 6 章の超限帰納法による位相的修正において、非可算順序数 $\omega_1$ に至る反復が実際に必要になり得ることを示す歴史的実例である。
+\end{example}
+
+\subsection{混同しやすい関連空間の整理}
+「$\mathrm{scl} \neq \mathrm{cl}$」と「$\mathrm{scl}^2 \neq \mathrm{scl}$」は別概念である。特に \textbf{Arens--Fort} 空間は名前が似ているが、そこでは非自明な収束列がそもそも存在せず $\mathrm{scl}(A) = A$ となるため $\mathrm{scl}$ 自体はべき等である。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l c c c X}
+\toprule
+\textbf{位相空間の例} & Fréchet--Urysohn & べき等性 & 列空間 & \textbf{構造的特徴} \\
+\midrule
+距離空間・第 1 可算空間 & 成立 & 成立 & 成立 & 1 回の列閉包で常に位相的閉包に一致 \\
+可算扇 $S_\omega$ & 成立 & 成立 & 成立 & 非第 1 可算だが Fréchet--Urysohn \\
+\textbf{Arens} の空間 $S_2$ & 不成立 & 不成立 & 成立 & ちょうど 2 回（$\mathrm{scl}^2 = \mathrm{cl}$）で閉じる \\
+\textbf{Hilbert} 空間 $\ell^2$ の弱位相 & 不成立 & 不成立 & 不成立 & \textbf{von Neumann} の例で $\mathrm{scl}_w^2 \neq \mathrm{scl}_w$ \\
+$C([0,1]) \subset \mathbb{R}^{[0,1]}$（各点収束） & 不成立 & 不成立 & 不成立 & すべての $\alpha < \omega_1$ で真に増大 \\
+\textbf{Arens--Fort} 空間 ／ 補可算位相 & 不成立 & 成立（自明） & 不成立 & 収束列が定値列のみのため $\mathrm{scl}(A) = A$ \\
+\bottomrule
+\end{tabularx}
+\caption{列閉包に関する代表的空間の比較}
+\end{table}
+
+% ============================================================
+% CHAPTER 5
+% ============================================================
+\section{第5章 ネットとフィルターの収束理論：閉包が 1 回で閉じる理由}
+点列閉包 $\mathrm{scl}$ が一般の位相空間でべき等性を失う根本原因は、点列の添字集合が可算全順序集合 $(\mathbb{N}, \le)$ に固定されている点にある。\textbf{ネット（Moore--Smith 列）}および\textbf{フィルター（Cartan フィルター）}を用いると、空間の近傍系自身の複雑さをそのまま収束の道具に取り込めるため、任意の位相空間で極限閉包が位相的閉包 $\mathrm{cl}(A)$ と完全に一致し、必ず 1 回で閉じる。
+
+\subsection{ネット（Moore--Smith 列）による閉包と Kelley の反復極限}
+\begin{definition}[ネットとネット収束]
+有向集合 $(\Lambda, \preceq)$（定義 0.2）から位相空間 $X$ への写像 $\lambda \mapsto x_\lambda$ を\textbf{ネット（Moore--Smith 列）}といい $(x_\lambda)_{\lambda \in \Lambda}$ と書く。$x \in X$ の任意の開近傍 $U$ に対し、ある $\lambda_0 \in \Lambda$ が存在して「$\lambda \succeq \lambda_0 \implies x_\lambda \in U$」が成り立つとき、$(x_\lambda)$ は $x$ に\textbf{収束する}といい $x_\lambda \to x$ と表す。部分集合 $A \subset X$ のネット閉包を次で定める：
+\[
+\mathrm{cl}_{\mathrm{net}}(A) := \{x \in X \mid A \text{ 内に } x \text{ へ収束するネットが存在する}\}.
+\]
+\end{definition}
+
+\begin{theorem}[ネットによる位相的閉包の特徴づけ]
+任意の位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、$\mathrm{cl}_{\mathrm{net}}(A) = \mathrm{cl}(A)$ が成り立つ。したがって $\mathrm{cl}_{\mathrm{net}}$ は常にべき等である。
+\end{theorem}
+\begin{proof}
+\textbf{($\subset$)} $A$ 内のネット $(x_\lambda)_{\lambda \in \Lambda}$ が $x$ に収束するとする。$x$ の任意の開近傍 $U$ に対しある $\lambda_0 \in \Lambda$ で $x_{\lambda_0} \in U \cap A \neq \emptyset$ となるため $x \in \mathrm{cl}(A)$。
+
+\textbf{($\supset$)} $x \in \mathrm{cl}(A)$ とする。$x$ の全近傍系 $\mathcal{N}(x)$ に包含の逆順序 $U \preceq V \iff V \subset U$ を入れると、任意の $U_1, U_2 \in \mathcal{N}(x)$ に対し $U_1 \cap U_2 \in \mathcal{N}(x)$ が共通上界を与えるため $(\mathcal{N}(x), \preceq)$ は有向集合である。$x \in \mathrm{cl}(A)$ より各 $U \in \mathcal{N}(x)$ で $U \cap A \neq \emptyset$ なので、選択公理により $x_U \in U \cap A$ を 1 つずつ選ぶ。任意の開近傍 $U_0 \in \mathcal{N}(x)$ に対し $U \succeq U_0$（すなわち $U \subset U_0$）ならば $x_U \in U \subset U_0$ ゆえ、ネット $(x_U)_{U \in \mathcal{N}(x)} \subset A$ は $x$ に収束する。
+\end{proof}
+
+\begin{theorem}[Kelley の反復極限の定理：直接的べき等性]
+ネット $(x_\lambda)_{\lambda \in \Lambda}$ が $x$ に収束し、各 $\lambda \in \Lambda$ に対し $A$ 内のネット $(y_{\lambda, \mu})_{\mu \in M_\lambda}$ が $x_\lambda$ に収束するとする。このとき直積有向集合 $D := \Lambda \times \prod_{\lambda \in \Lambda} M_\lambda$（成分ごとの順序）上の対角線ネット $\varphi(\lambda, f) := y_{\lambda, f(\lambda)} \in A$ は直接 $x$ に収束する。
+\end{theorem}
+\begin{proof}
+$x$ の任意の開近傍 $U$ をとる。$x_\lambda \to x$ よりある $\lambda_0 \in \Lambda$ が存在して $\lambda \succeq \lambda_0 \implies x_\lambda \in U$。各 $\lambda \in \Lambda$ に対し、$x_\lambda \in U$ ならば $U$ は $x_\lambda$ の開近傍でもあるため、$y_{\lambda, \mu} \to x_\lambda$ より「$\mu \succeq f_0(\lambda) \implies y_{\lambda, \mu} \in U$」となる $f_0(\lambda) \in M_\lambda$ を選ぶ（$x_\lambda \notin U$ の場合は任意の元を $f_0(\lambda)$ とする）。すると $(\lambda, f) \succeq (\lambda_0, f_0)$ のとき $\lambda \succeq \lambda_0$（よって $x_\lambda \in U$）かつ $f(\lambda) \succeq f_0(\lambda)$ なので $\varphi(\lambda, f) = y_{\lambda, f(\lambda)} \in U$。
+\end{proof}
+
+\subsection{フィルター（Cartan フィルター）による閉包}
+\begin{definition}[フィルター収束とフィルター閉包]
+位相空間 $(X, \mathcal{O}_X)$ 上のフィルター $\mathcal{F} \in \mathbb{F}(X)$ が $x$ の近傍系を含む（$\mathcal{N}(x) \subset \mathcal{F}$）とき、$\mathcal{F}$ は $x$ に\textbf{収束する}といい $\mathcal{F} \to x$ と表す。部分集合 $A \subset X$ のフィルター閉包を次で定める：
+\[
+\mathrm{cl}_{\mathrm{filt}}(A) := \{x \in X \mid \exists \mathcal{F} \in \mathbb{F}(X), \; A \in \mathcal{F} \text{ かつ } \mathcal{F} \to x\}.
+\]
+\end{definition}
+
+\begin{theorem}[フィルターによる位相的閉包の特徴づけ]
+任意の位相空間 $(X, \mathcal{O}_X)$ と部分集合 $A \subset X$ に対し、$\mathrm{cl}_{\mathrm{filt}}(A) = \mathrm{cl}(A)$ が成り立つ（しかもこの証明は選択公理を一切使わない）。
+\end{theorem}
+\begin{proof}
+\textbf{($\subset$)} $A \in \mathcal{F}$ かつ $\mathcal{N}(x) \subset \mathcal{F}$ とする。任意の $V \in \mathcal{N}(x)$ に対し $V, A \in \mathcal{F}$ なので $V \cap A \in \mathcal{F}$、$\emptyset \notin \mathcal{F}$ より $V \cap A \neq \emptyset$。ゆえに $x \in \mathrm{cl}(A)$。
+
+\textbf{($\supset$)} $x \in \mathrm{cl}(A)$ とすると、任意の $V \in \mathcal{N}(x)$ で $V \cap A \neq \emptyset$ であり、$(V_1 \cap A) \cap (V_2 \cap A) = (V_1 \cap V_2) \cap A$ なので $\mathcal{B} := \{V \cap A \mid V \in \mathcal{N}(x)\}$ はフィルター基をなす。生成フィルター $\mathcal{F} := \langle \mathcal{B} \rangle$ は、$X \cap A = A$ より $A \in \mathcal{F}$ であり、任意の $V \in \mathcal{N}(x)$ で $V \cap A \subset V$ より $V \in \mathcal{F}$（すなわち $\mathcal{N}(x) \subset \mathcal{F}$）を満たす。
+\end{proof}
+
+\subsection{Arens の空間 $S_2$ における点列・ネット・フィルターの対比}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l c c X}
+\toprule
+\textbf{収束の道具} & \textbf{添字・対象の構造} & $\mathrm{cl}_* = \mathrm{cl}$ & $\mathrm{cl}_*^2 = \mathrm{cl}_*$ & \textbf{Arens の空間 $S_2$ で $\infty$ へ到達する仕組み} \\
+\midrule
+\textbf{点列} & 固定された $(\mathbb{N}, \le)$ & 不成立 & 不成立 & 1 本の点列は開近傍 $V(1, f)$ に遮断されるため、$x_m$ を経由する 2 段階が必要 \\
+\textbf{ネット} & 任意の有向集合 $(\Lambda, \preceq)$ & 成立 & 成立 & 基本開近傍 $V(m_0, f)$ 自体を添字とし $x_{m_0, f(m_0)} \in A$ を選ぶネットが 1 回で直接 $\infty$ に収束 \\
+\textbf{フィルター} & $\mathcal{P}(X)$ 上のフィルター $\mathcal{F}$ & 成立 & 成立 & $\{V(m_0, f) \cap A\}$ が生成するフィルターが $A \in \mathcal{F}$ と $\mathcal{N}(\infty) \subset \mathcal{F}$ を同時に満たす \\
+\bottomrule
+\end{tabularx}
+\caption{点列・ネット・フィルターの収束性の対比}
+\end{table}
+
+% ============================================================
+% CHAPTER 6
+% ============================================================
+\section{第6章 前閉包空間からの位相的修正とフィルター収束空間の階層}
+本章では、\textbf{Čech} の前閉包空間から超限帰納法によって位相空間を生成する\textbf{位相的修正}を厳密に証明し、さらに前閉包空間を一般化した\textbf{フィルター収束空間の 5 段階階層}の全貌を明らかにする。
+
+\subsection{超限帰納法による位相的修正}
+Čech の前閉包空間 $(X, u)$ に対し、不動点の族 $\mathcal{F}_u := \{F \subset X \mid u(F) = F\}$ は定理 1.2 の Step 2 とまったく同じ議論（(cl4) 不使用）により閉集合系の公理 (F1)--(F3) を満たす。よって $\mathcal{O}_u := \{X \setminus F \mid F \in \mathcal{F}_u\}$ は $X$ 上の位相をなす。これを $(X, u)$ の\textbf{位相的修正（topological modification）}といい、その Kuratowski 閉包を $\mathrm{cl}_u$ と表す。
+
+\begin{definition}[超限反復閉包列 $\{u^\alpha(A)\}$]
+部分集合 $A \subset X$ に対し、順序数 $\alpha$ に関する超限帰納法で部分集合列を次で定める：
+\[
+u^0(A) := A, \qquad u^{\beta+1}(A) := u(u^\beta(A)), \qquad u^\lambda(A) := \bigcup_{\beta < \lambda} u^\beta(A) \quad (\lambda \text{ は極限順序数}).
+\]
+\end{definition}
+
+\begin{theorem}[停止性と位相的修正 $\mathrm{cl}_u$ との一致]
+任意の $A \subset X$ に対し、後続基数 $|X|^+$ 未満のある順序数 $\gamma$ が存在して $u^{\gamma+1}(A) = u^\gamma(A)$ となり、さらにそのような任意の $\gamma$ について次が成り立つ：
+\[
+u^\gamma(A) = \mathrm{cl}_u(A) = \bigcap \{F \subset X \mid A \subset F \text{ かつ } u(F) = F\}.
+\]
+また $\mathrm{cl}_u$ は、任意の $A \subset X$ で $u(A) \subset c(A)$ を満たす Kuratowski 閉包作用素 $c$ の中で最小（位相としては最も細かい）である。
+\end{theorem}
+\begin{proof}
+\textbf{Step 1（単調増大性 $\beta \le \alpha \implies u^\beta(A) \subset u^\alpha(A)$）：} $\alpha$ に関する超限帰納法。$\alpha = 0$ は自明。$\alpha = \delta + 1$ のとき、$\beta \le \delta$ なら帰納法の仮定と (C2) より $u^\beta(A) \subset u^\delta(A) \subset u(u^\delta(A)) = u^{\delta+1}(A)$。$\alpha = \lambda$ が極限順序数なら和集合の定義よりすべての $\beta < \lambda$ で $u^\beta(A) \subset u^\lambda(A)$。
+
+\textbf{Step 2（停止性）：} 仮にすべての $\alpha < |X|^+$ で真の包含 $u^\alpha(A) \subsetneq u^{\alpha+1}(A)$ が成り立つとすると、各 $\alpha < |X|^+$ で $x_\alpha \in u^{\alpha+1}(A) \setminus u^\alpha(A)$ を選ぶことで単射 $\alpha \mapsto x_\alpha$（$|X|^+ \to X$）が得られ $|X|^+ \le |X|$ となり矛盾。ゆえにある $\gamma < |X|^+$ で $u(u^\gamma(A)) = u^{\gamma+1}(A) = u^\gamma(A)$。
+
+\textbf{Step 3（$\mathrm{cl}_u(A) \subset u^\gamma(A)$）：} $u^\gamma(A) \in \mathcal{F}_u$ かつ $A = u^0(A) \subset u^\gamma(A)$ なので、$\mathrm{cl}_u(A)$ の最小性より $\mathrm{cl}_u(A) \subset u^\gamma(A)$。
+
+\textbf{Step 4（$u^\gamma(A) \subset \mathrm{cl}_u(A)$）：} $A \subset F \in \mathcal{F}_u$ に対し、すべての順序数 $\alpha$ で $u^\alpha(A) \subset F$ を超限帰納法で示す。$\alpha = 0$ は $A \subset F$。$\alpha = \beta+1$ は $u^{\beta+1}(A) = u(u^\beta(A)) \subset u(F) = F$（単調性と不動点性）。極限順序数 $\lambda$ は和集合より明らか。$F = \mathrm{cl}_u(A)$、$\alpha = \gamma$ として $u^\gamma(A) \subset \mathrm{cl}_u(A)$ を得る。
+
+\textbf{Step 5（最小性）：} 任意の Kuratowski 閉包 $c$ が $u \le c$ を満たすとする。$c(F) = F$ ならば $F \subset u(F) \subset c(F) = F$ より $F \in \mathcal{F}_u$。よって $\mathcal{F}_c \subset \mathcal{F}_u$ となり、共通部分の包含反転から $\mathrm{cl}_u(A) \subset c(A)$。
+\end{proof}
+
+\subsection{フィルター収束空間の 5 段階階層}
+定理 3.2 より、Čech の前閉包空間は「各点 $x$ に最小の収束フィルター $\mathcal{N}(x)$ が存在する空間（前位相空間）」に他ならない。これをさらに一般化し、集合 $X$ 上のフィルター族 $\mathbb{F}(X)$ と点 $x \in X$ の間の関係 $\mathcal{F} \to x$ を直接公理化すると、次の厳密な 5 段階階層が得られる：
+\[
+\mathbf{Top} \subsetneq \mathbf{PrTop} \subsetneq \mathbf{PsTop} \subsetneq \mathbf{Lim} \subsetneq \mathbf{Conv}.
+\]
+
+\begin{definition}[フィルター収束空間の 5 階層]
+集合 $X$ と関係 $\to \;\subset \mathbb{F}(X) \times X$ の組 $(X, \to)$ に対し、以下の公理を順次課す（$\dot{x}$ は $x$ の主フィルター）。
+\begin{enumerate}
+  \item \textbf{収束空間（Convergence space, $\mathbf{Conv}$）：}
+  \begin{itemize}
+    \item \textbf{(L1) 中心性：} 任意の $x \in X$ に対し $\dot{x} \to x$。
+    \item \textbf{(L2) 上方単調性：} $\mathcal{F} \to x$ かつ $\mathcal{F} \subset \mathcal{G} \implies \mathcal{G} \to x$。
+  \end{itemize}
+  （Darrell C. \textbf{Kent} の流儀では $\mathcal{F} \to x \implies \mathcal{F} \cap \dot{x} \to x$ を併せて課すこともある。）
+  \item \textbf{極限空間（Limit space, $\mathbf{Lim}$ --- Kowalsky / Fischer）：} (L1), (L2) に加え、
+  \begin{itemize}
+    \item \textbf{(L3) 有限交叉閉性：} $\mathcal{F} \to x$ かつ $\mathcal{G} \to x \implies \mathcal{F} \cap \mathcal{G} \to x$。
+  \end{itemize}
+  \item \textbf{擬位相空間 / Choquet 空間（Pseudotopological space, $\mathbf{PsTop}$）：} (L1), (L2) に加え、
+  \begin{itemize}
+    \item \textbf{(L4) 超フィルター決定性（Choquet の公理）：} $\mathcal{F} \to x \iff (\mathcal{F} \subset \mathcal{U} \text{ なる任意の超フィルター } \mathcal{U} \text{ で } \mathcal{U} \to x)$。
+  \end{itemize}
+  \item \textbf{前位相空間 / Čech 前閉包空間（Pretopological space, $\mathbf{PrTop}$）：} (L1), (L2) に加え、
+  \begin{itemize}
+    \item \textbf{(L5) 任意交叉閉性（近傍フィルターの存在）：} $\mathcal{N}(x) := \bigcap \{\mathcal{F} \in \mathbb{F}(X) \mid \mathcal{F} \to x\}$ が $\mathcal{N}(x) \to x$ を満たす。
+  \end{itemize}
+  \item \textbf{位相空間（Topological space, $\mathbf{Top}$）：} (L5) に加え、\textbf{(L6) Kowalsky の対角線公理}（$\mathbf{PrTop}$ 上では (N5) および (C4) と同値）：添字集合 $J$、写像 $\sigma: J \to X$、$J$ 上のフィルター $\mathcal{F}$、各 $j \in J$ のフィルター $\mathcal{G}_j \in \mathbb{F}(X)$ に対し、$\sigma(\mathcal{F}) \to x$ かつ $\forall j \in J, \; \mathcal{G}_j \to \sigma(j)$ ならば対角線フィルター $\bigcup_{F \in \mathcal{F}} \bigcap_{j \in F} \mathcal{G}_j$ が $x$ に収束する。
+\end{enumerate}
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l c X}
+\toprule
+\textbf{圏} & \textbf{名称} & \textbf{Cartesian 閉} & \textbf{追加公理と特徴} \\
+\midrule
+$\mathbf{Conv}$ & 収束空間 & 成立 & (L1), (L2)。最小限のフィルター収束公理のみ \\
+$\mathbf{Lim}$ & 極限空間 & 成立 & (L3) 有限交叉閉性。測度論の概収束などを包含 \\
+$\mathbf{PsTop}$ & Choquet 空間 & 成立 & (L4) 超フィルター決定性。準トポス（quasitopos）をなす \\
+$\mathbf{PrTop}$ & 前位相 / Čech & 不成立 & (L5) 近傍フィルターの存在。Čech 前閉包作用素と 1 対 1 対応 \\
+$\mathbf{Top}$ & 位相空間 & 不成立 & (L6) 対角線公理 ／ (N5) ／ (C4)。Kuratowski 閉包空間 \\
+\bottomrule
+\end{tabularx}
+\caption{フィルター収束空間の 5 段階階層のまとめ}
+\end{table}
+
+\subsection{階層間の包含証明と厳密な分離反例}
+\begin{proposition}[階層包含関係の証明]
+(L1), (L2) のもとで、(L5) $\implies$ (L4) $\implies$ (L3) が成り立つ。
+\end{proposition}
+\begin{proof}
+\textbf{(L5) $\implies$ (L4)：} $\mathcal{F} \to x \implies$ 上位超フィルターが収束することは (L2) より自明。逆向き：$\mathcal{F} \subset \mathcal{U}$ なるすべての超フィルター $\mathcal{U}$ が $\mathcal{U} \to x$ を満たすとする。(L5) より各 $\mathcal{U}$ について $\mathcal{N}(x) \subset \mathcal{U}$。補題 0.6(4) より $\mathcal{F} = \bigcap_{\mathcal{F} \subset \mathcal{U}} \mathcal{U}$ であるから $\mathcal{N}(x) \subset \mathcal{F}$。よって (L5) と (L2) より $\mathcal{F} \to x$。
+
+\textbf{(L4) $\implies$ (L3)：} $\mathcal{F} \to x$ かつ $\mathcal{G} \to x$ とする。$\mathcal{F} \cap \mathcal{G} \subset \mathcal{U}$ を満たす任意の超フィルター $\mathcal{U}$ に対し、補題 0.6(3) より $\mathcal{F} \subset \mathcal{U}$ または $\mathcal{G} \subset \mathcal{U}$。いずれの場合も (L2) より $\mathcal{U} \to x$ となるため、(L4) から $\mathcal{F} \cap \mathcal{G} \to x$。
+\end{proof}
+
+\begin{counterexample}[5 階層がすべて真に異なることの分離反例]
+\begin{enumerate}
+  \item \textbf{$\mathbf{Conv} \setminus \mathbf{Lim}$：} $\mathbb{R}$ 上で $x \neq 0$ は通常位相とし、$0$ には「右側近傍フィルター $\mathcal{N}_+(0)$ を含むフィルター」または「左側近傍フィルター $\mathcal{N}_-(0)$ を含むフィルター」のみが収束すると定める。$\mathcal{N}_+(0) \to 0$ かつ $\mathcal{N}_-(0) \to 0$ だが、その共通部分（通常の両側近傍フィルター $\mathcal{N}(0)$）はどちらも含まないため $0$ に収束しない（(L3) の破れ）。
+  \item \textbf{$\mathbf{Lim} \setminus \mathbf{PsTop}$：} 無限集合 $X$ と特定点 $x_0 \in X$ に対し、$x_0$ に収束するフィルターを「$\dot{x}_0$ と有限個の超フィルターの共通部分 $\dot{x}_0 \cap \mathcal{U}_1 \cap \dots \cap \mathcal{U}_k$ より細かいフィルター」と定義する。有限交叉で閉じるため $\mathbf{Lim}$ に属し、さらに\textbf{すべての超フィルター}が $x_0$ に収束する。しかし最小フィルター $\{X\}$ は有限個の超フィルターの共通部分を含まないため $x_0$ に収束せず、(L4) に反する。
+  \item \textbf{$\mathbf{PsTop} \setminus \mathbf{PrTop}$：} $X = \mathbb{N} \cup \{\infty\}$ 上で、$\mathbb{N}$ 上の非単項超フィルター $\mathcal{U}_0$ を 1 つ固定し、$\infty$ に収束する超フィルターを「$\dot{\infty}$ と、$\mathcal{U}_0$ 以外のすべての非単項超フィルター」と定め、(L4) により一般フィルターの収束を定義する。これは $\mathbf{PsTop}$ に属するが、$\infty$ に収束するフィルター全体の共通部分 $\mathcal{N}(\infty)$ は $\mathbb{N}$ の補有限フィルター（$\infty$ を付加）になる。ところが補有限フィルターは $\mathcal{U}_0$ に含まれるのに $\mathcal{U}_0 \not\to \infty$ なので $\mathcal{N}(\infty) \not\to \infty$ となり (L5) が破れる。
+  \item \textbf{$\mathbf{PrTop} \setminus \mathbf{Top}$：} 第 4 章の \textbf{Arens} の空間 $S_2$ の列閉包 $\mathrm{scl}$ が定める前位相空間。
+\end{enumerate}
+\end{counterexample}
+
+\subsection{反射的修正関手と Cartesian 閉性・概収束}
+写像 $f: (X, \to_X) \to (Y, \to_Y)$ が「$\mathcal{F} \to_X x \implies f(\mathcal{F}) \to_Y f(x)$」を満たすとき連続と定めると、5 つの圏はすべて右から左へ向かう\textbf{反射的部分圏}をなす：
+\[
+\mathbf{Conv} \xrightarrow{\text{有限交叉閉包}} \mathbf{Lim} \xrightarrow{\;\psi\;} \mathbf{PsTop} \xrightarrow{\;\pi\;} \mathbf{PrTop} \xrightarrow{\;\tau\;} \mathbf{Top}.
+\]
+特に前位相的修正 $\pi$ は $\mathcal{N}(x) := \bigcap_{\mathcal{F} \to x} \mathcal{F}$ を与える操作であり、対応する前閉包 $u(A) = \{x \mid \exists \mathcal{F} \to x, \; A \in \mathcal{F}\}$ に第 6.1 節の超限帰納法 $\tau$ を施すことで、任意の収束空間から位相的修正が得られる。
+
+\begin{remark}[なぜ位相空間より広い圏を考えるのか（Cartesian 閉性と概収束）]
+\begin{enumerate}
+  \item \textbf{Cartesian 閉性（関数空間の指数法則）：} 位相空間の圏 $\mathbf{Top}$ および $\mathbf{PrTop}$ は \textbf{Cartesian 閉ではない}（一般の空間 $X, Y$ に対し、連続写像空間 $C(X, Y)$ 上に評価写像 $\mathrm{ev}: C(X, Y) \times X \to Y$ を連続にしつつ自然な指数法則 $C(X \times Y, Z) \cong C(X, C(Y, Z))$ を成り立たせる位相が存在しない。例えば $X = \mathbb{Q}$ が局所コンパクトでないことから反例が作れる）。これに対し \textbf{$\mathbf{PsTop}, \mathbf{Lim}, \mathbf{Conv}$ はすべて Cartesian 閉圏}であり、特に $\mathbf{PsTop}$ は\textbf{準トポス（quasitopos）}をなす。$C(X, Y)$ に\textbf{連続収束（continuous convergence）}
+  \[
+  \Phi \to f \iff \forall x \in X, \; \forall \mathcal{F} \to_X x, \; \Phi(\mathcal{F}) \to_Y f(x)
+  \]
+  を入れるだけで無条件に指数法則が成立する。
+  \item \textbf{位相化不可能な収束の表現（概収束）：} 測度空間 $([0, 1], \mu)$ 上の可測関数列の\textbf{概収束（a.e. 収束）}は、「任意の部分列がさらに a.e. 収束部分列を持てば元の列も測度収束する（\textbf{Riesz} の定理）」という性質により、もし位相から来ていたとすれば測度収束位相と一致せざるを得ないが、実際には測度収束するが a.e. 収束しない列（タイプライター列）が存在するため\textbf{いかなる位相からも誘導されない}。しかしフィルター収束空間（$\mathbf{Lim}$ や $\mathbf{PsTop}$）の枠組みでは自然な収束構造として直接定式化できる。
+\end{enumerate}
+\end{remark}
+
+% ============================================================
+% CHAPTER 7
+% ============================================================
+\section{第7章 位相空間のさらなる一般化・抽象化に対する批判と方法論的検討}
+ここまでの章では、閉集合系・Kuratowski 閉包作用素を起点に、\textbf{Moore} 閉包系、\textbf{Čech} 前閉包空間、\textbf{Choquet} 擬位相空間、極限空間、一般の収束空間へと公理を段階的に緩めていく理論の美しさと整合性を見てきた。しかし数学史および現代数学の実践においては、こうした\textbf{位相空間概念の過度な一般化・抽象化に対して、極めて本質的かつ厳しい批判}も繰り返し向けられてきた。本章ではその批判を 5 つの視点から整理し、最後にそれらを踏まえた均衡ある評価を与える。
+
+\subsection{「定義のインフレーション」と不毛な一般化への批判}
+\begin{critique}[公理の機械的削除による「一般化のための一般化」]
+Kuratowski の 4 公理 (cl1)--(cl4) やフィルター収束の公理 (L1)--(L6) から条件を 1 つずつ落としたり、弱めた変種を組み合わせたりすれば、原理的には数十〜数百種類の「一般化位相空間」を機械的に量産できる。実際、20 世紀中盤以降の一般位相空間論（point-set topology）の一部では、前位相空間・半位相空間・準位相空間・近接空間・弱収束空間など膨大な定義と微妙な包含図式が生産された。
+\end{critique}
+
+このような傾向に対し、\textbf{Bourbaki} の中核メンバーであった Jean \textbf{Dieudonné} や圏論の創始者 Saunders \textbf{Mac Lane} をはじめ、解析学・幾何学の主流派からは「\textbf{不毛な一般化（sterile generalization）}」への強い警戒が表明されてきた。数学における価値ある一般化とは、単に公理を弱めて定義域を広げることではなく、\textit{「一見無関係だった複数の非自明な現象を統一し、元の枠組みでは証明できなかった強力な定理や計算手法をもたらすもの」}でなければならない。反例を構成して包含鎖 $\mathbf{Top} \subsetneq \mathbf{PrTop} \subsetneq \mathbf{PsTop} \subsetneq \mathbf{Lim} \subsetneq \mathbf{Conv}$ の各隙間が非空であることを示すこと自体は論理的パズルとして完結していても、それだけでは他分野の問題解決に直結しないという批判である。
+
+\subsection{強力な定理群と計算道具の喪失}
+\begin{critique}[公理を 1 つ落とす代償としての「定理の崩壊」]
+公理を緩めれば適用対象は広がるが、引き換えに証明できる定理は急激に痩せ細る（抽象化における「対象と定理のトレードオフ」）。
+\end{critique}
+\begin{itemize}
+  \item \textbf{分離公理と延長定理の喪失：} 通常の位相空間（特に正規空間や局所コンパクト空間）で解析学を支える \textbf{Urysohn} の補題、\textbf{Tietze} の拡張定理、\textbf{Baire} の範疇定理などは、開集合の内部にさらに開近傍を入れ子でとれること（公理 (N5)＝べき等性 (cl4)）に本質的に依存している。Čech の前閉包空間では、連続写像 $f: (X, u_X) \to (Y, u_Y)$ の定義 $f(u_X(A)) \subset u_Y(f(A))$ が「開集合の逆像が開集合」という簡明な条件と一致しなくなり、関数構成や貼り合わせの議論が格段に煩雑になる。
+  \item \textbf{代数的位相幾何学との断絶：} ホモトピー論・ホモロジー論・コホモロジー論・層論といった現代幾何学の中核ツールは、開被覆と貼り合わせ（局所性）の精密な整合性に立脚している。有限加法性 (cl3) を欠く Moore 閉包系では「開被覆」の概念自体が機能せず、べき等性を欠く前閉包空間では局所と大域の橋渡しが不安定になる。
+  \item \textbf{超限帰納法コストの非構成性：} 第 6 章で見たように、前閉包空間から位相的修正へ戻すには一般には非可算順序数に及ぶ超限反復が必要となり、具体的な解析学や計算機科学で陽に計算することが困難な場合が多い。
+\end{itemize}
+
+\subsection{「拡大」ではなく「制限」による圏論的代替案の勝利}
+\begin{critique}[Cartesian 閉性を得るために位相空間を捨てる必要はない]
+フィルター収束空間（$\mathbf{PsTop}, \mathbf{Lim}$）を擁護する最大の論拠は「$\mathbf{Top}$ は Cartesian 閉でないため、関数空間を扱うには $\mathbf{Top}$ を外へ拡張すべきだ」というものであった。しかし現代数学の主流は、\textbf{まったく逆の戦略}を選択した。
+\end{critique}
+
+Norman \textbf{Steenrod}（1967 年）が「便利な位相空間の圏（a convenient category of topological spaces）」として提唱した通り、代数的位相幾何学やホモトピー論では $\mathbf{Top}$ を外へ一般化するのではなく、逆に $\mathbf{Top}$ の内部で\textbf{コンパクト生成弱 Hausdorff 空間（CGWH）}という部分圏へ\textbf{制限}することで、既存の位相空間の直観と強力な定理群を一切失わずに Cartesian 閉性を手に入れた。また、無限次元空間の微分幾何学でも、一般の収束空間ではなく \textbf{Frölicher} 空間や \textbf{Souriau} / \textbf{Iglesias-Zemmour} の diffeological 空間のように「曲線や Euclid 空間からの滑らかな写像によるプローブ」に基づく枠組みが広く採用されている。すなわち、関数空間の問題解決という点では「公理を弱めて外へ広げる」アプローチは必ずしも唯一の解でも最も実用的な解でもない、という批判が成立する。
+
+\subsection{点集合論的パラダイム自体への根本的批判（ポイントレス位相・トポス論）}
+\begin{critique}[「点とフィルター」に固執する限り、真の現代的一般化には届かない]
+Moore 閉包系、Čech 前閉包空間、Choquet 擬位相空間、極限空間はすべて、「まず点の集合 $X$ が存在し、そのべき集合 $\mathcal{P}(X)$ やフィルター上に構造を載せる」という 20 世紀前半の\textbf{点集合論的パラダイム}の延長線上にある。
+\end{critique}
+\begin{itemize}
+  \item \textbf{Grothendieck トポスとサイトからの視点：} Alexander \textbf{Grothendieck} が代数幾何学で導入した「サイト（圏＋Grothendieck 位相）」と「トポス」は、位相の本質を「点への収束」ではなく\textbf{「被覆と層の貼り合わせ」}として再定義した。この立場から見れば、点の上のフィルター収束公理を細かくいじる一般化は、代数幾何学や論理の要請から外れた方向への拡張と映る。
+  \item \textbf{ポイントレス位相（ロケール・フレーム）からの視点：} Charles \textbf{Ehresmann} や Peter \textbf{Johnstone} らが発展させたポイントレス位相空間論では、開集合のなす完備 \textbf{Heyting} 代数（フレーム）を空間の本体とみなし、「点」を副次的概念へ退ける。この枠組みでは \textbf{Tychonoff} の定理などが選択公理なしで成立する。対照的に、\textbf{Choquet} 空間（$\mathbf{PsTop}$）の公理 (L4) は超フィルターの存在（Ultrafilter Lemma、すなわち弱い選択公理）に深く依存しており、構成的数学や一般のトポス内部の数学とは相性が悪いという深刻な基礎論的批判がある。
+\end{itemize}
+
+\subsection{用語の乱立と、均衡点としての位相空間 $\mathbf{Top}$ の再評価}
+さらに実務的な問題として、一般化位相構造の分野では歴史的経緯から\textbf{用語と公理の流儀が統一されていない}（例：Čech 前閉包空間は pretopological space / closure space / neighborhood space とも呼ばれ、convergence space の定義に (L3) を含めるか否かも文献により異なる）。この用語の断片化が他分野からの参入障壁を高め、共通言語としての定着を妨げてきた側面は否定できない。
+
+\begin{theorem}[結論的評価：批判を踏まえた上での各構造の正当な位置づけ]
+以上の批判は、\textbf{「無目的な公理の緩和」}に対しては完全に的を射ている。しかし同時に、本稿で扱った各一般化構造がそれぞれ明確な必然性を持つ固有の領域も厳然として存在する。
+\begin{itemize}
+  \item \textbf{Moore の閉包系：} 位相空間の弱い亜種としてではなく、線型代数学・群論・凸幾何学・束論・数理論理学（\textbf{Tarski} 帰結）・形式概念分析（FCA）を貫く\textbf{代数的・順序論的普遍構造}として確固たる地位を占めている。
+  \item \textbf{Čech の前閉包空間：} グラフ理論の 1-近傍、デジタル画像処理（$\mathbb{Z}^2$ の画素隣接）、ネットワーク拡散モデルなど、\textbf{離散的な 1 ステップ近接}が本質である応用分野では、べき等性 (cl4) はむしろ幾何学的情報を破壊する邪魔な制約であり、Čech の公理系こそが最も自然な言語である。
+  \item \textbf{フィルター収束空間（$\mathbf{Lim}, \mathbf{PsTop}$）：} 測度論の概収束や関数空間の連続収束のように、位相化が原理的に不可能な収束現象の正体を正確に診断・分類するための「理論的座標系」として不可欠な価値を持つ。
+\end{itemize}
+そして何より、これら一般化構造とその限界を鳥瞰することで初めて、\textbf{Kuratowski の位相空間（$\mathbf{Top}$）がなぜ 100 年以上にわたり現代数学の「黄金の均衡点（スイートスポット）」であり続けているか}が鮮明になる。$\mathbf{Top}$ は、代数的・順序論的な「生成の完結性」（Moore の系譜）と、幾何学的な「局所的近接・フィルター整合性」（Čech の系譜）のちょうど交差点に位置し、\textbf{開集合・閉集合・閉包・開核・近傍・ネット・フィルターの 7 つの言語が一切の情報の欠落なく 1 対 1 で調和する稀有な構造}なのである。
+\end{theorem}
+
+\end{document}

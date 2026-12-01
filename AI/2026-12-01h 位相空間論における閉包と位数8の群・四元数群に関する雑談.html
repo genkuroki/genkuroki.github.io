@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数学ノート：位相空間論と位数8の群・四元数群</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent-topo: #0f766e;
+      --accent-topo-light: #f0fdfa;
+      --accent-alg: #1d4ed8;
+      --accent-alg-light: #eff6ff;
+      --border-color: #e2e8f0;
+      --code-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.8;
+      color: var(--text-main);
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header.doc-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 2.5rem 2rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    header.doc-header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.85rem;
+      letter-spacing: 0.02em;
+    }
+
+    header.doc-header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.98rem;
+    }
+
+    nav.toc {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    nav.toc h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 700px) {
+      .toc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toc-group h3 {
+      font-size: 0.95rem;
+      margin: 0.5rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .toc-group.topo h3 {
+      color: var(--accent-topo);
+    }
+
+    .toc-group.alg h3 {
+      color: var(--accent-alg);
+    }
+
+    .toc-group ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    .toc-group li {
+      margin-bottom: 0.4rem;
+      font-size: 0.94rem;
+    }
+
+    .toc-group a {
+      text-decoration: none;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .toc-group a:hover {
+      color: #0f172a;
+      text-decoration: underline;
+    }
+
+    .part-banner {
+      padding: 0.9rem 1.5rem;
+      border-radius: 8px;
+      margin: 3rem 0 1.5rem 0;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .part-banner.topo {
+      background-color: var(--accent-topo-light);
+      color: var(--accent-topo);
+      border-left: 5px solid var(--accent-topo);
+    }
+
+    .part-banner.alg {
+      background-color: var(--accent-alg-light);
+      color: var(--accent-alg);
+      border-left: 5px solid var(--accent-alg);
+    }
+
+    section.card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    section.card h2 {
+      margin-top: 0;
+      font-size: 1.4rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    section.card.topo h2 {
+      color: var(--accent-topo);
+    }
+
+    section.card.alg h2 {
+      color: var(--accent-alg);
+    }
+
+    section.card h3 {
+      font-size: 1.15rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.7rem;
+      color: #0f172a;
+    }
+
+    section.card h4 {
+      font-size: 1.02rem;
+      margin-top: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: #334155;
+    }
+
+    ul, ol {
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.2rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .callout {
+      border-radius: 8px;
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-left: 4px solid;
+    }
+
+    .callout.topo {
+      background-color: var(--accent-topo-light);
+      border-color: var(--accent-topo);
+    }
+
+    .callout.alg {
+      background-color: var(--accent-alg-light);
+      border-color: var(--accent-alg);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .math-block {
+      overflow-x: auto;
+      padding: 0.4rem 0;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      section.card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="doc-header">
+      <h1>数学ノート：位相空間論と位数8の群・四元数群</h1>
+      <p>閉包公理系・第一可算公理と点列収束の限界 ／ 位数8の群の分類・表現論・ガロア拡大</p>
+    </header>
+
+    <nav class="toc">
+      <h2>目次</h2>
+      <div class="toc-grid">
+        <div class="toc-group topo">
+          <h3>第I部：位相空間論</h3>
+          <ul>
+            <li><a href="#sec-1">1. 閉包作用素による位相空間の定義（クラトフスキーの閉包公理系）</a></li>
+            <li><a href="#sec-2">2. 第一可算公理を満たさない位相空間の代表例</a></li>
+            <li><a href="#sec-3">3. 第一可算でない空間で点列の収束が破綻する理由と解決策</a></li>
+          </ul>
+        </div>
+        <div class="toc-group alg">
+          <h3>第II部：群論・表現論・ガロア理論</h3>
+          <ul>
+            <li><a href="#sec-4">4. 位数8の群の分類と $\mathrm{GL}(3, \mathbb{F}_2)$ の部分群</a></li>
+            <li><a href="#sec-5">5. 四元数群 $Q_8$ の数学的な特殊性</a></li>
+            <li><a href="#sec-6">6. 四元数群 $Q_8$ をガロア群に持つ有理数体のガロア拡大の例</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ==================== 第I部：位相空間論 ==================== -->
+    <div class="part-banner topo">第I部：位相空間論</div>
+
+    <section id="sec-1" class="card topo">
+      <h2>1. 閉包作用素による位相空間の定義（クラトフスキーの閉包公理系）</h2>
+      <p>位相空間は、開集合系を用いる代わりに、部分集合にその「閉包（触点全体の集合）」を対応させる写像 <strong>クラトフスキーの閉包公理系</strong> を用いて同値に定義できます。</p>
+
+      <h3>クラトフスキーの閉包作用素の定義</h3>
+      <p>集合 $X$ のべき集合 $\mathcal{P}(X)$ から $\mathcal{P}(X)$ への写像 $c : \mathcal{P}(X) \to \mathcal{P}(X)$（慣例的に $c(A) = \overline{A}$ と書く）が以下の4つの公理を満たすとき、$c$ を $X$ 上の<strong>閉包作用素</strong>と呼びます。</p>
+      <ol>
+        <li><strong>空集合の保存：</strong> $\overline{\emptyset} = \emptyset$</li>
+        <li><strong>拡大性（増加性）：</strong> 任意の $A \subseteq X$ に対して $A \subseteq \overline{A}$</li>
+        <li><strong>べき等性：</strong> 任意の $A \subseteq X$ に対して $\overline{\overline{A}} = \overline{A}$</li>
+        <li><strong>有限和の保存（加法性）：</strong> 任意の $A, B \subseteq X$ に対して $\overline{A \cup B} = \overline{A} \cup \overline{B}$</li>
+      </ol>
+
+      <h3>開集合系との対応（同値性）</h3>
+      <p>閉包作用素 $\overline{(\cdot)}$ が与えられると、通常の意味での「閉集合」および「開集合」が一意に定まり、位相空間が得られます。</p>
+      <ul>
+        <li><strong>閉集合の定義：</strong> $\overline{F} = F$ を満たす部分集合 $F \subseteq X$ を<strong>閉集合</strong>と定義します。</li>
+        <li><strong>開集合の定義：</strong> 補集合 $X \setminus U$ が閉集合である（すなわち $\overline{X \setminus U} = X \setminus U$ を満たす）部分集合 $U \subseteq X$ を<strong>開集合</strong>と定義します。</li>
+      </ul>
+      <div class="callout topo">
+        <span class="callout-title">位相の3公理との一致</span>
+        このように定めた開集合の族 $\mathcal{O} = \{ U \subseteq X \mid \overline{X \setminus U} = X \setminus U \}$ は位相の公理（全体集合と空集合を含む、任意個の和集合で閉じる、有限個の共通部分で閉じる）をすべて満たします。さらに、この位相 $\mathcal{O}$ から標準的な方法で導かれる閉包は、元の写像 $c$ と完全に一致します。
+      </div>
+    </section>
+
+    <section id="sec-2" class="card topo">
+      <h2>2. 第一可算公理を満たさない位相空間の代表例</h2>
+      <p>「すべての点において高々可算個の基本近傍系を持つ」という<strong>第一可算公理</strong>を満たさない代表的な位相空間を4つ挙げます。</p>
+
+      <h3>(1) 非可算集合上の補有限位相（ザリスキー位相の単純な例）</h3>
+      <ul>
+        <li><strong>空間：</strong> 非可算集合 $X$（例えば実数全体 $\mathbb{R}$）に、空集合と「補集合が有限集合である部分集合」を開集合とする<strong>補有限位相</strong>を入れた空間。</li>
+        <li><strong>満たさない理由：</strong> 任意の点 $x \in X$ において、$x$ の可算個の開近傍 $\{U_n\}_{n=1}^\infty$ をとります。各 $U_n$ の補集合 $X \setminus U_n$ は有限集合なので、それらの可算和 $\bigcup_{n=1}^\infty (X \setminus U_n)$ は高々可算集合になります。$X$ は非可算集合なので、$y \neq x$ かつ $y \notin \bigcup_{n=1}^\infty (X \setminus U_n)$ となる点 $y \in X$ が必ず存在します。このとき、開近傍 $V = X \setminus \{y\}$ はどの $U_n$ も部分集合として含まないため（すべての $n$ で $y \in U_n$ となるため）、$\{U_n\}_{n=1}^\infty$ は $x$ の基本近傍系になり得ません。</li>
+      </ul>
+
+      <h3>(2) 最小の非可算順序数を含む順序空間 $[0, \omega_1]$</h3>
+      <ul>
+        <li><strong>空間：</strong> 最小の非可算順序数 $\omega_1$ 以下のすべての順序数の集合 $[0, \omega_1]$ に、順序位相を入れた空間。</li>
+        <li><strong>満たさない理由：</strong> 最大元 $\omega_1$ において可算な基本近傍系を持ちません。$\omega_1$ の開近傍の基本系は $(\alpha, \omega_1]$（ただし $\alpha &lt; \omega_1$）の形で与えられますが、可算個の順序数 $\{\alpha_n\}_{n=1}^\infty$（各 $\alpha_n &lt; \omega_1$）をどのように選んでも、その上限 $\beta = \sup_{n} \alpha_n$ は再び可算順序数（$\beta &lt; \omega_1$）になります。そのため、開近傍 $(\beta, \omega_1]$ を含むような $(\alpha_n, \omega_1]$ は存在しません。（※なお、$\omega_1$ を除いた $[0, \omega_1)$ は第一可算公理を満たします。）</li>
+      </ul>
+
+      <h3>(3) 非可算個の空間の直積空間（例：$\mathbb{R}^{\mathbb{R}}$）</h3>
+      <ul>
+        <li><strong>空間：</strong> 実数から実数への関数全体の集合 $\mathbb{R}^{\mathbb{R}}$ に直積位相（各点収束位相）を入れた空間。</li>
+        <li><strong>満たさない理由：</strong> 直積空間において、開近傍は有限個の座標についてのみ制限（開集合の指定）を課し、残りの座標は全体空間のままとします。可算個の基本近傍系が存在すると仮定すると、それらが制限を課す座標の総数は「有限個の可算和」となり高々可算個しかありません。したがって、制限を受けていない別の座標 $t_0 \in \mathbb{R}$ を1つ固定し、その座標だけに条件を課す開近傍をとれば、どの基本近傍も含むことができなくなります。</li>
+      </ul>
+
+      <h3>(4) 可算個の円周の一点和（ハワイアン・イヤリングの商空間）</h3>
+      <ul>
+        <li><strong>空間：</strong> 可算無限個の円周 $S^1$ の非交和をとり、各円周から1点ずつ選んでそれらを1点 $p$ に同一視した商空間 $\bigvee_{n=1}^\infty S^1$（各円周の直和位相からの商位相を入れたもの）。</li>
+        <li><strong>満たさない理由：</strong> この空間では、すべての円周から少しずつ開区間を集めてつなげたものが $p$ の開近傍になります。対角線論法を用いることで、どのような可算個の開近傍の列に対しても、それぞれの近傍よりも「狭い」開近傍を各円周ごとに少しずつ細く取ることで構成できてしまうため、$p$ において第一可算公理が破れます。</li>
+      </ul>
+    </section>
+
+    <section id="sec-3" class="card topo">
+      <h2>3. 第一可算でない空間で点列の収束が破綻する理由と解決策</h2>
+      <p>第一可算公理を満たさない位相空間で点列の収束がうまく機能しない根本的な理由は、<strong>「点列（可算個の点の列 $\{x_n\}_{n \in \mathbb{N}}$）」という可算な道具では、空間の「非可算な細かさ（複雑さ）」を捉えきれないから</strong>です。第一可算公理が崩れると、以下の<strong>4つの重要な同値性がすべて崩壊</strong>します。</p>
+
+      <h3>(1) 閉包と点列の極限の一致が崩れる</h3>
+      <p>第一可算空間では「$x \in \overline{A} \iff A$ の点列で $x$ に収束するものが存在する」が成り立ちますが、一般には <strong>$x \in \overline{A}$ であるにもかかわらず、$A$ からどのように点列 $\{x_n\}$ を選んでも $x$ に収束しない</strong>現象が起きます。</p>
+      <ul>
+        <li><strong>具体例（補有限位相）：</strong> 非可算集合 $\mathbb{R}$ 上の補有限位相において、部分集合 $A = \mathbb{R} \setminus \{0\}$ を考えます。$0$ の任意の開近傍（補集合が有限）は $A$ と交わるため $0 \in \overline{A}$ です。しかし、$A$ 内の任意の点列 $\{x_n\}_{n=1}^\infty$ に対し、開近傍 $U = \mathbb{R} \setminus \{x_1, x_2, \dots\}$ をとると、$U$ は $x_n$ を1つも含まないため、$\{x_n\}$ は $0$ に収束しません。</li>
+      </ul>
+
+      <h3>(2) 「閉集合であること」と「点列閉であること」の不一致</h3>
+      <p>点列閉集合とは「その集合内の収束点列の極限をすべて含む集合」のことです。第一可算空間では「閉集合 $\iff$ 点列閉集合」ですが、一般の位相空間では成り立ちません。</p>
+      <ul>
+        <li><strong>具体例（順序空間 $[0, \omega_1]$）：</strong> $A = [0, \omega_1)$ を考えます。$A$ 内の任意の点列 $\{\alpha_n\}_{n=1}^\infty$ の上限 $\sup_n \alpha_n$ は必ず可算順序数になるため $A$ の中に留まり、$A$ は<strong>点列閉集合</strong>です。しかし、$\omega_1$ の任意の開近傍は $A$ と交わるため $\overline{A} = [0, \omega_1]$ であり、$A$ は<strong>閉集合ではありません</strong>。</li>
+      </ul>
+
+      <h3>(3) 「連続性」と「点列連続性」の不一致</h3>
+      <p>第一可算公理がないと、<strong>点列の極限をすべて保つ（点列連続である）のに、位相的には不連続な写像</strong>が存在します。</p>
+      <ul>
+        <li><strong>具体例：</strong> 順序空間 $X = [0, \omega_1]$ から離散空間 $\{0, 1\}$ への関数 $f$ を、$\alpha &lt; \omega_1$ なら $f(\alpha) = 0$、$f(\omega_1) = 1$ と定義します。$\omega_1$ に収束する $X$ の点列は「途中からずっと $\omega_1$ である列」しか存在しないため $f$ は<strong>点列連続</strong>ですが、開集合 $\{1\}$ の逆像 $f^{-1}(\{1\}) = \{\omega_1\}$ は開集合ではないため<strong>連続ではありません</strong>。</li>
+      </ul>
+
+      <h3>(4) 「コンパクト性」と「点列コンパクト性」の不一致</h3>
+      <ul>
+        <li><strong>コンパクトだが点列コンパクトでない例：</strong> $\{0, 1\}^{\mathbb{R}}$（非可算個の直積位相）はチコノフの定理によりコンパクトですが、収束部分列を一切持たない点列を構成できます。</li>
+        <li><strong>点列コンパクトだがコンパクトでない例：</strong> 順序空間 $[0, \omega_1)$ は任意の点列が収束部分列を持ちますが、開被覆 $\{[0, \alpha) \mid \alpha &lt; \omega_1\}$ が有限部分被覆を持たないためコンパクトではありません。</li>
+      </ul>
+
+      <div class="callout topo">
+        <span class="callout-title">解決策：有向点族（ネット）とフィルター</span>
+        点列の添字集合である自然数 $\mathbb{N}$ が「可算」であることが原因であるため、一般の位相空間で極限の議論を復活させるには、添字集合を<strong>「任意の有向集合 $\Lambda$（非可算でもよい）」に一般化した有向点族（ネット） $\{x_\lambda\}_{\lambda \in \Lambda}$</strong>、あるいは<strong>フィルター</strong>を用いる必要があります。これらを使えば、すべての位相空間において「閉包・閉集合・連続性・コンパクト性」と極限の完全な同値性が回復します。
+      </div>
+    </section>
+
+    <!-- ==================== 第II部：群論・表現論・ガロア理論 ==================== -->
+    <div class="part-banner alg">第II部：群論・表現論・ガロア理論（位数8の群と四元数群 $Q_8$）</div>
+
+    <section id="sec-4" class="card alg">
+      <h2>4. 位数8の群の分類と $\mathrm{GL}(3, \mathbb{F}_2)$ の部分群</h2>
+      <p>位数 $8 = 2^3$ の群は同型を除いて全部で <strong>5種類</strong>（アーベル群が3種類、非アーベル群が2種類）存在します。</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>群の名称</th>
+              <th>記号</th>
+              <th>可換性</th>
+              <th>元の位数の内訳<br>（位数 1, 2, 4, 8）</th>
+              <th>特徴・別表現</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>8次巡回群</strong></td>
+              <td>$C_8$（$\mathbb{Z}/8\mathbb{Z}$）</td>
+              <td>アーベル</td>
+              <td>$1, 1, 2, 4$</td>
+              <td>生成元1つで生成される</td>
+            </tr>
+            <tr>
+              <td><strong>直積群</strong></td>
+              <td>$C_4 \times C_2$</td>
+              <td>アーベル</td>
+              <td>$1, 3, 4, 0$</td>
+              <td>位数4の元と位数2の元の直積</td>
+            </tr>
+            <tr>
+              <td><strong>基本アーベル2群</strong></td>
+              <td>$C_2 \times C_2 \times C_2$（$(\mathbb{Z}/2\mathbb{Z})^3$）</td>
+              <td>アーベル</td>
+              <td>$1, 7, 0, 0$</td>
+              <td>単位元以外のすべての元の位数が2</td>
+            </tr>
+            <tr>
+              <td><strong>二面体群</strong></td>
+              <td>$D_4$（または $D_8$）</td>
+              <td>非アーベル</td>
+              <td>$1, 5, 2, 0$</td>
+              <td>正方形の対称性の群</td>
+            </tr>
+            <tr>
+              <td><strong>四元数群</strong></td>
+              <td>$Q_8$</td>
+              <td>非アーベル</td>
+              <td>$1, 1, 6, 0$</td>
+              <td>すべての部分群が正規部分群（ハミルトン群）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>(1) アーベル群の分類（3種類）</h3>
+      <p>有限生成アーベル群の基本定理により、位数 $8 = 2^3$ のアーベル群は $3$ の分割（$3 = 3, \ 2+1, \ 1+1+1$）に対応して以下に分類されます。</p>
+      <ol>
+        <li><strong>$C_8 \cong \mathbb{Z}/8\mathbb{Z}$：</strong> 位数 $8$ の元を持つ唯一の群です。</li>
+        <li><strong>$C_4 \times C_2 \cong \mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$：</strong> 指数（元の位数の最大値）が $4$ のアーベル群です。</li>
+        <li><strong>$C_2 \times C_2 \times C_2 \cong (\mathbb{Z}/2\mathbb{Z})^3$：</strong> 3次元 $\mathbb{F}_2$-ベクトル空間の加法群であり、単位元以外の7個の元がすべて位数 $2$ です。</li>
+      </ol>
+
+      <h3>(2) 非アーベル群の分類（2種類）</h3>
+      <p>非アーベル群 $G$（$|G|=8$）には位数 $8$ の元は存在せず、すべての元が位数 $2$ だとアーベル群になってしまうため、<strong>位数 $4$ の元 $a$ が必ず存在します</strong>。</p>
+      <p>$H = \langle a \rangle$ とおくと $[G : H] = 2$ なので $H \trianglelefteq G$ です。$H$ の外から元 $b \in G \setminus H$ を1つとると、$G$ の元は $a^i b^j$（$0 \le i \le 3, \ 0 \le j \le 1$）の形で一意に書けます。$H$ の正規性と $G$ の非可換性から共役作用は $b a b^{-1} = a^{-1} = a^3$ に確定し、残る自由度は $b^2 \in \{e, a^2\}$ の選び方だけになります。</p>
+      <ul>
+        <li><strong>二面体群 $D_4$（$b^2 = e$ の場合）：</strong>
+          <div class="math-block">$$D_4 = \langle a, b \mid a^4 = b^2 = e, \ bab^{-1} = a^{-1} \rangle$$</div>
+          回転 $a$ と鏡映 $b$ による正方形の合同変換群です。位数 $2$ の元が $5$ 個（$a^2$ および $b, ab, a^2b, a^3b$）、位数 $4$ の元が $2$ 個（$a, a^3$）あります。
+        </li>
+        <li><strong>四元数群 $Q_8$（$b^2 = a^2$ の場合）：</strong>
+          <div class="math-block">$$Q_8 = \langle i, j \mid i^4 = 1, \ i^2 = j^2, \ jij^{-1} = i^{-1} \rangle$$</div>
+          四元数の単元 $\{\pm 1, \pm i, \pm j, \pm k\}$ からなる群です。位数 $2$ の元は $-1$ の<strong>1個だけ</strong>で、残りの $6$ 個（$\pm i, \pm j, \pm k$）はすべて位数 $4$ です。
+        </li>
+      </ul>
+
+      <h3>(3) $\mathrm{GL}(3, \mathbb{F}_2)$ の部分群としての実現</h3>
+      <p>$\mathrm{GL}(3, \mathbb{F}_2)$ の位数は
+      $$|\mathrm{GL}(3, \mathbb{F}_2)| = (2^3 - 1)(2^3 - 2)(2^3 - 4) = 7 \times 6 \times 4 = 168 = 2^3 \times 3 \times 7$$
+      であるため、シローの定理よりシロー2-部分群の位数はちょうど <strong>$8$</strong> です。</p>
+
+      <p>対角成分がすべて $1$ である上三角行列全体のなす群（<strong>ハイゼンベルク群</strong> $\mathrm{UT}(3, \mathbb{F}_2)$）はシロー2-部分群の1つを与えます。</p>
+      <div class="math-block">$$U = \left\{ \begin{pmatrix} 1 &amp; x &amp; z \\ 0 &amp; 1 &amp; y \\ 0 &amp; 0 &amp; 1 \end{pmatrix} \,\middle|\, x, y, z \in \mathbb{F}_2 \right\}$$</div>
+      <p>生成元として次の行列 $A, B$ をとります。</p>
+      <div class="math-block">$$A = \begin{pmatrix} 1 &amp; 1 &amp; 0 \\ 0 &amp; 1 &amp; 1 \\ 0 &amp; 0 &amp; 1 \end{pmatrix}, \quad B = \begin{pmatrix} 1 &amp; 1 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{pmatrix}$$</div>
+      <p>$\mathbb{F}_2$ 上の行列計算により、以下が成り立ちます。</p>
+      <div class="math-block">$$A^2 = \begin{pmatrix} 1 &amp; 0 &amp; 1 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{pmatrix} \neq I, \quad A^4 = I, \quad B^2 = I, \quad BAB^{-1} = \begin{pmatrix} 1 &amp; 1 &amp; 1 \\ 0 &amp; 1 &amp; 1 \\ 0 &amp; 0 &amp; 1 \end{pmatrix} = A^3 = A^{-1}$$</div>
+      <p>よって <strong>$U \cong D_4$</strong> です。シローの定理により位数 $8$ の部分群はすべて互いに共役であるため、<strong>$\mathrm{GL}(3, \mathbb{F}_2)$ の位数 $8$ の部分群はすべて $D_4$ に同型</strong>です（$C_8, C_4 \times C_2, C_2^3, Q_8$ は現れません）。なお、$Q_8$ を標数 $2$ の体 $\mathbb{F}_2$ 上で行列として忠実に表現するには、非可換性と中心の1次元性を同時に満たすために<strong>最低でも $4$ 次元</strong>（$\mathrm{GL}(4, \mathbb{F}_2)$）が必要になります。</p>
+    </section>
+
+    <section id="sec-5" class="card alg">
+      <h2>5. 四元数群 $Q_8$ の数学的な特殊性</h2>
+      <p>四元数群 $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$ は、有限群論・表現論・代数的トポロジー・整数論の随所で<strong>「例外的な反例」や「最小の特異例」</strong>として現れます。</p>
+
+      <ol>
+        <li>
+          <strong>最小の「ハミルトン群（デデキント群）」である：</strong>
+          非アーベル群でありながら<strong>すべての部分群が正規部分群になる群</strong>をハミルトン群と呼びます。$Q_8$ の真部分群は $\{1\}, \{\pm 1\}, \langle i \rangle, \langle j \rangle, \langle k \rangle$ の5つだけですが、これらはすべて中心 $\{\pm 1\}$ を含むか中心そのものであるため、すべて正規部分群です。デデキントの定理により、すべてのハミルトン群は $Q_8 \times (\text{指数2の基本アーベル2群}) \times (\text{奇数位数のアーベル群})$ に分解され、$Q_8$ はあらゆるハミルトン群の核となります。
+        </li>
+        <li>
+          <strong>位数2の元をただ1つしか持たない非巡回2-群である：</strong>
+          $Q_8$ は巡回群ではないにもかかわらず、位数 $2$ の元が $-1$ の<strong>1個だけ</strong>です（$D_4$ には5個あります）。この結果、$Q_8$ は非自明な<strong>半直積に分解できず</strong>、中心 $\{\pm 1\}$ による非自明な中心拡大 $1 \to \{\pm 1\} \to Q_8 \to C_2 \times C_2 \to 1$ としてのみ構成できます。
+        </li>
+        <li>
+          <strong>「指標表（Character Table）」が $D_4$ と完全に一致する：</strong>
+          $Q_8$ と $D_4$ は<strong>同型でないにもかかわらず、まったく同じ指標表を持つ最小のペア</strong>です。どちらの群も共役類が5つ（サイズ $1, 1, 2, 2, 2$）あり、1次元表現が4つ、2次元既約表現が1つあります。したがって、複素数体 $\mathbb{C}$ 上の群環 $\mathbb{C}[Q_8] \cong \mathbb{C}[D_4] \cong \mathbb{C}^4 \times M_2(\mathbb{C})$ も環として同型になります。
+        </li>
+        <li>
+          <strong>「四元数型表現（Quaternionic Representation）」の原型：</strong>
+          $D_4$ の2次元表現は $\mathbb{R}$ 上の行列として実現できる<strong>実表現</strong>（Frobenius-Schur 指数 $+1$）であるのに対し、$Q_8$ の2次元表現は指標がすべて実数値であるにもかかわらず $\mathbb{R}$ 上の $2 \times 2$ 行列では実現できず、四元数体 $\mathbb{H}$ を用いて初めて実現できる<strong>四元数型（擬実）表現</strong>（Frobenius-Schur 指数 $-1$）です。
+        </li>
+        <li>
+          <strong>$\mathrm{SU}(2)$ の有限部分群としての幾何学的・トポロジー的役割：</strong>
+          $Q_8$ は単位四元数全体のなすリー群 $S^3 \cong \mathrm{SU}(2)$ の離散部分群（二項二面体群 $\langle 2, 2, 2 \rangle$）であり、3次元多様体 $S^3 / Q_8$ の基本群を与えます。$\mathrm{SO}(3)$ 内のクラインの四元群 $C_2 \times C_2$ を二重被覆 $\mathrm{SU}(2) \to \mathrm{SO}(3)$ で引き戻したものが $Q_8$ になり、スピン構造に由来する対称性を体現しています。
+        </li>
+        <li>
+          <strong>ガロア理論・類体論における障害（埋め込み問題）：</strong>
+          双二次拡大 $K = \mathbb{Q}(\sqrt{a}, \sqrt{b})$ をさらに拡大してガロア群が $Q_8$ になる体 $L/\mathbb{Q}$ を構成する問題では、<strong>ヴィット（Witt）の定理</strong>により3つの二次形式のハッセ不変量に関する条件が障害として現れます。
+        </li>
+      </ol>
+    </section>
+
+    <section id="sec-6" class="card alg">
+      <h2>6. 四元数群 $Q_8$ をガロア群に持つ有理数体のガロア拡大の例</h2>
+      <p>有理数体 $\mathbb{Q}$ 上のガロア拡大 $L/\mathbb{Q}$ で、ガロア群 $\mathrm{Gal}(L/\mathbb{Q})$ が四元数群 $Q_8$ に同型になる典型的な例を2つ挙げます。</p>
+
+      <h3>例1：総実 $Q_8$ 拡大（ヴィットによる古典的構成）</h3>
+      <p>最も代表的な $Q_8$ 拡大は、次の実代数的数 $\theta$ によって生成される8次拡大 $L = \mathbb{Q}(\theta)$ です。</p>
+      <div class="math-block">$$L = \mathbb{Q}\!\left(\sqrt{(2 + \sqrt{2})(3 + \sqrt{6})}\right)$$</div>
+      <p>この体 $L$ は、8次既約多項式
+      $$f(x) = x^8 - 24x^6 + 144x^4 - 288x^2 + 144$$
+      の最小分解体です。</p>
+
+      <h4>構造と証明の概略</h4>
+      <ol>
+        <li><strong>中間体（双二次拡大）：</strong>
+          $L$ は双二次拡大 $K = \mathbb{Q}(\sqrt{2}, \sqrt{3})$（$\mathrm{Gal}(K/\mathbb{Q}) \cong C_2 \times C_2$）の二次拡大です。$\alpha = (2 + \sqrt{2})(3 + \sqrt{6}) &gt; 0$ とおくと $\theta = \sqrt{\alpha}$ であり、$L = K(\sqrt{\alpha})$ です。
+        </li>
+        <li><strong>ガロア群が $Q_8$ になる理由：</strong>
+          $K/\mathbb{Q}$ のガロア群の生成元 $\sigma, \tau$ を次のように定めます。
+          <ul>
+            <li>$\sigma : \sqrt{2} \mapsto -\sqrt{2}, \quad \sqrt{3} \mapsto \sqrt{3} \quad (\text{したがって } \sqrt{6} \mapsto -\sqrt{6})$</li>
+            <li>$\tau : \sqrt{2} \mapsto \sqrt{2}, \quad \sqrt{3} \mapsto -\sqrt{3} \quad (\text{したがって } \sqrt{6} \mapsto -\sqrt{6})$</li>
+          </ul>
+          これらを $\alpha$ に作用させると、共役元との積がすべて $K$ の元の平方になります。
+          <div class="math-block">
+            $$\begin{aligned}
+            \alpha \cdot \sigma(\alpha) &amp;= (2 + \sqrt{2})(3 + \sqrt{6}) \cdot (2 - \sqrt{2})(3 - \sqrt{6}) = (4 - 2)(9 - 6) = 6 = (\sqrt{6})^2 \\
+            \alpha \cdot \tau(\alpha) &amp;= (2 + \sqrt{2})^2 (3 + \sqrt{6})(3 - \sqrt{6}) = 3(2 + \sqrt{2})^2 = \left(\sqrt{3}(2 + \sqrt{2})\right)^2 \\
+            \alpha \cdot (\sigma\tau)(\alpha) &amp;= (2 + \sqrt{2})(2 - \sqrt{2})(3 + \sqrt{6})^2 = 2(3 + \sqrt{6})^2 = \left(\sqrt{2}(3 + \sqrt{6})\right)^2
+            \end{aligned}$$
+          </div>
+          これにより $\sigma, \tau, \sigma\tau$ はすべて $L$ の自己同型 $\tilde{\sigma}, \tilde{\tau}, \widetilde{\sigma\tau}$ に延長でき、$L/\mathbb{Q}$ は次数 $8$ のガロア拡大となります。さらに延長した自己同型の位数を計算すると、
+          $$\tilde{\sigma}^2(\theta) = \tilde{\sigma}\!\left(\frac{\sqrt{6}}{\theta}\right) = \frac{-\sqrt{6}}{\sqrt{6}/\theta} = -\theta \neq \theta$$
+          となるため $\tilde{\sigma}$ の位数は $4$ です。同様に $\tilde{\tau}, \tilde{\sigma}\tilde{\tau}$ の位数もすべて $4$ になり、位数 $4$ の元を $6$ 個持つ位数 $8$ の群として $\mathrm{Gal}(L/\mathbb{Q}) \cong Q_8$ が確定します。
+        </li>
+      </ol>
+
+      <h3>例2：デデキントによる例（総虚 $Q_8$ 拡大）</h3>
+      <p>デデキント（Dedekind）が構成した、整数係数のシンプルな多項式で与えられる総虚拡大の例です。</p>
+      <div class="math-block">$$L = \mathbb{Q}\!\left(\sqrt{-(2 + \sqrt{2})(2 + \sqrt{3})}\right)$$</div>
+      <p>この体 $L$ は、次の8次既約多項式の最小分解体です。</p>
+      <div class="math-block">$$g(x) = x^8 + 16x^6 + 72x^4 + 96x^2 + 36$$</div>
+      <ul>
+        <li>中間体は同じく $K = \mathbb{Q}(\sqrt{2}, \sqrt{3})$ です。$\beta = -(2 + \sqrt{2})(2 + \sqrt{3}) &lt; 0$ とおくと、$\beta \cdot \sigma(\beta) = \left(\sqrt{2}(2 + \sqrt{3})\right)^2$ および $\beta \cdot \tau(\beta) = (2 + \sqrt{2})^2$ が成り立ち、同様に $\mathrm{Gal}(L/\mathbb{Q}) \cong Q_8$ が得られます。</li>
+        <li>$L$ は実埋め込みを持たない<strong>総虚体（CM体）</strong>であり、この拡大の判別式は $2^{24} \cdot 3^6$ です。</li>
+      </ul>
+
+      <div class="callout alg">
+        <span class="callout-title">補足：中間体の総実性に関する制約</span>
+        ヴィットの定理による埋め込み条件から、<strong>$Q_8$ 拡大の中間体となる双二次体 $K = \mathbb{Q}(\sqrt{a}, \sqrt{b})$ は必ず総実体（$a &gt; 0, b &gt; 0$）でなければならない</strong>という強い制約があります（虚二次体を含む双二次体の上には $Q_8$ 拡大は決して載りません）。上記の2例がいずれも $\mathbb{Q}(\sqrt{2}, \sqrt{3})$ の上に構成されているのはこのためです。
+      </div>
+    </section>
+
+    <footer>
+      Generated Mathematical Reference &mdash; Topology &amp; Group / Galois Theory
+    </footer>
+  </div>
+</body>
+</html>
