@@ -1,0 +1,389 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{japanese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\babelfont{sf}{Noto Sans}
+\babelfont[japanese]{sf}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage[unicode, colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
+
+\setlist[enumerate]{label=\arabic*.}
+\setlist[itemize]{label=-}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{lemma}[definition]{補題}
+\newtheorem*{remark}{補足}
+
+\renewcommand{\proofname}{\textbf{証明.}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\CompHaus}{\mathbf{CompHaus}}
+
+\title{\textbf{Stone-\v{C}echコンパクト化とコンパクトHausdorff空間の圏に関する自己完結的解説}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+本稿では、位相空間論の基本公理とTychonoffの定理（コンパクト空間の任意個の直積はコンパクトであること）のみを前提とし、以下の1〜5の主題およびその前提となる補題をすべて証明付きで与える。
+
+\setcounter{section}{-1}
+\section{準備：コンパクトHausdorff空間と正規性に関する基礎補題}
+
+本稿全体を通して必要となる位相空間論の基本定理を最初に確立する。
+
+\begin{lemma}[コンパクト性とHausdorff性の基本性質]
+\begin{enumerate}
+  \item コンパクト空間 $K$ の閉部分集合 $F$ はコンパクトである。
+  \item Hausdorff空間 $Y$ のコンパクト部分集合 $C$ は閉集合である。
+  \item コンパクト空間 $K$ からHausdorff空間 $Y$ への連続写像 $f: K \to Y$ は閉写像である。特に $f$ が全単射ならば同相写像である。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+  \item $F$ の開被覆 $\{U_\alpha \cap F\}_{\alpha \in \Lambda}$（各 $U_\alpha$ は $K$ の開集合）に対し、$\{U_\alpha\}_{\alpha \in \Lambda} \cup \{K \setminus F\}$ は $K$ の開被覆ゆえ有限部分被覆を持ち、そこから $F$ の有限部分被覆が得られる。
+  \item $y \in Y \setminus C$ を任意にとる。各 $x \in C$ に対し、Hausdorff性より互いに素な開集合 $U_x \ni x$, $V_x \ni y$ が存在する。$\{U_x\}_{x \in C}$ は $C$ の開被覆なので有限部分被覆 $\{U_{x_1}, \dots, U_{x_n}\}$ をとると、$V := \bigcap_{k=1}^n V_{x_k}$ は $y$ の開近傍であって $V \cap C = \emptyset$ を満たす。よって $Y \setminus C$ は開集合である。
+  \item 任意の閉集合 $F \subset K$ は 1 よりコンパクトであり、連続像 $f(F)$ もコンパクトゆえ 2 より $Y$ の閉集合である。
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[コンパクトHausdorff空間の正規性]
+任意のコンパクトHausdorff空間 $K$ は正規空間（$T_4$ 空間：互いに素な任意の2つの閉集合が互いに素な開集合で分離される $T_1$ 空間）である。
+\end{lemma}
+
+\begin{proof}
+$A, B \subset K$ を互いに素な閉集合とする。各 $a \in A$ と $b \in B$ に対し、Hausdorff性より互いに素な開集合 $U_{a,b} \ni a$, $V_{a,b} \ni b$ をとる。まず $a \in A$ を固定し、補題 0.1.1 よりコンパクトな $B$ を $\{V_{a,b}\}_{b \in B}$ の有限部分被覆 $\{V_{a,b_1}, \dots, V_{a,b_m}\}$ で覆う。$U_a := \bigcap_{j=1}^m U_{a,b_j}$、$V_a := \bigcup_{j=1}^m V_{a,b_j}$ とおくと、これらは開集合で $a \in U_a$、$B \subset V_a$、$U_a \cap V_a = \emptyset$ を満たす。次にコンパクトな $A$ を $\{U_a\}_{a \in A}$ の有限部分被覆 $\{U_{a_1}, \dots, U_{a_n}\}$ で覆い、$U := \bigcup_{i=1}^n U_{a_i}$、$V := \bigcap_{i=1}^n V_{a_i}$ とおけば、$U, V$ は互いに素な開集合で $A \subset U$ かつ $B \subset V$ を満たす。
+\end{proof}
+
+\begin{lemma}[Urysohnの補題とTietzeの拡張定理]
+$X$ を正規空間とする。
+\begin{enumerate}
+  \item \textbf{（Urysohnの補題）} 互いに素な閉集合 $A, B \subset X$ に対し、連続関数 $f: X \to [0,1]$ で $f|_A \equiv 0$ かつ $f|_B \equiv 1$ を満たすものが存在する。
+  \item \textbf{（Tietzeの拡張定理）} 閉集合 $A \subset X$ 上の任意の連続関数 $g: A \to [0,1]$ に対し、$X$ 全体の連続関数 $\tilde{g}: X \to [0,1]$ で $\tilde{g}|_A = g$ を満たすものが存在する。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+  \item 正規空間は「任意の閉集合 $F$ と開集合 $W \supset F$ に対し、$F \subset V \subset \overline{V} \subset W$ を満たす開集合 $V$ が存在する」ことと同値である（$F$ と $X \setminus W$ を分離すればよい）。これを用いて二進有理数 $r \in D := \{k/2^n \mid n \ge 0,\; 0 \le k \le 2^n\}$ に対し開集合 $U_r \subset X$ を帰納的に構成する。まず $U_1 := X \setminus B$ とし、$A \subset U_0 \subset \overline{U_0} \subset U_1$ となる開集合 $U_0$ をとる。$n$ までの分母について構成済みとし、奇数 $2m+1$ に対し閉集合 $\overline{U_{2m/2^{n+1}}}$ と開集合 $U_{(2m+2)/2^{n+1}}$ の間に
+  \[
+    \overline{U_{2m/2^{n+1}}} \subset U_{(2m+1)/2^{n+1}} \subset \overline{U_{(2m+1)/2^{n+1}}} \subset U_{(2m+2)/2^{n+1}}
+  \]
+  となる開集合 $U_{(2m+1)/2^{n+1}}$ を選ぶ。これにより $r < s \implies \overline{U_r} \subset U_s$ が成り立つ。
+  \[
+    f(x) := \begin{cases} 1 & (x \notin U_1) \\ \inf \{r \in D \mid x \in U_r\} & (x \in U_1) \end{cases}
+  \]
+  と定義すると、$A \subset U_0$ より $f|_A \equiv 0$、$B = X \setminus U_1$ より $f|_B \equiv 1$ である。また、任意の $c \in (0,1]$ に対し $f(x) < c \iff x \in \bigcup_{r < c} U_r$（開集合）であり、任意の $c \in [0,1)$ に対し $f(x) \le c \iff x \in \bigcap_{s > c} U_s = \bigcap_{s > c} \overline{U_s}$（閉集合）となるため、開基 $\{(a,b), [0,b), (a,1]\}$ の逆像がすべて開集合となり $f$ は連続である。
+  \item 値域を $[-1, 1]$ に平行移動・拡大して示せば十分である（最後に逆変換で $[0,1]$ に戻す）。連続関数 $g_0: A \to [-1, 1]$ に対し、互いに素な閉集合 $A^- := g_0^{-1}([-1, -1/3])$ と $A^+ := g_0^{-1}([1/3, 1])$ に 1 を適用して連続関数 $h_0: X \to [-1/3, 1/3]$ で $h_0|_{A^-} \equiv -1/3$, $h_0|_{A^+} \equiv 1/3$ となるものをとる。このとき $|g_0(a) - h_0(a)| \le 2/3$ ($a \in A$) かつ $|h_0(x)| \le 1/3$ ($x \in X$) が成り立つ。$g_1 := g_0 - h_0|_A$ は $A \to [-2/3, 2/3]$ の連続関数なので、同様の操作を帰納的に繰り返すと連続関数列 $h_n: X \to [-(1/3)(2/3)^n, (1/3)(2/3)^n]$ が得られ、
+  \[
+    \left| g_0(a) - \sum_{k=0}^n h_k(a) \right| \le \left(\frac{2}{3}\right)^{n+1} \quad (\forall a \in A)
+  \]
+  を満たす。級数 $\tilde{g}_0(x) := \sum_{k=0}^\infty h_k(x)$ は Weierstrass の M-判定法より $X$ 上で一様収束し、連続関数 $\tilde{g}_0: X \to [-1, 1]$ であって $\tilde{g}_0|_A = g_0$ を満たす。
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[コンパクトHausdorff空間のTychonoff立方体への埋め込み]
+任意のコンパクトHausdorff空間 $K$ は、ある集合 $I$ に対する直積空間 $[0,1]^I$（Tychonoff立方体）の閉部分空間と同相である。
+\end{lemma}
+
+\begin{proof}
+$I := C(K, [0,1])$ とおき、評価写像 $e_K: K \to [0,1]^I$ を $e_K(x) := (f(x))_{f \in I}$ で定める。各射影 $\pi_f: [0,1]^I \to [0,1]$ との合成 $\pi_f \circ e_K = f$ が連続なので、直積位相の定義より $e_K$ は連続である。異なる2点 $x \neq y \in K$ に対し、補題 0.2（正規性）と補題 0.3.1（Urysohnの補題）より $f(x) = 0, f(y) = 1$ を満たす $f \in I$ が存在するため、$e_K$ は単射である。$[0,1]$ はHausdorff空間ゆえ直積 $[0,1]^I$ もHausdorff空間であり、$K$ はコンパクトなので、補題 0.1.3 より $e_K: K \to e_K(K)$ は同相写像であり、$e_K(K)$ は $[0,1]^I$ の閉集合である。
+\end{proof}
+
+\section{任意の位相空間 $X$ のStone-\v{C}echコンパクト化 $i_X: X \to \beta X$ の定義と構成}
+
+\subsection{定義（普遍性による特徴づけ）}
+
+\begin{definition}
+任意の位相空間 $X$ に対し、$X$ の \textbf{Stone-\v{C}echコンパクト化（Stone--\v{C}ech compactification）} とは、コンパクトHausdorff空間 $\beta X$ と連続写像 $i_X: X \to \beta X$ の組 $(\beta X, i_X)$ であって、次の\textbf{普遍性}を満たすものをいう：
+\begin{quote}
+任意のコンパクトHausdorff空間 $K$ と任意の連続写像 $f: X \to K$ に対して、図式を可換にする（すなわち $f = \tilde{f} \circ i_X$ を満たす）連続写像 $\tilde{f}: \beta X \to K$ が\textbf{一意に}存在する。
+\end{quote}
+\end{definition}
+
+\subsection{像の稠密性と一意性}
+
+\begin{proposition}
+\begin{enumerate}
+  \item 普遍性を満たす任意の組 $(\beta X, i_X)$ において、像 $i_X(X)$ は $\beta X$ で稠密である（$\overline{i_X(X)} = \beta X$）。
+  \item $(\beta X, i_X)$ と $(\beta' X, i'_X)$ がともに $X$ のStone-\v{C}echコンパクト化ならば、$\varphi \circ i_X = i'_X$ を満たす同相写像 $\varphi: \beta X \xrightarrow{\sim} \beta' X$ が一意に存在する。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item $Y := \overline{i_X(X)} \subset \beta X$ とおく。補題 0.1.1 より $Y$ はコンパクトHausdorff空間である。もし $Y \neq \beta X$ ならば、点 $p \in \beta X \setminus Y$ をとると、補題 0.2 と補題 0.3.1 より連続関数 $g: \beta X \to [0,1]$ で $g|_Y \equiv 0$ かつ $g(p) = 1$ となるものが存在する。このとき $g \circ i_X = 0 \circ i_X$（定値写像 $0$）であるが、$g \neq 0$ となり、写像 $0 \circ i_X: X \to [0,1]$ の拡張の一意性に反する。よって $\overline{i_X(X)} = \beta X$ である。
+  \item $(\beta X, i_X)$ の普遍性を連続写像 $i'_X: X \to \beta' X$ に適用すると連続写像 $\varphi: \beta X \to \beta' X$（$\varphi \circ i_X = i'_X$）が一意に得られ、逆に $(\beta' X, i'_X)$ の普遍性を $i_X: X \to \beta X$ に適用すると連続写像 $\psi: \beta' X \to \beta X$（$\psi \circ i'_X = i_X$）が一意に得られる。すると $(\psi \circ \varphi) \circ i_X = i_X = \id_{\beta X} \circ i_X$ となるため、$(\beta X, i_X)$ の普遍性における一意性より $\psi \circ \varphi = \id_{\beta X}$ である。同様に $\varphi \circ \psi = \id_{\beta' X}$ が従い、$\varphi$ は同相写像である。
+\end{enumerate}
+\end{proof}
+
+\subsection{構成と存在証明}
+
+\begin{theorem}
+任意の位相空間 $X$ に対して、Stone-\v{C}echコンパクト化 $(\beta X, i_X)$ が存在する。
+\end{theorem}
+
+\begin{proof}
+$F := C(X, [0,1])$ を $X$ から単位閉区間 $[0,1]$ への連続写像全体とし、評価写像 $e_X: X \to [0,1]^F$ を
+\[
+  e_X(x) := (f(x))_{f \in F}
+\]
+で定義する。各射影 $\pi_f: [0,1]^F \to [0,1]$ に対して $\pi_f \circ e_X = f$ が連続ゆえ、直積位相の普遍性より $e_X$ は連続である。$[0,1]$ はコンパクトHausdorff空間なので、Tychonoffの定理およびHausdorff性の直積保存により $[0,1]^F$ はコンパクトHausdorff空間である。そこで
+\[
+  \beta X := \overline{e_X(X)} \subset [0,1]^F
+\]
+とおき、$i_X: X \to \beta X$ を $e_X$ の終域を $\beta X$ に制限した写像とする。補題 0.1.1 より $\beta X$ はコンパクトHausdorff空間であり、定義より $i_X(X)$ は $\beta X$ で稠密である。
+
+次に普遍性を示す。まず $K = [0,1]^I$（$I$ は任意の集合）の場合を考える。連続写像 $g: X \to [0,1]^I$ が与えられたとき、各 $j \in I$ について $g_j := \pi_j \circ g \in F$ である。そこで $[0,1]^F$ から $[0,1]^I$ への写像 $\Phi$ を
+\[
+  \Phi\big((t_f)_{f \in F}\big) := (t_{g_j})_{j \in I}
+\]
+と定める。各成分 $\pi_j \circ \Phi = \pi_{g_j}$ が連続なので $\Phi$ は連続であり、任意の $x \in X$ に対して
+\[
+  \Phi(e_X(x)) = (g_j(x))_{j \in I} = g(x)
+\]
+を満たす。よって $\tilde{g} := \Phi|_{\beta X}: \beta X \to [0,1]^I$ は $\tilde{g} \circ i_X = g$ を満たす連続写像である。
+
+次に一般のコンパクトHausdorff空間 $K$ と連続写像 $f: X \to K$ をとる。補題 0.4 より、$K$ からある $[0,1]^I$ への閉埋め込み $\iota: K \hookrightarrow [0,1]^I$ が存在する。上の構成を合成写像 $g := \iota \circ f: X \to [0,1]^I$ に適用すると、連続写像 $\tilde{g}: \beta X \to [0,1]^I$ で $\tilde{g} \circ i_X = \iota \circ f$ となるものが得られる。$\iota(K)$ は $[0,1]^I$ の閉集合であり、$\tilde{g}$ は連続なので、$\tilde{g}^{-1}(\iota(K))$ は $\beta X$ の閉集合である。さらに $i_X(X) \subset \tilde{g}^{-1}(\iota(K))$ かつ $i_X(X)$ は $\beta X$ で稠密なので、
+\[
+  \beta X = \overline{i_X(X)} \subset \tilde{g}^{-1}(\iota(K))
+\]
+すなわち $\tilde{g}(\beta X) \subset \iota(K)$ が成り立つ。$\iota: K \to \iota(K)$ は同相写像であるから、$\tilde{f} := \iota^{-1} \circ \tilde{g}: \beta X \to K$ とおけば $\tilde{f}$ は連続であり、$\tilde{f} \circ i_X = f$ を満たす。
+
+最後に一意性を示す。連続写像 $\tilde{f}_1, \tilde{f}_2: \beta X \to K$ がともに $\tilde{f}_k \circ i_X = f$ ($k=1,2$) を満たすとする。$K$ がHausdorff空間なので、一致集合 $E := \{p \in \beta X \mid \tilde{f}_1(p) = \tilde{f}_2(p)\}$ は $\beta X$ の閉集合である（対角線集合 $\Delta_K \subset K \times K$ の連続写像 $(\tilde{f}_1, \tilde{f}_2)$ による逆像であるため）。$i_X(X) \subset E$ かつ $\overline{i_X(X)} = \beta X$ より $E = \beta X$、すなわち $\tilde{f}_1 = \tilde{f}_2$ である。
+\end{proof}
+
+\section{$i_X: X \to \beta X$ が単射になるための条件}
+
+\begin{theorem}[単射性の必要十分条件]
+位相空間 $X$ について、$i_X: X \to \beta X$ が単射であるための必要十分条件は、$C(X, [0,1])$ が \textbf{$X$ の点を分離すること}、すなわち
+\begin{quote}
+任意の異なる2点 $x, y \in X$（$x \neq y$）に対して、$f(x) \neq f(y)$ を満たす連続関数 $f: X \to [0,1]$ が存在すること
+\end{quote}
+である。
+\end{theorem}
+
+\begin{proof}
+命題 1.2.2（一意性）により、定理 1.3 で構成した評価写像 $i_X = e_X: X \to \overline{e_X(X)}$ について示せば十分である。任意の $x, y \in X$ に対し、
+\[
+  i_X(x) = i_X(y) \iff (f(x))_{f \in C(X, [0,1])} = (f(y))_{f \in C(X, [0,1])} \iff \forall f \in C(X, [0,1]),\; f(x) = f(y)
+\]
+が成り立つ。この対偶をとれば、$i_X$ が単射（$x \neq y \implies i_X(x) \neq i_X(y)$）であることは、任意の $x \neq y$ に対して $f(x) \neq f(y)$ となる $f \in C(X, [0,1])$ が存在することと同値である。
+\end{proof}
+
+\begin{remark}[位相的埋め込みになるための条件：Tychonoff空間]
+$i_X$ が単射であっても、像 $i_X(X)$ への同相写像（位相的埋め込み）になるとは限らない（例えば、$\mathbb{R}$ に標準位相より真に細かい位相を入れた空間 $X$ では、恒等写像 $X \to \mathbb{R}_{\mathrm{std}}$ が連続なので $C(X, [0,1])$ は点を分離するが、$i_X(X)$ には標準位相の相対位相が入るため開集合が保たれない）。
+
+$i_X: X \to i_X(X)$ が同相写像となるための必要十分条件は、$X$ が \textbf{Tychonoff空間（完全正則 $T_1$ 空間）} であること（すなわち $T_1$ 空間であり、任意の閉集合 $A \subset X$ と点 $x \notin A$ に対して連続関数 $f: X \to [0,1]$ で $f(x) = 0$ かつ $f|_A \equiv 1$ となるものが存在すること）である。実際、$\beta X$ の部分空間 $i_X(X)$ はコンパクトHausdorff空間の部分空間ゆえTychonoff空間であり、逆に $X$ がTychonoff空間ならば、$X$ の開集合 $U$ に対し $x \in U$ と閉集合 $X \setminus U$ を分離する $f \in C(X, [0,1])$ をとることで $i_X(U)$ が $i_X(X)$ の開集合となるため、$i_X$ は開写像（像の上への同相写像）になる。
+\end{remark}
+
+\section{$i_X: X \to \beta X$ が開埋め込みになるための条件}
+
+写像 $i_X: X \to \beta X$ が\textbf{開埋め込み（open embedding）}であるとは、$i_X$ が像 $i_X(X)$ への同相写像（位相的埋め込み）であり、かつ $i_X(X)$ が $\beta X$ の開集合であることをいう。
+
+\begin{theorem}[開埋め込みの必要十分条件]
+位相空間 $X$ について、$i_X: X \to \beta X$ が開埋め込みであるための必要十分条件は、$X$ が\textbf{局所コンパクトHausdorff空間}（任意の点 $x \in X$ に対して、$x$ を含む開集合 $U$ とコンパクト集合 $K$ で $x \in U \subset K \subset X$ となるものが存在するHausdorff空間）であることである。
+\end{theorem}
+
+\begin{proof}
+\textbf{($\Rightarrow$)} $i_X: X \to \beta X$ が開埋め込みであると仮定する。$\beta X$ はコンパクトHausdorff空間であり、その部分空間 $i_X(X)$ もHausdorff空間である。さらに $i_X(X)$ は $\beta X$ の開集合である。任意の点 $y \in i_X(X)$ に対し、閉集合 $\beta X \setminus i_X(X)$ と $\{y\}$ を補題 0.2（正規性）により互いに素な開集合 $V \ni y$ と $W \supset \beta X \setminus i_X(X)$ で分離すると、$y \in V \subset \overline{V} \subset \beta X \setminus W \subset i_X(X)$ となる。閉集合 $\overline{V}$ は補題 0.1.1 よりコンパクトなので、$i_X(X)$ は局所コンパクトHausdorff空間である。$X \cong i_X(X)$ より $X$ も局所コンパクトHausdorff空間である。
+
+\textbf{($\Leftarrow$)} $X$ が局所コンパクトHausdorff空間であると仮定する。
+\begin{enumerate}
+  \item \textbf{$i_X$ が位相的埋め込みであること：} $X$ に新しい1点 $\infty \notin X$ を加えた一点コンパクト化 $X^* := X \cup \{\infty\}$（$X^*$ の開集合を、$X$ の開集合および $X^* \setminus K$（$K \subset X$ はコンパクト）の形の集合全体とする）を考える。任意の異なる2点 $x, y \in X$ は $X$ のHausdorff性で分離でき、$x \in X$ と $\infty$ は $x \in U \subset K \subset X$（$U$ 開、$K$ コンパクト）をとれば $U$ と $X^* \setminus K$ で分離できるため、$X^*$ はHausdorff空間である。また $\infty$ を含む開集合はコンパクト集合の補集合なので、任意の開被覆から有限部分被覆がとれ、$X^*$ はコンパクトである。補題 0.2 と補題 0.3.1 より $X^*$ は正規かつ完全正則であり、その部分空間である $X$ もTychonoff空間である。よって第2節の補足より $i_X: X \to i_X(X)$ は位相的埋め込みである。
+  \item \textbf{像 $i_X(X)$ が $\beta X$ の開集合であること：} 任意の点 $x \in X$ をとると、局所コンパクト性より $X$ の開集合 $V$ とコンパクト集合 $K$ で $x \in V \subset K \subset X$ となるものが存在する。$i_X$ が位相的埋め込みなので $i_X(V)$ は $i_X(X)$ の開集合であり、$\beta X$ の開集合 $U$ を用いて $i_X(V) = U \cap i_X(X)$ と書ける。一方、コンパクト集合の連続像 $i_X(K)$ は $\beta X$ のコンパクト部分集合であり、$\beta X$ がHausdorff空間なので補題 0.1.2 より $i_X(K)$ は $\beta X$ の閉集合である。
+
+  命題 1.2.1 より $i_X(X)$ は $\beta X$ で稠密である。一般に稠密部分空間 $Y \subset Z$ と開集合 $U \subset Z$ に対して $U \subset \overline{U \cap Y}$ が成り立つ（実際、$p \in U$ の任意の開近傍 $W$ に対し $U \cap W$ は空でない開集合なので $Y$ と交わり、すなわち $W \cap (U \cap Y) \neq \emptyset$ となる）。これを $Y = i_X(X)$ に適用すると、
+  \[
+    i_X(x) \in U \subset \overline{U \cap i_X(X)} = \overline{i_X(V)} \subset \overline{i_X(K)} = i_X(K) \subset i_X(X)
+  \]
+  を得る。これは $i_X(X)$ が任意の点 $i_X(x)$ の開近傍 $U$ を含むことを意味し、ゆえに $i_X(X)$ は $\beta X$ の開集合である。
+\end{enumerate}
+\end{proof}
+
+\section{離散空間および0次元空間（＋追加の条件）の2点離散空間を用いた構成}
+
+離散空間、およびその一般化である0次元空間に「強0次元性」という追加の分離条件を課した空間では、連続関数の空間 $[0,1]^F$ の代わりに2点離散空間 $\mathbf{2} := \{0,1\}$ の直積 $\mathbf{2}^B$ を用いて $\beta X$ を構成できる。
+
+\subsection{0次元空間と追加の条件（強0次元性）}
+
+位相空間 $X$ の部分集合 $C \subset X$ が開集合かつ閉集合であるとき、\textbf{開かつ閉（clopen）}であるという。指示関数 $C \mapsto \mathbf{1}_C$ により、連続写像 $\chi: X \to \mathbf{2}$ と開かつ閉集合 $C = \chi^{-1}(1)$ は一対一に対応する。
+
+\begin{definition}
+\begin{enumerate}
+  \item 位相空間 $X$ が\textbf{0次元空間（zero-dimensional space）}であるとは、$X$ が $T_1$ 空間であり、開かつ閉集合全体が $X$ の開基をなすことをいう。
+  \item 連続関数 $f: X \to \mathbb{R}$ の零点集合 $Z(f) := f^{-1}(0)$ の形の集合を\textbf{ゼロ集合（zero-set）}という。$T_1$ 空間 $X$ が\textbf{強0次元空間（strongly zero-dimensional space）}であるとは、任意の互いに素な2つのゼロ集合 $Z_1, Z_2 \subset X$（$Z_1 \cap Z_2 = \emptyset$）に対して、開かつ閉集合 $C \subset X$ で $Z_1 \subset C$ かつ $Z_2 \subset X \setminus C$ となるものが存在することをいう。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[強0次元性と離散空間・0次元空間の関係]
+\begin{enumerate}
+  \item 任意の強0次元空間は0次元空間である（逆は一般には成り立たない）。
+  \item 任意の\textbf{離散空間}は強0次元空間である。
+  \item \textbf{Lindel\"{o}f な0次元空間}（特に可分距離化可能な0次元空間）は正規かつ強0次元空間である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item 点 $x \in X$ とその開近傍 $U$ をとる（$X$ が完全正則 $T_1$ の場合：一点 $\{x\} = f^{-1}(0)$ と閉集合 $X \setminus U \subset f^{-1}(1)$ は互いに素なゼロ集合なので、それらを分離する開かつ閉集合 $C$ が $x \in C \subset U$ を満たす）。
+  \item 離散空間では任意の部分集合が開かつ閉であるから、互いに素なゼロ集合 $Z_1, Z_2$ に対して $C := Z_1$ とおけばよい。
+  \item $X$ をLindel\"{o}f な0次元空間とし、互いに素な閉集合 $A, B \subset X$ をとる。各 $x \in X$ に対し、$x \notin B$ なら $x \in U_x \subset X \setminus B$、$x \notin A$ なら $x \in U_x \subset X \setminus A$ を満たす開かつ閉集合 $U_x$ をとる。Lindel\"{o}f性より $\{U_x\}_{x \in X}$ の可算部分被覆 $\{U_n\}_{n=1}^\infty$ がとれ、$V_n := U_n \setminus \bigcup_{k=1}^{n-1} U_k$ とおくと $\{V_n\}_{n=1}^\infty$ は互いに素な開かつ閉集合による $X$ の分割であり、各 $V_n$ は $A$ または $B$ の高々一方としか交わらない。$C := \bigcup \{V_n \mid V_n \cap A \neq \emptyset\}$ とおけば、$C$ と $X \setminus C = \bigcup \{V_n \mid V_n \cap A = \emptyset\}$ はともに開集合ゆえ $C$ は開かつ閉集合であり、$A \subset C$ かつ $B \subset X \setminus C$ を満たす。ゼロ集合は閉集合なので、特に強0次元である。
+\end{enumerate}
+\end{proof}
+
+\subsection{2点離散空間 $\mathbf{2} = \{0,1\}$ を使った構成と必要十分条件}
+
+$B := C(X, \mathbf{2})$ とし、評価写像 $e_2: X \to \mathbf{2}^B$ を $e_2(x) := (\chi(x))_{\chi \in B}$ で定義する。$\mathbf{2}$ はコンパクトHausdorff空間ゆえ直積 $\mathbf{2}^B$ もコンパクトHausdorff空間である。そこで
+\[
+  K_0 := \overline{e_2(X)} \subset \mathbf{2}^B
+\]
+とおき、$j_X: X \to K_0$ を $e_2$ の終域を制限した写像とする（これは一般に Banaschewski コンパクト化 $\beta_0 X$ と呼ばれる）。
+
+\begin{theorem}[2点離散空間による構成が $\beta X$ と一致する条件]
+Tychonoff空間 $X$ について、$(K_0, j_X)$ が $X$ のStone-\v{C}echコンパクト化 $(\beta X, i_X)$ と一致する（すなわち普遍性を満たし $K_0 \cong \beta X$ となる）ための必要十分条件は、$X$ が\textbf{強0次元空間}であることである。特に任意の離散空間 $X$ に対して、$\beta X \cong \overline{e_2(X)} \subset \{0,1\}^{C(X, \{0,1\})}$ が成り立つ。
+\end{theorem}
+
+\begin{proof}
+\textbf{($\Rightarrow$)} $(K_0, j_X)$ がStone-\v{C}echコンパクト化であると仮定する。$\mathbf{2}^B$ の部分空間として $K_0$ は0次元コンパクトHausdorff空間である。$X$ の互いに素な2つのゼロ集合 $Z_1 = f_1^{-1}(0)$ と $Z_2 = f_2^{-1}(0)$（$f_1, f_2: X \to [0,1]$ は連続）をとる。$Z_1 \cap Z_2 = \emptyset$ よりすべての $x \in X$ で $f_1(x) + f_2(x) > 0$ となるため、
+\[
+  g(x) := \frac{f_1(x)}{f_1(x) + f_2(x)} : X \to [0,1]
+\]
+は連続であり、$g^{-1}(0) = Z_1$、$g^{-1}(1) = Z_2$ を満たす。普遍性より、$g$ は連続関数 $\tilde{g}: K_0 \to [0,1]$（$\tilde{g} \circ j_X = g$）に拡張される。$A_1 := \tilde{g}^{-1}(0)$ と $A_2 := \tilde{g}^{-1}(1)$ は $K_0$ の互いに素な閉集合ゆえコンパクトである。$K_0$ が0次元なので、各 $a \in A_1$ に対して $a \in W_a \subset K_0 \setminus A_2$ を満たす開かつ閉集合 $W_a \subset K_0$ をとり、$A_1$ のコンパクト性から有限個を選んで和集合 $W := \bigcup_{m=1}^n W_{a_m}$ を作ると、$W$ は $K_0$ の開かつ閉集合であって $A_1 \subset W \subset K_0 \setminus A_2$ を満たす。よって $C := j_X^{-1}(W)$ は $X$ の開かつ閉集合であり、$Z_1 \subset C$ かつ $Z_2 \subset X \setminus C$ を満たす。
+
+\textbf{($\Leftarrow$)} $X$ が強0次元空間であると仮定する。定理 1.3 の議論と同様にして、任意の連続関数 $f: X \to [0,1]$ が連続関数 $\tilde{f}: K_0 \to [0,1]$ に一意に拡張できることを示せば十分である（これにより任意の直積 $[0,1]^I$ への写像も成分ごとに拡張でき、任意のコンパクトHausdorff空間 $K \hookrightarrow [0,1]^I$ への写像も拡張できるため）。
+
+連続関数 $f: X \to [0,1]$ を任意にとる。各自然数 $n \ge 1$ と整数 $k \in \{0, 1, \dots, 2^n - 1\}$ に対し、
+\[
+  Z_{n,k}^- := f^{-1}\!\left(\left[0, \frac{k}{2^n}\right]\right), \qquad Z_{n,k}^+ := f^{-1}\!\left(\left[\frac{k+1}{2^n}, 1\right]\right)
+\]
+とおく。これらは連続関数 $\max(f - k/2^n, 0)$ および $\max((k+1)/2^n - f, 0)$ のゼロ集合であり、$Z_{n,k}^- \cap Z_{n,k}^+ = \emptyset$ を満たす。$X$ の強0次元性より、$X$ の開かつ閉集合 $C_{n,k}$ が存在して
+\[
+  Z_{n,k}^- \subset C_{n,k} \subset X \setminus Z_{n,k}^+
+\]
+となる。$\chi_{n,k} := \mathbf{1}_{C_{n,k}} \in B$ とおき、$K_0$ の開かつ閉集合 $\widetilde{C}_{n,k} := \{p \in K_0 \mid p(\chi_{n,k}) = 1\}$ を定める。各 $n \ge 1$ に対して連続関数 $\tilde{f}_n: K_0 \to [0,1]$ を
+\[
+  \tilde{f}_n(p) := 1 - \frac{1}{2^n} \sum_{k=0}^{2^n - 1} \mathbf{1}_{\widetilde{C}_{n,k}}(p)
+\]
+と定義する。任意の $x \in X$ に対し、$f(x) \in [m/2^n, (m+1)/2^n]$ となる $m \in \{0, \dots, 2^n-1\}$ をとると、$k \ge m+1$ なら $x \in Z_{n,k}^- \subset C_{n,k}$ より $\chi_{n,k}(x) = 1$、$k \le m-1$ なら $x \in Z_{n,k}^+ \subset X \setminus C_{n,k}$ より $\chi_{n,k}(x) = 0$ である（$k=m$ のときのみ $0$ または $1$）。したがって $\sum_{k=0}^{2^n-1} \chi_{n,k}(x)$ は $2^n - 1 - m$ または $2^n - m$ に等しく、すべての $x \in X$ に対して
+\[
+  \left| \tilde{f}_n(j_X(x)) - f(x) \right| \le \frac{1}{2^n}
+\]
+が成り立つ。三角不等式よりすべての $x \in X$ で $|\tilde{f}_n(j_X(x)) - \tilde{f}_m(j_X(x))| \le 2^{-n} + 2^{-m}$ であり、$j_X(X)$ が $K_0$ で稠密なので、すべての $p \in K_0$ に対して
+\[
+  \left| \tilde{f}_n(p) - \tilde{f}_m(p) \right| \le \frac{1}{2^n} + \frac{1}{2^m}
+\]
+が成り立つ。よって連続関数列 $\{\tilde{f}_n\}_{n=1}^\infty$ は $K_0$ 上で一様収束し、その極限 $\tilde{f}: K_0 \to [0,1]$ は連続関数であって $\tilde{f} \circ j_X = f$ を満たす。一意性は $j_X(X)$ の稠密性と $[0,1]$ のHausdorff性より従う。
+\end{proof}
+
+\section{コンパクトHausdorff空間の圏における単射的対象と射影的対象}
+
+コンパクトHausdorff空間と連続写像からなる圏を $\CompHaus$ とする。まず $\CompHaus$ におけるモノ射（monomorphism）とエピ射（epimorphism）を特徴づける。
+
+\begin{lemma}[$\CompHaus$ のモノ射とエピ射]
+\begin{enumerate}
+  \item 射 $m: A \to B$ が $\CompHaus$ のモノ射であるための必要十分条件は、$m$ が単射（したがって補題 0.1.3 より\textbf{閉埋め込み}）であることである。
+  \item 射 $e: A \to B$ が $\CompHaus$ のエピ射であるための必要十分条件は、$e$ が全射であることである。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+  \item 単射なら任意の射の合成の左簡約が可能ゆえモノ射である。逆に $m$ がモノ射で $m(a_1) = m(a_2)$ ならば、一点空間 $*$ からの2つの写像 $c_1, c_2: * \to A$（像がそれぞれ $a_1, a_2$）に対して $m \circ c_1 = m \circ c_2$ となるため $c_1 = c_2$、すなわち $a_1 = a_2$ である。
+  \item 全射ならエピ射であることは明らかである。逆に $e(A) \neq B$ ならば、補題 0.1.3 より $e(A)$ は $B$ の真の閉部分集合である。点 $b \in B \setminus e(A)$ をとり、補題 0.2 と補題 0.3.1 より連続関数 $g: B \to [0,1]$ で $g|_{e(A)} \equiv 0$ かつ $g(b) = 1$ となるものをとると、$g \circ e = 0 \circ e$ だが $g \neq 0$ となりエピ射であることに反する。
+\end{enumerate}
+\end{proof}
+
+\subsection{単射的対象（Injective Objects）}
+
+対象 $I \in \CompHaus$ が\textbf{単射的対象}であるとは、任意のモノ射（＝位相的埋め込み）$m: A \hookrightarrow B$ と任意の射 $f: A \to I$ に対して、$f = \tilde{f} \circ m$ を満たす射 $\tilde{f}: B \to I$ が存在することをいう。
+
+\begin{theorem}[$\CompHaus$ における単射的対象の特徴づけ]
+コンパクトHausdorff空間 $I$ が $\CompHaus$ の単射的対象であるための必要十分条件は、$I$ が\textbf{あるTychonoff立方体 $[0,1]^\Lambda$ のレトラクト}であること（すなわち、連続写像 $j: I \to [0,1]^\Lambda$ と $r: [0,1]^\Lambda \to I$ で $r \circ j = \id_I$ を満たすものが存在すること）である。
+\end{theorem}
+
+\begin{proof}
+\textbf{($\Leftarrow$)} まず $[0,1]$ 自身が単射的対象であることは、任意の埋め込み $m: A \hookrightarrow B$ において $m(A)$ が $B$ の閉部分集合であることから、補題 0.2（正規性）および補題 0.3.2（Tietzeの拡張定理）より直ちに従う。次に任意の集合 $\Lambda$ に対する直積 $[0,1]^\Lambda$ も単射的対象である（$f: A \to [0,1]^\Lambda$ の各成分 $\pi_\lambda \circ f: A \to [0,1]$ を $\tilde{f}_\lambda: B \to [0,1]$ に拡張し、$\tilde{f}(b) := (\tilde{f}_\lambda(b))_{\lambda \in \Lambda}$ とすればよい）。
+さらに $I$ が $[0,1]^\Lambda$ のレトラクト（$r \circ j = \id_I$）であるとき、任意の埋め込み $m: A \hookrightarrow B$ と $f: A \to I$ に対し、合成 $j \circ f: A \to [0,1]^\Lambda$ を $g: B \to [0,1]^\Lambda$（$g \circ m = j \circ f$）に拡張し、$\tilde{f} := r \circ g: B \to I$ とおけば、
+\[
+  \tilde{f} \circ m = r \circ g \circ m = r \circ j \circ f = \id_I \circ f = f
+\]
+となる。よって $I$ は単射的対象である。
+
+\textbf{($\Rightarrow$)} $I$ を単射的対象とする。補題 0.4 より、ある集合 $\Lambda$ に対して閉埋め込み $j: I \hookrightarrow [0,1]^\Lambda$ が存在する。$j$ はモノ射であるから、$I$ の単射性を恒等写像 $\id_I: I \to I$ とモノ射 $j$ に適用すると、$r \circ j = \id_I$ を満たす連続写像 $r: [0,1]^\Lambda \to I$ が存在する。すなわち $I$ は $[0,1]^\Lambda$ のレトラクトである。
+\end{proof}
+
+\subsection{射影的対象（Projective Objects）— Gleasonの定理}
+
+対象 $P \in \CompHaus$ が\textbf{射影的対象}であるとは、任意のエピ射（＝全射連続写像）$e: A \twoheadrightarrow B$ と任意の射 $f: P \to B$ に対して、$f = e \circ \tilde{f}$ を満たす射 $\tilde{f}: P \to A$ が存在することをいう。
+
+\begin{definition}[極端に不連結空間]
+位相空間 $X$ が\textbf{極端に不連結（extremally disconnected）}であるとは、$X$ の任意の開集合 $U \subset X$ に対して、その閉包 $\overline{U}$ が再び開集合（すなわち開かつ閉集合）であることをいう。（このとき、互いに素な任意の2つの開集合 $U, V$ について $U \cap V = \emptyset \implies \overline{U} \cap V = \emptyset \implies \overline{U} \cap \overline{V} = \emptyset$ が成り立つ。）
+\end{definition}
+
+\begin{lemma}[離散空間のStone-\v{C}echコンパクト化は極端に不連結]
+任意の離散空間 $D$ に対し、そのStone-\v{C}echコンパクト化 $\beta D$ は極端に不連結である。
+\end{lemma}
+
+\begin{proof}
+離散空間 $D$ は局所コンパクトHausdorff空間なので、定理 3.1 より $i_D: D \hookrightarrow \beta D$ は開埋め込みである。以下 $D$ を $\beta D$ の開かつ稠密な部分空間とみなす。
+
+$\beta D$ の任意の開集合 $U$ をとる。$D$ の稠密性より $U \subset \overline{U \cap D}$ なので $\overline{U} = \overline{U \cap D}$ である。$A := U \cap D$ とおくと、$D$ が離散空間ゆえ指示関数 $\mathbf{1}_A: D \to \{0,1\}$ は連続であり、$\beta D$ の普遍性より連続写像 $\varphi: \beta D \to \{0,1\}$ で $\varphi|_D = \mathbf{1}_A$ となるものが存在する。このとき $A \subset \varphi^{-1}(1)$ かつ $D \setminus A \subset \varphi^{-1}(0)$ であり、$\varphi^{-1}(1), \varphi^{-1}(0)$ は閉集合なので $\overline{A} \subset \varphi^{-1}(1)$ かつ $\overline{D \setminus A} \subset \varphi^{-1}(0)$ が成り立つ。一方、
+\[
+  \beta D = \overline{D} = \overline{A \cup (D \setminus A)} = \overline{A} \cup \overline{D \setminus A}
+\]
+かつ $\varphi^{-1}(1) \cap \varphi^{-1}(0) = \emptyset$ であるため、$\overline{U} = \overline{A} = \varphi^{-1}(1)$ となり、$\overline{U}$ は $\beta D$ の開集合である。
+\end{proof}
+
+\begin{theorem}[Gleasonの定理：$\CompHaus$ における射影的対象の特徴づけ]
+コンパクトHausdorff空間 $P$ について、以下の3条件は同値である：
+\begin{enumerate}
+  \item $P$ は $\CompHaus$ の射影的対象である。
+  \item $P$ はある離散空間 $D$ のStone-\v{C}echコンパクト化 $\beta D$ のレトラクトである。
+  \item $P$ は極端に不連結である。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{$(1) \Rightarrow (2)$：} $P$ の台集合に離散位相を入れた空間を $D$ とし、恒等写像を連続全射 $q_0: D \twoheadrightarrow P$ とみなす。Stone-\v{C}echコンパクト化の普遍性より、連続写像 $q: \beta D \to P$ で $q \circ i_D = q_0$ となるものが存在する。$q_0$ が全射ゆえ $q$ も全射（エピ射）である。$P$ の射影性を全射 $q: \beta D \twoheadrightarrow P$ と恒等写像 $\id_P: P \to P$ に適用すると、$q \circ s = \id_P$ を満たす連続写像 $s: P \to \beta D$ が存在し、$P$ は $\beta D$ のレトラクトである。
+
+\textbf{$(2) \Rightarrow (3)$：} $P$ が $\beta D$ のレトラクト（$q \circ s = \id_P$, $q: \beta D \to P$, $s: P \to \beta D$）であるとする。$P$ の任意の開集合 $U \subset P$ をとると、$q^{-1}(U)$ は $\beta D$ の開集合であり、補題 5.4 より $\overline{q^{-1}(U)}$ は $\beta D$ の開集合である。ここで $s(\overline{U}) \subset \overline{q^{-1}(U)}$ が成り立つ（実際、$p \in \overline{U}$ の任意の開近傍 $W \subset \beta D$ に対し、$s^{-1}(W)$ は $p$ の開近傍ゆえある $u \in U \cap s^{-1}(W)$ が存在し、$q(s(u)) = u \in U$ より $s(u) \in q^{-1}(U) \cap W$ となるため）。一方、$q$ の連続性より $\overline{q^{-1}(U)} \subset q^{-1}(\overline{U})$ なので、$s$ による逆像をとると
+\[
+  \overline{U} \subset s^{-1}\!\left(\overline{q^{-1}(U)}\right) \subset s^{-1}(q^{-1}(\overline{U})) = (q \circ s)^{-1}(\overline{U}) = \overline{U}
+\]
+となり、$\overline{U} = s^{-1}(\overline{q^{-1}(U)})$ を得る。$\overline{q^{-1}(U)}$ は $\beta D$ の開集合で $s$ は連続ゆえ、$\overline{U}$ は $P$ の開集合である。
+
+\textbf{$(3) \Rightarrow (1)$：} $P$ を極端に不連結なコンパクトHausdorff空間とし、全射連続写像 $e: A \twoheadrightarrow B$ と連続写像 $f: P \to B$ が与えられたとする。直積空間 $P \times A$ の部分空間として引き戻し
+\[
+  E := \{(p, a) \in P \times A \mid f(p) = e(a)\}
+\]
+を考える。$E$ は連続写像 $(p,a) \mapsto f(p)$ と $(p,a) \mapsto e(a)$ の一致集合ゆえ $P \times A$ の閉部分集合であり、コンパクトHausdorff空間である。第1射影 $\pi_1: E \to P$ と第2射影 $\pi_2: E \to A$ は連続であり、$e$ が全射なので $\pi_1$ も全射である。
+
+$\mathcal{F}$ を、$E$ の閉部分集合 $M \subset E$ であって $\pi_1(M) = P$ を満たすもの全体の族とする。$E \in \mathcal{F}$ より $\mathcal{F} \neq \emptyset$ である。$\mathcal{F}$ の任意の全順序部分族 $\{M_\alpha\}_{\alpha \in \Lambda}$ に対し、$M_0 := \bigcap_{\alpha \in \Lambda} M_\alpha$ は閉集合であり、各 $p \in P$ に対して空でないコンパクト集合の減少族 $\{M_\alpha \cap \pi_1^{-1}(p)\}_{\alpha \in \Lambda}$ の共通部分が有限交叉性より空でないことから $\pi_1(M_0) = P$ が成り立つ。よって Zorn の補題により、包含関係に関して\textbf{極小な元 $M \in \mathcal{F}$}（すなわち $\pi_1(M) = P$ を満たし、いかなる真の閉部分集合 $M' \subsetneq M$ も $\pi_1(M') = P$ を満たさないような閉集合 $M$）が存在する。
+
+制限写像 $\pi := \pi_1|_M: M \twoheadrightarrow P$ が単射であることを背理法で示す。もし異なる2点 $x_1 \neq x_2 \in M$ に対して $\pi(x_1) = \pi(x_2) = p_0$ であるとすると、$M$ はコンパクトHausdorff空間ゆえ補題 0.2（正規性）により、$\overline{V_1} \cap \overline{V_2} = \emptyset$ を満たす開近傍 $V_1 \ni x_1$, $V_2 \ni x_2$ がとれる。ここで
+\[
+  U_1 := P \setminus \pi(M \setminus V_1), \qquad U_2 := P \setminus \pi(M \setminus V_2)
+\]
+とおく。$M \setminus V_k$ はコンパクトゆえ $\pi(M \setminus V_k)$ は $P$ の閉集合であり、したがって $U_1, U_2$ は $P$ の開集合である。定義より $\pi^{-1}(U_k) \subset V_k$ ($k=1,2$) であり、$V_1 \cap V_2 = \emptyset$ なので $U_1 \cap U_2 = \emptyset$ である。
+
+ここで $p_0 \in \overline{U_1}$ であることを示す。$p_0$ の任意の開近傍 $G \subset P$ をとると、$W := V_1 \cap \pi^{-1}(G)$ は $x_1$ を含む $M$ の空でない開集合である。よって $M \setminus W$ は $M$ の真の閉部分集合であり、$M$ の極小性から $\pi(M \setminus W) \neq P$ である。点 $q \in P \setminus \pi(M \setminus W)$ をとると $\pi^{-1}(q) \subset W = V_1 \cap \pi^{-1}(G)$ が成り立つため、$\pi^{-1}(q) \subset V_1$ より $q \in U_1$ であり、かつ $q \in \pi(\pi^{-1}(q)) \subset G$ である。ゆえに $G \cap U_1 \neq \emptyset$ となり、$p_0 \in \overline{U_1}$ が従う。まったく同様にして $p_0 \in \overline{U_2}$ も成り立つ。
+
+したがって $p_0 \in \overline{U_1} \cap \overline{U_2}$ であるが、$P$ は極端に不連結であるから開集合 $U_1$ の閉包 $\overline{U_1}$ は再び開集合であり、$U_1 \cap U_2 = \emptyset$ と合わせて $\overline{U_1} \cap U_2 = \emptyset$、ゆえに $\overline{U_1} \cap \overline{U_2} = \emptyset$ となり矛盾する。
+
+以上より $\pi: M \to P$ は全単射連続写像であり、補題 0.1.3 より同相写像である。そこで $\tilde{f} := \pi_2 \circ \pi^{-1}: P \to A$ と定義すれば、$\tilde{f}$ は連続であり、任意の $p \in P$ に対して $\pi^{-1}(p) = (p, \tilde{f}(p)) \in E$ であることから $e(\tilde{f}(p)) = f(p)$、すなわち $e \circ \tilde{f} = f$ を満たす。
+\end{proof}
+
+\end{document}

@@ -1,0 +1,406 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{japanese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\babelfont{sf}{Noto Sans}
+\babelfont[japanese]{sf}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[unicode, colorlinks=true, linkcolor=blue, urlcolor=blue]{hyperref}
+
+\setlist[enumerate]{label=\arabic*.}
+\setlist[itemize]{label=-}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{lemma}[definition]{補題}
+\newtheorem{example}[definition]{例}
+\newtheorem*{remark}{補足}
+
+\renewcommand{\proofname}{\textbf{証明.}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\renewcommand{\contentsname}{目次}
+
+\DeclareMathOperator{\scl}{scl}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\interior}{int}
+\newcommand{\id}{\mathrm{id}}
+
+\title{\textbf{可算点列の収束による列閉包と位相的閉包の乖離\\および関連する位相空間の階層に関する自己完結的解説}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+本稿では、位相空間における（可算）点列の収束によって定義される「列閉包」と本来の「位相的閉包」の不一致について、必要な基礎定義と前提定理（直積位相の性質、Stone-\v{C}ech コンパクト化、Baire の範疇定理など）の証明から始めて自己完結的に解説する。まず、$[0,1]^I$、$\{0,1\}^I$、および Stone-\v{C}ech コンパクト化 $\beta\mathbb{N}$ を利用した 5 つの具体的反例を構成する。続いて、列閉包と閉包が一致するための必要十分条件（Fr\'{e}chet--Urysohn 空間の特徴づけ）および代表的な十分条件を整理し、最後にそれらを包括する「列空間（sequential space）」の理論と全体の階層構造を明らかにする。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{準備：基本定義と基礎補題}
+
+\subsection{位相的閉包・点列収束・列閉包}
+
+\begin{definition}[閉包・点列収束・列閉包]
+$(X, \mathcal{O})$ を位相空間とし、$A \subset X$ を部分集合とする。
+\begin{enumerate}
+  \item $A$ の\textbf{閉包（closure）} $\overline{A}$ とは、$A$ を含む最小の閉集合である。これは次と同値である：
+  \[
+    x \in \overline{A} \iff x \text{ の任意の開近傍 } U \text{ に対して } U \cap A \neq \emptyset.
+  \]
+  \item $X$ 内の（可算）点列 $(x_n)_{n=1}^\infty$ が点 $x \in X$ に\textbf{収束する}（$x_n \to x$ と書く）とは、$x$ の任意の開近傍 $U$ に対して、ある番号 $N \in \mathbb{N}$ が存在し、すべての $n \ge N$ について $x_n \in U$ が成り立つことをいう。
+  \item $A$ の\textbf{列閉包（sequential closure）} $\scl(A)$ を、$A$ 内の収束点列の極限全体として定める：
+  \[
+    \scl(A) := \left\{ x \in X \;\middle|\; \exists (x_n)_{n=1}^\infty \subset A \text{ s.t. } x_n \to x \right\}.
+  \]
+  また、$\scl(A) = A$ を満たす部分集合 $A$ を\textbf{列閉集合（sequentially closed set）}という。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[閉包と列閉包の包含関係および第一可算性]
+\begin{enumerate}
+  \item 任意の位相空間 $X$ と任意の部分集合 $A \subset X$ に対して、$A \subset \scl(A) \subset \overline{A}$ が成り立つ。
+  \item $X$ が\textbf{第一可算空間}（各点 $x \in X$ に対して可算個の開近傍の族 $\{U_k\}_{k=1}^\infty$ で、$x$ の任意の開近傍 $U$ が $U_k \subset U$ を満たす $k$ を含むようなものが存在する空間）ならば、任意の部分集合 $A \subset X$ に対して $\scl(A) = \overline{A}$ が成り立つ。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item 任意の $a \in A$ に対し、定値列 $x_n := a$ は $a$ に収束するため $A \subset \scl(A)$ である。次に $x \in \scl(A)$ とすると、ある $(x_n)_{n=1}^\infty \subset A$ が $x_n \to x$ を満たす。$x$ の任意の開近傍 $U$ をとれば、十分大きい $n$ に対して $x_n \in U \cap A$ となるため $U \cap A \neq \emptyset$ であり、よって $x \in \overline{A}$ である。
+  \item $x \in \overline{A}$ とし、$x$ の可算基本近傍系 $\{U_k\}_{k=1}^\infty$ をとる。$V_n := \bigcap_{k=1}^n U_k$ とおくと $V_1 \supset V_2 \supset \cdots$ はすべて $x$ の開近傍であるから、各 $n \ge 1$ に対して点 $x_n \in V_n \cap A$ を選ぶことができる。$x$ の任意の開近傍 $U$ に対して $U_N \subset U$ となる $N$ をとれば、$n \ge N$ のとき $x_n \in V_n \subset V_N \subset U_N \subset U$ となるため $x_n \to x$ であり、$x \in \scl(A)$ を得る。
+\end{enumerate}
+\end{proof}
+
+命題 1.2 より、距離空間をはじめとする第一可算空間では列閉包と閉包は常に一致する。両者が一致しない例を構成するには、\textbf{非可算直積空間}や \textbf{Stone-\v{C}ech コンパクト化}のような非第一可算空間が本質的に必要となる。
+
+\subsection{直積空間と点列の収束}
+
+集合 $I$ を添字集合とする位相空間の族 $\{X_i\}_{i \in I}$ の直積 $X := \prod_{i \in I} X_i$ には、各第 $i$ 射影 $\pi_i: X \to X_i$（$\pi_i((x_j)_{j \in I}) := x_i$）を連続にする最も弱い位相（\textbf{直積位相}）を入れる。直積位相の開基は、有限部分集合 $F \subset I$ と各 $i \in F$ に対する $X_i$ の開集合 $U_i$ を用いて表される集合
+\[
+  \bigcap_{i \in F} \pi_i^{-1}(U_i) = \left\{ (x_j)_{j \in I} \in X \;\middle|\; \forall i \in F,\; x_i \in U_i \right\}
+\]
+の全体である。
+
+\begin{proposition}[直積空間における点列収束＝各点収束]
+直積空間 $X = \prod_{i \in I} X_i$ における点列 $(x^{(n)})_{n=1}^\infty$ が $x \in X$ に収束するための必要十分条件は、すべての座標 $i \in I$ に対して $x^{(n)}(i) \to x(i)$（$X_i$ における収束）が成り立つことである。
+\end{proposition}
+
+\begin{proof}
+\textbf{($\Rightarrow$)} 各射影 $\pi_i: X \to X_i$ は連続であるから、$x^{(n)} \to x$ ならば $x^{(n)}(i) = \pi_i(x^{(n)}) \to \pi_i(x) = x(i)$ が従う。
+
+\textbf{($\Leftarrow$)} すべての $i \in I$ で $x^{(n)}(i) \to x(i)$ と仮定する。$x$ の任意の基本開近傍 $U = \bigcap_{i \in F} \pi_i^{-1}(U_i)$（$F \subset I$ は有限、$U_i \subset X_i$ は $x(i)$ の開近傍）をとる。各 $i \in F$ について、ある $N_i \in \mathbb{N}$ が存在して $n \ge N_i \implies x^{(n)}(i) \in U_i$ となる。$F$ は有限なので $N := \max_{i \in F} N_i$（$F = \emptyset$ なら $N := 1$）が定まり、$n \ge N$ ならばすべての $i \in F$ に対して $x^{(n)}(i) \in U_i$、すなわち $x^{(n)} \in U$ となる。よって $x^{(n)} \to x$ である。
+\end{proof}
+
+\subsection{離散空間 $\mathbb{N}$ の Stone-\v{C}ech コンパクト化 $\beta\mathbb{N}$}
+
+\begin{definition}[Stone-\v{C}ech コンパクト化]
+位相空間 $X$ の \textbf{Stone-\v{C}ech コンパクト化}とは、コンパクト Hausdorff 空間 $\beta X$ と連続写像 $i_X: X \to \beta X$ の組 $(\beta X, i_X)$ であって、次の\textbf{普遍性}を満たすものをいう：任意のコンパクト Hausdorff 空間 $K$ と任意の連続写像 $f: X \to K$ に対して、$f = \tilde{f} \circ i_X$ を満たす連続写像 $\tilde{f}: \beta X \to K$ が一意に存在する。
+\end{definition}
+
+離散空間 $\mathbb{N}$ の場合、2 点離散空間 $\mathbf{2} := \{0,1\}$ の直積を用いて具体的に構成できる。
+
+\begin{proposition}[$\beta\mathbb{N}$ の構成と基本性質]
+$\mathbf{2} := \{0,1\}$ に離散位相を入れ、$B := \mathcal{P}(\mathbb{N})$（$\mathbb{N}$ の部分集合全体）とおく。写像 $e: \mathbb{N} \to \mathbf{2}^B$ を
+\[
+  e(n) := \big(\mathbf{1}_M(n)\big)_{M \in B} \quad \left(\mathbf{1}_M(n) := \begin{cases} 1 & (n \in M) \\ 0 & (n \notin M) \end{cases}\right)
+\]
+で定め、$\beta\mathbb{N} := \overline{e(\mathbb{N})} \subset \mathbf{2}^B$ とおく。このとき次が成り立つ：
+\begin{enumerate}
+  \item $\beta\mathbb{N}$ はコンパクト Hausdorff 空間であり、$e: \mathbb{N} \to \beta\mathbb{N}$ は単射かつ像 $e(\mathbb{N})$ は $\beta\mathbb{N}$ の開かつ稠密な部分空間である（以下 $n \in \mathbb{N}$ と $e(n)$ を同一視して $\mathbb{N} \subset \beta\mathbb{N}$ とみなす）。
+  \item 任意の部分集合 $M \subset \mathbb{N}$ に対し、$\beta\mathbb{N}$ における閉包 $\overline{M}$ は
+  \[
+    \overline{M} = \{p \in \beta\mathbb{N} \mid p(M) = 1\}
+  \]
+  に一致し、$\beta\mathbb{N}$ の開かつ閉集合である。
+  \item 互いに素な任意の部分集合 $M_1, M_2 \subset \mathbb{N}$（$M_1 \cap M_2 = \emptyset$）に対して、$\overline{M_1} \cap \overline{M_2} = \emptyset$ が成り立つ。
+  \item $\beta\mathbb{N} \setminus \mathbb{N} \neq \emptyset$ である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item $\mathbf{2}$ はコンパクト Hausdorff 空間ゆえ、Tychonoff の定理（コンパクト空間の任意個の直積はコンパクト）および Hausdorff 性の直積保存により $\mathbf{2}^B$ もコンパクト Hausdorff 空間である。閉部分空間 $\beta\mathbb{N}$ もコンパクト Hausdorff 空間であり、定義より $\mathbb{N}$ は $\beta\mathbb{N}$ で稠密である。また各 $n \in \mathbb{N}$ に対し $\{n\} \in B$ であり、$e(m)(\{n\}) = 1 \iff m = n$ なので $e$ は単射である。さらに基本開集合 $W_n := \{p \in \beta\mathbb{N} \mid p(\{n\}) = 1\}$ を考えると、$W_n \cap \mathbb{N} = \{n\}$ である。一般に稠密部分空間 $D \subset Z$ と開集合 $W \subset Z$ に対して $W \subset \overline{W \cap D}$ が成り立つ（$p \in W$ の任意の開近傍 $V$ に対し $W \cap V \neq \emptyset$ ゆえ $W \cap V \cap D \neq \emptyset$ となるため）ので、
+  \[
+    \{n\} \subset W_n \subset \overline{W_n \cap \mathbb{N}} = \overline{\{n\}} = \{n\}
+  \]
+  となり $\{n\} = W_n$ は $\beta\mathbb{N}$ の開集合である。ゆえに $\mathbb{N} = \bigcup_{n \in \mathbb{N}} \{n\}$ は $\beta\mathbb{N}$ の開集合である。
+  \item $C_M := \{p \in \beta\mathbb{N} \mid p(M) = 1\}$ とおくと、射影 $\pi_M$ の連続性より $C_M$ は $\beta\mathbb{N}$ の開かつ閉集合であり、$C_M \cap \mathbb{N} = M$ を満たす。よって $M \subset C_M$ より $\overline{M} \subset C_M$ であり、逆に稠密性より $C_M \subset \overline{C_M \cap \mathbb{N}} = \overline{M}$ となるため $\overline{M} = C_M$ である。
+  \item $M_1 \cap M_2 = \emptyset$ とする。もし $p \in \overline{M_1} \cap \overline{M_2}$ が存在すれば、2 より $p(M_1) = 1$ かつ $p(M_2) = 1$ である。$p \in \overline{\mathbb{N}}$ より、基本開近傍 $\{q \in \mathbf{2}^B \mid q(M_1) = 1,\; q(M_2) = 1\}$ は $\mathbb{N}$ と交わらなければならないが、任意の $n \in \mathbb{N}$ に対して $\mathbf{1}_{M_1}(n) = 1$ かつ $\mathbf{1}_{M_2}(n) = 1$ は $n \in M_1 \cap M_2$ を意味し矛盾である。
+  \item もし $\beta\mathbb{N} = \mathbb{N}$ ならば、$\mathbb{N}$ の開被覆 $\{\{n\}\}_{n \in \mathbb{N}}$ がコンパクト性により有限部分被覆を持つことになり矛盾する。
+\end{enumerate}
+\end{proof}
+
+\section{列閉包と閉包が一致しない 5 つの具体例}
+
+\subsection{例 1：$\{0,1\}^I$ および $[0,1]^I$ における有限台集合}
+
+\begin{example}[非可算直積空間における有限台集合]
+$I$ を任意の\textbf{非可算集合}（例えば $I = \mathbb{R}$）とし、$K$ を離散空間 $\{0,1\}$ または単位閉区間 $[0,1]$ とする。直積空間 $X := K^I$ において、各点 $x = (x(i))_{i \in I} \in K^I$ の\textbf{台（support）}を $\supp(x) := \{i \in I \mid x(i) \neq 0\}$ と定め、有限個の座標を除いて $0$ である点全体を $A$ とおく：
+\[
+  A := \left\{ x \in K^I \;\middle|\; \supp(x) \text{ は有限集合} \right\}.
+\]
+また、すべての座標が $1$ である点を $\mathbf{1} := (1)_{i \in I} \in K^I$ とする。
+\end{example}
+
+\begin{proposition}
+上記の設定において、$A$ の閉包と列閉包はそれぞれ次で与えられ、一致しない：
+\[
+  \overline{A} = K^I, \qquad \scl(A) = \Sigma_0 := \left\{ x \in K^I \;\middle|\; \supp(x) \text{ は高々可算集合} \right\}.
+\]
+特に、$\mathbf{1} \in \overline{A} \setminus \scl(A)$ である。
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item \textbf{$\overline{A} = K^I$ の証明}：任意の点 $y \in K^I$ と、$y$ の任意の基本開近傍 $U = \bigcap_{i \in F} \pi_i^{-1}(U_i)$（$F \subset I$ は有限集合、$U_i \subset K$ は $y(i)$ の開近傍）をとる。点 $a_F \in K^I$ を
+  \[
+    a_F(i) := \begin{cases} y(i) & (i \in F), \\ 0 & (i \notin F) \end{cases}
+  \]
+  と定義すると、$\supp(a_F) \subset F$ は有限集合ゆえ $a_F \in A$ であり、すべての $i \in F$ について $a_F(i) = y(i) \in U_i$ なので $a_F \in U \cap A$ である。よって $y \in \overline{A}$ であり、$\overline{A} = K^I$ である。
+  \item \textbf{$\scl(A) \subset \Sigma_0$ の証明}：$x \in \scl(A)$ とすると、ある点列 $(x_n)_{n=1}^\infty \subset A$ が $x_n \to x$ を満たす。可算個の有限集合の和集合 $S := \bigcup_{n=1}^\infty \supp(x_n) \subset I$ を考えると、高々可算集合の可算和は高々可算であるから $S$ は高々可算集合である。もし $i \in I \setminus S$ ならば、すべての $n \ge 1$ に対して $x_n(i) = 0$ であり、命題 1.3 より $x(i) = \lim_{n \to \infty} x_n(i) = 0$ となる。したがって $\supp(x) \subset S$ であり、$x \in \Sigma_0$ である。
+  \item \textbf{$\Sigma_0 \subset \scl(A)$ の証明}：$x \in \Sigma_0$ とすると、$\supp(x)$ は高々可算集合であるから $\{i_1, i_2, \dots\}$ と列挙できる。各 $n \ge 1$ に対して $x_n \in K^I$ を
+  \[
+    x_n(i) := \begin{cases} x(i) & (i \in \{i_1, \dots, i_n\}), \\ 0 & (\text{それ以外}) \end{cases}
+  \]
+  とおけば、$x_n \in A$ かつすべての $i \in I$ について $x_n(i) \to x(i)$ が成り立つため、命題 1.3 より $x_n \to x$、すなわち $x \in \scl(A)$ である。
+  \item \textbf{不一致の結論}：$\supp(\mathbf{1}) = I$ は仮定より非可算集合であるから、$\mathbf{1} \notin \Sigma_0 = \scl(A)$ である。一方 $\mathbf{1} \in K^I = \overline{A}$ であるから、$\scl(A) \subsetneq \overline{A}$ が成り立つ。また $\Sigma_0$ 自身も「列閉集合（$\scl(\Sigma_0) = \Sigma_0$）でありながら閉集合ではない」部分集合の例を与えている。
+\end{enumerate}
+\end{proof}
+
+\subsection{例 2：$\{0,1\}^{\omega_1}$ および $[0,1]^{\omega_1}$ における非可算整列集合の埋め込み}
+
+\begin{example}[最小の非可算順序数 $\omega_1$ 上の単調増加列]
+$\omega_1$ を\textbf{最小の非可算順序数}とする。$\omega_1$ は整列集合であり、任意の元 $\alpha \in \omega_1$ に対して切片 $[0, \alpha) := \{\beta \in \omega_1 \mid \beta < \alpha\}$ は高々可算集合であるため、$\omega_1$ の任意の可算部分集合 $C \subset \omega_1$ は上に有界（ある $\gamma \in \omega_1$ が存在して $\forall \alpha \in C,\; \alpha \le \gamma$）である。
+
+$K$ を $\{0,1\}$ または $[0,1]$ とし、$X := K^{\omega_1}$ とする。各 $\alpha \in \omega_1$ に対して点 $x_\alpha \in K^{\omega_1}$ を
+\[
+  x_\alpha(\beta) := \begin{cases} 1 & (\beta < \alpha), \\ 0 & (\beta \ge \alpha) \end{cases} \qquad (\beta \in \omega_1)
+\]
+で定め、$A := \{x_\alpha \mid \alpha \in \omega_1\} \subset K^{\omega_1}$ および $\mathbf{1} := (1)_{\beta \in \omega_1} \in K^{\omega_1}$ とおく。
+\end{example}
+
+\begin{proposition}
+上記の設定において、次が成り立つ（閉包と列閉包の差は $\mathbf{1}$ のみ）：
+\[
+  \overline{A} = A \cup \{\mathbf{1}\}, \qquad \scl(A) = A.
+\]
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item \textbf{$\mathbf{1} \in \overline{A}$ の証明}：$\mathbf{1}$ の任意の基本開近傍 $U = \bigcap_{\beta \in F} \pi_\beta^{-1}(U_\beta)$（$F \subset \omega_1$ は有限）をとる。$F = \emptyset$ なら $\alpha_0 := 0$、$F \neq \emptyset$ なら $\alpha_0 := \max F + 1 \in \omega_1$ とおくと、すべての $\beta \in F$ に対して $\beta < \alpha_0$ ゆえ $x_{\alpha_0}(\beta) = 1 \in U_\beta$、すなわち $x_{\alpha_0} \in U \cap A$ である。
+  \item \textbf{$\overline{A} = A \cup \{\mathbf{1}\}$ の証明}：$y \notin A \cup \{\mathbf{1}\}$ を任意にとる。$y \neq \mathbf{1}$ ゆえ $Z := \{\beta \in \omega_1 \mid y(\beta) \neq 1\}$ は空でなく、最小元 $\beta_0 := \min Z \in \omega_1$ を持つ。すると $\beta < \beta_0 \implies y(\beta) = 1$ である。また $y \neq x_{\beta_0}$ よりある $\beta_1 \ge \beta_0$ が存在して $y(\beta_1) \neq 0$ となる。
+  \begin{itemize}
+    \item $\beta_1 = \beta_0$ のとき：$y(\beta_0) \notin \{0,1\}$ ゆえ $W := \pi_{\beta_0}^{-1}(K \setminus \{0,1\})$ は $W \cap A = \emptyset$ を満たす $y$ の開近傍である。
+    \item $\beta_1 > \beta_0$ のとき：$W := \pi_{\beta_0}^{-1}(K \setminus \{1\}) \cap \pi_{\beta_1}^{-1}(K \setminus \{0\})$ とおくと、$x_\alpha \in W \cap A$ ならば $\alpha \le \beta_0$ かつ $\beta_1 < \alpha$ となり矛盾するため $W \cap A = \emptyset$ である。
+  \end{itemize}
+  よって $y \notin \overline{A}$ であり、$\overline{A} = A \cup \{\mathbf{1}\}$ が従う。
+  \item \textbf{$\scl(A) = A$ の証明}：背理法により点列 $(x_{\alpha_n})_{n=1}^\infty \subset A$ が $\mathbf{1}$ に収束すると仮定する。可算集合 $\{\alpha_n \mid n \in \mathbb{N}\} \subset \omega_1$ は上に有界であるから、ある $\gamma \in \omega_1$ が存在してすべての $n \in \mathbb{N}$ に対し $\alpha_n \le \gamma$ となる。このときすべての $n$ で $x_{\alpha_n}(\gamma) = 0$ となり、$\lim_{n \to \infty} x_{\alpha_n}(\gamma) = 0 \neq 1 = \mathbf{1}(\gamma)$ となって命題 1.3 に反する。ゆえに $\mathbf{1} \notin \scl(A)$ であり、$\scl(A) = A$ である。
+\end{enumerate}
+\end{proof}
+
+\subsection{例 3：$[0,1]^{\mathbb{R}}$ における連続関数全体と Dirichlet 関数}
+
+\begin{example}[各点収束位相における連続関数空間]
+$X := [0,1]^{\mathbb{R}}$ とし、$A := C(\mathbb{R}, [0,1])$ を連続関数全体の集合とする。また、有理数の指示関数（Dirichlet 関数）を $d(t) := \mathbf{1}_{\mathbb{Q}}(t)$（$t \in \mathbb{Q}$ なら $1$、$t \notin \mathbb{Q}$ なら $0$）とする。
+\end{example}
+
+\begin{lemma}[$\mathbb{R}$ における Baire の範疇定理]
+$\mathbb{R}$ の空でない開集合 $U \subset \mathbb{R}$ を、可算個の閉集合 $F_n \subset \mathbb{R}$ の和集合 $U = \bigcup_{n=1}^\infty F_n$ として表したとき、少なくとも一つの $n \in \mathbb{N}$ に対して $F_n$ は空でない開区間を含む。
+\end{lemma}
+
+\begin{proof}
+背理法により、すべての $n \in \mathbb{N}$ に対して $F_n$ が空でない開区間を含まないと仮定する。$U$ に含まれる有界閉区間 $[a_0, b_0]$（$a_0 < b_0$）をとり、帰納的に有界閉区間 $[a_n, b_n]$ を
+\[
+  [a_n, b_n] \subset (a_{n-1}, b_{n-1}) \setminus F_n, \qquad 0 < b_n - a_n < \frac{1}{2^n}
+\]
+を満たすように選ぶ。区間縮小法により $\bigcap_{n=1}^\infty [a_n, b_n]$ は唯一の点 $t_*$ を含む。定義より $t_* \in [a_0, b_0] \subset U = \bigcup_{n=1}^\infty F_n$ であるが、すべての $n \ge 1$ について $t_* \in [a_n, b_n] \subset \mathbb{R} \setminus F_n$ であり矛盾する。
+\end{proof}
+
+\begin{proposition}
+$X = [0,1]^{\mathbb{R}}$ において、連続関数全体 $A = C(\mathbb{R}, [0,1])$ について次が成り立つ：
+\[
+  \overline{C(\mathbb{R}, [0,1])} = [0,1]^{\mathbb{R}}, \qquad \mathbf{1}_{\mathbb{Q}} \notin \scl\big(C(\mathbb{R}, [0,1])\big).
+\]
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item \textbf{$\overline{C(\mathbb{R}, [0,1])} = [0,1]^{\mathbb{R}}$ の証明}：任意の $f \in [0,1]^{\mathbb{R}}$ と任意の基本開近傍 $U = \bigcap_{k=1}^m \pi_{t_k}^{-1}(U_k)$（$t_1 < \dots < t_m$）に対し、各点 $(t_k, f(t_k))$ を線分で結び外側を定数で延長した折れ線関数 $g \in C(\mathbb{R}, [0,1])$ をとれば $g \in U \cap C(\mathbb{R}, [0,1])$ となる。
+  \item \textbf{$\mathbf{1}_{\mathbb{Q}} \notin \scl(C(\mathbb{R}, [0,1]))$ の証明}：背理法により、連続関数列 $(f_n)_{n=1}^\infty \subset C(\mathbb{R}, [0,1])$ が各点収束位相で $d = \mathbf{1}_{\mathbb{Q}}$ に収束すると仮定する。各自然数 $k \ge 1$ に対し、閉集合
+  \[
+    E_k := \bigcap_{n=k}^\infty \left\{ t \in \mathbb{R} \;\middle|\; f_n(t) \ge \frac{2}{3} \right\}, \qquad H_k := \bigcap_{n=k}^\infty \left\{ t \in \mathbb{R} \;\middle|\; f_n(t) \le \frac{1}{3} \right\}
+  \]
+  を定義する。任意の有理数 $q \in \mathbb{Q}$ は $\lim_{n \to \infty} f_n(q) = 1$ よりある $E_k$ に属し、任意の無理数 $r \in \mathbb{R} \setminus \mathbb{Q}$ は $\lim_{n \to \infty} f_n(r) = 0$ よりある $H_k$ に属するため、$\mathbb{R} = \bigcup_{k=1}^\infty E_k \cup \bigcup_{k=1}^\infty H_k$ が成り立つ。補題 2.6 より、ある $k_0 \ge 1$ に対して $E_{k_0}$ または $H_{k_0}$ が空でない開区間 $J$ を含む。$E_{k_0} \supset J$ なら $J$ 内の無理数 $r$ で $\lim_{n \to \infty} f_n(r) \ge 2/3$ となり矛盾し、$H_{k_0} \supset J$ なら $J$ 内の有理数 $q$ で $\lim_{n \to \infty} f_n(q) \le 1/3$ となり矛盾する。
+\end{enumerate}
+\end{proof}
+
+\subsection{例 4：離散空間 $\mathbb{N}$ の Stone-\v{C}ech コンパクト化 $\beta\mathbb{N}$}
+
+\begin{theorem}[$\beta\mathbb{N}$ における非自明な収束点列の不在]
+離散空間 $\mathbb{N}$ の Stone-\v{C}ech コンパクト化 $\beta\mathbb{N}$ において、次が成り立つ：
+\begin{enumerate}
+  \item $\beta\mathbb{N}$ 内の点列 $(x_n)_{n=1}^\infty$ が点 $x \in \beta\mathbb{N}$ に収束するならば、$(x_n)_{n=1}^\infty$ は\textbf{最終的に定数}である（ある $N \in \mathbb{N}$ が存在してすべての $n \ge N$ について $x_n = x$）。
+  \item 特に、部分集合 $A := \mathbb{N} \subset \beta\mathbb{N}$ について
+  \[
+    \overline{\mathbb{N}} = \beta\mathbb{N}, \qquad \scl(\mathbb{N}) = \mathbb{N}
+  \]
+  であり、剰余 $\beta\mathbb{N} \setminus \mathbb{N} \neq \emptyset$ の点は一つとして $\mathbb{N}$ の点列の極限になり得ない。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+1 を示せば 2 は命題 1.5 より直ちに従う。背理法により、最終的に定数ではない点列 $(x_n)_{n=1}^\infty \subset \beta\mathbb{N}$ が $x \in \beta\mathbb{N}$ に収束すると仮定する。$x_n = x$ となる番号 $n$ は有限個に限られるため、$x_n \neq x$ となる項から互いに相異なる点の列を取り出し、さらに次のように帰納的に部分列 $(y_n)_{n=1}^\infty$ と開かつ閉な近傍の列 $(U_n)_{n=1}^\infty$ を構成する：
+\begin{itemize}
+  \item $\beta\mathbb{N} \subset \mathbf{2}^{\mathcal{P}(\mathbb{N})}$ の開基は開かつ閉集合からなるため、任意の閉集合 $F \subset \beta\mathbb{N}$ と点 $z \notin F$ に対し $z \in W \subset \beta\mathbb{N} \setminus F$ を満たす開かつ閉集合 $W$ がとれる。
+  \item まず $y_1 \neq x$ と $F_0 := \{x\}$ に対し $y_1 \in U_1 \subset \beta\mathbb{N} \setminus \{x\}$ となる開かつ閉集合 $U_1$ をとる。
+  \item $n$ まで構成済みとするとき、$F_n := \{x\} \cup \bigcup_{k=1}^n U_k$ は閉集合であり、$\beta\mathbb{N} \setminus \bigcup_{k=1}^n U_k$ は $x$ の開近傍であるから、極限 $x$ への収束性より十分先の項から $y_{n+1} \notin F_n$ となるものを選べる。これに対し $y_{n+1} \in U_{n+1} \subset \beta\mathbb{N} \setminus F_n$ を満たす開かつ閉集合 $U_{n+1}$ をとる。
+\end{itemize}
+こうして互いに素な開かつ閉集合の列 $(U_n)_{n=1}^\infty$ と、$y_n \in U_n$ かつ $y_n \to x$ を満たす点列 $(y_n)_{n=1}^\infty$ が得られた。ここで $M_n := U_n \cap \mathbb{N}$ とおくと、$\mathbb{N}$ の稠密性より $\overline{M_n} = U_n$ かつ $M_n \cap M_m = \emptyset$（$n \neq m$）である。偶数番目の和集合を $E := \bigcup_{k=1}^\infty M_{2k} \subset \mathbb{N}$ とおくと、各 $k \ge 1$ について $y_{2k} \in U_{2k} = \overline{M_{2k}} \subset \overline{E}$ であり、$y_{2k} \to x$ ゆえ $x \in \overline{E}$ である。一方、任意の $k \ge 1$ について $M_{2k-1} \cap E = \emptyset$ であるから、命題 1.5.3 より
+\[
+  U_{2k-1} \cap \overline{E} = \overline{M_{2k-1}} \cap \overline{E} = \emptyset
+\]
+すなわちすべての $k \ge 1$ で $y_{2k-1} \notin \overline{E}$ となる。しかし命題 1.5.2 より $\overline{E}$ は $\beta\mathbb{N}$ の開集合でもあるため、$x \in \overline{E}$ かつ $y_n \to x$ より十分大きい $k$ で $y_{2k-1} \in \overline{E}$ とならなければならず矛盾する。
+\end{proof}
+
+\subsection{例 5：Stone-\v{C}ech コンパクト化を利用した可算空間（$\mathbb{N} \cup \{p\} \subset \beta\mathbb{N}$）}
+
+\begin{example}[Arens--Fort 型の可算空間]
+命題 1.5.4 より $\beta\mathbb{N} \setminus \mathbb{N} \neq \emptyset$ であるから、一点 $p \in \beta\mathbb{N} \setminus \mathbb{N}$ を固定し、$\beta\mathbb{N}$ の部分空間として可算集合 $X := \mathbb{N} \cup \{p\} \subset \beta\mathbb{N}$（相対位相）を考える。
+\end{example}
+
+\begin{proposition}
+可算空間 $X = \mathbb{N} \cup \{p\}$ において、部分集合 $A := \mathbb{N} \subset X$ の閉包と列閉包について次が成り立つ：
+\[
+  \overline{\mathbb{N}}^X = \mathbb{N} \cup \{p\} = X, \qquad \scl_X(\mathbb{N}) = \mathbb{N}.
+\]
+\end{proposition}
+
+\begin{proof}
+$\mathbb{N}$ は $\beta\mathbb{N}$ で稠密であるから $\overline{\mathbb{N}}^X = \overline{\mathbb{N}}^{\beta\mathbb{N}} \cap X = \beta\mathbb{N} \cap X = X$ である。一方、包含写像 $\iota: X \hookrightarrow \beta\mathbb{N}$ は連続であるから、$X$ 内の点列 $(a_n)_{n=1}^\infty \subset \mathbb{N}$ が $p \in X$ に収束するとすれば $\beta\mathbb{N}$ においても $p$ に収束することになるが、定理 2.8.2 に反する。よって $\scl_X(\mathbb{N}) = \mathbb{N}$ である。
+\end{proof}
+
+\section{列閉包と閉包が一致するための必要十分条件と十分条件}
+
+位相空間 $X$ において、\textbf{任意の部分集合 $A \subset X$ に対して $\scl(A) = \overline{A}$ が成り立つ}という性質は、一般位相空間論において \textbf{Fr\'{e}chet--Urysohn 空間} と呼ばれる。
+
+\subsection{必要十分条件（同値な特徴づけ）}
+
+\begin{definition}[擬開写像 / 遺伝的商写像]
+連続全射 $f: M \twoheadrightarrow X$ が\textbf{擬開写像（pseudo-open map）}（または\textbf{遺伝的商写像}）であるとは、任意の点 $x \in X$ と逆像 $f^{-1}(x)$ を含む任意の開集合 $U \subset M$ に対して、$x \in \interior_X(f(U))$ が成り立つことをいう。
+\end{definition}
+
+\begin{theorem}[Fr\'{e}chet--Urysohn 空間の特徴づけ / Franklin, 1965]
+位相空間 $X$ について、以下の 4 条件は同値である：
+\begin{enumerate}
+  \item 任意の部分集合 $A \subset X$ に対して $\scl(A) = \overline{A}$ が成り立つ（$X$ は Fr\'{e}chet--Urysohn 空間）。
+  \item $X$ は列空間（任意の列閉集合が閉集合）であり、\textbf{かつ}列閉包作用素 $\scl$ が冪等である（$\forall A \subset X,\; \scl(\scl(A)) = \scl(A)$）。
+  \item ある\textbf{距離空間} $M$ と擬開連続全射 $f: M \twoheadrightarrow X$ が存在する。
+  \item ある\textbf{第一可算空間} $M$ と擬開連続全射 $f: M \twoheadrightarrow X$ が存在する。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{$(1) \iff (2)$}：$(1) \Rightarrow (2)$ は $\scl(B) = B \implies \overline{B} = B$ および $\scl(\scl(A)) = \overline{\overline{A}} = \overline{A} = \scl(A)$ より明らか。逆に $(2)$ を仮定すると、任意の $A \subset X$ に対し $B := \scl(A)$ は冪等性より $\scl(B) = B$ となる列閉集合であり、列空間性より $B$ は閉集合となるため $\overline{A} \subset B = \scl(A)$ を得る。
+
+\textbf{$(3) \Rightarrow (4)$}：距離空間は第一可算空間ゆえ自明である。
+
+\textbf{$(4) \Rightarrow (1)$}：$f: M \twoheadrightarrow X$ を第一可算空間 $M$ からの擬開連続全射とし、$A \subset X$ と $x \in \overline{A}$ を任意にとる。もし $f^{-1}(x) \cap \overline{f^{-1}(A)} = \emptyset$ ならば、開集合 $U := M \setminus \overline{f^{-1}(A)}$ は $f^{-1}(x)$ を含み、擬開性より $x \in \interior_X(f(U))$ となるが、$f(U) \cap A = \emptyset$ ゆえ $x \in \overline{A}$ に矛盾する。よってある $m \in f^{-1}(x) \cap \overline{f^{-1}(A)}$ が存在する。$M$ は第一可算空間なので $f^{-1}(A)$ 内の点列 $(m_n)_{n=1}^\infty$ で $m_n \to m$ となるものがとれ、$f(m_n) \to f(m) = x$ より $x \in \scl(A)$ を得る。
+
+\textbf{$(1) \Rightarrow (3)$}：$X$ 内の収束点列とその極限の組 $s = ((x_n)_{n=1}^\infty, x)$（$x_n \to x$）全体を添字集合 $\Lambda$ とする。各 $s \in \Lambda$ に対し、モデル空間 $K_s := \{0\} \cup \{1/n \mid n \in \mathbb{N}\} \subset \mathbb{R}$ に連続写像 $f_s: K_s \to X$ を $f_s(1/n) := x_n$, $f_s(0) := x$ で定義する。非交和 $M := \bigsqcup_{s \in \Lambda} K_s$ に、各 $K_s$ 内では通常の距離、異なる成分間では距離 $2$ を入れて距離空間とし、$f := \bigsqcup_{s \in \Lambda} f_s: M \to X$ とおく（定値列 $(x, x, \dots) \to x$ より $f$ は連続全射）。$f^{-1}(x) \subset U$（$U \subset M$ 開）のとき $x \notin \interior_X(f(U))$ と仮定すると、$x \in \overline{X \setminus f(U)}$ ゆえ $(1)$ より $X \setminus f(U)$ 内の点列 $(x_n)$ で $x_n \to x$ となるものが存在する。$s = ((x_n), x)$ に対応する成分の原点 $0_s \in f^{-1}(x) \subset U$ は開近傍 $U$ に含まれるため十分大きい $n$ で $(1/n)_s \in U$ となり、$x_n = f((1/n)_s) \in f(U)$ となって矛盾する。
+\end{proof}
+
+\subsection{代表的な十分条件の例}
+
+\begin{enumerate}
+  \item \textbf{距離化可能空間および第一可算空間}：命題 1.2.2 より $\scl(A) = \overline{A}$ が成り立つ。距離化可能でない第一可算空間の例として、Sorgenfrey 直線（半開区間 $[a, b)$ を開基とする $\mathbb{R}$）、可算順序数全体の順序位相空間 $[0, \omega_1)$、Niemytzki 平面などがある。
+  \item \textbf{第一可算空間（特に距離空間）の閉連続像}：連続全射 $f: M \twoheadrightarrow X$ が閉写像であれば自動的に擬開写像となる（$f^{-1}(x) \subset U$ に対し $X \setminus f(M \setminus U)$ が $x$ を含む開集合で $f(U)$ に含まれるため）。代表例として、距離空間 $\mathbb{N} \times [0,1]$ の部分集合 $\mathbb{N} \times \{0\}$ を 1 点 $\infty$ に潰した商空間である\textbf{可算扇 $S_\omega$}は、$\infty$ で第一可算ではないが閉連続像ゆえ Fr\'{e}chet--Urysohn 空間である。
+  \item \textbf{Eberlein コンパクト空間・Corson コンパクト空間}：ある Banach 空間の弱位相に関するコンパクト部分空間と同相な空間（Eberlein コンパクト空間）、およびより一般に $[0,1]^I$ 内の可算台集合 $\Sigma_0$ のコンパクト部分空間と同相な空間（Corson コンパクト空間）は、非可算濃度で第一可算でなくともすべて Fr\'{e}chet--Urysohn 空間である（Amir--Lindenstrauss / Arkhangel'skii の定理）。
+  \item \textbf{関数解析における部分集合に対する十分条件}：全体空間が Fr\'{e}chet--Urysohn でなくとも、特定のクラスの部分集合 $A$ に対しては $\scl(A) = \overline{A}$ が保証される。
+  \begin{itemize}
+    \item \textbf{Mazur の定理}：ノルム空間（または距離化可能局所凸空間）$E$ の\textbf{凸部分集合} $A$ について、弱位相での列閉包・弱閉包・ノルム閉包はすべて一致する（$\scl_w(A) = \overline{A}^w = \overline{A}^{\|\cdot\|}$）。
+    \item \textbf{Eberlein--\v{S}mulian / Kaplansky の定理}：Banach 空間 $E$ の\textbf{相対弱コンパクト部分集合} $A$ について、弱位相に関する閉包 $\overline{A}^w$ は Fr\'{e}chet--Urysohn 空間となり、$\scl_w(A) = \overline{A}^w$ が成り立つ。
+    \item \textbf{Bourgain--Fremlin--Talagrand の定理}：可分距離空間 $M$ 上の実数値連続関数空間 $C_p(M) \subset \mathbb{R}^M$（各点収束位相）において、$C_p(M)$ 内で\textbf{相対コンパクト}な部分集合 $A$ については $\scl(A) = \overline{A}$ が成り立つ。
+  \end{itemize}
+\end{enumerate}
+
+\section{列空間（Sequential Space）と全体の階層構造}
+
+\subsection{列空間の定義と 3 つの特徴づけ}
+
+\begin{definition}[列空間]
+位相空間 $X$ が\textbf{列空間（sequential space）}であるとは、$X$ の任意の列閉集合が閉集合であること（同値だが、任意の列開集合が開集合であること）をいう：
+\[
+  \forall F \subset X,\quad \scl(F) = F \implies \overline{F} = F.
+\]
+\end{definition}
+
+列空間は、前節の Fr\'{e}chet--Urysohn 空間の条件を自然に緩めたクラスとして、次の 3 つの特徴づけを持つ。
+
+\begin{theorem}[列空間の特徴づけ]
+位相空間 $X$ について、以下の 4 条件は同値である：
+\begin{enumerate}
+  \item $X$ は列空間である。
+  \item ある\textbf{距離空間}（または第一可算空間）$M$ と\textbf{商写像} $q: M \twoheadrightarrow X$ が存在する（Franklin, 1965）。
+  \item 任意の位相空間 $Y$ と任意の写像 $f: X \to Y$ に対して、「$f$ が連続 $\iff$ $f$ が点列連続（$x_n \to x \implies f(x_n) \to f(x)$）」が成り立つ。
+  \item 任意の部分集合 $A \subset X$ に対して、超限帰納法（$\scl^0(A) := A$、$\scl^{\alpha+1}(A) := \scl(\scl^\alpha(A))$、極限順序数 $\lambda$ に対し $\scl^\lambda(A) := \bigcup_{\beta < \lambda} \scl^\beta(A)$）で定義される超限列閉包が $\omega_1$ ステップまでに本来の閉包に到達する：
+  \[
+    \forall A \subset X,\quad \overline{A} = \scl^{\omega_1}(A).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{$(1) \iff (3)$}：連続写像は常に点列連続である。逆を仮定するとき、$Y$ の閉集合 $B$ に対し $f^{-1}(B)$ は列閉集合となり、$(1)$ より閉集合ゆえ $f$ は連続である。逆に $(1)$ が成り立たなければ、列閉だが閉でない集合 $F \subset X$ に対し、$X$ に「列閉集合を閉集合とする位相」を入れた空間への恒等写像が点列連続だが連続でない反例となる。
+
+\textbf{$(1) \iff (4)$}：任意の点列 $(x_n)_{n=1}^\infty \subset \scl^{\omega_1}(A)$ は可算個の元しか含まないため、$\omega_1$ の可算部分集合の有界性よりある可算順序数 $\alpha < \omega_1$ に対して $\{x_n\} \subset \scl^\alpha(A)$ となり、その極限は $\scl^{\alpha+1}(A) \subset \scl^{\omega_1}(A)$ に属する。ゆえに $\scl^{\omega_1}(A)$ は常に $A$ を含む最小の列閉集合である。したがって、すべての列閉集合が閉集合であることと、すべての $A$ に対して $\scl^{\omega_1}(A) = \overline{A}$ が成り立つことは同値である。
+
+\textbf{$(1) \iff (2)$}：商写像 $q: M \twoheadrightarrow X$ において $F \subset X$ が列閉なら $q^{-1}(F)$ も列閉であり、$M$ が第一可算ゆえ $q^{-1}(F)$ は閉集合、商位相の定義より $F$ も閉集合となる。逆に $X$ が列空間ならば、定理 3.2 の $(1) \Rightarrow (3)$ と同じ距離空間 $M = \bigsqcup_{s \in \Lambda} K_s$ からの自然な全射 $q: M \twoheadrightarrow X$ をとると、$q^{-1}(F)$ が閉集合ならば $F$ は列閉集合となり、列空間性より $F$ は閉集合となるため $q$ は商写像である。
+\end{proof}
+
+\subsection{反例との対比および「列空間だが Fr\'{e}chet--Urysohn でない」例}
+
+第 2 節で構成した 5 つの反例（$K^I$、$K^{\omega_1}$、$[0,1]^{\mathbb{R}}$、$\beta\mathbb{N}$、$\mathbb{N} \cup \{p\}$）は、いずれも「列閉集合でありながら閉集合ではない部分集合（$\Sigma_0$、$A$、Baire 1 級関数全体、$\mathbb{N}$）」を持つため、\textbf{列空間ですらない（非列空間である）}。
+
+一方、\textbf{列空間でありながら Fr\'{e}chet--Urysohn 空間ではない空間}の最小モデルが \textbf{Arens 空間 $S_2$} である。
+
+\begin{example}[Arens 空間 $S_2$]
+台集合 $S_2 := \{\infty\} \cup \{a_n \mid n \in \mathbb{N}\} \cup \{b_{n,m} \mid n, m \in \mathbb{N}\}$ に対し、可算個の収束列の非交和という距離空間から、第 $n$ 番目の極限点を $a_n$ に、$a_n$ の極限点を $\infty$ に貼り合わせた商位相を入れる。距離空間の商空間であるから定理 3.4.2 より $S_2$ は\textbf{列空間}である。しかし部分集合 $A := \{b_{n,m} \mid n, m \in \mathbb{N}\}$ をとると、
+\[
+  \scl^1(A) = \scl(A) = A \cup \{a_n \mid n \in \mathbb{N}\} \neq S_2, \qquad \scl^2(A) = \scl(\scl(A)) = S_2 = \overline{A}
+\]
+となり、閉包に到達するまでに列閉包を $2$ 回反復する必要がある。
+\end{example}
+
+\subsection{空間の階層関係まとめ}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm} c c >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.5cm}}
+\toprule
+\textbf{空間のクラス} & \textbf{列空間性} & $\scl(A)=\overline{A}$ & \textbf{$\overline{A}$ への反復数} & \textbf{代表的な例} \\
+\midrule
+\textbf{距離化可能空間} & はい & はい & $1$ 回 & $\mathbb{R}^n$, 離散空間, ヒルベルト空間（強位相） \\
+\textbf{第一可算空間} & はい & はい & $1$ 回 & Sorgenfrey 直線, 順序数空間 $[0,\omega_1)$ \\
+\textbf{Fr\'{e}chet--Urysohn 空間} & はい & はい & $1$ 回 & 可算扇 $S_\omega$, Eberlein/Corson コンパクト空間 \\
+\textbf{列空間（sequential）} & \textbf{はい} & \textbf{一般には否} & \textbf{高々 $\omega_1$ 回} & 距離空間の商空間一般, Arens 空間 $S_2$（$2$ 回） \\
+\textbf{非列空間} & \textbf{いいえ} & \textbf{いいえ} & 到達しない & $[0,1]^I$（$I$ 非可算）, $[0,1]^{\omega_1}$, $[0,1]^{\mathbb{R}}$, $\beta\mathbb{N}$, $\mathbb{N}\cup\{p\}$ \\
+\bottomrule
+\end{tabular}
+\caption{可算点列の収束と位相的閉包に関する位相空間の階層}
+\end{table}
+
+\end{document}

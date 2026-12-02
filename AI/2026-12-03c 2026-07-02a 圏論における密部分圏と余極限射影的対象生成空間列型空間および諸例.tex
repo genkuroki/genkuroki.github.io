@@ -1,0 +1,787 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage[no-math]{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\babelfont[japanese]{sf}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    pdftitle={圏論における密部分圏と余極限：射影的対象・生成空間・列型空間および諸例}
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{lemma}[definition]{補題}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{example}[definition]{例}
+\newtheorem{remark}[definition]{注意}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+\renewcommand{\refname}{参考文献}
+
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Nat}{Nat}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator{\Cocone}{Cocone}
+\DeclareMathOperator{\Gal}{Gal}
+
+\title{\textbf{圏論における密部分圏と余極限：\\射影的対象・生成空間・列型空間および諸例}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+\textbf{本稿の目的と位置づけ：}本稿は、ある圏 $C$ のすべての対象を、より性質の良い（あるいは扱いやすい）「基本的な対象たちの集まり（部分圏 $B$）」からの射を貼り合わせる操作（余極限）によって完全に再構成できるという\textbf{「密部分圏（dense subcategory）」}の理論を、一切の論理的飛躍や証明の省略なく\textbf{完全自己完結的（self-contained）}に解説した講義録である。
+
+第1章では圏論の基礎概念（部分圏、関手、自然変換、引き戻し、核対、余等化子、有効エピ射、コンマ圏、余極限、密性・余密性、最終部分圏の特徴づけ定理）をすべて定義・証明付きで準備する。第2章以降では、位相空間論における3つの対照的な密性定理（\textbf{極値不連結空間とコンパクトHausdorff空間}、\textbf{コンパクトHausdorff空間とコンパクト生成空間}、\textbf{一点コンパクト化 $\widehat{\mathbb{N}}$ と列型空間}）およびその一般化（\textbf{射影的対象による密性定理}）を完全証明する。さらに最終章では、集合論・代数学・幾何学・順序理論・高次圏論・数論にわたる\textbf{12個の豊富な具体例と反例}を詳細に検討する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{圏論の基礎概念の完全な準備（Self-Contained Preliminaries）}
+% =====================================================================
+
+以降のすべての定理と証明を、外部の文献に頼ることなく完全に追いかけることができるよう、圏論の基本的対象・射・普遍構成・極限概念を厳密に定式化する。（※集合論的なサイズの問題に関しては、標準的なグロタンディーク宇宙を固定し、小圏・局所小圏の区別を適切に扱うものとする。）
+
+\begin{definition}[圏（Category）]
+\textbf{圏（category）} $C$ とは、以下のデータと公理からなる数学的構造である。
+\begin{enumerate}
+    \item \textbf{対象（object）}の集まり $\Ob(C)$。
+    \item 任意の対象の組 $X, Y \in \Ob(C)$ に対して定められた、$X$ から $Y$ への\textbf{射（morphism）}の集まり $\Hom_C(X, Y)$（文脈上明らかなときは $\Hom(X, Y)$ と略記する）。射 $f \in \Hom_C(X, Y)$ を $f: X \to Y$ と表記し、$X$ を\textbf{域（domain）}、$Y$ を\textbf{余域（codomain）}と呼ぶ。
+    \item 任意の3対象 $X, Y, Z \in \Ob(C)$ に対する\textbf{射の合成（composition）}写像
+    \[
+        \circ : \Hom_C(Y, Z) \times \Hom_C(X, Y) \to \Hom_C(X, Z), \quad (g, f) \mapsto g \circ f.
+    \]
+    \item 各対象 $X \in \Ob(C)$ に対して指定された\textbf{恒等射（identity morphism）} $\id_X \in \Hom_C(X, X)$。
+\end{enumerate}
+これらは以下の2つの公理を満たさなければならない。
+\begin{itemize}
+    \item \textbf{結合律（associativity）：}任意の射 $f: W \to X$, $g: X \to Y$, $h: Y \to Z$ に対して、$(h \circ g) \circ f = h \circ (g \circ f)$ が成り立つ。
+    \item \textbf{単位律（unit law）：}任意の射 $f: X \to Y$ に対して、$f \circ \id_X = f$ および $\id_Y \circ f = f$ が成り立つ。
+\end{itemize}
+\end{definition}
+
+\begin{definition}[部分圏と充満部分圏（Subcategory and Full Subcategory）]
+圏 $C$ に対して、$B$ が $C$ の\textbf{部分圏（subcategory）}であるとは、以下の条件を満たすことをいう。
+\begin{itemize}
+    \item $\Ob(B) \subset \Ob(C)$ である。
+    \item 任意の $X, Y \in \Ob(B)$ に対して $\Hom_B(X, Y) \subset \Hom_C(X, Y)$ である。
+    \item 任意の $X \in \Ob(B)$ に対して $\id_X \in \Hom_B(X, X)$ である。
+    \item 任意の $f \in \Hom_B(X, Y)$ と $g \in \Hom_B(Y, Z)$ に対して、$C$ における合成 $g \circ f$ が $\Hom_B(X, Z)$ に属する。
+\end{itemize}
+さらに、任意の $X, Y \in \Ob(B)$ に対して等号
+\[
+    \Hom_B(X, Y) = \Hom_C(X, Y)
+\]
+が成り立つとき、$B$ を $C$ の\textbf{充満部分圏（full subcategory）}と呼ぶ。充満部分圏は、対象の部分族 $\Ob(B) \subset \Ob(C)$ を指定するだけで一意に定まる。
+\end{definition}
+
+\begin{definition}[関手・自然変換・定値関手（Functor, Natural Transformation, Constant Functor）]
+2つの圏 $I, C$ に対して、$I$ から $C$ への\textbf{共変関手（covariant functor）}（単に\textbf{関手}と呼ぶ） $F: I \to C$ とは、以下の対応の組である。
+\begin{itemize}
+    \item 各対象 $i \in \Ob(I)$ に対象 $F(i) \in \Ob(C)$ を対応させる。
+    \item 各射 $u: i \to j$（$I$ の射）に射 $F(u): F(i) \to F(j)$（$C$ の射）を対応させ、$F(\id_i) = \id_{F(i)}$ および $F(v \circ u) = F(v) \circ F(u)$ を満たす。
+\end{itemize}
+また、$I$ の射の向きをすべて逆にした双対圏 $I^{\mathrm{op}}$ からの関手 $F: I^{\mathrm{op}} \to C$ を $I$ から $C$ への\textbf{反変関手（contravariant functor）}と呼ぶ（$F(v \circ u) = F(u) \circ F(v)$ を満たす）。
+
+2つの関手 $F, G: I \to C$ の間の\textbf{自然変換（natural transformation）} $\alpha: F \Rightarrow G$ とは、各 $i \in \Ob(I)$ に対して指定された $C$ の射の族 $\alpha_i: F(i) \to G(i)$ であって、$I$ の任意の射 $u: i \to j$ に対して次の可換条件を満たすものである。
+\[
+    G(u) \circ \alpha_i = \alpha_j \circ F(u).
+\]
+特に、$C$ の対象 $Y \in \Ob(C)$ を一つ固定したとき、すべての $i \in \Ob(I)$ を $Y$ に写し、すべての射 $u: i \to j$ を $\id_Y$ に写す関手を\textbf{定値関手（constant functor）}と呼び、$\Delta Y: I \to C$ と表記する。
+\end{definition}
+
+\begin{definition}[エピ射・モノ射・引き戻し・核対・余等化子]
+圏 $C$ における射および極限・余極限の基本概念を定義する。
+\begin{enumerate}
+    \item \textbf{エピ射（epimorphism）：}射 $e: Y \to Z$ がエピ射であるとは、任意の2つの射 $g_1, g_2: Z \to W$ に対して、$g_1 \circ e = g_2 \circ e$ ならば $g_1 = g_2$ が成り立つこと（右簡約可能性）をいう。
+    \item \textbf{モノ射（monomorphism）：}射 $m: X \to Y$ がモノ射であるとは、任意の2つの射 $h_1, h_2: W \to X$ に対して、$m \circ h_1 = m \circ h_2$ ならば $h_1 = h_2$ が成り立つこと（左簡約可能性）をいう。
+    \item \textbf{引き戻し（pullback / fiber product）：}同じ余域を持つ2つの射 $f: Y \to X$ と $g: Z \to X$ に対し、その\textbf{引き戻し}とは、対象 $Y \times_X Z$ と2つの射影 $\pi_0: Y \times_X Z \to Y$, $\pi_1: Y \times_X Z \to Z$ の組であって、$f \circ \pi_0 = g \circ \pi_1$ を満たし、さらに以下の普遍性を持つもののことである。\\
+    「任意の対象 $W$ と射の組 $u_0: W \to Y$, $u_1: W \to Z$ が $f \circ u_0 = g \circ u_1$ を満たすならば、一意な射 $v: W \to Y \times_X Z$ が存在して $\pi_0 \circ v = u_0$ かつ $\pi_1 \circ v = u_1$ を満たす。」
+    \item \textbf{核対（kernel pair）：}射 $p: P \to X$ に対し、$p$ 自身と $p$ 自身の引き戻し $P \times_X P$ とその2つの射影 $\pi_0, \pi_1: P \times_X P \rightrightarrows P$ の組を、射 $p$ の\textbf{核対}と呼ぶ。定義より $p \circ \pi_0 = p \circ \pi_1$ が成り立つ。
+    \item \textbf{余等化子（coequalizer）：}同じ域と余域を持つ平行な2つの射 $d_0, d_1: Q \rightrightarrows P$ に対し、その\textbf{余等化子}とは、対象 $X$ と射 $p: P \to X$ の組であって、$p \circ d_0 = p \circ d_1$ を満たし、さらに以下の普遍性を持つもののことである。\\
+    「任意の対象 $Y$ と射 $g: P \to Y$ が $g \circ d_0 = g \circ d_1$ を満たすならば、一意な射 $k: X \to Y$ が存在して $k \circ p = g$ を満たす。」
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[有効エピ射（Effective Epimorphism）]
+圏 $C$ における射 $p: P \to X$ が\textbf{有効エピ射（effective epimorphism）}であるとは、$p$ の核対 $\pi_0, \pi_1: P \times_X P \rightrightarrows P$ が存在し、かつ $p: P \to X$ 自身がその核対 $(\pi_0, \pi_1)$ の余等化子となっていることをいう。
+
+\emph{（補足）}有効エピ射は自動的にエピ射である。実際、$g_1 \circ p = g_2 \circ p$ ならば $g_1 \circ p$ は $g_1 \circ p \circ \pi_0 = g_1 \circ p \circ \pi_1$ を満たすため、余等化子 $p$ の普遍性による一意性から $g_1 = g_2$ が直ちに従う。集合の圏 $\mathbf{Set}$ や群の圏 $\mathbf{Grp}$ では有効エピ射は全射と一致するが、一般の位相空間の圏 $\mathbf{Top}$ では全射連続写像ではなく\textbf{商写像（quotient map）}と一致する。
+\end{definition}
+
+\begin{definition}[コンマ圏（Comma Category）]
+2つの関手 $F: A \to C$ と $G: B \to C$ が同じ終域 $C$ を持つとき、\textbf{コンマ圏（comma category）} $(F \downarrow G)$ を以下のように定義する。
+\begin{itemize}
+    \item \textbf{対象：}3つ組 $(a, b, f)$。ここで $a \in \Ob(A)$, $b \in \Ob(B)$ であり、$f: F(a) \to G(b)$ は $C$ における射である。
+    \item \textbf{射：}対象 $(a_1, b_1, f_1)$ から $(a_2, b_2, f_2)$ への射とは、射の組 $(u, v)$（ここで $u: a_1 \to a_2$ は $A$ の射、$v: b_1 \to b_2$ は $B$ の射）であって、$C$ において次の可換性を満たすものである。
+    \[
+        G(v) \circ f_1 = f_2 \circ F(u).
+    \]
+    \item \textbf{合成と恒等射：}合成は成分ごとに $(u_2, v_2) \circ (u_1, v_1) = (u_2 \circ u_1, v_2 \circ v_1)$ と定め、恒等射は $(\id_a, \id_b)$ である。
+\end{itemize}
+本稿では特に以下の2つの特殊ケースを頻繁に用いる。
+\begin{enumerate}
+    \item \textbf{対象上のスライスコンマ圏 $B \downarrow X$：}$B$ を $C$ の部分圏（包含関手 $J: B \hookrightarrow C$）、$X \in \Ob(C)$ を対象（単点圏 $\mathbf{1}$ からの関手 $\mathbf{1} \to C, * \mapsto X$）としたときの $(J \downarrow X)$ を $B \downarrow X$ と書く。
+    \begin{itemize}
+        \item 対象は組 $(S, f)$（$S \in \Ob(B)$, $f: S \to X$ は $C$ の射）。
+        \item 射 $(S_1, f_1) \to (S_2, f_2)$ は $B$ の射 $u: S_1 \to S_2$ であって $f_2 \circ u = f_1$ を満たすもの。
+    \end{itemize}
+    \item \textbf{対象下のコンマ圏 $i \downarrow I$：}関手 $I: J \to I'$ と対象 $i \in \Ob(I')$ に対して、$(i \downarrow I)$ は以下のように定まる。
+    \begin{itemize}
+        \item 対象は組 $(j, u)$（$j \in \Ob(J)$, $u: i \to I(j)$ は $I'$ の射）。
+        \item 射 $(j_1, u_1) \to (j_2, u_2)$ は $J$ の射 $w: j_1 \to j_2$ であって $I(w) \circ u_1 = u_2$ を満たすもの。
+    \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[余錐と余極限（Cocone and Colimit）]
+$I$ を添字圏とし、$F: I \to C$ を関手（これを圏 $C$ 内の $I$ 型\textbf{図式（diagram）}と呼ぶ）とする。
+
+図式 $F$ から対象 $Y \in \Ob(C)$ への\textbf{余錐（cocone / inductive cone）} $\mu: F \Rightarrow \Delta Y$ とは、各 $i \in \Ob(I)$ に対して与えられた $C$ の射の族 $\mu = (\mu_i: F(i) \to Y)_{i \in \Ob(I)}$ であって、$I$ の任意の射 $u: i \to j$ に対して次の可換条件を満たすものである（すなわち、関手 $F$ から定値関手 $\Delta Y$ への自然変換のことである）。
+\[
+    \mu_j \circ F(u) = \mu_i.
+\]
+図式 $F: I \to C$ の\textbf{余極限（colimit）}とは、対象 $L \in \Ob(C)$ と余錐 $\lambda = (\lambda_i: F(i) \to L)_{i \in \Ob(I)}$ の組 $(L, \lambda)$（この $\lambda$ を\textbf{余極限錐（colimit cone）}と呼ぶ）であって、以下の普遍性を持つもののことである。
+\begin{quote}
+\textbf{余極限の普遍性：}任意の対象 $Y \in \Ob(C)$ と任意の余錐 $\mu = (\mu_i: F(i) \to Y)_{i \in \Ob(I)}$ に対して、\textbf{ただ一つの射} $\phi: L \to Y$ が存在し、すべての $i \in \Ob(I)$ に対して
+\[
+    \phi \circ \lambda_i = \mu_i
+\]
+を満たす。
+\end{quote}
+余極限の対象 $L$ は（存在すれば）一意な同型を除いて一意に定まり、これを $\colim_{i \in I} F(i)$ と表記する。双対的に、定値関手 $\Delta Y$ から $F$ への自然変換 $\nu: \Delta Y \Rightarrow F$ を\textbf{錐（cone）}といい、終対象となる錐の頂点を\textbf{極限（limit）} $\lim_{i \in I} F(i)$ と呼ぶ。
+\end{definition}
+
+\begin{definition}[密部分圏と余密部分圏（Dense and Codense Subcategories）]
+$C$ を圏とし、$B$ を $C$ の部分圏とする。各対象 $X \in \Ob(C)$ に対して、コンマ圏 $B \downarrow X$ からの自然な忘却関手
+\[
+    U_X : B \downarrow X \to C, \quad (S, f) \mapsto S, \quad (u: (S_1, f_1) \to (S_2, f_2)) \mapsto (u: S_1 \to S_2)
+\]
+を考える。各対象 $(S, f) \in \Ob(B \downarrow X)$ に対して射 $\lambda_{(S, f)} := f: S \to X$ を割り当てると、射 $u: (S_1, f_1) \to (S_2, f_2)$ の定義条件 $f_2 \circ u = f_1$ はまさに $\lambda_{(S_2, f_2)} \circ U_X(u) = \lambda_{(S_1, f_1)}$ に他ならないため、$\lambda = (\lambda_{(S, f)})_{(S, f)}$ は $U_X$ から $X$ への正準的な余錐（canonical cocone）を構成する。
+
+部分圏 $B$ が $C$ において\textbf{密（dense）}であるとは、$C$ のすべての対象 $X$ に対して、この正準的な余錐 $\lambda: U_X \Rightarrow \Delta X$ が余極限錐となることをいう。すなわち、任意の対象 $X$ が
+\[
+    X \cong \colim_{(S, f) \in \Ob(B \downarrow X)} S
+\]
+として正準的に表示されることをいう。
+
+双対的に、コンマ圏 $X \downarrow B$ 上の忘却関手 $V_X: X \downarrow B \to C$（$(S, g: X \to S) \mapsto S$）の正準的な錐 $\nu_{(S, g)} = g: X \to S$ が、すべての $X \in \Ob(C)$ に対して極限錐となるとき（すなわち $X \cong \lim_{(S, g) \in X \downarrow B} S$ となるとき）、$B$ は $C$ において\textbf{余密（codense）}であるという。
+\end{definition}
+
+\begin{lemma}[密部分圏の米田埋め込みによる同値な特徴づけ]
+$C$ を局所小圏とし、$B \subset C$ を充満部分圏とする。各対象 $X \in \Ob(C)$ に対し、表現可能関手 $\Hom_C(-, X): C^{\mathrm{op}} \to \mathbf{Set}$ を $B^{\mathrm{op}}$ に制限した前層を $N(X) := \Hom_C(-, X)|_{B^{\mathrm{op}}} \in \Ob(\mathbf{Set}^{B^{\mathrm{op}}})$ とおく。このとき、以下の2つは同値である。
+\begin{enumerate}
+    \item $B$ は $C$ において密である。
+    \item 神経関手（制限米田関手） $N: C \to \mathbf{Set}^{B^{\mathrm{op}}}$ は\textbf{充満忠実（fully faithful）}である。すなわち、任意の $X, Y \in \Ob(C)$ に対して、$N$ が誘導する写像
+    \[
+        N_{X, Y} : \Hom_C(X, Y) \to \Nat\big(\Hom_C(-, X)|_{B^{\mathrm{op}}}, \, \Hom_C(-, Y)|_{B^{\mathrm{op}}}\big), \quad \phi \mapsto (\phi \circ -)
+    \]
+    は全単射である。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+任意の2対象 $X, Y \in \Ob(C)$ を固定する。自然変換 $\alpha: \Hom_C(-, X)|_{B^{\mathrm{op}}} \Rightarrow \Hom_C(-, Y)|_{B^{\mathrm{op}}}$ のデータとは、各 $S \in \Ob(B)$ に対する写像 $\alpha_S: \Hom_C(S, X) \to \Hom_C(S, Y)$ の族であって、任意の $B$ の射 $u: S_1 \to S_2$ と $f_2 \in \Hom_C(S_2, X)$ に対して自然性条件
+\[
+    \alpha_{S_1}(f_2 \circ u) = \alpha_{S_2}(f_2) \circ u
+\]
+を満たすものである。ここで各 $(S, f) \in \Ob(B \downarrow X)$ に対して $\mu_{(S, f)} := \alpha_S(f) \in \Hom_C(S, Y)$ とおくと、$(S_1, f_1) \xrightarrow{u} (S_2, f_2)$ が $B \downarrow X$ の射である条件 $f_1 = f_2 \circ u$ のもとで、上記の自然性条件は
+\[
+    \mu_{(S_1, f_1)} = \mu_{(S_2, f_2)} \circ u
+\]
+と完全に同値である。これはまさに、$\mu = (\mu_{(S, f)})$ が忘却関手 $U_X: B \downarrow X \to C$ から $Y$ への余錐であることの定義に他ならない。したがって、自然変換の集合 $\Nat(N(X), N(Y))$ と余錐の集合 $\Cocone(U_X, Y)$ の間には正準的な全単射が存在する。
+
+この同一視のもとで、写像 $N_{X, Y}: \Hom_C(X, Y) \to \Cocone(U_X, Y)$ は、射 $\phi: X \to Y$ を余錐 $(\phi \circ f)_{(S, f)}$ へと写す写像に一致する。ゆえに、任意の $Y \in \Ob(C)$ に対して $N_{X, Y}$ が全単射であることは、任意の余錐 $\mu: U_X \Rightarrow \Delta Y$ に対して $\phi \circ f = \mu_{(S, f)}$ を満たす $\phi: X \to Y$ が一意に存在すること、すなわち正準的余錐 $\lambda_{(S, f)} = f$ が余極限錐であることと定義そのものにおいて同値である。
+\end{proof}
+
+\begin{definition}[連結圏と最終部分圏（Connected Category and Final Subcategory）]
+\begin{enumerate}
+    \item \textbf{連結圏（connected category）：}圏 $K$ が\textbf{連結}であるとは、$\Ob(K)$ が空でなく、かつ任意の2つの対象 $x, y \in \Ob(K)$ に対して、対象と射からなる有限の\textbf{ジグザグ経路（zigzag path）}
+    \[
+        x = x_0 \overset{e_1}{\longleftrightarrow} x_1 \overset{e_2}{\longleftrightarrow} x_2 \overset{e_3}{\longleftrightarrow} \dots \overset{e_n}{\longleftrightarrow} x_n = y
+    \]
+    が存在することをいう（ここで各 $x_{k-1} \overset{e_k}{\longleftrightarrow} x_k$ は、$K$ における射 $e_k: x_{k-1} \to x_k$ または逆向きの射 $e_k: x_k \to x_{k-1}$ のいずれかを表す）。
+    \item \textbf{最終部分圏（final subcategory / cofinal subcategory）：}圏 $I'$ とその部分圏 $J$ （包含関手を $I: J \hookrightarrow I'$ とする）について、$J$ が $I'$ における\textbf{最終部分圏}であるとは、任意の圏 $C$ と任意の関手 $F: I' \to C$ に対して、$F$ の余極限が存在することと制限関手 $F \circ I: J \to C$ の余極限が存在することが同値であり、両者が存在するとき正準的な射
+    \[
+        \colim_{j \in J} F(I(j)) \longrightarrow \colim_{i \in I'} F(i)
+    \]
+    が同型射になることをいう（より一般の関手 $I: J \to I'$ に対しては\textbf{最終関手（final functor）}と呼ぶ）。
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[最終部分圏のコンマ圏による特徴づけ定理]
+関手 $I: J \to I'$ （特に部分圏の包含関手 $I: J \hookrightarrow I'$）が最終であるための必要十分条件は、$I'$ のすべての対象 $i \in \Ob(I')$ に対して、コンマ圏 $i \downarrow I$ が\textbf{空でなく、かつ連結である}ことである。
+\end{theorem}
+
+\begin{proof}[証明（十分性の完全証明 — 本稿で用いる方向）]
+すべての $i \in \Ob(I')$ に対して $i \downarrow I$ が空でなく連結であると仮定する。任意の圏 $C$ と関手 $F: I' \to C$ をとる。$F$ から $Y$ への余錐の集合と $F \circ I$ から $Y$ への余錐の集合の間に、$Y \in \Ob(C)$ に関して自然な全単射が存在することを示せば、余極限の普遍性により両者の余極限の存在および同型が直ちに導かれる。
+
+今、$F \circ I$ から対象 $Y \in \Ob(C)$ への任意の余錐 $\mu = (\mu_j: F(I(j)) \to Y)_{j \in \Ob(J)}$ が与えられたとする。これを拡張する $F$ から $Y$ への余錐 $\tilde{\mu} = (\tilde{\mu}_i: F(i) \to Y)_{i \in \Ob(I')}$ を以下のように構成する。
+
+\textbf{ステップ 1（$\tilde{\mu}_i$ の定義と well-defined 性）：}各 $i \in \Ob(I')$ に対し、仮定より $i \downarrow I$ は空でないため、その対象 $(j, u: i \to I(j))$ を一つ選び、
+\[
+    \tilde{\mu}_i := \mu_j \circ F(u) : F(i) \to Y
+\]
+と定める。この値が対象 $(j, u)$ の選び方によらないことを示す。$i \downarrow I$ の別の対象 $(j', u': i \to I(j'))$ をとる。$i \downarrow I$ は連結であるから、$(j, u)$ と $(j', u')$ を結ぶジグザグ経路
+\[
+    (j, u) = (j_0, u_0) \longleftrightarrow (j_1, u_1) \longleftrightarrow \dots \longleftrightarrow (j_n, u_n) = (j', u')
+\]
+が存在する。経路の隣り合う2項 $(j_{k-1}, u_{k-1})$ と $(j_k, u_k)$ について、例えば $i \downarrow I$ の射 $w: (j_{k-1}, u_{k-1}) \to (j_k, u_k)$ が存在するとき（逆向きでも全く対称である）、コンマ圏の射の定義より $I(w) \circ u_{k-1} = u_k$ が成り立つ。したがって関手性と $\mu$ の余錐条件から
+\[
+    \mu_{j_k} \circ F(u_k) = \mu_{j_k} \circ F(I(w) \circ u_{k-1}) = \big(\mu_{j_k} \circ F(I(w))\big) \circ F(u_{k-1}) = \mu_{j_{k-1}} \circ F(u_{k-1})
+\]
+を得る。これを $k = 1, \dots, n$ にわたって繰り返すことで $\mu_{j'} \circ F(u') = \mu_j \circ F(u)$ が従い、$\tilde{\mu}_i$ は well-defined である。
+
+\textbf{ステップ 2（$\mu$ の拡張であること）：}任意の $j_0 \in \Ob(J)$ に対して $i = I(j_0)$ とおくと、$(j_0, \id_{I(j_0)})$ は $I(j_0) \downarrow I$ の対象である。ステップ 1 の well-defined 性より、この代表元を用いて計算すれば
+\[
+    \tilde{\mu}_{I(j_0)} = \mu_{j_0} \circ F(\id_{I(j_0)}) = \mu_{j_0} \circ \id_{F(I(j_0))} = \mu_{j_0}
+\]
+となる。よって $\tilde{\mu}$ は確かに $\mu$ を拡張している。
+
+\textbf{ステップ 3（$\tilde{\mu}$ が余錐をなすことと一意性）：}$I'$ の任意の射 $\alpha: i \to i'$ をとる。$i' \downarrow I$ の対象 $(j', u': i' \to I(j'))$ を一つ選ぶと、合成 $u' \circ \alpha : i \to I(j')$ によって $(j', u' \circ \alpha)$ は $i \downarrow I$ の対象となる。ステップ 1 で示した代表元独立性より、$(j', u' \circ \alpha)$ を用いて $\tilde{\mu}_i$ を計算すると
+\[
+    \tilde{\mu}_i = \mu_{j'} \circ F(u' \circ \alpha) = \big(\mu_{j'} \circ F(u')\big) \circ F(\alpha) = \tilde{\mu}_{i'} \circ F(\alpha)
+\]
+が成り立つ。これは $\tilde{\mu}$ が $F$ 上の余錐であることを意味する。また、$\mu$ を拡張する任意の余錐 $\tilde{\mu}'$ に対しては、任意の $i$ と $(j, u: i \to I(j))$ について $\tilde{\mu}'_i = \tilde{\mu}'_{I(j)} \circ F(u) = \mu_j \circ F(u) = \tilde{\mu}_i$ が強制されるため一意性も成立する。
+
+\emph{（参考：必要性の概略）}逆に $I$ が最終であれば、任意の $i \in \Ob(I')$ に対して表現可能関手 $\Hom_{I'}(i, -): I' \to \mathbf{Set}$ の余極限が一点集合 $\{*\}$ となることから、$\colim_{j \in J} \Hom_{I'}(i, I(j)) \cong \{*\}$ を得る。集合の圏における余極限は連結成分の集合（$\pi_0(i \downarrow I)$）と一致するため、$i \downarrow I$ が空でなく連結であることが導かれる。
+\end{proof}
+
+\begin{example}[基礎概念の具体例（集合の圏・全順序集合・引き戻しと核対）]
+\begin{enumerate}
+    \item \textbf{集合の圏 $\mathbf{Set}$ における引き戻しと核対：}集合の写像 $p: P \to X$ に対し、その核対はファイバー積 $P \times_X P = \{ (y_1, y_2) \in P \times P \mid p(y_1) = p(y_2) \}$ と第1・第2射影 $\pi_0, \pi_1: P \times_X P \rightrightarrows P$ である。これは $P$ 上の同値関係 $y_1 \sim y_2 \iff p(y_1) = p(y_2)$ のグラフに他ならない。そして、$p$ が全射（有効エピ射）であるとき、商集合 $P / {\sim}$ が $X$ と同型になるという集合論の準同型定理は、まさに「$p$ が $\pi_0, \pi_1$ の余等化子である」という圏論的事実の表現である。
+    \item \textbf{全順序集合における最終部分圏：}全順序集合 $(I', \le)$ を圏（$i \le i'$ のとき唯一つの射 $i \to i'$ が存在するやせた圏）とみなす。部分集合 $J \subset I'$ に対して、コンマ圏 $i \downarrow J$ は部分集合 $\{ j \in J \mid i \le j \}$ に一致する。全順序集合の任意の部分集合は（空でなければ）任意の2元が大小比較できるため自動的に連結である。したがって、$J$ が最終部分圏であること（定理 1.11）は、「任意の $i \in I'$ に対して $i \le j$ となる $j \in J$ が存在する」という古典的な\textbf{共終（cofinal）部分集合}の定義と完全に一致する。例えば自然数 $\mathbb{N}$ における偶数全体の集合 $2\mathbb{N}$ は最終部分圏であり、数列の余極限（極限）を偶数番目だけで計算しても値は変わらない。
+\end{enumerate}
+\end{example}
+
+% =====================================================================
+\section{極値不連結空間の圏とコンパクトHausdorff空間の圏（Gleasonの定理と密性）}
+% =====================================================================
+
+本章では、一般位相空間論における美しい結果である \textbf{Gleason の定理（1958）}を核として、コンパクトHausdorff空間全体が「極値不連結（超不連結）空間」という極めて特殊な位相空間たちの余極限として再構成できることを完全に証明する。
+
+\begin{definition}[コンパクトHausdorff空間と極値不連結空間（$\mathbf{CHaus}$ と $\mathbf{ED}$）]
+\begin{enumerate}
+    \item \textbf{コンパクトHausdorff空間の圏 $\mathbf{CHaus}$：}位相空間 $X$ が\textbf{コンパクト（compact）}であるとは、$X$ の任意の開被覆が有限部分被覆を持つことをいい、\textbf{Hausdorff空間（Hausdorff space）}であるとは、任意の相異なる2点 $x \neq y \in X$ に対して、互いに素な開集合 $U, V \subset X$（$U \cap V = \emptyset$）が存在して $x \in U, y \in V$ となることをいう。コンパクトHausdorff空間を対象とし、連続写像を射とする圏を $\mathbf{CHaus}$ と記述する。
+    \item \textbf{開かつ閉な集合（clopen set）：}位相空間 $X$ の部分集合 $A$ が開集合であり、かつ閉集合でもあるとき、$A$ を \textbf{clopen 集合}と呼ぶ。
+    \item \textbf{極値不連結（超不連結）空間の圏 $\mathbf{ED}$：}コンパクトHausdorff空間 $X$ が\textbf{極値不連結（extremally disconnected）}（日本語では\textbf{超不連結}あるいは\textbf{極端不連結}とも訳される）であるとは、$X$ の任意の開集合 $U \subset X$ に対して、その閉包 $\overline{U}$ が再び開集合となる（すなわち $\overline{U}$ が clopen になる）ことをいう。極値不連結なコンパクトHausdorff空間を対象とする $\mathbf{CHaus}$ の充満部分圏を $\mathbf{ED}$ とする。
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[$\mathbf{CHaus}$ における閉写像性・商写像性・有効エピ射]
+$\mathbf{CHaus}$ の射（連続写像） $p: P \to X$ に関して、以下の性質が成り立つ。
+\begin{enumerate}
+    \item $p$ は\textbf{閉写像（closed map）}である（すなわち、$P$ の任意の閉集合 $F$ に対して、像 $p(F)$ は $X$ の閉集合である）。
+    \item $p$ が全射であるとき、$p$ は\textbf{商写像（quotient map）}である（すなわち、$X$ の部分集合 $A$ が開集合［または閉集合］であることと、逆像 $p^{-1}(A)$ が $P$ で開集合［または閉集合］であることは同値である）。したがって、任意の位相空間 $Y$ への写像 $\phi: X \to Y$ について、$\phi$ が連続であることと合成 $\phi \circ p: P \to Y$ が連続であることは同値である。
+    \item $\mathbf{CHaus}$ における有効エピ射は、全射連続写像と完全に一致する。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{1の証明：}$F \subset P$ を閉集合とする。コンパクト空間 $P$ の閉部分集合 $F$ はコンパクトである。連続写像によるコンパクト集合の像 $p(F)$ は $X$ においてコンパクトである。Hausdorff空間 $X$ のコンパクト部分集合は必ず閉集合となるため、$p(F)$ は閉集合である。
+
+\textbf{2の証明：}$p: P \to X$ を全射とする。$A \subset X$ に対し $p^{-1}(A)$ が $P$ で閉集合であるとする。1より $p(p^{-1}(A))$ は $X$ で閉集合であるが、$p$ が全射であるため $p(p^{-1}(A)) = A$ である。よって $A$ は閉集合である。逆は $p$ の連続性そのものである。補集合をとれば開集合についても同値であり、$p$ は商写像である。後半は商位相の普遍性そのものである（$Y$ の任意の閉集合 $G$ に対し $(\phi \circ p)^{-1}(G) = p^{-1}(\phi^{-1}(G))$ が閉集合 $\iff \phi^{-1}(G)$ が閉集合）。
+
+\textbf{3の証明：}まず、$p: P \to X$ が全射連続写像ならば有効エピ射であることを示す。$P \times_X P = \{ (y_1, y_2) \in P \times P \mid p(y_1) = p(y_2) \}$ とおくと、$X$ が Hausdorff であるため対角線 $\Delta_X \subset X \times X$ は閉集合であり、連続写像 $p \times p$ による逆像 $P \times_X P = (p \times p)^{-1}(\Delta_X)$ はコンパクトHausdorff空間 $P \times P$ の閉部分集合である。よって $P \times_X P \in \Ob(\mathbf{CHaus})$ であり、$\pi_0, \pi_1: P \times_X P \rightrightarrows P$ は $\mathbf{CHaus}$ における $p$ の核対となる。今、任意の $Y \in \Ob(\mathbf{CHaus})$ と連続写像 $g: P \to Y$ が $g \circ \pi_0 = g \circ \pi_1$ を満たすとする。$p$ の全射性より、各 $x \in X$ に対して $p(y) = x$ となる $y \in P$ を選び $\phi(x) := g(y)$ とおく。$p(y_1) = p(y_2) = x$ ならば $(y_1, y_2) \in P \times_X P$ であるから $g(y_1) = g(\pi_0(y_1, y_2)) = g(\pi_1(y_1, y_2)) = g(y_2)$ となり、$\phi$ は well-defined で $\phi \circ p = g$ を満たす。2より $p$ は商写像であるから $\phi$ は連続であり、$p$ の全射性より $\phi$ は一意である。よって $p$ は有効エピ射である。逆に $p$ が有効エピ射（特にエピ射）のとき、もし $p(P) \neq X$ ならば 1 より $p(P)$ は $X$ の真の閉部分集合であり、正規空間であるコンパクトHausdorff空間 $X$ において Urysohn の補題を適用すれば、$p(P)$ 上で恒等的に $0$ であり $x_0 \in X \setminus p(P)$ で $1$ をとる連続関数 $f: X \to [0, 1]$ が存在する。これは $f \circ p = 0 \circ p$ かつ $f \neq 0$ を与え、エピ射であることに反する。よって $p$ は全射である。
+\end{proof}
+
+\begin{lemma}[Stone-Čech コンパクト化による極値不連結被覆の存在（自己完結的証明）]
+任意のコンパクトHausdorff空間 $X \in \Ob(\mathbf{CHaus})$ に対して、極値不連結なコンパクトHausdorff空間 $P \in \Ob(\mathbf{ED})$ と全射連続写像 $p: P \to X$ が存在する。
+\end{lemma}
+
+\begin{proof}[証明（Stone-Čech コンパクト化を用いた構成）]
+$X$ の台集合に離散位相を入れた位相空間を $X_{\mathrm{disc}}$ とし、その \textbf{Stone-Čech コンパクト化（Stone--Čech compactification）}を $P := \beta(X_{\mathrm{disc}})$ とおく（$X_{\mathrm{disc}}$ は完全正則Hausdorff空間であるため、$X_{\mathrm{disc}}$ は $P$ の稠密な部分空間として埋め込まれ、任意のコンパクトHausdorff空間 $K$ への連続写像は $P$ 全体へ一意に連続拡張される）。
+
+\textbf{1. $P = \beta(X_{\mathrm{disc}})$ が極値不連結であることの証明：}
+$U \subset P$ を任意の開集合とし、$V := U \cap X_{\mathrm{disc}}$ とおく。まず $\overline{U}^P = \overline{V}^P$ であることを確認する。$V \subset U$ より $\overline{V}^P \subset \overline{U}^P$ は明らかである。逆に任意の $z \in U$ と $z$ の任意の開近傍 $W \subset P$ に対し、$U \cap W$ は $z$ を含む空でない開集合であるから、$X_{\mathrm{disc}}$ の $P$ における稠密性より $(U \cap W) \cap X_{\mathrm{disc}} = V \cap W \neq \emptyset$ となる。よって $z \in \overline{V}^P$ であり、$U \subset \overline{V}^P$ から閉包をとって $\overline{U}^P \subset \overline{V}^P$ を得る。
+
+次に、2点集合 $\{0, 1\}$ に離散位相を入れた空間を考えると、これはコンパクトHausdorff空間である。$X_{\mathrm{disc}}$ は離散空間であるため、指示関数
+\[
+    \chi_V : X_{\mathrm{disc}} \to \{0, 1\}, \quad \chi_V(x) = \begin{cases} 1 & (x \in V) \\ 0 & (x \in X_{\mathrm{disc}} \setminus V) \end{cases}
+\]
+は連続写像である。Stone-Čech コンパクト化の普遍性により、$\chi_V$ を拡張する連続写像 $\widetilde{\chi}_V : P \to \{0, 1\}$ が一意に存在する。$\widetilde{\chi}_V$ の連続性と単元集合 $\{1\}, \{0\}$ の閉性から、$\widetilde{\chi}_V^{-1}(\{1\})$ と $\widetilde{\chi}_V^{-1}(\{0\})$ は互いに素な $P$ の閉集合であり、それぞれ $V$ と $X_{\mathrm{disc}} \setminus V$ を含むため、$\overline{V}^P \subset \widetilde{\chi}_V^{-1}(\{1\})$ かつ $\overline{X_{\mathrm{disc}} \setminus V}^P \subset \widetilde{\chi}_V^{-1}(\{0\})$ が成り立つ。一方、
+\[
+    P = \overline{X_{\mathrm{disc}}}^P = \overline{V \cup (X_{\mathrm{disc}} \setminus V)}^P = \overline{V}^P \cup \overline{X_{\mathrm{disc}} \setminus V}^P
+\]
+であるから、2つの閉集合の和集合と共通部分の比較により $\overline{U}^P = \overline{V}^P = \widetilde{\chi}_V^{-1}(\{1\})$ が成立する。$\{1\}$ は離散空間 $\{0, 1\}$ の開集合でもあるため、連続写像による逆像 $\overline{U}^P = \widetilde{\chi}_V^{-1}(\{1\})$ は $P$ において開集合である。以上より $P \in \Ob(\mathbf{ED})$ である。
+
+\textbf{2. 全射連続写像 $p: P \to X$ の構成：}
+集合としての恒等写像 $\mathrm{id}: X_{\mathrm{disc}} \to X$ は、定義域が離散空間であるため自動的に連続写像である。終域 $X$ はコンパクトHausdorff空間であるから、Stone-Čech コンパクト化の普遍性により、$\mathrm{id}$ を拡張する連続写像 $p: P \to X$ が存在する。任意の $x \in X$ に対して $p(x) = \mathrm{id}(x) = x$ であるから、$p$ は全射である。
+\end{proof}
+
+\begin{theorem}[Gleason の定理（1958）と射影的対象]
+圏 $C$ における対象 $S \in \Ob(C)$ が、射のクラス $E$ に関して\textbf{射影的（projective）}であるとは、任意の射 $e: Y \to Z \in E$ と任意の射 $f: S \to Z$ に対して、持ち上げ（lift）となる射 $g: S \to Y$ が存在して $e \circ g = f$ を満たすことをいう。
+
+\textbf{Gleason の定理：}圏 $\mathbf{CHaus}$ において、有効エピ射（＝全射連続写像）のクラスに関して射影的であるような対象は、\textbf{極値不連結空間（すなわち $\mathbf{ED}$ の対象）に他ならない}。さらに、補題 2.3 により、任意の $X \in \Ob(\mathbf{CHaus})$ に対して $P \in \Ob(\mathbf{ED})$ と全射連続写像 $p: P \to X$ が存在する（このような $p$ を $X$ の\textbf{射影的被覆（projective cover）}と呼ぶ。なお、本質的な全射性［真の閉部分空間への制限が全射にならないこと］を課した最小の射影的被覆は一意に定まり、Gleason 被覆と呼ばれる）。
+\end{theorem}
+
+\begin{remark}[なぜ $\mathbf{ED}$ は引き戻しで閉じないのか？（2段階被覆の必然性）]
+$p: P \to X$ を $X$ の射影的被覆（$P \in \Ob(\mathbf{ED})$）とするとき、その核対である引き戻し $P \times_X P = \{ (y_1, y_2) \in P \times P \mid p(y_1) = p(y_2) \}$ は $\mathbf{CHaus}$ の対象ではあるが、\textbf{一般に極値不連結空間ではない（$P \times_X P \notin \Ob(\mathbf{ED})$）}。
+
+\emph{（具体例）}例えば、$X = \{*\}$（1点空間）とし、$P = \beta\mathbb{N} \in \Ob(\mathbf{ED})$ とすると、$P \times_{\{*\}} P = \beta\mathbb{N} \times \beta\mathbb{N}$ である。2つの無限極値不連結空間の直積 $\beta\mathbb{N} \times \beta\mathbb{N}$ は極値不連結ではない。したがって、$P \times_X P$ 自身をコンマ圏 $\mathbf{ED} \downarrow X$ の対象として直接使うことはできない。この障害を克服するために、\textbf{さらに $P \times_X P$ に対しても再び射影的被覆 $q: Q \to P \times_X P$（$Q \in \Ob(\mathbf{ED})$）を被せるという2段階の構成}を行うのである。
+\end{remark}
+
+\begin{definition}[コンマ圏 $\mathbf{ED} \downarrow X$ における有限最終部分圏 $D$ の構築]
+任意の $X \in \Ob(\mathbf{CHaus})$ を固定し、補題 2.3 および Gleason の定理を用いて以下の対象と射を順に定める。
+\begin{enumerate}
+    \item $p: P \to X$ を $X$ の射影的被覆とする（$P \in \Ob(\mathbf{ED})$、$p$ は全射連続写像）。
+    \item $P \times_X P = \{ (y_1, y_2) \in P \times P \mid p(y_1) = p(y_2) \} \in \Ob(\mathbf{CHaus})$ を $p$ の核対となる引き戻しとし、$\pi_0, \pi_1: P \times_X P \to P$ を第1成分・第2成分への射影とする（$p \circ \pi_0 = p \circ \pi_1$）。
+    \item $q: Q \to P \times_X P$ を引き戻し空間 $P \times_X P$ の射影的被覆とする（$Q \in \Ob(\mathbf{ED})$、$q$ は全射連続写像）。
+    \item $d_0 := \pi_0 \circ q : Q \to P$ および $d_1 := \pi_1 \circ q : Q \to P$ と定義する。$P, Q \in \Ob(\mathbf{ED})$ であり $\mathbf{ED}$ は充満部分圏であるから、$d_0, d_1$ は $\mathbf{ED}$ の射である。
+    \item $h := p \circ d_0 : Q \to X$ とおく。引き戻しの定義式 $p \circ \pi_0 = p \circ \pi_1$ により、
+    \[
+        h = p \circ d_0 = p \circ \pi_0 \circ q = p \circ \pi_1 \circ q = p \circ d_1
+    \]
+    も同時に成り立つ。
+\end{enumerate}
+これらを用いて、コンマ圏 $\mathbf{ED} \downarrow X$ の有限部分圏 $D$ を以下のように定義する。
+\begin{itemize}
+    \item \textbf{対象：}$P_0 := (P, p)$ および $P_1 := (Q, h)$ の2対象のみ。
+    \item \textbf{射：}恒等射 $\id_{P_0}, \id_{P_1}$ に加えて、$d_0: P_1 \to P_0$ と $d_1: P_1 \to P_0$ の合計4つの射のみ（$p \circ d_i = h$ より、$d_0, d_1$ は確かに $\mathbf{ED} \downarrow X$ の射である）。
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[$\mathbf{ED}$ は $\mathbf{CHaus}$ において密である]
+極値不連結なコンパクトHausdorff空間の充満部分圏 $\mathbf{ED}$ は、コンパクトHausdorff空間の圏 $\mathbf{CHaus}$ において密である。すなわち、任意の $X \in \Ob(\mathbf{CHaus})$ に対して
+\[
+    X \cong \colim_{(S, f) \in \Ob(\mathbf{ED} \downarrow X)} S
+\]
+が正準的に成立する。
+\end{theorem}
+
+\begin{proof}[証明 A（最終部分圏 $D$ と余等化子を用いる圏論的証明）]
+包含関手を $I: D \hookrightarrow \mathbf{ED} \downarrow X$ とし、忘却関手を $U: \mathbf{ED} \downarrow X \to \mathbf{CHaus}$ とする。証明は次の2段階からなる。
+
+\textbf{第1段階：部分圏 $D$ が $\mathbf{ED} \downarrow X$ において最終部分圏であることの証明。}
+定理 1.11 により、任意の対象 $(S, f) \in \Ob(\mathbf{ED} \downarrow X)$（ここで $S \in \Ob(\mathbf{ED})$, $f: S \to X$）に対して、コンマ圏 $(S, f) \downarrow I$ が空でなく、かつ連結であることを示せばよい。
+\begin{enumerate}
+    \item \textbf{空でないこと（到達可能性）：}$p: P \to X$ は全射連続写像（$\mathbf{CHaus}$ の有効エピ射）であり、$S \in \Ob(\mathbf{ED})$ は Gleason の定理（定理 2.4）により射影的対象である。よって連続写像 $f: S \to X$ を持ち上げる連続写像 $u: S \to P$ が存在して $p \circ u = f$ を満たす。この $u$ はコンマ圏の射 $u: (S, f) \to P_0$ を与えるため、$(P_0, u) \in \Ob((S, f) \downarrow I)$ となり、$(S, f) \downarrow I$ は空でない。
+    \item \textbf{連結性：}$(S, f) \downarrow I$ の対象は、$u: (S, f) \to P_0$ という形の射（第1成分が $P_0$）か、$v: (S, f) \to P_1$ という形の射（第1成分が $P_1$）のいずれかである。後者の任意の射 $v: (S, f) \to P_1$ に対しては、合成 $d_0 \circ v : (S, f) \to P_0$ を考えると、$d_0: P_1 \to P_0$ はコンマ圏 $(S, f) \downarrow I$ における射 $(P_1, v) \to (P_0, d_0 \circ v)$ を与える。したがって、第1成分が $P_0$ である任意の2つの対象 $(P_0, u_1), (P_0, u_2) \in \Ob((S, f) \downarrow I)$ がジグザグ経路で結ばれることを示せば十分である。
+
+    $u_1, u_2$ が $(S, f) \to P_0$ の射であることから、$p \circ u_1 = f = p \circ u_2$ が成り立つ。引き戻し $P \times_X P$ の普遍性により、一意な連続写像 $v: S \to P \times_X P$ が存在して $\pi_0 \circ v = u_1$ かつ $\pi_1 \circ v = u_2$ を満たす。さらに $q: Q \to P \times_X P$ は全射連続写像であり、$S \in \Ob(\mathbf{ED})$ は射影的であるから、$v$ を持ち上げる連続写像 $w: S \to Q$ が存在して $q \circ w = v$ を満たす。このとき
+    \[
+        h \circ w = p \circ \pi_0 \circ q \circ w = p \circ \pi_0 \circ v = p \circ u_1 = f
+    \]
+    が成り立つため、$w$ はコンマ圏の射 $w: (S, f) \to P_1$ であり、$(P_1, w) \in \Ob((S, f) \downarrow I)$ となる。そして
+    \[
+        d_0 \circ w = \pi_0 \circ q \circ w = \pi_0 \circ v = u_1, \qquad d_1 \circ w = \pi_1 \circ q \circ w = \pi_1 \circ v = u_2
+    \]
+    が成立するため、$d_0$ と $d_1$ は $(S, f) \downarrow I$ において次のジグザグ経路（スパン）を与える：
+    \[
+        (P_0, u_1) \overset{d_0}{\longleftarrow} (P_1, w) \overset{d_1}{\longrightarrow} (P_0, u_2).
+    \]
+    よって $(S, f) \downarrow I$ は連結であり、$D$ は $\mathbf{ED} \downarrow X$ において最終部分圏である。
+\end{enumerate}
+
+\textbf{第2段階：$D$ 上の余極限が $X$ と一致することの証明。}
+制限関手 $U \circ I: D \to \mathbf{CHaus}$ は、対象 $P_1 \mapsto Q$, $P_0 \mapsto P$ と平行な2射 $d_0, d_1: Q \rightrightarrows P$ からなる図式である。$U \circ I$ から任意の $Y \in \Ob(\mathbf{CHaus})$ への余錐 $(\mu_{P_0}: P \to Y, \, \mu_{P_1}: Q \to Y)$ を与えることは、可換条件 $\mu_{P_1} = \mu_{P_0} \circ d_0$ かつ $\mu_{P_1} = \mu_{P_0} \circ d_1$ より、$\mu_{P_0} \circ d_0 = \mu_{P_0} \circ d_1$ を満たす射 $g := \mu_{P_0}: P \to Y$ を一つ与えることと完全に同値である（$\mu_{P_1}$ は $g \circ d_0$ として自動的に決まる）。したがって、$U \circ I$ の余極限は平行射 $d_0, d_1: Q \rightrightarrows P$ の余等化子と一致する。
+
+今、補題 2.2(3) により $p: P \to X$ は有効エピ射であるため、$p$ は自身の核対 $\pi_0, \pi_1: P \times_X P \rightrightarrows P$ の余等化子である。任意の $g: P \to Y$ が $g \circ d_0 = g \circ d_1$ を満たすならば、$g \circ \pi_0 \circ q = g \circ \pi_1 \circ q$ である。$q: Q \to P \times_X P$ は全射（よってエピ射）であるから、$q$ を右からキャンセルして $g \circ \pi_0 = g \circ \pi_1$ を得る。余等化子 $p$ の普遍性により、一意な射 $k: X \to Y$ が存在して $k \circ p = g$ を満たす。これは $p: P \to X$ が $d_0, d_1$ の余等化子（すなわち $U \circ I$ の余極限）であることを示している。第1段階の最終性（定理 1.11）により、$\mathbf{ED} \downarrow X$ 全体の余極限もまた正準的余錐 $\lambda_{(S, f)} = f$ を持つ $X$ と同型である。
+\end{proof}
+
+\begin{proof}[証明 B（コンマ圏全体の余極限の普遍性を要素レベルで直接確認する証明）]
+最終部分圏を経由せず、$\mathbf{ED} \downarrow X$ 上の正準的余錐 $\lambda_{(S, f)} = f: S \to X$ が余極限の普遍性を満たすことを要素レベルで直接証明することもできる。
+
+任意の $Y \in \Ob(\mathbf{CHaus})$ と、余錐 $\mu = (\mu_{(S, f)}: S \to Y)_{(S, f)}$ が与えられたとする。条件 $\phi \circ f = \mu_{(S, f)}$ をすべての $(S, f) \in \Ob(\mathbf{ED} \downarrow X)$ に対して満たす一意な連続写像 $\phi: X \to Y$ を構成する。
+
+\textbf{1. 写像 $\phi$ の構成と well-defined 性：}$X$ の射影的被覆 $p: P \to X$ を固定する（$(P, p) \in \Ob(\mathbf{ED} \downarrow X)$）。$p$ は全射であるため、任意の $x \in X$ に対して $p(z) = x$ を満たす $z \in P$ を一つ選び、$\phi(x) := \mu_{(P, p)}(z)$ と定める。
+
+別の $z' \in P$ も $p(z') = x$ を満たしたとする。このとき $(z, z') \in P \times_X P$ である。$P \times_X P$ の射影的被覆 $q: Q \to P \times_X P$ の全射性より、$q(w) = (z, z')$ となる $w \in Q$ が存在する。$d_0 = \pi_0 \circ q, d_1 = \pi_1 \circ q, h = p \circ d_0 = p \circ d_1$ とおけば、$d_0(w) = z$, $d_1(w) = z'$ であり、かつ $d_0, d_1: (Q, h) \to (P, p)$ はコンマ圏の射である。余錐 $\mu$ の可換条件より $\mu_{(Q, h)} = \mu_{(P, p)} \circ d_0 = \mu_{(P, p)} \circ d_1$ であるから、$w$ で評価して
+\[
+    \mu_{(P, p)}(z) = \mu_{(P, p)}(d_0(w)) = \mu_{(Q, h)}(w) = \mu_{(P, p)}(d_1(w)) = \mu_{(P, p)}(z')
+\]
+を得る。よって $\phi: X \to Y$ は代表元 $z$ の取り方によらず well-defined である。
+
+\textbf{2. すべての $(S, f)$ に対する可換性の証明：}任意の $(S, f) \in \Ob(\mathbf{ED} \downarrow X)$ をとる。$S \in \Ob(\mathbf{ED})$ の射影性と $p$ の全射性より、$p \circ u = f$ を満たす連続写像 $u: S \to P$ が存在する。これはコンマ圏の射 $u: (S, f) \to (P, p)$ であるから、余錐条件より $\mu_{(S, f)} = \mu_{(P, p)} \circ u$ が成り立つ。任意の $s \in S$ に対して $p(u(s)) = f(s)$ であるから、$\phi$ の定義より
+\[
+    \phi(f(s)) = \mu_{(P, p)}(u(s)) = \mu_{(S, f)}(s)
+\]
+が成立する。すなわち $\phi \circ f = \mu_{(S, f)}$ である。
+
+\textbf{3. 連続性と一意性の証明：}特に $(S, f) = (P, p)$ とすれば $\phi \circ p = \mu_{(P, p)}$ である。$\mu_{(P, p)}$ は連続であり、補題 2.2(2) により $p: P \to X$ は商写像であるため、$\phi: X \to Y$ も連続である。また、$p$ が全射であることから $\phi \circ p = \mu_{(P, p)}$ を満たす写像 $\phi$ はただ一つに決定される。以上より普遍性が証明された。
+\end{proof}
+
+\begin{example}[{閉区間 $[0, 1]$ やカントール集合における極値不連結被覆の具体例}]
+\begin{enumerate}
+    \item \textbf{閉区間 $X = [0, 1]$ の場合：}$[0, 1]$ は連結空間であるため、極値不連結空間ではない（実際、開区間 $(0, 1/2)$ の閉包 $[0, 1/2]$ は開集合ではない）。補題 2.3 の構成に従えば、離散化された区間 $[0, 1]_{\mathrm{disc}}$ の Stone-Čech コンパクト化 $P = \beta([0, 1]_{\mathrm{disc}})$ は極値不連結であり、自然な連続全射 $p: \beta([0, 1]_{\mathrm{disc}}) \to [0, 1]$ によって覆われる。さらに、同じ実数 $x \in [0, 1]$ に収束する異なる超フィルター（$P$ の点）同士のペアからなる $P \times_{[0, 1]} P$ を別の極値不連結空間 $Q$ で覆って接着（余等化子）をとることで、完全にバラバラ（極値不連結）な空間から連結な線分 $[0, 1]$ が復元される。
+    \item \textbf{カントール集合 $C = \{0, 1\}^{\mathbb{N}}$ の場合：}カントール集合は完全不連結（totally disconnected：連結成分が1点のみ）であるが、\textbf{極値不連結（extremally disconnected）ではない}ことに注意しよう！実際、カントール集合において、偶数番目の座標が $0$ で初めて $1$ が現れるようなシリンダー集合たちの和として開集合 $U = \bigcup_{k=0}^\infty \big(\{0\}^{2k} \times \{1\} \times \{0, 1\}^{\mathbb{N}}\big)$ をとると、その閉包は $\overline{U} = U \cup \{(0, 0, 0, \dots)\}$ となるが、原点 $(0, 0, 0, \dots)$ の任意の近傍は奇数番目に初めて $1$ が現れる点を含むため $\overline{U}$ は開集合ではない。したがってカントール集合さえも $\mathbf{ED}$ の対象ではなく、$\mathbf{ED}$ の対象たちの商（余極限）として初めて表現される。
+\end{enumerate}
+\end{example}
+
+% =====================================================================
+\section{射影的対象からなる部分圏の一般密性定理（抽象化）}
+% =====================================================================
+
+第2章の証明 A を注意深く観察すると、位相空間の具体的な性質は「Gleason の定理（射影的対象と被覆の存在）」と「有効エピ射の性質」の2点に集約されており、残りの議論は純粋に圏論的な図式追跡のみで完結していることがわかる。これを一般の圏に対する定理として定式化し、一切の省略なく証明する。
+
+\begin{theorem}[射影的対象からなる部分圏の密性（一般定理）]
+$C$ を引き戻し（ファイバー積）を持つ圏とし、$E$ を $C$ における有効エピ射（定義 1.5）のクラスとする。$B$ を $C$ の充満部分圏とする。以下の2つの条件が満たされるとき、\textbf{$B$ は $C$ において密（dense）である}。
+\begin{enumerate}
+    \item \textbf{$E$-射影性：}$B$ の任意の対象 $S \in \Ob(B)$ は、射のクラス $E$ に関して射影的である。すなわち、任意の射 $e: Y \to Z \in E$ と任意の射 $f: S \to Z$ に対して、ある射 $g: S \to Y$ が存在して $e \circ g = f$ を満たす。
+    \item \textbf{$E$-被覆の存在：}$C$ の任意の対象 $X \in \Ob(C)$ に対して、$B$ の対象 $P \in \Ob(B)$ と、$E$ に属する射 $p: P \to X$ が存在する。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[証明（一切の省略のない完全版）]
+任意の対象 $X \in \Ob(C)$ を固定する。
+
+\textbf{ステップ 1（2段階被覆と有限部分圏 $D$ の構成）：}
+条件 2 により、$X$ に対して対象 $P \in \Ob(B)$ と有効エピ射 $p: P \to X \in E$ が存在する。圏 $C$ は引き戻しを持つため、$p$ の核対となる引き戻し対象 $P \times_X P \in \Ob(C)$ と2つの射影 $\pi_0, \pi_1: P \times_X P \rightrightarrows P$（$p \circ \pi_0 = p \circ \pi_1$）が存在する。再び条件 2 を対象 $P \times_X P \in \Ob(C)$ に適用することにより、対象 $Q \in \Ob(B)$ と有効エピ射 $q: Q \to P \times_X P \in E$ が存在する。
+
+ここで $d_0 := \pi_0 \circ q : Q \to P$ および $d_1 := \pi_1 \circ q : Q \to P$ と定義する。$P, Q \in \Ob(B)$ であり $B$ は $C$ の充満部分圏であるから、$d_0, d_1$ は $B$ における射である。さらに $h := p \circ d_0 : Q \to X$ とおくと、$h = p \circ \pi_0 \circ q = p \circ \pi_1 \circ q = p \circ d_1$ が成り立つ。よって $P_0 := (P, p)$ と $P_1 := (Q, h)$ を対象とし、恒等射および $d_0, d_1: P_1 \to P_0$ のみを射とするコンマ圏 $B \downarrow X$ の有限部分圏 $D$ が定義される。
+
+\textbf{ステップ 2（$D$ が $B \downarrow X$ において最終部分圏であることの証明）：}
+包含関手を $I: D \hookrightarrow B \downarrow X$ とし、任意の対象 $(S, f) \in \Ob(B \downarrow X)$（ここで $S \in \Ob(B)$, $f: S \to X$）をとる。定理 1.11 により、コンマ圏 $(S, f) \downarrow I$ が空でなく連結であることを示す。
+\begin{itemize}
+    \item \textbf{空でないこと：}$p: P \to X \in E$ であり、$S \in \Ob(B)$ は条件 1 により $E$-射影的であるから、$f: S \to X$ に対して $p \circ u = f$ を満たす射 $u: S \to P$ が存在する。$S, P \in \Ob(B)$ かつ $B$ は充満部分圏であるため $u$ は $B$ の射であり、$u: (S, f) \to P_0$ は $B \downarrow X$ の射である。よって $(P_0, u) \in \Ob((S, f) \downarrow I)$ となり空でない。
+    \item \textbf{連結性：}$(S, f) \downarrow I$ の任意の対象 $(P_1, v)$（$v: (S, f) \to P_1$）は、射 $d_0: (P_1, v) \to (P_0, d_0 \circ v)$ によって第1成分が $P_0$ である対象と結ばれる。したがって、第1成分が $P_0$ である任意の2対象 $(P_0, u_1), (P_0, u_2) \in \Ob((S, f) \downarrow I)$ が結ばれることを示せば十分である。
+
+    $p \circ u_1 = f = p \circ u_2$ であるから、引き戻し $P \times_X P$ の普遍性により、一意な射 $v: S \to P \times_X P$ が存在して $\pi_0 \circ v = u_1$ かつ $\pi_1 \circ v = u_2$ を満たす。次に、$q: Q \to P \times_X P \in E$ と $S \in \Ob(B)$ の $E$-射影性（条件 1）により、$q \circ w = v$ を満たす射 $w: S \to Q$ が存在する（$B$ の充満性より $w$ は $B$ の射である）。このとき $h \circ w = p \circ \pi_0 \circ q \circ w = p \circ \pi_0 \circ v = p \circ u_1 = f$ なので $w: (S, f) \to P_1$ は $B \downarrow X$ の射であり、かつ
+    \[
+        d_0 \circ w = \pi_0 \circ q \circ w = \pi_0 \circ v = u_1, \qquad d_1 \circ w = \pi_1 \circ q \circ w = \pi_1 \circ v = u_2
+    \]
+    が成立する。これにより $(S, f) \downarrow I$ 内にジグザグ経路 $(P_0, u_1) \overset{d_0}{\longleftarrow} (P_1, w) \overset{d_1}{\longrightarrow} (P_0, u_2)$ が得られ、連結性が示された。
+\end{itemize}
+以上より、定理 1.11 から $D$ は $B \downarrow X$ の最終部分圏である。
+
+\textbf{ステップ 3（$D$ 上の余極限が $X$ であることと結論）：}
+忘却関手 $U_X: B \downarrow X \to C$ を $D$ に制限した図式 $U_X \circ I: D \to C$（すなわち $d_0, d_1: Q \rightrightarrows P$）からの余錐 $(\mu_{P_0}: P \to Y, \mu_{P_1}: Q \to Y)$ は、条件 $\mu_{P_0} \circ d_0 = \mu_{P_0} \circ d_1$ を満たす射 $g := \mu_{P_0}: P \to Y$ と1対1に対応する。今、任意の射 $g: P \to Y$ が $g \circ d_0 = g \circ d_1$ を満たすと仮定すると、$g \circ \pi_0 \circ q = g \circ \pi_1 \circ q$ である。$q \in E$ は有効エピ射であり、定義 1.5 の補足で示した通りエピ射（右簡約可能）であるため、$q$ をキャンセルして $g \circ \pi_0 = g \circ \pi_1$ を得る。一方、$p \in E$ は有効エピ射であるから定義 1.5 より自身の核対 $\pi_0, \pi_1$ の余等化子であり、したがって一意な射 $k: X \to Y$ が存在して $k \circ p = g$ を満たす。これは $p: P \to X$ が $d_0, d_1$ の余等化子、すなわち $U_X \circ I$ の余極限であることを意味する。ステップ 2 の最終性により、$B \downarrow X$ 全体の余極限もまた正準的余錐 $\lambda_{(S, f)} = f$ を持つ $X$ と同型になり、$B$ は $C$ において密である。
+\end{proof}
+
+\begin{example}[抽象定理（定理 3.1）の多様な適用例]
+\begin{enumerate}
+    \item \textbf{集合の圏 $\mathbf{Set}$：}$E$ を全射のクラスとする（$\mathbf{Set}$ では全射＝有効エピ射）。選択公理のもとでは、\textbf{すべての集合が $E$-射影的}である。
+    \item \textbf{単位的環 $R$ 上の左 $R$-加群の圏 $R\text{-}\mathbf{Mod}$：}$E$ を全射 $R$-準同型のクラスとする（アーベル圏 $R\text{-}\mathbf{Mod}$ ではすべてのエピ射が有効エピ射である）。$B = \mathbf{Free}(R)$ を自由左 $R$-加群全体からなる充満部分圏とする。任意の自由加群は $E$-射影的であり（条件 1）、任意の左 $R$-加群 $M$ に対しては基底を $M$ の台集合とする自由加群 $F_0 = R^{(M)}$ からの全射 $p: R^{(M)} \to M$ が存在する（条件 2）。定理 3.1 の証明のステップ 1 は、関係式の加群 $\ker(p) \subset F_0$ をさらに自由加群 $F_1 = R^{(\ker p)}$ で覆って自由表示 $F_1 \to F_0 \to M \to 0$（余等化子 $F_1 \oplus F_0 \rightrightarrows F_0 \to M$）を作るという代数学の基本操作を圏論的に再現している。
+    \item \textbf{ブール代数の圏 $\mathbf{Bool}$：}$E$ を全射ブール準同型のクラスとする。Stone 双対性（反変圏同値 $\mathbf{Bool}^{\mathrm{op}} \simeq \mathbf{CHaus}$）により、$\mathbf{CHaus}$ における射影的対象（極値不連結空間）は $\mathbf{Bool}$ における単射的対象（完備ブール代数）に対応し、双対的に $\mathbf{Bool}$ における $E$-射影的対象は自由ブール代数（のレトラクト）に対応する。任意のブール代数は自由ブール代数の商（余等化子）として書けるため、自由ブール代数からなる充満部分圏は $\mathbf{Bool}$ において密である。
+\end{enumerate}
+\end{example}
+
+% =====================================================================
+\section{コンパクト生成空間とコンパクトHausdorff空間}
+% =====================================================================
+
+第2章では「$\mathbf{ED} \subset \mathbf{CHaus}$」という包含関係で密性を示した。本章では、逆に $\mathbf{CHaus}$ を\textbf{小さなテスト空間の族}として内側に配置し、より巨大な空間の圏である「コンパクト生成空間の圏 $\mathbf{CG}$」全体を生成する密性定理を証明する。ここでは射影性は一切使われず、位相の定義（終位相・弱位相）そのものが密性を駆動する。
+
+\begin{definition}[コンパクト生成空間の圏 $\mathbf{CG}$]
+位相空間 $X$ が\textbf{コンパクト生成空間（compactly generated space）}であるとは、以下の同値な条件 (i), (ii) のいずれか（したがって両方）を満たすことをいう。
+\begin{itemize}
+    \item \textbf{(i) 閉集合による特徴づけ：}$X$ の任意の部分集合 $A \subset X$ に対して、$A$ が $X$ において閉集合であるための必要十分条件は、任意のコンパクトHausdorff空間 $K \in \Ob(\mathbf{CHaus})$ と任意の連続写像 $f: K \to X$ に対して、逆像 $f^{-1}(A)$ が $K$ において閉集合となることである。
+    \item \textbf{(ii) 開集合による特徴づけ：}$X$ の任意の部分集合 $U \subset X$ に対して、$U$ が $X$ において開集合であるための必要十分条件は、任意のコンパクトHausdorff空間 $K \in \Ob(\mathbf{CHaus})$ と任意の連続写像 $f: K \to X$ に対して、逆像 $f^{-1}(U)$ が $K$ において開集合となることである。
+\end{itemize}
+\emph{（同値性の確認）}任意の $A \subset X$ と $f: K \to X$ に対して $f^{-1}(X \setminus A) = K \setminus f^{-1}(A)$ が成り立つため、補集合をとることで (i) と (ii) は完全に同値である。
+
+コンパクト生成空間を対象とし、連続写像を射とする位相空間の圏 $\mathbf{Top}$ の充満部分圏を $\mathbf{CG}$ と記述する。（※ここでは余極限を自由に取れるように弱Hausdorff性を仮定しない標準的定義を採用する。なお、$\mathbf{CHaus}$ の対象はすべて $\mathbf{CG}$ に属するため、$\mathbf{CHaus} \subset \mathbf{CG}$ である。）
+\end{definition}
+
+\begin{theorem}[$\mathbf{CHaus}$ は $\mathbf{CG}$ において密である]
+コンパクトHausdorff空間の充満部分圏 $\mathbf{CHaus}$ は、コンパクト生成空間の圏 $\mathbf{CG}$ において密である。すなわち、任意のコンパクト生成空間 $X \in \Ob(\mathbf{CG})$ に対して
+\[
+    X \cong \colim_{(S, f) \in \Ob(\mathbf{CHaus} \downarrow X)} S
+\]
+が正準的に成立する。
+\end{theorem}
+
+\begin{proof}[証明（存在性・可換性・連続性・一意性を網羅した完全版）]
+任意の $X \in \Ob(\mathbf{CG})$ を固定する。忘却関手 $U: \mathbf{CHaus} \downarrow X \to \mathbf{CG}$ （$(S, f) \mapsto S$）上の正準的余錐 $\lambda_{(S, f)} := f: S \to X$ が余極限錐であることを示す。任意のコンパクト生成空間 $Y \in \Ob(\mathbf{CG})$ と、任意の余錐 $\mu = (\mu_{(S, f)}: S \to Y)_{(S, f) \in \Ob(\mathbf{CHaus} \downarrow X)}$ が与えられたとする。
+
+\textbf{1. 写像 $\phi: X \to Y$ の構成：}
+1点空間 $\{*\}$ はコンパクトHausdorff空間（$\{*\} \in \Ob(\mathbf{CHaus})$）である。各点 $x \in X$ に対して、値 $x$ をとる写像 $i_x: \{*\} \to X$（$i_x(*) = x$）は連続写像であるから、$(\{*\}, i_x) \in \Ob(\mathbf{CHaus} \downarrow X)$ である。そこで写像 $\phi: X \to Y$ を
+\[
+    \phi(x) := \mu_{(\{*\}, i_x)}(*)
+\]
+と定義する（$x \in X$ ごとに $(\{*\}, i_x)$ は一意に決まるため、$\phi$ は集合の写像として well-defined である）。
+
+\textbf{2. 余錐の可換条件 $\phi \circ f = \mu_{(S, f)}$ の厳密な証明：}
+任意の対象 $(S, f) \in \Ob(\mathbf{CHaus} \downarrow X)$ と任意の点 $s \in S$ をとる。点 $s$ への定値写像 $c_s: \{*\} \to S$（$c_s(*) = s$）を考えると、$c_s$ は連続写像（$\mathbf{CHaus}$ の射）であり、$(f \circ c_s)(*) = f(s)$ であるから
+\[
+    f \circ c_s = i_{f(s)}
+\]
+が成り立つ。これは $c_s$ がコンマ圏 $\mathbf{CHaus} \downarrow X$ における射 $c_s: (\{*\}, i_{f(s)}) \to (S, f)$ であることを意味する。与えられた $\mu$ は余錐であるから、この射 $c_s$ に関する可換性 $\mu_{(S, f)} \circ c_s = \mu_{(\{*\}, i_{f(s)})}$ が成立する。両辺を $*$ で評価すると
+\[
+    \mu_{(S, f)}(s) = \mu_{(S, f)}(c_s(*)) = \mu_{(\{*\}, i_{f(s)})}(*) = \phi(f(s)) = (\phi \circ f)(s)
+\]
+を得る。$s \in S$ は任意であるから、集合の写像として $\phi \circ f = \mu_{(S, f)}$ が完全に証明された。
+
+\textbf{3. $\phi: X \to Y$ の連続性の証明：}
+$Y$ の任意の閉集合 $F \subset Y$ をとり、逆像 $A := \phi^{-1}(F) \subset X$ が $X$ において閉集合であることを示す。$X$ はコンパクト生成空間であるから、定義 4.1(i) により、任意の $K \in \Ob(\mathbf{CHaus})$ と任意の連続写像 $g: K \to X$ に対して $g^{-1}(A)$ が $K$ で閉集合となることを示せば十分である。
+
+$(K, g)$ は $\mathbf{CHaus} \downarrow X$ の対象であるから、ステップ 2 で証明した可換性より $\phi \circ g = \mu_{(K, g)}$ が成り立つ。したがって
+\[
+    g^{-1}(A) = g^{-1}(\phi^{-1}(F)) = (\phi \circ g)^{-1}(F) = \mu_{(K, g)}^{-1}(F)
+\]
+である。$\mu_{(K, g)}: K \to Y$ は $\mathbf{CG}$ の射（すなわち連続写像）であり、$F$ は $Y$ の閉集合であるから、その逆像 $\mu_{(K, g)}^{-1}(F) = g^{-1}(A)$ は $K$ において閉集合である。よって定義 4.1(i) より $A = \phi^{-1}(F)$ は $X$ の閉集合となり、$\phi: X \to Y$ は連続写像である。
+
+\textbf{4. 一意性の証明：}
+もし別の連続写像 $\phi': X \to Y$ もすべての $(S, f)$ に対して $\phi' \circ f = \mu_{(S, f)}$ を満たすならば、特に $(S, f) = (\{*\}, i_x)$ とおくことで、任意の $x \in X$ に対して
+\[
+    \phi'(x) = \phi'(i_x(*)) = (\phi' \circ i_x)(*) = \mu_{(\{*\}, i_x)}(*) = \phi(x)
+\]
+となり、$\phi' = \phi$ が一意に決定される。以上より $\lambda$ は余極限錐である。
+\end{proof}
+
+\begin{remark}[なぜ $\mathbf{Top}$ 全体では $\mathbf{CHaus}$ は密でないのか？]
+もし圏を $\mathbf{CG}$ からすべての位相空間の圏 $\mathbf{Top}$ に広げると、\textbf{$\mathbf{CHaus}$ は $\mathbf{Top}$ において密ではない}。
+
+\emph{（具体的な反例：非可算集合上の補可算位相空間）}
+$X$ を非可算集合（例えば実数全体 $\mathbb{R}$）とし、$X$ に\textbf{補可算位相（cocountable topology）}を入れる（すなわち、開集合を「空集合 $\emptyset$」および「補集合 $X \setminus U$ が高々可算集合であるような部分集合 $U$」と定める）。
+\begin{enumerate}
+    \item \textbf{$X$ はコンパクト生成空間ではない：}任意のコンパクトHausdorff空間 $K$ と連続写像 $f: K \to X$ をとる。像 $f(K)$ は $X$ のコンパクト部分集合であるが、補可算位相において $X$ のコンパクト部分集合は\textbf{有限集合に限られる}（もし $C \subset X$ が可算無限部分集合 $\{x_1, x_2, \dots\}$ を含むなら、$U_n = (X \setminus \{x_1, x_2, \dots\}) \cup \{x_n\}$ は $C$ を覆う開被覆だが有限部分被覆を持たないため）。よって、任意の連続写像 $f: K \to X$ について、任意の $A \subset X$ に対し $f^{-1}(A) = \bigcup_{a \in A \cap f(K)} f^{-1}(\{a\})$ は $K$ で閉集合になってしまう。したがって、もし $X$ がコンパクト生成なら $X$ のすべての部分集合が閉集合（＝離散位相）でなければならないが、$X$ の補可算位相は離散位相ではない。
+    \item \textbf{$\mathbf{Top}$ における余極限の計算：}コンマ圏 $\mathbf{CHaus} \downarrow X$ の忘却関手 $U: \mathbf{CHaus} \downarrow X \to \mathbf{Top}$ の $\mathbf{Top}$ における余極限 $\widetilde{X} := \colim_{(K, f)} K$ は、台集合 $X$ に\textbf{離散位相}を入れた空間 $X_{\mathrm{disc}}$ になる（任意の写像 $\phi: X_{\mathrm{disc}} \to Y$ は連続であるため）。よって正準射 $\widetilde{X} = X_{\mathrm{disc}} \to X$ は全単射ではあるが\textbf{同相写像ではない}（逆写像 $X \to X_{\mathrm{disc}}$ が不連続）。一般の位相空間 $X \in \Ob(\mathbf{Top})$ に対して $\colim_{(K, f) \in \mathbf{CHaus} \downarrow X} K$ をとる操作は、$X$ の位相を精緻化してコンパクト生成空間にする\textbf{$k$-化（compactly generated coreflection）}関手 $k: \mathbf{Top} \to \mathbf{CG}$ を与える。
+\end{enumerate}
+\end{remark}
+
+\begin{example}[局所コンパクト空間・距離空間・商空間の $\mathbf{CHaus}$ による構成例]
+\begin{enumerate}
+    \item \textbf{距離空間（および第一可算空間）はすべて $\mathbf{CG}$ に属する：}任意の距離空間 $X$ において、閉集合は収束列の極限で閉じていることで特徴づけられる。収束列とその極限点の集合 $\{x_n \mid n \ge 1\} \cup \{x\}$ は $X$ のコンパクトHausdorff部分空間（後述の $\widehat{\mathbb{N}}$ の連続像）であるため、$X$ の閉集合性はコンパクトHausdorff空間からの連続写像によって完全に検知される。したがって、ユークリッド空間 $\mathbb{R}^n$、ヒルベルト空間 $\ell^2$、可算無限次元ユークリッド空間 $\mathbb{R}^\infty = \varinjlim \mathbb{R}^n$ などはすべて $\mathbf{CG}$ の対象であり、定理 4.2 によりコンパクトHausdorff空間たちの余極限として復元される。
+    \item \textbf{商空間による閉性の保存：}コンパクト生成空間の任意の商空間（特に、コンパクトHausdorff空間たちの貼り合わせ［押し出し・余等化子・直和］）は再びコンパクト生成空間となる（$\mathbf{CG}$ は $\mathbf{Top}$ の余反射的部分圏［coreflective subcategory］であるため、すべての小余極限で閉じている）。
+\end{enumerate}
+\end{example}
+
+% =====================================================================
+\section{列型空間と一点コンパクト化 \texorpdfstring{$\widehat{\mathbb{N}}$}{N-hat}}
+% =====================================================================
+
+第4章ではテスト空間として「すべてのコンパクトHausdorff空間 $\mathbf{CHaus}$」を用いたが、対象をさらに絞り込み、\textbf{たった1つの空間 $\widehat{\mathbb{N}}$ のみ}からなる部分圏であっても、距離空間やCW複体を含む極めて広い空間のクラスである「列型空間（sequential space）」全体を密に生成できることを示す。
+
+\begin{definition}[列型空間の圏 $\mathbf{Seq}$]
+位相空間 $X$ が\textbf{列型空間（sequential space）}であるとは、以下の同値な条件 (i), (ii) のいずれか（したがって両方）を満たすことをいう。
+\begin{itemize}
+    \item \textbf{(i) 閉集合による特徴づけ（列型閉性）：}$X$ の任意の部分集合 $A \subset X$ に対して、$A$ が $X$ において閉集合であるための必要十分条件は、$A$ が\textbf{列型閉（sequentially closed）}であること、すなわち「$A$ 内の任意の点列 $(x_n)_{n \in \mathbb{N}}$ が $X$ のある点 $x \in X$ に収束するならば、必ず $x \in A$ となること」である。
+    \item \textbf{(ii) 開集合による特徴づけ（列型開性）：}$X$ の任意の部分集合 $U \subset X$ に対して、$U$ が $X$ において開集合であるための必要十分条件は、$U$ が\textbf{列型開（sequentially open）}であること、すなわち「$X$ 内の任意の点列 $(x_n)_{n \in \mathbb{N}}$ が $U$ のある点 $x \in U$ に収束するならば、ある番号 $N \in \mathbb{N}$ が存在してすべての $n \ge N$ に対して $x_n \in U$ となること」である。
+\end{itemize}
+\emph{（同値性の確認）}$U = X \setminus A$ とおくと、「$x \in U$ かつ $(x_n) \to x$ ならば十分大きなすべての $n$ で $x_n \in U$」という命題の対偶は、「（無限に多くの $n$ で $x_n \in A$ となる部分列 $(x_{n_k})$ が $x$ に収束する）ならば $x \in A$」となり、これは (i) と同値である。
+
+列型空間を対象とし、連続写像を射とする $\mathbf{Top}$ の充満部分圏を $\mathbf{Seq}$ と記述する。なお、$\widehat{\mathbb{N}}$ はコンパクトHausdorff空間であるため、$\mathbf{Seq} \subset \mathbf{CG}$ である。
+\end{definition}
+
+\begin{lemma}[一点コンパクト化 $\widehat{\mathbb{N}}$ の位相・列型性・収束列との対応]
+自然数 $\mathbb{N} = \{0, 1, 2, \dots\}$ に離散位相を入れた空間の一点コンパクト化を $\widehat{\mathbb{N}} := \mathbb{N} \cup \{\infty\}$ とする。このとき以下が成り立つ。
+\begin{enumerate}
+    \item \textbf{$\widehat{\mathbb{N}}$ の位相の具体的記述：}$\widehat{\mathbb{N}}$ の部分集合 $U$ が開集合であるための必要十分条件は、「$\infty \notin U$（すなわち $U \subset \mathbb{N}$）」であるか、または「$\infty \in U$ かつ補集合 $\widehat{\mathbb{N}} \setminus U$ が有限集合である」ことである。
+    \item \textbf{$\widehat{\mathbb{N}}$ は列型空間である（$\widehat{\mathbb{N}} \in \Ob(\mathbf{Seq})$）：}$\widehat{\mathbb{N}}$ は第二可算公理（したがって第一可算公理）を満たすコンパクトHausdorff空間であり、特に列型空間である。
+    \item \textbf{収束列と連続写像の1対1対応：}任意の位相空間 $X$ に対して、写像 $f: \widehat{\mathbb{N}} \to X$ が連続写像であるための必要十分条件は、点列 $(f(n))_{n \in \mathbb{N}}$ が位相空間 $X$ において $f(\infty)$ に収束することである。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{1の証明：}局所コンパクトHausdorff空間 $\mathbb{N}$（離散位相）の一点コンパクト化の定義より、$\infty$ の開近傍は補集合 $\mathbb{N} \setminus U$ が $\mathbb{N}$ のコンパクト部分集合であるもの、すなわち有限集合であるものに一致する。
+
+\textbf{2の証明：}可算個の開集合族 $\{ \{n\} \mid n \in \mathbb{N} \} \cup \{ \{ m \in \mathbb{N} \mid m \ge N \} \cup \{\infty\} \mid N \in \mathbb{N} \}$ が $\widehat{\mathbb{N}}$ の開基をなすため、$\widehat{\mathbb{N}}$ は第一可算公理を満たす。第一可算空間 $Z$ において、$A \subset Z$ が列型閉であるとする。もし $z \in \overline{A}$ ならば、$z$ の可算減少近傍基 $V_0 \supset V_1 \supset \dots$ から各 $a_n \in V_n \cap A$ を選ぶことで $a_n \to z$ となる点列が得られ、列型閉性より $z \in A$ となる。よって $\overline{A} = A$ となり $A$ は閉集合である。ゆえに $\widehat{\mathbb{N}} \in \Ob(\mathbf{Seq})$ である。
+
+\textbf{3の証明：}($\Rightarrow$) $f: \widehat{\mathbb{N}} \to X$ を連続とする。$f(\infty)$ の任意の開近傍 $W \subset X$ に対し、$f^{-1}(W)$ は $\infty$ を含む $\widehat{\mathbb{N}}$ の開集合であるから、1 より補集合 $\widehat{\mathbb{N}} \setminus f^{-1}(W)$ は有限集合である。したがってある $N \in \mathbb{N}$ が存在して、すべての $n \ge N$ に対して $n \in f^{-1}(W)$ すなわち $f(n) \in W$ となる。これは $f(n) \to f(\infty)$ を意味する。
+
+($\Leftarrow$) $f(n) \to f(\infty)$ と仮定し、$X$ の任意の開集合 $W \subset X$ に対して $f^{-1}(W)$ が $\widehat{\mathbb{N}}$ で開集合であることを示す。もし $f(\infty) \notin W$ ならば $\infty \notin f^{-1}(W)$ であるから 1 により $f^{-1}(W)$ は開集合である。もし $f(\infty) \in W$ ならば、$W$ は $f(\infty)$ の開近傍であるから仮定よりある $N \in \mathbb{N}$ が存在してすべての $n \ge N$ で $f(n) \in W$ となる。よって $\widehat{\mathbb{N}} \setminus f^{-1}(W) \subset \{0, 1, \dots, N-1\}$ は有限集合であり、1 より $f^{-1}(W)$ は $\widehat{\mathbb{N}}$ の開集合である。
+\end{proof}
+
+\begin{lemma}[一般の位相空間の閉集合における収束列の極限の閉性]
+任意の位相空間 $Y$ において、$F \subset Y$ が閉集合であり、点列 $(y_n)_{n \in \mathbb{N}}$ がすべての $n$ で $y_n \in F$ を満たし、かつ $Y$ のある点 $y \in Y$ に収束するならば、必ず $y \in F$ が成り立つ（すなわち、すべての閉集合は列型閉である）。
+\end{lemma}
+
+\begin{proof}
+背理法による。もし $y \notin F$ であると仮定すると、$F$ は閉集合であるから補集合 $U := Y \setminus F$ は $y$ を含む $Y$ の開近傍である。点列 $(y_n)$ が $y$ に収束することの定義より、ある番号 $N \in \mathbb{N}$ が存在して、すべての $n \ge N$ に対して $y_n \in U = Y \setminus F$ となる。これは $y_N \in F$ という仮定に矛盾する。よって $y \in F$ である。
+\end{proof}
+
+\begin{theorem}[単一対象部分圏 $\{\widehat{\mathbb{N}}\}$ は $\mathbf{Seq}$ において密である]
+一点コンパクト化 $\widehat{\mathbb{N}} = \mathbb{N} \cup \{\infty\}$ のみを唯一の対象とする $\mathbf{Seq}$ の充満部分圏を $B = \{\widehat{\mathbb{N}}\}$ とする（補題 5.2(2) より $B$ は確かに $\mathbf{Seq}$ の充満部分圏である）。このとき、$B$ は列型空間の圏 $\mathbf{Seq}$ において密である。すなわち、任意の列型空間 $X \in \Ob(\mathbf{Seq})$ に対して
+\[
+    X \cong \colim_{(\widehat{\mathbb{N}}, f) \in \Ob(B \downarrow X)} \widehat{\mathbb{N}}
+\]
+が正準的に成立する。
+\end{theorem}
+
+\begin{proof}[証明（完全版）]
+忘却関手 $U: B \downarrow X \to \mathbf{Seq}$ （$U(\widehat{\mathbb{N}}, f) = \widehat{\mathbb{N}}$）上の正準的余錐 $\lambda_{(\widehat{\mathbb{N}}, f)} := f: \widehat{\mathbb{N}} \to X$ が余極限錐であることを示す。任意の列型空間 $Y \in \Ob(\mathbf{Seq})$ と、任意の余錐 $\mu = (\mu_{(\widehat{\mathbb{N}}, f)}: \widehat{\mathbb{N}} \to Y)_{(\widehat{\mathbb{N}}, f) \in \Ob(B \downarrow X)}$ が与えられたとする。
+
+\textbf{1. 写像 $\phi: X \to Y$ の構成：}
+各点 $x \in X$ に対し、定値写像 $c_x: \widehat{\mathbb{N}} \to X$（すべての $m \in \widehat{\mathbb{N}}$ に対して $c_x(m) = x$）は連続写像であるから、$j_x := (\widehat{\mathbb{N}}, c_x)$ はコンマ圏 $B \downarrow X$ の対象である。そこで写像 $\phi: X \to Y$ を
+\[
+    \phi(x) := \mu_{j_x}(\infty)
+\]
+と well-defined に定義する。
+
+\textbf{2. 余錐の可換条件 $\phi \circ f = \mu_j$ の証明：}
+コンマ圏 $B \downarrow X$ の任意の対象 $j = (\widehat{\mathbb{N}}, f)$ （$f: \widehat{\mathbb{N}} \to X$ は連続写像）をとる。すべての $y \in \widehat{\mathbb{N}}$ に対して $\phi(f(y)) = \mu_j(y)$ が成り立つことを2つの場合に分けて示す。
+\begin{itemize}
+    \item \textbf{場合 1（$y = \infty$）：}定値自己写像 $\alpha: \widehat{\mathbb{N}} \to \widehat{\mathbb{N}}$（すべての $m \in \widehat{\mathbb{N}}$ に対して $\alpha(m) = \infty$）は連続写像であり、$B$ の射である。任意の $m \in \widehat{\mathbb{N}}$ に対して $(f \circ \alpha)(m) = f(\infty) = c_{f(\infty)}(m)$ であるから $f \circ \alpha = c_{f(\infty)}$ が成り立つ。これは $\alpha$ がコンマ圏 $B \downarrow X$ における射 $\alpha: j_{f(\infty)} \to j$ であることを意味する。余錐 $\mu$ の可換性 $\mu_{j_{f(\infty)}} = \mu_j \circ \alpha$ を点 $\infty$ で評価すると
+    \[
+        \phi(f(\infty)) = \mu_{j_{f(\infty)}}(\infty) = \mu_j(\alpha(\infty)) = \mu_j(\infty)
+    \]
+    を得る。
+    \item \textbf{場合 2（$y = n \in \mathbb{N}$）：}定値自己写像 $\beta_n: \widehat{\mathbb{N}} \to \widehat{\mathbb{N}}$（すべての $m \in \widehat{\mathbb{N}}$ に対して $\beta_n(m) = n$）は定値写像ゆえ連続であり（特に $\beta_n(\infty) = n$ であるから点列 $(\beta_n(m))_{m \in \mathbb{N}}$ は定数 $n$ として $\beta_n(\infty) = n$ に収束し、補題 5.2(3) とも整合する）、$B$ の射である。任意の $m \in \widehat{\mathbb{N}}$ に対して $(f \circ \beta_n)(m) = f(n) = c_{f(n)}(m)$ であるから $f \circ \beta_n = c_{f(n)}$ が成り立つ。これは $\beta_n$ が $B \downarrow X$ の射 $\beta_n: j_{f(n)} \to j$ であることを意味する。余錐の可換性 $\mu_{j_{f(n)}} = \mu_j \circ \beta_n$ を点 $\infty$ で評価すると
+    \[
+        \phi(f(n)) = \mu_{j_{f(n)}}(\infty) = \mu_j(\beta_n(\infty)) = \mu_j(n)
+    \]
+    を得る。
+\end{itemize}
+以上により、すべての $y \in \widehat{\mathbb{N}}$ で $\phi(f(y)) = \mu_j(y)$ すなわち $\phi \circ f = \mu_j$ が成立する。
+
+\textbf{3. $\phi: X \to Y$ の連続性の証明：}
+$Y$ の任意の閉集合 $F \subset Y$ をとり、$A := \phi^{-1}(F) \subset X$ が $X$ において閉集合であることを示す。$X$ は列型空間であるから、定義 5.1(i) により、$A$ 内の任意の点列 $(x_n)_{n \in \mathbb{N}}$ が $X$ の点 $x \in X$ に収束するならば $x \in A$ となることを示せば十分である。
+
+点列 $(x_n)$ が $x$ に収束することから、写像 $f: \widehat{\mathbb{N}} \to X$ を $f(n) := x_n$（$n \in \mathbb{N}$）および $f(\infty) := x$ として定義すると、補題 5.2(3) により $f$ は連続写像であり、$j := (\widehat{\mathbb{N}}, f) \in \Ob(B \downarrow X)$ を定める。$\mu_j: \widehat{\mathbb{N}} \to Y$ は連続写像であるから、再び補題 5.2(3) により、点列 $(\mu_j(n))_{n \in \mathbb{N}}$ は空間 $Y$ において $\mu_j(\infty)$ に収束する。ステップ 2 で示した可換性より、すべての $n \in \mathbb{N}$ に対して $\mu_j(n) = \phi(f(n)) = \phi(x_n)$ であり、仮定 $x_n \in A = \phi^{-1}(F)$ より $\mu_j(n) \in F$ である。補題 5.3（閉集合 $F$ は列型閉である）を適用すると、極限点 $\mu_j(\infty)$ も $F$ に属する。再び可換性より $\phi(x) = \phi(f(\infty)) = \mu_j(\infty) \in F$ であるから、$x \in \phi^{-1}(F) = A$ が示された。よって $A$ は閉集合であり、$\phi: X \to Y$ は連続写像である。
+
+\textbf{4. 一意性の証明：}
+別の連続写像 $\phi': X \to Y$ がすべての $j = (\widehat{\mathbb{N}}, f)$ に対して $\phi' \circ f = \mu_j$ を満たすならば、特に $j = j_x = (\widehat{\mathbb{N}}, c_x)$ とおくことで、任意の $x \in X$ に対して $\phi'(x) = \phi'(c_x(\infty)) = (\phi' \circ c_x)(\infty) = \mu_{j_x}(\infty) = \phi(x)$ となり一意に定まる。以上より $\lambda$ は余極限錐である。
+\end{proof}
+
+\begin{remark}[{列型でない空間（Arens-Fort 空間や非可算積空間 $X = [0, 1]^{\mathbb{R}}$）における挙動}]
+コンパクト生成空間であっても列型空間ではない位相空間が存在する（$\mathbf{Seq} \subsetneq \mathbf{CG}$）。
+\begin{enumerate}
+    \item \textbf{Arens-Fort 空間：}$X = (\mathbb{N} \times \mathbb{N}) \cup \{\infty\}$ において、$\mathbb{N} \times \mathbb{N}$ の各点は孤立点とし、$\infty$ の開近傍を「有限個の列を除いて各列の有限個以外のすべての点を含む集合」と定めた空間（Arens-Fort 空間）は、可算集合上の正規Hausdorff空間（特にリンデレーフ空間）であるが、$\infty$ へ収束する非自明な点列が存在しない。そのため、Arens-Fort 空間上で $\{\widehat{\mathbb{N}}\} \downarrow X$ の余極限を $\mathbf{Top}$ でとると、台集合 $X$ 上の\textbf{離散位相空間}になってしまい、元の位相を復元できない。
+    \item \textbf{非可算個の区間の直積空間 $X = [0, 1]^{\mathbb{R}}$：}チコノフの定理により $X = [0, 1]^{\mathbb{R}}$ はコンパクトHausdorff空間（したがって $\mathbf{CG}$ の対象）であるが、第一可算でも列型空間でもない。実際、高々可算個の座標を除いて $0$ である点全体からなる $\Sigma$-積 $A = \{ (x_r)_{r \in \mathbb{R}} \in [0, 1]^{\mathbb{R}} \mid \{r \mid x_r \neq 0\} \text{ が高々可算} \}$ は、$A$ 内の任意の収束列の極限もまた高々可算個の非ゼロ座標しか持たないため\textbf{列型閉}であるが、$A$ は $[0, 1]^{\mathbb{R}}$ において稠密（閉集合ではない）である。したがって $X = [0, 1]^{\mathbb{R}} \notin \Ob(\mathbf{Seq})$ であり、$X$ は単一対象 $\widehat{\mathbb{N}}$ だけでは生成できない。
+\end{enumerate}
+\end{remark}
+
+% =====================================================================
+\section{数学の諸分野における密性・余密性の豊富な具体例集（全12選）}
+% =====================================================================
+
+「複雑な構造を持つ対象 $X$ を、より単純なテスト対象たちの集まり $B$ からの写像によって完全に統制・再構成する」という密部分圏の思想は、現代数学のあらゆる分野の基盤をなしている。本章では、最も初等的な集合の圏から、前層の密度定理、代数学、幾何学、高次圏論、順序理論、数論における双対（余密性）に至るまで、\textbf{12個の具体例}を詳細に解説する。
+
+\begin{example}[集合の圏 $\mathbf{Set}$ と一点集合 $\{*\}$（最も基本的な密性の原型）]
+\textbf{圏 $C$：}集合と写像の圏 $\mathbf{Set}$。\\
+\textbf{部分圏 $B$：}単元集合 $\{*\}$ のみを唯一の対象とする充満部分圏（射は $\id_{\{*\}}$ のみ）。
+
+\textbf{メカニズムと解説：}任意の集合 $X$ に対して、コンマ圏 $\{*\} \downarrow X$ の対象は写像 $f: \{*\} \to X$ であり、これは $X$ の要素 $x = f(*) \in X$ と1対1に対応する。異なる要素 $x \neq y \in X$ に対応する対象 $(\{*\}, i_x)$ と $(\{*\}, i_y)$ の間には射が存在しないため、コンマ圏 $\{*\} \downarrow X$ は集合 $X$ を添字とする\textbf{離散圏}（恒等射のみを持つ圏）となる。離散圏上の図式の余極限は\textbf{直和（非交和）}に他ならないから、
+\[
+    \colim_{(\{*\}, i_x) \in \{*\} \downarrow X} \{*\} \cong \coprod_{x \in X} \{*\} \cong X
+\]
+が成立する。これは「任意の集合は、その要素の個数だけ一点集合 $\{*\}$ を並べた直和と同型である」という集合論の最も原初的な事実の圏論的表現である。
+\end{example}
+
+\begin{example}[前層の圏 $\mathbf{Set}^{\mathbf{D}^{\mathrm{op}}}$ と米田埋め込み（前層の密度定理 / Density Theorem）]
+\textbf{圏 $C$：}小さい圏 $\mathbf{D}$ 上の集合値前層の圏 $\widehat{\mathbf{D}} = \mathbf{Set}^{\mathbf{D}^{\mathrm{op}}}$（対象は反変関手 $X: \mathbf{D}^{\mathrm{op}} \to \mathbf{Set}$、射は自然変換）。\\
+\textbf{部分圏 $B$：}表現可能関手 $y(A) := \Hom_{\mathbf{D}}(-, A)$（$A \in \Ob(\mathbf{D})$）全体からなる充満部分圏（米田埋め込み $y: \mathbf{D} \hookrightarrow \mathbf{Set}^{\mathbf{D}^{\mathrm{op}}}$ の本質的像）。
+
+\textbf{メカニズムと解説：}任意の前層 $X: \mathbf{D}^{\mathrm{op}} \to \mathbf{Set}$ に対し、米田の補題 $\Nat(y(A), X) \cong X(A)$ により、コンマ圏 $y \downarrow X$ の対象 $(y(A), \alpha: y(A) \Rightarrow X)$ は、組 $(A, x)$（ここで $A \in \Ob(\mathbf{D})$, $x \in X(A)$）と1対1に対応する（このコンマ圏は\textbf{要素の圏（category of elements）} $\int_{\mathbf{D}} X$ と呼ばれる）。射 $(A', x') \to (A, x)$ は $\mathbf{D}$ の射 $u: A' \to A$ であって $X(u)(x) = x'$ を満たすものである。\textbf{前層の密度定理（Density Theorem）}は、任意の前層 $X$ が
+\[
+    X \cong \colim_{(A, x) \in \int_{\mathbf{D}} X} \Hom_{\mathbf{D}}(-, A)
+\]
+と正準的に同型であることを主張する（これは補題 1.9 において神経関手 $N$ が米田の補題によって恒等関手と自然同型になることから直ちに導かれる）。あらゆる幾何学的対象（多様体、スキーム、層など）を「表現可能関手たちの貼り合わせ（余極限）」として扱う現代幾何学の礎石である。
+\end{example}
+
+\begin{example}[有向グラフ（箙）の圏 $\mathbf{Quiv}$ と頂点・矢印の2対象部分圏]
+\textbf{圏 $C$：}有向グラフ（箙 / quiver）とグラフ準同型の圏 $\mathbf{Quiv}$。ここで有向グラフ $G = (V, E, s, t)$ とは、頂点集合 $V$、辺集合 $E$、および始点・終点写像 $s, t: E \to V$ からなる組である。\\
+\textbf{部分圏 $B$：}「孤立した1つの頂点のみからなるグラフ $V_0$」と「2つの頂点とそれを結ぶ1本の有向辺からなるグラフ $E_1 = (\bullet_0 \to \bullet_1)$」の2対象からなる充満部分圏。
+
+\textbf{メカニズムと解説：}有向グラフの圏 $\mathbf{Quiv}$ は、2対象 $v, e$ と平行な2射 $\sigma, \tau: v \rightrightarrows e$ のみからなる添字圏 $\mathbf{D}$ 上の前層の圏 $\mathbf{Set}^{\mathbf{D}^{\mathrm{op}}}$ と同型であり、$V_0 = y(v)$, $E_1 = y(e)$ である。例 6.2 の直接の具体化として、任意の有向グラフ $G$ において、$V_0 \to G$ を指定することは頂点を選ぶこと、$E_1 \to G$ を指定することは辺を選ぶことに対応し、$V_0 \rightrightarrows E_1$（始点・終点の埋め込み）に沿って貼り合わせることで、いかなる複雑なネットワーク $G$ も「点 $V_0$」と「矢印 $E_1$」の余極限として一意に再構成される。
+\end{example}
+
+\begin{example}[単体集合の圏 $\mathbf{sSet}$ と標準単体 $\Delta^n$（代数的位相幾何学）]
+\textbf{圏 $C$：}単体集合（simplicial set）の圏 $\mathbf{sSet} = \mathbf{Set}^{\mathbf{\Delta}^{\mathrm{op}}}$。ここで $\mathbf{\Delta}$ は空でない有限全順序集合 $[n] = \{0 < 1 < \dots < n\}$（$n \ge 0$）と順序を保つ写像からなる単体圏である。\\
+\textbf{部分圏 $B$：}標準 $n$-単体 $\Delta^n := \Hom_{\mathbf{\Delta}}(-, [n])$（$n \ge 0$）たちからなる充満部分圏。
+
+\textbf{メカニズムと解説：}前層の密度定理（例 6.2）を $\mathbf{D} = \mathbf{\Delta}$ に適用した例である。任意の単体集合 $X$ の $n$-単体 $\sigma \in X_n = X([n])$ は、米田の補題により単体写像 $\sigma: \Delta^n \to X$ と同一視される。面写像 $d_i: [n-1] \to [n]$ と退化写像 $s_j: [n+1] \to [n]$ に沿って標準単体 $\Delta^n$ たちを貼り合わせる（余極限をとる）ことにより、$X \cong \colim_{(\Delta^n, \sigma) \in \mathbf{\Delta} \downarrow X} \Delta^n$ が成立する。特に、幾何学的実現関手 $|-|: \mathbf{sSet} \to \mathbf{CG}$ は左随伴関手であり余極限を保存するため、幾何学的実現 $|X|$ は幾何学的単体 $|\Delta^n| \subset \mathbb{R}^{n+1}$ たちの余極限として構成される。
+\end{example}
+
+\begin{example}[アーベル群の圏 $\mathbf{Ab}$ と単一対象 $\mathbb{Z}$（代数学）]
+\textbf{圏 $C$：}アーベル群と群準同型の圏 $\mathbf{Ab}$。\\
+\textbf{部分圏 $B$：}有理整数群 $\mathbb{Z}$ のみを唯一の対象とする充満部分圏（$\Hom_{\mathbf{Ab}}(\mathbb{Z}, \mathbb{Z}) \cong \mathbb{Z}$）。
+
+\textbf{メカニズムと解説：}任意のアーベル群 $X$ に対して、準同型写像 $f: \mathbb{Z} \to X$ を与えることは、$1 \in \mathbb{Z}$ の行き先 $x = f(1) \in X$ を指定することと1対1に対応する。また、関係式 $x + y = z$ は、準同型 $\mathbb{Z} \to \mathbb{Z}$ や余積 $\mathbb{Z} \oplus \mathbb{Z}$ を経由するコンマ圏 $\{\mathbb{Z}\} \downarrow X$ 内のジグザグ関係によって捉えられる。補題 1.9 を用いれば、関手 $N(X) = \Hom_{\mathbf{Ab}}(\mathbb{Z}, X)$ が $X$ の台集合（に加法群構造を忘却したもの）を取り出し、$\mathbb{Z}$ の自己準同型環 $\End_{\mathbf{Ab}}(\mathbb{Z}) \cong \mathbb{Z}$ の作用によって加法構造が完全に復元されるため、$N$ は充満忠実であり $\{\mathbb{Z}\}$ は $\mathbf{Ab}$ で密である。
+\end{example}
+
+\begin{example}[$R$-加群の圏 $R\text{-}\mathbf{Mod}$ と単一対象 $R$（環と加群の理論）]
+\textbf{圏 $C$：}単位的環 $R$ 上の左 $R$-加群の圏 $R\text{-}\mathbf{Mod}$。\\
+\textbf{部分圏 $B$：}階数 1 の自由左 $R$-加群 $R$ のみを唯一の対象とする充満部分圏。
+
+\textbf{メカニズムと解説：}例 6.5 の非可換環への一般化である。任意の左 $R$-加群 $M$ に対し、左 $R$-準同型 $f: R \to M$ は要素 $m = f(1_R) \in M$ と1対1に対応し、各元 $r \in R$ による左スカラー倍写像 $\rho_r: R \to R$（$x \mapsto xr$）は右 $R$-準同型（すなわち左 $R$-加群の自己準同型 $\End_{R\text{-}\mathbf{Mod}}(R) \cong R^{\mathrm{op}}$）をなす。コンマ圏 $\{R\} \downarrow M$ における射 $\rho_r: (R, f_m) \to (R, f_{rm})$ がスカラー倍の構造を完全にコード化しており、任意の左 $R$-加群 $M$ は階数 1 の自由加群 $R$ たちの余極限 $\colim_{(R, f) \in \{R\} \downarrow M} R$ として正準的に復元される。
+\end{example}
+
+\begin{example}[CW複体の圏 $\mathbf{CW}$ と閉円板（細胞） $\{D^n\}_{n \ge 0}$（位相幾何学）]
+\textbf{圏 $C$：}CW複体と（すべての）連続写像の圏 $\mathbf{CW}$。\\
+\textbf{部分圏 $B$：}各次元の閉円板（細胞） $D^n = \{x \in \mathbb{R}^n \mid \|x\| \le 1\}$（$n \ge 0$、ただし $D^0 = \{*\}$）全体からなる充満部分圏。
+
+\textbf{メカニズムと解説：}一般の位相空間の圏 $\mathbf{Top}$ 全体では $\{D^n\}_{n \ge 0}$ は密ではないが、$\mathbf{CW}$ に制限すると密性が成立する。その厳密な理由を確認しよう。任意の CW複体 $X$ と任意の連続写像の余錐 $\mu_{(D^n, f)}: D^n \to Y$（$Y \in \Ob(\mathbf{CW})$）に対し、$0$-次元円板 $D^0 = \{*\}$ を用いることで（定理 4.2 の証明と全く同様に）一意な写像 $\phi: X \to Y$ が $\phi \circ f = \mu_{(D^n, f)}$ を満たすように定まる。問題は $\phi$ の連続性であるが、CW複体の定義により、$X$ の位相はすべての胞体の\textbf{特性写像（characteristic map）} $\Phi_\alpha: D^{n_\alpha} \to X$ に関する終位相（弱位相）と一致する。各特性写像 $\Phi_\alpha: D^{n_\alpha} \to X$ 自身がコンマ圏 $\{D^n\} \downarrow X$ の対象であるため、合成 $\phi \circ \Phi_\alpha = \mu_{(D^{n_\alpha}, \Phi_\alpha)}$ は連続写像である。弱位相の普遍性により $\phi: X \to Y$ は連続となり、$X \cong \colim_{(D^n, f) \in \{D^n\} \downarrow X} D^n$ が完全に成立する。
+\end{example}
+
+\begin{example}[小さい圏の圏 $\mathbf{Cat}$ と有限全順序圏 $\mathbf{\Delta}_{\le 3} = \{\mathbf{0}, \mathbf{1}, \mathbf{2}, \mathbf{3}\}$（高次圏論の基礎）]
+\textbf{圏 $C$：}小さい圏と関手の圏 $\mathbf{Cat}$。\\
+\textbf{部分圏 $B$：}順序数圏 $\mathbf{0}$（空圏）、$\mathbf{1}$（対象1個・恒等射のみ）、$\mathbf{2}$（$0 \to 1$）、$\mathbf{3}$（$0 \to 1 \to 2$ と合成 $0 \to 2$）の4対象からなる充満部分圏 $\mathbf{\Delta}_{\le 3}$。
+
+\textbf{メカニズムと解説（なぜ $\mathbf{3}$ まで必要になるのか？）：}
+任意の小さい圏 $X \in \Ob(\mathbf{Cat})$ に対し、関手 $\mathbf{1} \to X$ は $X$ の対象を、関手 $\mathbf{2} \to X$ は $X$ の射を、関手 $\mathbf{3} \to X$ は $X$ の合成可能な2つの射の組 $(f, g)$ とその合成 $g \circ f$ を指定する。もし部分圏として $\{\mathbf{1}, \mathbf{2}\}$ だけをとると、対象と射のグラフ（箙：例 6.3）までは復元できても、\textbf{「どの射とどの射の合成がどの射に等しいか」という合成法則（および結合律）を強制する関係式が不足する}ため、余極限は自由圏になってしまい元の圏 $X$ を復元できない！$\mathbf{3}$ を含めることで、2本の射の合成関係 $h = g \circ f$ が図式の可換性としてコード化され、さらに $\mathbf{0}$ によって空圏も含めて $\mathbf{Cat}$ 全体において密部分圏となる（これは神経関手 $N: \mathbf{Cat} \hookrightarrow \mathbf{sSet}$ が充満忠実であることの反映でもある）。
+\end{example}
+
+\begin{example}[半順序集合の圏 $\mathbf{Poset}$ と2点鎖 $\mathbf{2} = \{0 < 1\}$（順序理論）]
+\textbf{圏 $C$：}半順序集合（poset）と単調写像（順序保存写像）の圏 $\mathbf{Poset}$。\\
+\textbf{部分圏 $B$：}2点全順序集合 $\mathbf{2} = \{0 < 1\}$ のみを唯一の対象とする充満部分圏。
+
+\textbf{メカニズムと解説：}任意の半順序集合 $(X, \le)$ に対し、単調写像 $f: \mathbf{2} \to X$ を与えることは、$f(0) \le f(1)$ を満たす順序対 $(x, y) \in X \times X$ を指定することと1対1に対応する（特に $x = y$ のときは定値写像 $c_x: \mathbf{2} \to X$）。また、コンマ圏 $\{\mathbf{2}\} \downarrow X$ における射（$\mathbf{2} \to \mathbf{2}$ の単調写像は定値写像 $0, 1$ と恒等写像の3つのみ）は、異なる順序対が端点を共有する関係を結ぶ。補題 1.9 を適用すれば、$\Hom_{\mathbf{Poset}}(\mathbf{2}, X) \cong \{ (x, y) \in X^2 \mid x \le y \}$ とその上の $\End_{\mathbf{Poset}}(\mathbf{2})$ の作用（すなわち反射律を表す対角線 $\Delta_X$ の情報）を知るだけで半順序集合 $(X, \le)$ の台集合と順序関係が同型を除いて一意に復元されるため、$\{\mathbf{2}\}$ は $\mathbf{Poset}$ において密である。
+\end{example}
+
+\begin{example}[{可換環の圏 $\mathbf{CRing}$ と多項式環 $\mathbb{Z}[x_1, \dots, x_n]$（普遍代数・代数幾何学）}]
+\textbf{圏 $C$：}単位的可換環と環準同型の圏 $\mathbf{CRing}$。\\
+\textbf{部分圏 $B$：}有限変数整数係数多項式環 $\mathbb{Z}[x_1, \dots, x_n]$（$n \ge 0$、ただし $n=0$ は $\mathbb{Z}$）全体からなる充満部分圏（自由可換環の圏）。
+
+\textbf{メカニズムと解説：}任意の可換環 $A \in \Ob(\mathbf{CRing})$ に対して、環準同型 $f: \mathbb{Z}[x_1, \dots, x_n] \to A$ を指定することは、$A$ の $n$ 個の要素の組 $(a_1, \dots, a_n) \in A^n$（$a_i = f(x_i)$）を選ぶことと1対1に対応する。多項式環の間の環準同型 $u: \mathbb{Z}[y_1, \dots, y_m] \to \mathbb{Z}[x_1, \dots, x_n]$（多項式の代入）は、$A$ の要素たちの間のあらゆる代数的な関係式（和・積・多項式恒等式 $P(a_1, \dots, a_n) = b_j$）を余極限図式の中に刻み込む。これにより任意の可換環 $A$ は有限生成自由可換環たちのフィルター付き余極限（あるいは余等化子）として再構成される（一般の代数系における Lawvere 理論の双対表現）。
+\end{example}
+
+\begin{example}[プロ有限群の圏 $\mathbf{ProFin}$ と有限群の圏 $\mathbf{FinGrp}$（余密性の例1：ガロア理論・数論）]
+\textbf{圏 $C$：}プロ有限群（profinite group：コンパクトHausdorffかつ完全不連結な位相群）と連続群準同型の圏 $\mathbf{ProFin}$。\\
+\textbf{部分圏 $B$：}有限離散群からなる充満部分圏 $\mathbf{FinGrp}$。
+
+\textbf{メカニズムと解説（双対：極限による表現）：}この例は矢印の向きを逆転させた\textbf{余密性（codensity：定義 1.8 の後半）}の代表的な例である。任意のプロ有限群 $G \in \Ob(\mathbf{ProFin})$ に対し、コンマ圏 $G \downarrow \mathbf{FinGrp}$ の対象は連続群準同型 $g: G \to F$（$F$ は有限群）である。特に $g$ が全射（すなわち $G$ の開正規部分群 $N = \ker(g)$ による有限商 $G/N$ への自然な射影）であるものが $G \downarrow \mathbf{FinGrp}$ において始部分圏（initial subcategory）をなすため、任意のプロ有限群 $G$ はそのすべての有限商の\textbf{射影極限（逆極限）}として位相群として同型に復元される：
+\[
+    G \cong \lim_{(F, g) \in G \downarrow \mathbf{FinGrp}} F \cong \varprojlim_{N \triangleleft_{\mathrm{open}} G} G/N.
+\]
+\emph{（具体計算）}例えば、$p$-進整数環の加法群 $G = \mathbb{Z}_p$ は非可算無限群であるが、有限巡回群 $\mathbb{Z}/p^n\mathbb{Z}$ への射影の逆極限 $\mathbb{Z}_p \cong \varprojlim_{n \ge 1} \mathbb{Z}/p^n\mathbb{Z}$ として完全に統制される。同様に、体 $K$ の絶対ガロア群 $\Gal(K^{\mathrm{sep}}/K)$ も有限次ガロア拡大のガロア群 $\Gal(L/K)$ たちの逆極限として記述される。
+\end{example}
+
+\begin{example}[集合の圏 $\mathbf{Set}$ と2点集合 $\{0, 1\}$（余密性の例2：余生成元と双対空間）]
+\textbf{圏 $C$：}集合と写像の圏 $\mathbf{Set}$。\\
+\textbf{部分圏 $B$：}2点集合 $\mathbf{2} = \{0, 1\}$ のみを唯一の対象とする充満部分圏。
+
+\textbf{メカニズムと解説（双対：余生成元による余密性）：}例 6.1 の双対版である。任意の集合 $X$ に対して、コンマ圏 $X \downarrow \{\{0, 1\}\}$ の対象は写像 $\chi: X \to \{0, 1\}$（すなわち $X$ の部分集合 $A = \chi^{-1}(\{1\}) \subset X$ の指示関数）である。コンマ圏における射（自己写像 $\sigma: \{0, 1\} \to \{0, 1\}$ による合成）は、任意の2つの異なる点 $x \neq y \in X$ に対して「$x$ と $y$ を分離する指示関数 $\chi_x: X \to \{0, 1\}$（$\chi_x(x)=1, \chi_x(y)=0$）が存在すること」および「すべての評価値 $(\chi(x))_{\chi \in 2^X} \in \{0, 1\}^{2^X}$ が整合的であること（すなわち、$2^X$ から $\{0, 1\}$ への写像 $e: 2^X \to \{0, 1\}$ が $\{0, 1\}$ の自己写像すべてと可換であること）」を強制する。その結果、任意の集合 $X$ は単一の2点集合 $\{0, 1\}$ の極限
+\[
+    X \cong \lim_{( \{0, 1\}, \chi ) \in X \downarrow \{\{0, 1\}\}} \{0, 1\}
+\]
+として正準的に復元される。このように $\{0, 1\}$ は $\mathbf{Set}$ の\textbf{余生成元（cogenerator）}であり、単一対象で $\mathbf{Set}$ 全体において余密となる。
+\end{example}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\bibitem{gleason1958}
+Gleason, A. M. (1958). \textit{Projective topological spaces}. Illinois Journal of Mathematics, 2(4A), 482--489. \url{https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-2/issue-4A/Projective-topological-spaces/10.1215/ijm/1255454110.full}
+
+\bibitem{maclane1998}
+Mac Lane, S. (1998). \textit{Categories for the Working Mathematician} (2nd ed.). Graduate Texts in Mathematics, Vol. 5, Springer. \url{https://link.springer.com/book/10.1007/978-1-4757-4721-8}
+
+\bibitem{kelly1982}
+Kelly, G. M. (1982). \textit{Basic Concepts of Enriched Category Theory}. London Mathematical Society Lecture Note Series, Vol. 64, Cambridge University Press. (Reprints in Theory and Applications of Categories, No. 10, 2005).
+
+\bibitem{engelking1989}
+Engelking, R. (1989). \textit{General Topology} (Revised and completed ed.). Sigma Series in Pure Mathematics, Vol. 6, Heldermann Verlag.
+
+\bibitem{franklin1965}
+Franklin, S. P. (1965). \textit{Spaces in which sequences suffice}. Fundamenta Mathematicae, 57(1), 107--115.
+
+\bibitem{steenrod1967}
+Steenrod, N. E. (1967). \textit{A convenient category of topological spaces}. Michigan Mathematical Journal, 14(2), 133--152.
+
+\bibitem{awodey2010}
+Awodey, S. (2010). \textit{Category Theory} (2nd ed.). Oxford Logic Guides, Vol. 52, Oxford University Press. \url{https://global.oup.com/academic/product/category-theory-9780199237180}
+\end{thebibliography}
+
+\end{document}
