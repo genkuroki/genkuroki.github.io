@@ -1,0 +1,416 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\babelfont[japanese]{sf}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primaryblue}{RGB}{29, 78, 216}
+\definecolor{deepindigo}{RGB}{67, 56, 202}
+\definecolor{emeraldgreen}{RGB}{4, 120, 87}
+\definecolor{amberbrown}{RGB}{180, 83, 9}
+\definecolor{rosered}{RGB}{190, 18, 60}
+\definecolor{slategray}{RGB}{71, 85, 105}
+\definecolor{lightgraybg}{RGB}{241, 245, 249}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primaryblue,
+  urlcolor=primaryblue
+}
+
+\title{\textbf{Jantzen Filtration と Feigin-Fuchs 理論：\\Verma加群からFock空間表現まで}}
+\author{Representation Theory \& Conformal Field Theory Lecture Notes}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本講義ノートでは、退化する標準加群の階層構造を解析する \textbf{Jantzen filtration（ヤンツェンフィルトレーション）} の一般理論と和公式（Jantzen sum formula）の導出から出発し、複素半単純リー代数の圏 $\mathcal{O}$ における Kazhdan-Lusztig 予想および正標数 $p > 0$ の簡約代数群のモジュラー表現論への応用を解説する。さらに、Feigin と Fuchs によるヴィラソロ代数の Verma 加群の部分加群構造の完全分類（Type I--IV）と、ジェネリックに Verma 加群と同型になる\textbf{自由場表示（Fock 空間表現）}上の双対な Jantzen filtration の定式化およびレベル $1$・レベル $2$ における完全な明示計算を収録する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section*{序論：なぜ Jantzen Filtration が必要なのか}
+\addcontentsline{toc}{section}{序論：なぜ Jantzen Filtration が必要なのか}
+
+リー代数、簡約代数群、ヴィラソロ代数などの無限次元・有限次元表現論において、普遍包絡環や分布代数から誘導される「標準加群（standard modules）」——すなわち Verma 加群 $M(\lambda)$ や Weyl 加群 $V(\lambda)$——は、パラメータがジェネリック（一般的）な値をとるときには既約（単純）であり、その構造は極めて単純である。しかし、パラメータが整数ウェイトや Kac 曲線、あるいは正標数 $p > 0$ のような特殊な値（臨界値・退化点）をとると、標準加群は突然既約性を失い、無数の特異ベクトル（singular vectors）と複雑な部分加群の包含関係（束構造）を持つようになる。
+
+\textbf{Jantzen filtration（ヤンツェンフィルトレーション）}の核心的アイデアは、次の3段階の戦略に集約される：
+\begin{enumerate}
+  \item \textbf{パラメータの摂動（ジェネリックな領域への退避）}：退化して壊れてしまった表現を単独で直接調べるのではなく、パラメータに微小な摂動（変形）を与えてジェネリックな既約表現へと一度逃がす。
+  \item \textbf{双線形形式の退化の深さ（付値）による階層化}：ジェネリックな領域で定義される非退化な反変双線形形式（シャポヴァロフ形式）が、極限 $t \to 0$（または $\bmod\, p$）でどれだけ退化するかの深さ（一意化元のべき乗で割り切れる回数）によって、元の加群に自然な減少部分加群列（フィルトレーション）を入れる。
+  \item \textbf{各階層上の誘導非退化形式と和公式}：隣り合う階層の商空間の上には再び非退化な反変双線形形式が誘導され、さらに全階層の指標（キャラクター）の総和が元のグラム行列式の付値（Jantzen 和公式）によって明示的に計算できる。
+\end{enumerate}
+
+\section{Jantzen Filtration の一般理論と和公式}
+
+\subsection{離散付値環上の変形（Perturbation / Deformation）}
+
+一般的な設定として、$R$ を離散付値環（DVR: Discrete Valuation Ring）とし、その極大イデアルの生成元（一意化元）を $\pi \in R$、商体を $K = \operatorname{Frac}(R)$、剰余体を $k = R / \pi R$ とする。対応する $\pi$-進付値を $v_\pi : K^\times \to \mathbb{Z}$（$v_\pi(\pi) = 1$, $v_\pi(0) = +\infty$）と書く。表現論における代表的な2つの設定は以下の通りである：
+\begin{itemize}
+  \item \textbf{標数 $0$ のパラメータ変形（リー代数・ヴィラソロ代数）}：$R = \mathbb{C}[t]_{(t)}$ または形式的冪級数環 $\mathbb{C}[[t]]$、一意化元 $\pi = t$、商体 $K = \mathbb{C}((t))$、剰余体 $k = \mathbb{C}$。
+  \item \textbf{混合標数による持ち上げ（正標数 $p > 0$ の代数群）}：$R = \mathbb{Z}_p$（$p$-進整数環）、一意化元 $\pi = p$、商体 $K = \mathbb{Q}_p$、剰余体 $k = \mathbb{F}_p$。
+\end{itemize}
+
+調べたい退化した $k$-加群 $M$ に対し、ウェイト空間（または次数空間）ごとに有限階数自由な $R$-加群 $M_R$（すなわち $M_R = \bigoplus_\mu M_{R,\mu}$ かつ各 $M_{R,\mu} \cong R^{d_\mu}$）を構成し、次の2条件を満たすように設定する：
+\begin{itemize}
+  \item \textbf{ジェネリックな既約性}：係数拡大 $M_K := M_R \otimes_R K$ は $A_K$-加群として既約（単純）である。
+  \item \textbf{特殊化による復元}：剰余体への特殊化 $M_R / \pi M_R \cong M_R \otimes_R k$ は元の調べたい $A$-加群 $M$ と同型である。
+\end{itemize}
+
+\subsection{反変双線形形式と Jantzen Filtration の定義}
+
+対象とする結合代数 $A_R$（普遍包絡環 $U(\mathfrak{g}_R)$ や $U(\mathfrak{Vir}_R)$ など）が $R$-線形の反自己同型 $\sigma : A_R \to A_R$（すなわち $\sigma(xy) = \sigma(y)\sigma(x)$ かつ $\sigma^2 = \mathrm{id}$）を持つとする。対称双線形形式 $(\cdot, \cdot)_R : M_R \times M_R \to R$ がすべての $a \in A_R$, $u, v \in M_R$ に対して
+\begin{equation}
+  (a \cdot u, v)_R = (u, \sigma(a) \cdot v)_R
+\end{equation}
+を満たすとき、\textbf{反変双線形形式（contravariant bilinear form）}、あるいは最高ウェイト加群においては\textbf{シャポヴァロフ形式（Shapovalov form）}と呼ぶ。$M_K$ が既約であるため、$K$ 上に延長した形式 $(\cdot, \cdot)_K$ の根基 $\{ v \in M_K \mid (v, w)_K = 0 \ (\forall w \in M_K) \}$ は $M_K$ の真の部分加群となり $0$ に一致する。すなわち、$(\cdot, \cdot)_K$ は非退化（すべてのウェイト空間でグラム行列式 $\neq 0$）である。
+
+\medskip
+\noindent\textbf{定義 1.1（Jantzen Filtration）}
+各非負整数 $i \ge 0$ に対し、$M_R$ の $R$-部分加群 $M_R(i)$ を次のように定義する：
+\begin{equation}
+  M_R(i) := \{ v \in M_R \mid (v, w)_R \in \pi^i R \quad (\forall w \in M_R) \}
+\end{equation}
+標準全射 $p : M_R \to M = M_R / \pi M_R$ による $M_R(i)$ の像を
+\begin{equation}
+  M(i) := p(M_R(i)) = \frac{M_R(i) + \pi M_R}{\pi M_R} \subseteq M
+\end{equation}
+とおく。このとき得られる $M$ の減少部分加群列
+\begin{equation}
+  M = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots
+\end{equation}
+を $M$ の \textbf{Jantzen filtration} と呼ぶ。
+
+\medskip
+\noindent\textbf{命題 1.2（Jantzen Filtration の基本性質）}
+\begin{enumerate}
+  \item \textbf{部分加群性}：各 $M_R(i)$ は $A_R$-部分加群であり、したがって各 $M(i)$ は元の加群 $M$ の $A$-部分加群である。
+  \item \textbf{極大部分加群との一致}：$M$ が最高ウェイトベクトル $v_0$ で生成され $(v_0, v_0)_R = 1 \notin \pi R$ と正規化されているとき、$M(1)$ は特殊化された形式 $(\cdot, \cdot)_0 := (\cdot, \cdot)_R \bmod \pi$ の根基に一致し、\textbf{$M$ の一意的な極大部分加群}である。したがって商加群 $M / M(1) \cong L$ は単純（既約）加群となる。
+  \item \textbf{各階層商上の誘導非退化形式}：任意の $u, v \in M_R(i)$ に対し $(u, v)_R \in \pi^i R$ であるから、
+  \begin{equation}
+    \langle \bar{u}, \bar{v} \rangle_i := \left( \frac{(u, v)_R}{\pi^i} \right) \bmod \pi \in k \qquad (u, v \in M_R(i))
+  \end{equation}
+  は $M(i)$ 上の well-defined な反変対称双線形形式を定め、その根基は正確に $M(i+1)$ に一致する。ゆえに、隣り合う階層の商空間 $M(i) / M(i+1)$ 上に\textbf{非退化な反変対称双線形形式}が誘導される。
+\end{enumerate}
+
+\begin{proof}
+(1) $v \in M_R(i)$, $a \in A_R$ とすると、任意の $w \in M_R$ に対して $(a \cdot v, w)_R = (v, \sigma(a) \cdot w)_R \in \pi^i R$（$\sigma(a) \cdot w \in M_R$ ゆえ）となるため $a \cdot v \in M_R(i)$。全射 $p$ で写せば $M(i)$ は $A$-部分加群である。
+
+(2) $\bar{v} = p(v) \in M(1)$（$v \in M_R(1)$）に対し $(v, w)_R \in \pi R$ ゆえ $(\bar{v}, \bar{w})_0 = 0$。逆に $(\bar{v}, \bar{w})_0 = 0$（$\forall \bar{w} \in M$）ならば $(v, w)_R \in \pi R$（$\forall w \in M_R$）となり $v \in M_R(1)$。よって $M(1) = \operatorname{rad}(\cdot, \cdot)_0$。最高ウェイト空間は1次元で $(v_0, v_0)_0 = 1 \neq 0$ なので、任意の真部分加群 $N \subsetneq M$ は最高ウェイト空間と交わらず、他のウェイト空間とは直交するため $N \subseteq \operatorname{rad}(\cdot, \cdot)_0 = M(1)$ を満たす。
+
+(3) $u \in M_R(i) \cap \pi M_R$ とすると $u = \pi u'$（$u' \in M_R$）と書け、任意の $w \in M_R$ に対し $\pi (u', w)_R = (u, w)_R \in \pi^i R \implies (u', w)_R \in \pi^{i-1} R$（$i \ge 1$ のとき）。よって任意の $v \in M_R(i)$ に対し $(u, v)_R = \pi (u', v)_R \in \pi^{i+1} R$ となり、$\langle \bar{u}, \bar{v} \rangle_i = 0$ が従う（well-definedness）。さらに $\bar{u} \in M(i)$ がすべての $\bar{v} \in M(i)$ と $\langle \cdot, \cdot \rangle_i$ で直交することは $(u, M_R(i))_R \subseteq \pi^{i+1}R$ を意味し、単因子基底を用いた評価から $u \in M_R(i+1) + \pi M_R$、すなわち $\bar{u} \in M(i+1)$ と同値になる。
+\end{proof}
+
+\subsection{単因子論による Jantzen の和公式（Jantzen Sum Formula）の導出}
+
+$M = \bigoplus_{\mu} M_\mu$ をウェイト空間（または次数空間）分解とし、各 $M_\mu$ は有限次元 $\dim_k M_\mu = d$ とする。$M_{R, \mu}$ の $R$-基底 $\{e_1, \dots, e_d\}$ を固定し、シャポヴァロフ形式のグラム行列を
+\begin{equation}
+  G_\mu := \big( (e_a, e_b)_R \big)_{1 \le a, b \le d} \in M_d(R)
+\end{equation}
+とおく。$R$ は離散付値環ゆえ単項イデアル整域（PID）であるから、単因子論（Smith 標準形）により可逆行列 $P, Q \in GL_d(R)$ が存在して、$G_\mu$ は対角化される：
+\begin{equation}
+  P G_\mu Q = \operatorname{diag}(\pi^{n_1}, \pi^{n_2}, \dots, \pi^{n_d}), \qquad 0 \le n_1 \le n_2 \le \cdots \le n_d < \infty
+\end{equation}
+ここで $(\cdot, \cdot)_K$ が非退化であるため $\det G_\mu \neq 0$ であり、すべての単因子指数 $n_a$ は有限である。新しい $R$-基底 $e'_a := \sum_{b=1}^d P_{ab} e_b$ と $f'_b := \sum_{c=1}^d Q_{cb} e_c$ をとると、$(e'_a, f'_b)_R = \delta_{ab} \pi^{n_a}$ が成り立つ。したがって任意の元 $v = \sum_{a=1}^d c_a e'_a \in M_{R, \mu}$ に対し、
+\begin{equation}
+  v \in M_R(i)_\mu \iff \forall b, \ (v, f'_b)_R = c_b \pi^{n_b} \in \pi^i R \iff \forall a, \ v_\pi(c_a) + n_a \ge i
+\end{equation}
+が従う。これを $\bmod\, \pi$ で特殊化すると、$M(i)_\mu$ の $k$-基底は $\{ \overline{e'_a} \mid n_a \ge i \}$ で与えられ、$\dim_k M(i)_\mu = \#\{ a \in \{1,\dots,d\} \mid n_a \ge i \}$ となる。$i \ge 1$ にわたって和をとると、二重和の順序交換により
+\begin{equation}
+  \sum_{i \ge 1} \dim_k M(i)_\mu = \sum_{i \ge 1} \#\{ a \mid n_a \ge i \} = \sum_{a=1}^d n_a = v_\pi\left(\prod_{a=1}^d \pi^{n_a}\right) = v_\pi(\det G_\mu)
+\end{equation}
+が得られる（$\det P, \det Q \in R^\times$ より $v_\pi(\det P) = v_\pi(\det Q) = 0$）。これをすべてのウェイト $\mu$ について形式的指標 $\operatorname{ch} N = \sum_\mu (\dim_k N_\mu) e^\mu$ として足し合わせることで、次の基本定理を得る。
+
+\medskip
+\noindent\textbf{定理 1.3（Jantzen の和公式 / Jantzen Sum Formula）}
+各ウェイト空間が有限次元であるとき、Jantzen filtration の各階層の指標の総和はグラム行列式の $\pi$-進付値に一致する：
+\begin{equation}
+  \sum_{i \ge 1} \operatorname{ch} M(i) = \sum_{\mu} v_\pi(\det G_\mu) e^\mu
+\end{equation}
+
+\medskip
+\noindent\textbf{小例：$\mathfrak{sl}_2(\mathbb{C})$ の Verma 加群 $M(\lambda)$（$\lambda \in \mathbb{Z}_{\ge 0}$）}
+$\mathfrak{sl}_2(\mathbb{C})$ の標準基底 $\{e, f, h\}$（$[h,e]=2e, [h,f]=-2f, [e,f]=h$）と反自己同型 $\sigma(e) = f, \sigma(f) = e, \sigma(h) = h$ を考える。非負整数最高ウェイト $\lambda \in \mathbb{Z}_{\ge 0}$ を $R = \mathbb{C}[[t]]$ 上で $\lambda(t) = \lambda + t$ と摂動する。レベル $n$（ウェイト $\lambda - 2n$）の部分空間は $f^n v_0$ の1次元であり、交換関係 $[e, f^n] = n f^{n-1}(h - n + 1)$ を用いた帰納法により、シャポヴァロフ形式のノルムは
+\begin{equation}
+  (f^n v_0, f^n v_0)_t = n! \prod_{j=0}^{n-1} (\lambda + t - j)
+\end{equation}
+と計算される。$t \to 0$ における $t$-進付値 $v_t$ を評価すると、$0 \le n \le \lambda$ のとき積の因子 $\lambda - j$ はすべて正整数であり $v_t = 0$、一方 $n \ge \lambda + 1$ のとき $j = \lambda$ の因子がちょうど $(\lambda + t - \lambda) = t^1$ を与え $v_t = 1$ となる。よって $M(1) = \bigoplus_{n \ge \lambda+1} \mathbb{C} f^n v_0 \cong M(-\lambda - 2)$ かつ $M(2) = 0$ となり、和公式は $\operatorname{ch} M(1) = \operatorname{ch} M(-\lambda - 2)$ を与える。
+
+\section{Kazhdan-Lusztig 予想および正標数の代数群の表現論への応用}
+
+\subsection{複素半単純リー代数の圏 $\mathcal{O}$ と Kazhdan-Lusztig 予想}
+
+複素半単純リー代数 $\mathfrak{g}$ の BGG 圏 $\mathcal{O}$ において、支配的整ウェイト $\lambda \in P^+$ とワイル群の元 $w \in W$ に対する Verma 加群 $M(w \cdot \lambda)$（ただし $w \cdot \lambda = w(\lambda + \rho) - \rho$ はドット作用、$\rho$ は正ルートの半和）の組成因子重複度 $[M(w \cdot \lambda) : L(y \cdot \lambda)]$ を決定するのが \textbf{Kazhdan-Lusztig（KL）予想}（1979年提示、Beilinson-Bernstein および Brylinski-Kashiwara により 1981 年証明）である：
+\begin{equation}
+  \operatorname{ch} L(w \cdot \lambda) = \sum_{y \le w} (-1)^{\ell(w) - \ell(y)} P_{y, w}(1) \operatorname{ch} M(y \cdot \lambda), \qquad [M(w \cdot \lambda) : L(y \cdot \lambda)] = P_{y, w}(1)
+\end{equation}
+ここで $\le$ は Bruhat 順序、$\ell(w)$ は長さ関数、$P_{y,w}(q) \in \mathbb{Z}[q]$ は Kazhdan-Lusztig 多項式である。
+
+\medskip
+\noindent\textbf{定理 2.1（Jantzen 予想の解決：Beilinson-Bernstein, 1993）}
+Jantzen は、組成因子重複度 $P_{y,w}(1)$ が単なる総和ではなく、Jantzen filtration $M(w \cdot \lambda) = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots$ の各階層に綺麗に分配されるという \textbf{Jantzen 予想} を提唱し、Beilinson と Bernstein が 1993 年にこれを完全に証明した：
+\begin{enumerate}
+  \item \textbf{半単純性（Semisimplicity）}：各階層商 $M(i) / M(i+1)$ は\textbf{半単純（既約表現 $L(y \cdot \lambda)$ の直和）}である。
+  \item \textbf{KL 多項式の係数との一致}：各階層 $M(i)/M(i+1)$ に現れる単純加群 $L(y \cdot \lambda)$ の重複度は、KL 多項式 $P_{y,w}(q)$ の特定の次数の係数と完全に一致する：
+  \begin{equation}
+    \sum_{i \ge 0} \big[ M(i)/M(i+1) : L(y \cdot \lambda) \big] \, q^i = q^{\frac{\ell(w) - \ell(y)}{2}} P_{y,w}(q^{-1})
+  \end{equation}
+  \item \textbf{幾何学的同値性（重みフィルトレーションとの一致）}：Beilinson-Bernstein 局所化定理と Riemann-Hilbert 対応によって Verma 加群を旗多様体 $G/B$ 上の偏屈層（perverse sheaves）へと翻訳すると、\textbf{純粋に代数的に双線形形式の $t$-進付値で定義された Jantzen filtration は、偏屈層（混合 Hodge 加群）の理論における幾何学的な重みフィルトレーション（weight filtration）と完全に一致する}。すなわち、双線形形式の退化の深さ $t^i$ はコホモロジーの「重み $q^i$」の代数的表現そのものである。
+\end{enumerate}
+
+\subsection{正標数 $p > 0$ の簡約代数群のモジュラー表現論}
+
+標数 $p > 0$ の代数閉体 $k$ 上の簡約代数群 $G$（例：$GL_n(k), SL_n(k)$）では、支配的ウェイト $\lambda \in X(T)_+$ に対する \textbf{Weyl 加群} $V(\lambda) := H^0(G/B, \mathcal{L}(-w_0\lambda))^*$ は標数 $0$ のときと異なり可約になりうる。
+
+$p$-進整数環 $R = \mathbb{Z}_p$ 上の分布代数（Kostant $\mathbb{Z}$-形式 / hyperalgebra）$\operatorname{Dist}(G_{\mathbb{Z}_p})$ を用いて $\mathbb{Z}_p$-自由加群 $V_{\mathbb{Z}_p}(\lambda)$ を構成する。標数 $0$ の体 $\mathbb{Q}_p$ 上では $V_{\mathbb{Q}_p}(\lambda)$ は既約でありシャポヴァロフ形式は非退化だが、これを $\bmod\, p$ 還元した $V(\lambda) = V_{\mathbb{Z}_p}(\lambda) \otimes_{\mathbb{Z}_p} \mathbb{F}_p$ 上に、$p$-進付値 $v_p$ による Jantzen filtration
+\begin{equation}
+  V(\lambda) = V(\lambda)^0 \supseteq V(\lambda)^1 \supseteq V(\lambda)^2 \supseteq \cdots
+\end{equation}
+が入る。シャポヴァロフ行列式の明示公式を代入すると、\textbf{正標数の Jantzen 和公式}が得られる：
+\begin{equation}
+  \sum_{i \ge 1} \operatorname{ch} V(\lambda)^i = \sum_{\alpha \in \Phi^+} \sum_{0 < mp < \langle \lambda + \rho, \alpha^\vee \rangle} v_p(mp) \, \chi(s_{\alpha, mp} \cdot \lambda)
+\end{equation}
+ここで $\Phi^+$ は正ルート系、$s_{\alpha, mp} \cdot \lambda = \lambda - (\langle \lambda + \rho, \alpha^\vee \rangle - mp)\alpha$ はアフィンワイル群 $W_p$ の鏡映、$\chi(\mu)$ は Weyl 指標公式で定義される Euler 指標である。
+\begin{itemize}
+  \item \textbf{Jantzen の既約性基準}：和公式の右辺 $= 0 \iff V(\lambda)^1 = 0 \iff V(\lambda)$ は既約。特にすべての $\alpha \in \Phi^+$ に対して $\langle \lambda + \rho, \alpha^\vee \rangle \le p$ ならば $V(\lambda)$ は必ず既約となる。
+  \item \textbf{強連結原理（Strong Linkage Principle, Andersen 1980）}：和公式を最高ウェイトに関する帰納法で適用することで、$[V(\lambda) : L(\mu)] \neq 0$ ならば $\mu$ はアフィンワイル群の鏡映の連鎖によって $\lambda$ から強連結（$\mu \uparrow \lambda$）されていなければならないことが証明された。
+  \item \textbf{Lusztig 予想と $p$-KL 多項式}：十分大きな $p$ に対する単純加群の指標を与える Lusztig 予想、および Williamson による反例発見後の $p$-Kazhdan-Lusztig 理論においても、Jantzen filtration の剛性（rigidity）や各階層の解析が理論の土台となっている。
+\end{itemize}
+
+\section{Feigin-Fuchs の Jantzen Filtration（ヴィラソロ代数の Verma 加群）}
+
+\subsection{ヴィラソロ代数と Verma 加群}
+
+ヴィラソロ代数 $\mathfrak{Vir} = \bigoplus_{n \in \mathbb{Z}} \mathbb{C} L_n \oplus \mathbb{C} C$ は次の交換関係で定義される無限次元リー代数である：
+\begin{equation}
+  [L_m, L_n] = (m - n)L_{m+n} + \frac{C}{12}(m^3 - m)\delta_{m+n, 0}, \qquad [L_m, C] = 0
+\end{equation}
+中心電荷 $c \in \mathbb{C}$ と最高ウェイト $h \in \mathbb{C}$ に対する Verma 加群 $M(c, h)$ は、最高ウェイトベクトル $v_{c,h}$（$L_n v_{c,h} = 0$ ($n > 0$), $L_0 v_{c,h} = h v_{c,h}$, $C v_{c,h} = c v_{c,h}$）から負モードの生成元を自由に作用させて得られる：
+\begin{equation}
+  M(c, h) = \bigoplus_{n=0}^\infty M(c, h)_n, \qquad M(c, h)_n = \operatorname{span}_{\mathbb{C}} \{ L_{-n_1} L_{-n_2} \cdots L_{-n_k} v_{c,h} \mid n_1 \ge n_2 \ge \cdots \ge n_k \ge 1, \ \sum_{j=1}^k n_j = n \}
+\end{equation}
+レベル $n$ の部分空間の次元は整数分割数 $p(n)$ に一致する（$\dim M(c,h)_n = p(n)$）。
+
+\subsection{Kac 行列式（Kac Determinant Formula）と Kac 曲線}
+
+反自己同型 $\sigma(L_n) = L_{-n}, \sigma(C) = C$ に関するシャポヴァロフ形式のレベル $n$ におけるグラム行列 $G_n(c, h)$ の行列式は、Kac によって予想され Feigin と Fuchs によって証明された \textbf{Kac 行列式公式} によって与えられる：
+\begin{equation}
+  \det G_n(c, h) = K_n \prod_{\substack{r, s \ge 1 \\ rs \le n}} \big( h - h_{r,s}(c) \big)^{p(n - rs)}
+\end{equation}
+ここで $K_n > 0$ は $(c, h)$ に依存しない正定数である。パラメータ $c$ を背景電荷 $\alpha_0$ あるいはパラメータ $t$ を用いて
+\begin{equation}
+  c = 1 - 12\alpha_0^2 = 13 - 6(t + t^{-1}), \qquad \alpha_\pm = \alpha_0 \pm \sqrt{\alpha_0^2 + 2} \quad (\alpha_+ + \alpha_- = 2\alpha_0, \ \alpha_+ \alpha_- = -2)
+\end{equation}
+と表示するとき（ただし $t = \alpha_+^2 / 2 = 2 / \alpha_-^2$）、\textbf{Kac 曲線} $h = h_{r,s}(c)$ は次のように表される：
+\begin{equation}
+  h_{r,s}(c) = \frac{1}{4}\left( (r \alpha_+ + s \alpha_-)^2 - 4\alpha_0^2 \right) = \frac{((r+1)t - (s+1))^2 - (t-1)^2}{4t}
+\end{equation}
+
+\subsection{2次元パラメータ空間上の直線摂動と方向依存性}
+
+$(c_0, h_0) \in \mathbb{C}^2$ が Kac 曲線上の点であるとき、Feigin と Fuchs は $(c_0, h_0)$ を通る1パラメータ直線（摂動）
+\begin{equation}
+  (c(\varepsilon), h(\varepsilon)) = (c_0 + \varepsilon c_1, \, h_0 + \varepsilon h_1) \qquad (R = \mathbb{C}[[\varepsilon]])
+\end{equation}
+をとる（第4章のパラメータ $t$ と混同しないよう、摂動変数を $\varepsilon$ と書く）。$\varepsilon \neq 0$ では直線はすべての Kac 曲線から外れるため、変形された Verma 加群 $M_\varepsilon = M(c(\varepsilon), h(\varepsilon))$ は既約であり、シャポヴァロフ形式 $(\cdot, \cdot)_\varepsilon$ は非退化となる。
+
+これにより、$M(c_0, h_0) = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots$ 上に Jantzen filtration が定義される。特に、\textbf{どの Kac 曲線の接線方向とも一致しない一般的な直線方向}（例えば $c(\varepsilon) = c_0$ を固定して $h(\varepsilon) = h_0 + \varepsilon$ と縦にずらす摂動）を選ぶと、$(c_0, h_0)$ を通るすべての Kac 曲線と横断的に交わるため交点重複度は $1$ となり、Jantzen 和公式は次の明快な形になる：
+\begin{equation}
+  \sum_{i \ge 1} \operatorname{ch} M(i) = \sum_{\substack{r, s \ge 1 \\ h_0 = h_{r,s}(c_0)}} \operatorname{ch} M(c_0, h_0 + rs)
+\end{equation}
+
+\subsection{Feigin-Fuchs の部分加群構造の完全分類（Type I, II, III, IV）}
+
+半単純リー代数と異なり、ヴィラソロ代数の Verma 加群では各レベルの次元が $p(n)$ に制限されているため、Feigin と Fuchs は Jantzen filtration と特異ベクトルの関係式を精密に解析することで、\textbf{すべての $(c_0, h_0) \in \mathbb{C}^2$ における $M(c_0, h_0)$ の部分加群の包含束（Hasse 図）を完全に分類}した：
+
+\begin{itemize}
+  \item \textbf{Type I（既約 / Irreducible）}：$(c_0, h_0)$ がどの Kac 曲線にも乗らない場合。$M(1) = 0$ であり、非自明な部分加群は存在しない。
+  \item \textbf{Type II（1本鎖型 / Single Chain）}：パラメータ $t$ が無理数（$t \notin \mathbb{Q}$）であり、$h_0 = h_{r,s}(c_0)$ を満たす正整数対 $(r, s)$ が格子上の1直線上にのみ並ぶ場合。極大部分加群 $M(1) = M(c_0, h_0 + rs)$ は単一の特異ベクトルで生成され、その部分加群もまた単一の特異ベクトルを持つ…というように、部分加群の列が\textbf{1本の鎖（$M \supset M_1 \supset M_2 \supset \cdots$）}として無限に連なる。
+  \item \textbf{Type III（編み込み型 / Braided Lattice）}：ミニマルモデル $c_{p,q} = 1 - \frac{6(p-q)^2}{pq}$（$p, q \ge 2, \gcd(p,q) = 1$, $t = p/q \in \mathbb{Q}_{>0}$）などにおいて、点 $(c_0, h_0)$ を無限本の Kac 曲線が同時に通過する場合。極大部分加群 $M(1)$ は \textbf{2つの独立な特異ベクトル} $v_1^+, v_1^-$ によって生成される（$M(1) = M(h_0 + r_1 s_1) + M(h_0 + r_2 s_2)$）。さらに下のレベルでそれら2つの Verma 部分加群が共通の特異ベクトルで合流・交差し、以下無限に2本ずつ分岐・合流を繰り返す\textbf{網目状（ダイヤモンド型の無限編み込み構造 / Braided diagram）}を形成する。
+  \item \textbf{Type IV（退化編み込み型 / Boundary Braided）}：$t = -p/q \in \mathbb{Q}_{<0}$ や格子境界の退化点において、Type III の片側が退化して1本鎖と分岐構造が結合した部分加群束を持つ場合。
+\end{itemize}
+
+Type III の編み込み構造が完全に決定されたことで、既約表現 $L(c, h) = M(c, h) / M(1)$ を Verma 加群たちの長完全列（\textbf{BGG 型分解 / Felder の BRST 複体}）
+\begin{equation}
+  \cdots \longrightarrow M(h_2^+) \oplus M(h_2^-) \longrightarrow M(h_1^+) \oplus M(h_1^-) \longrightarrow M(c, h) \longrightarrow L(c, h) \longrightarrow 0
+\end{equation}
+として構成でき、そのオイラー標数をとることで 2次元共形場理論のミニマルモデルの指標公式（\textbf{Rocha-Caridi 公式}）が数学的に厳密に証明された。
+
+\section{Feigin-Fuchs の Fock 空間表現における Jantzen Filtration}
+
+\subsection{ハイゼンベルク代数と Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$（Feigin-Fuchs 加群）}
+
+Feigin と Fuchs は、Verma 加群 $M(c, h)$ そのものだけでなく、\textbf{「ジェネリックなパラメータでは Verma 加群と同型になるが、Kac 曲線上（特殊なパラメータ）では Verma 加群と同型ではなくなる別の実現」}——すなわち自由ボソン場の \textbf{Fock 空間表現（Feigin-Fuchs 加群）}——に対しても Jantzen filtration を定義した。
+
+ハイゼンベルク代数 $\mathfrak{H} = \bigoplus_{n \in \mathbb{Z}} \mathbb{C} a_n \oplus \mathbb{C} \mathbf{1}$ を交換関係
+\begin{equation}
+  [a_m, a_n] = m \delta_{m+n, 0} \mathbf{1}, \qquad [a_m, \mathbf{1}] = 0
+\end{equation}
+で定義する。運動量パラメータ $\alpha \in \mathbb{C}$ に対する Fock 空間 $\mathcal{F}_\alpha$ は、最高ウェイトベクトル（真空）$|\alpha\rangle$（$a_n |\alpha\rangle = 0$ ($n > 0$), $a_0 |\alpha\rangle = \alpha |\alpha\rangle$）から負モードのボソン生成元を自由に作用させて得られる多項式空間である：
+\begin{equation}
+  \mathcal{F}_\alpha := \mathbb{C}[a_{-1}, a_{-2}, a_{-3}, \dots] |\alpha\rangle = \bigoplus_{n=0}^\infty \mathcal{F}_{\alpha, n}
+\end{equation}
+ここに背景電荷（background charge）パラメータ $\alpha_0 \in \mathbb{C}$ を導入し、Feigin-Fuchs のねじれ Sugawara 構成によってヴィラソロ生成元 $L_n$ を定義する：
+\begin{equation}
+  L_n := \frac{1}{2} \sum_{k \in \mathbb{Z}} :a_{n-k} a_k: - \alpha_0 (n + 1) a_n
+\end{equation}
+ここで正規順序 $:a_p a_q:$ は $p \le q$ のとき $a_p a_q$、$p > q$ のとき $a_q a_p$ を意味する。具体的に展開すると：
+\begin{itemize}
+  \item $L_0 = \frac{1}{2} a_0^2 - \alpha_0 a_0 + \sum_{k=1}^\infty a_{-k} a_k$
+  \item $L_n = \frac{1}{2}\sum_{k=1}^{n-1} a_{n-k} a_k + \sum_{k=0}^\infty a_{-k} a_{n+k} - \alpha_0(n+1) a_n \quad (n > 0)$
+  \item $L_{-n} = \frac{1}{2}\sum_{k=1}^{n-1} a_{-k} a_{-n+k} + \sum_{k=0}^\infty a_{-n-k} a_k - \alpha_0(1 - n) a_{-n} \quad (n > 0)$
+\end{itemize}
+この作用によって $\mathcal{F}_{\alpha, \alpha_0}$ は次の中心電荷 $c$ と最高ウェイト $h$ を持つ $\mathfrak{Vir}$-加群となる：
+\begin{equation}
+  c(\alpha_0) = 1 - 12\alpha_0^2, \qquad h(\alpha, \alpha_0) = \frac{1}{2}\alpha(\alpha - 2\alpha_0) = \frac{1}{2}(\alpha - \alpha_0)^2 - \frac{1}{2}\alpha_0^2
+\end{equation}
+最高ウェイト $h(\alpha, \alpha_0)$ は運動量の反射変換 $\alpha \mapsto \tilde{\alpha} := 2\alpha_0 - \alpha$ のもとで不変であるため、同じ $(c, h)$ に対して \textbf{2つの Fock 空間表現 $\mathcal{F}_{\alpha, \alpha_0}$ と $\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$} が存在する。ジェネリックなパラメータでは両者は互いに同型（かつ Verma 加群 $M(c,h)$ とも同型）であるが、Kac 曲線上では互いに反傾双対（contragredient dual）の関係になる。
+
+\subsection{ボソン化写像 $\Phi$、双対写像 $\Psi$、およびシャポヴァロフ形式の分解}
+
+Verma 加群 $M(c, h)$ の最高ウェイトベクトル $v_{c,h}$ の普遍性により、自然な $\mathfrak{Vir}$-準同型写像（\textbf{ボソン化写像 / bosonization map}）が定まる：
+\begin{equation}
+  \Phi_{\alpha, \alpha_0} : M(c, h) \longrightarrow \mathcal{F}_{\alpha, \alpha_0}, \qquad P(L_{-1}, L_{-2}, \dots) v_{c,h} \longmapsto P(L_{-1}, L_{-2}, \dots) |\alpha\rangle
+\end{equation}
+同様に双対パラメータ $\tilde{\alpha} = 2\alpha_0 - \alpha$ に対しても $\Phi_{2\alpha_0 - \alpha, \alpha_0} : M(c, h) \to \mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$ が定まる。
+
+一方、2つの Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$ と $\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$ の間には、ハイゼンベルク代数の反自己同型 $\sigma_{\mathfrak{H}}(a_n) = -a_{-n}$（$n \neq 0$）に関して反変な\textbf{標準双線形ペアリング}が存在する：
+\begin{equation}
+  \langle \cdot, \cdot \rangle : \mathcal{F}_{\alpha, \alpha_0} \times \mathcal{F}_{2\alpha_0 - \alpha, \alpha_0} \longrightarrow \mathbb{C}
+\end{equation}
+このペアリングは真空の正規化 $\langle |\alpha\rangle, |2\alpha_0 - \alpha\rangle \rangle = 1$ と随伴条件 $\langle a_{-n} u, w \rangle = \langle u, a_n w \rangle$（$n > 0$）によって一意に決まり、分割 $\lambda = (\lambda_1 \ge \dots \ge \lambda_k \ge 1)$（各部品 $j$ の重複度を $m_j$ とする）に対応する単項式基底 $a_{-\lambda}|\alpha\rangle = a_{-\lambda_1}\cdots a_{-\lambda_k}|\alpha\rangle$ に対して直交関係をなす：
+\begin{equation}
+  \langle a_{-\lambda}|\alpha\rangle, \, a_{-\mu}|2\alpha_0 - \alpha\rangle \rangle = \delta_{\lambda, \mu} z_\lambda, \qquad z_\lambda := \prod_{j \ge 1} j^{m_j} m_j! > 0
+\end{equation}
+\textbf{ここで決定的なのは、このペアリング $\langle \cdot, \cdot \rangle$ が $(\alpha, \alpha_0)$ のいかなる値に対しても常に非退化である（レベル $n$ のグラム行列式 $\prod_{|\lambda|=n} z_\lambda > 0$ が決して $0$ にならない）}という事実である。
+
+さらに、任意の $n \in \mathbb{Z}$ に対してヴィラソロ生成元との反変性 $\langle L_n u, w \rangle = \langle u, L_{-n} w \rangle$ が成り立つため、$\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0} \cong \mathcal{F}_{\alpha, \alpha_0}^*$ であり、逆向きの $\mathfrak{Vir}$-準同型 $\Psi_{\alpha, \alpha_0} := \Phi_{2\alpha_0 - \alpha, \alpha_0}^* : \mathcal{F}_{\alpha, \alpha_0} \to M(c, h)^*$ が誘導される。そして任意の $u, v \in M(c, h)$ に対して、Verma 加群上のシャポヴァロフ形式 $(u, v)$ は次のように分解される：
+\begin{equation}
+  (u, v) = \langle \Phi_{\alpha, \alpha_0}(u), \, \Phi_{2\alpha_0 - \alpha, \alpha_0}(v) \rangle
+\end{equation}
+ジェネリックなパラメータ（$h \neq h_{r,s}(c)$）では $(u, v)$ が非退化であるため、各レベル $n$（次元 $p(n)$）において $\Phi_{\alpha, \alpha_0}$ と $\Phi_{2\alpha_0 - \alpha, \alpha_0}$ はともに\textbf{同型写像}となる：
+\begin{equation}
+  M(c, h) \xrightarrow[\sim]{\ \Phi_{\alpha, \alpha_0}\ } \mathcal{F}_{\alpha, \alpha_0} \xrightarrow[\sim]{\ \Psi_{\alpha, \alpha_0}\ } M(c, h)^* \quad \text{（ジェネリックな場合）}
+\end{equation}
+
+\subsection{Fock 空間上の Jantzen Filtration の厳密な定義と双対性}
+
+Kac 曲線上の特殊パラメータ $(\alpha_*, \alpha_{0,*})$ を通る1パラメータ摂動 $(\alpha(\varepsilon), \alpha_0(\varepsilon)) = (\alpha_* + \varepsilon \alpha_1, \alpha_{0,*} + \varepsilon \alpha_{0,1})$（$R = \mathbb{C}[[\varepsilon]]$）をとる。変形された Fock 空間 $\mathcal{F}_\varepsilon = \mathcal{F}_{\alpha(\varepsilon), \alpha_0(\varepsilon)}$ と双対 Fock 空間 $\widetilde{\mathcal{F}}_\varepsilon = \mathcal{F}_{2\alpha_0(\varepsilon) - \alpha(\varepsilon), \alpha_0(\varepsilon)}$ 上には、$R$-線形写像 $\Phi_\varepsilon : M_\varepsilon \to \mathcal{F}_\varepsilon$, $\widetilde{\Phi}_\varepsilon : M_\varepsilon \to \widetilde{\mathcal{F}}_\varepsilon$ および常に非退化な標準ペアリング $\langle \cdot, \cdot \rangle_\varepsilon : \mathcal{F}_\varepsilon \times \widetilde{\mathcal{F}}_\varepsilon \to R$ が定義される。このとき、特殊化された Fock 空間 $\mathcal{F} = \mathcal{F}_{\alpha_*, \alpha_{0,*}}$ 上に\textbf{互いに双対な2つの Jantzen filtration} が定義される：
+
+\medskip
+\noindent\textbf{定義 4.1（ペアリング引き戻しによる Jantzen Filtration $\mathcal{F}(i)$）}
+双対側の Verma 加群の像 $\widetilde{\Phi}_\varepsilon(M_\varepsilon) \subseteq \widetilde{\mathcal{F}}_\varepsilon$ とのペアリングが $\varepsilon^i$ で割り切れる元の全体として
+\begin{equation}
+  \mathcal{F}_\varepsilon(i) := \{ w \in \mathcal{F}_\varepsilon \mid \langle w, \widetilde{\Phi}_\varepsilon(v) \rangle_\varepsilon \in \varepsilon^i R \quad (\forall v \in M_\varepsilon) \}
+\end{equation}
+とおき、$\varepsilon = 0$ への特殊化 $\mathcal{F}(i) := \mathcal{F}_\varepsilon(i) \bmod \varepsilon$ をとると、部分加群列
+\begin{equation}
+  \mathcal{F} = \mathcal{F}(0) \supseteq \mathcal{F}(1) \supseteq \mathcal{F}(2) \supseteq \cdots
+\end{equation}
+が得られる。特に $\mathcal{F}(1) = \ker(\Psi_0 : \mathcal{F} \to M^*)$ である。
+
+\medskip
+\noindent\textbf{定義 4.2（押し出しによる Jantzen Filtration $\mathcal{F}^\Phi(i)$）}
+写像 $\Phi_\varepsilon : M_\varepsilon \to \mathcal{F}_\varepsilon$ の像が $\varepsilon^i$ で割り切れる度合いによって定義される：
+\begin{equation}
+  \mathcal{F}_\varepsilon^\Phi(i) := \{ w \in \mathcal{F}_\varepsilon \mid \varepsilon^i w \in \operatorname{Im}(\Phi_\varepsilon) \}, \qquad \mathcal{F}^\Phi(i) := \mathcal{F}_\varepsilon^\Phi(i) \bmod \varepsilon
+\end{equation}
+ここで $\mathcal{F}^\Phi(0) = \operatorname{Im}(\Phi_0) \subseteq \mathcal{F}$ であり、一般には $\mathcal{F}^\Phi(0) \neq \mathcal{F}$ である（$\operatorname{Im}(\Phi_0)$ からはみ出した部分が、Fock 空間特有の「余特異ベクトル（cosingular vectors）」を構成する）。
+
+\medskip
+\noindent\textbf{定理 4.3（Verma 加群との階層比較とスクリーニング作用素）}
+分解公式 $(u, v)_\varepsilon = \langle \Phi_\varepsilon(u), \widetilde{\Phi}_\varepsilon(v) \rangle_\varepsilon$ より、任意の $u \in M_\varepsilon$ に対して $u \in M_\varepsilon(i) \iff \Phi_\varepsilon(u) \in \mathcal{F}_\varepsilon(i)$ が成り立つ。したがって特殊化写像 $\Phi_0 : M \to \mathcal{F}$ は $\Phi_0(M(i)) \subseteq \mathcal{F}(i)$ を満たす。
+\begin{itemize}
+  \item \textbf{消える特異ベクトルと生き残る特異ベクトル}：Verma 加群 $M$ で特異ベクトルであっても、$\Phi_0$ で $0$ に写る元（$\ker \Phi_0$）は $\mathcal{F}$ の中では消滅している。
+  \item \textbf{余特異ベクトル（Cosingular Vectors）の出現}：双対側 $\widetilde{\Phi}_0$ で生き残った特異ベクトルの双対相手が、$\mathcal{F}$ の中で $\operatorname{Im}(\Phi_0)$ の外側に位置する\textbf{余特異ベクトル}（負モードでは到達できないが、正モード $L_n$ ($n > 0$) を作用させると下の階層へ落ちるベクトル）として現れる。
+  \item \textbf{スクリーニング作用素との接続}：フィルトレーションの階層間の摂動パラメータ $\varepsilon$ による1階微分（Jantzen 微分）を計算すると、スクリーニング作用素 $Q_\pm = \oint :e^{\alpha_\pm \varphi(z)}: dz$ が自然に導出され、これが Felder の BRST コホモロジーによる既約表現の分解へと直結する。
+\end{itemize}
+
+\section{【詳細具体例】Feigin-Fuchs の Fock 空間における Jantzen Filtration の明示計算}
+
+\subsection{具体例 A（レベル 1 での退化）：$h = 0$ における $\mathcal{F}_{0, \alpha_0}$ と $\mathcal{F}_{2\alpha_0, \alpha_0}$ の非対称性}
+
+背景電荷 $\alpha_0 \neq 0$ を1つ固定し（例えば $c = 0$ のときは $1 - 12\alpha_0^2 = 0 \implies \alpha_0 = \frac{1}{2\sqrt{3}}$）、最高ウェイト $h = 0$ を実現する2つの運動量パラメータ $\alpha = 0$（Fock 空間 $\mathcal{F}_{0, \alpha_0}$）と $\tilde{\alpha} = 2\alpha_0$（双対 Fock 空間 $\mathcal{F}_{2\alpha_0, \alpha_0}$）を比較する。
+
+Verma 加群 $M(c, 0)$ のレベル 1 部分空間は $M(c, 0)_1 = \mathbb{C} L_{-1} v_{c,0}$ であり、$L_1 (L_{-1} v_{c,0}) = 2h v_{c,0} = 0$ であるため $L_{-1} v_{c,0}$ はレベル 1 特異ベクトルである。一方、Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$ のレベル 1 では、
+\begin{equation}
+  \Phi_{\alpha, \alpha_0}(L_{-1} v_{c,h}) = L_{-1} |\alpha\rangle = \alpha \, a_{-1} |\alpha\rangle, \qquad L_1 (a_{-1} |\alpha\rangle) = (\alpha - 2\alpha_0) |\alpha\rangle
+\end{equation}
+となる。ここに $\alpha = 0$ と $\tilde{\alpha} = 2\alpha_0$（$\alpha_0 \neq 0$）を代入すると、決定的な非対称性が現れる：
+\begin{enumerate}
+  \item \textbf{ケース 1（$\alpha = 0$）}：$\Phi_{0, \alpha_0}(L_{-1} v_{c,0}) = 0 \cdot a_{-1}|0\rangle = 0$。写像 $\Phi_{0, \alpha_0}$ は特異ベクトル $L_{-1} v_{c,0}$ を\textbf{殺す（$\ker \Phi_{0, \alpha_0}$ に送る）}。その代わり、$L_1(a_{-1}|0\rangle) = -2\alpha_0 |0\rangle \neq 0$ であるため、$a_{-1}|0\rangle$ は特異ベクトルではなく、$L_1$ で真空 $|0\rangle$ へと降りる\textbf{余特異ベクトル（cosingular vector）}になる。
+  \item \textbf{ケース 2（$\tilde{\alpha} = 2\alpha_0 \neq 0$）}：$\Phi_{2\alpha_0, \alpha_0}(L_{-1} v_{c,0}) = 2\alpha_0 \, a_{-1}|2\alpha_0\rangle \neq 0$。写像 $\Phi_{2\alpha_0, \alpha_0}$ はレベル 1 で\textbf{同型}であり、$L_1(a_{-1}|2\alpha_0\rangle) = 0$ より $a_{-1}|2\alpha_0\rangle$ は Fock 空間内の\textbf{真の特異ベクトル}として生き残る。
+\end{enumerate}
+
+摂動パラメータ $\varepsilon$ を導入し、$\alpha(\varepsilon) = \varepsilon$（$\alpha_0$ 固定）とおくと、$\tilde{\alpha}(\varepsilon) = 2\alpha_0 - \varepsilon$、$h(\varepsilon) = -\alpha_0 \varepsilon + \frac{1}{2}\varepsilon^2$ であり、シャポヴァロフ形式の分解は
+\begin{equation}
+  \langle \Phi_\varepsilon(L_{-1} v_\varepsilon), \, \widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon) \rangle_\varepsilon = \varepsilon(2\alpha_0 - \varepsilon) \cdot 1 = 2h(\varepsilon) = (L_{-1} v_\varepsilon, L_{-1} v_\varepsilon)_\varepsilon
+\end{equation}
+となる。$\mathcal{F}_{0, \alpha_0}$ 側では $\langle a_{-1}|\varepsilon\rangle, \, \widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon) \rangle_\varepsilon = 2\alpha_0 - \varepsilon \notin \varepsilon R$ より $a_{-1}|0\rangle \in \mathcal{F}(0) \setminus \mathcal{F}(1)$（$\mathcal{F}(1)_1 = 0$）かつ $a_{-1}|0\rangle \in \mathcal{F}^\Phi(1)$ となる一方、双対側 $\mathcal{F}_{2\alpha_0, \alpha_0}$ では $\langle \Phi_\varepsilon(L_{-1} v_\varepsilon), \, a_{-1}|2\alpha_0 - \varepsilon\rangle \rangle_\varepsilon = \varepsilon \in \varepsilon^1 R \setminus \varepsilon^2 R$ より $a_{-1}|2\alpha_0\rangle \in \widetilde{\mathcal{F}}(1) \setminus \widetilde{\mathcal{F}}(2)$ となる。
+
+\subsection{具体例 B（レベル 2 での行列分解と $(c, h) = (0, 0)$ の完全計算）}
+
+レベル $n = 2$（次元 $p(2) = 2$）において、Verma 加群の基底 $\{ L_{-2} v_{c,h}, \, L_{-1}^2 v_{c,h} \}$ から Fock 空間の基底 $\{ a_{-2}|\alpha\rangle, \, a_{-1}^2|\alpha\rangle \}$ への写像 $\Phi_{\alpha, \alpha_0}^{(2)}$ は、
+\begin{equation}
+  L_{-2} |\alpha\rangle = (\alpha + \alpha_0) a_{-2}|\alpha\rangle + \frac{1}{2} a_{-1}^2 |\alpha\rangle, \qquad L_{-1}^2 |\alpha\rangle = \alpha a_{-2}|\alpha\rangle + \alpha^2 a_{-1}^2|\alpha\rangle
+\end{equation}
+より次の $2 \times 2$ 表現行列で与えられる（標準ペアリングのグラム行列は $Z^{(2)} = \operatorname{diag}(2, 2)$）：
+\begin{equation}
+  \Phi^{(2)}(\alpha, \alpha_0) = \begin{pmatrix} \alpha + \alpha_0 & \alpha \\ \frac{1}{2} & \alpha^2 \end{pmatrix}, \qquad \det \Phi^{(2)}(\alpha, \alpha_0) = \alpha \left( \alpha^2 + \alpha_0 \alpha - \frac{1}{2} \right)
+\end{equation}
+したがってシャポヴァロフ行列式 $\det G_2(c, h) = \det \Phi^{(2)} \cdot \det Z^{(2)} \cdot \det \widetilde{\Phi}^{(2)}$ は
+\begin{equation}
+  \det G_2(c, h) = 4 \, \underbrace{\alpha(2\alpha_0 - \alpha)}_{=-2(h - h_{1,1})} \, \underbrace{\left( \alpha^2 + \alpha_0 \alpha - \frac{1}{2} \right)}_{\Phi^{(2)} \text{ 側の因子}} \, \underbrace{\left( (2\alpha_0 - \alpha)^2 + \alpha_0(2\alpha_0 - \alpha) - \frac{1}{2} \right)}_{\widetilde{\Phi}^{(2)} \text{ 側の因子}} = 4(h - h_{1,1})(h - h_{1,2})(h - h_{2,1})
+\end{equation}
+と分解され、Kac 曲線の2因子 $(h - h_{1,2})$ と $(h - h_{2,1})$ が $\Phi^{(2)}$ 側と $\widetilde{\Phi}^{(2)}$ 側に相補的に割り振られる。
+
+特にミニマルモデル $M(3, 2)$ の真空表現 $(c, h) = (0, 0)$（$\alpha_0 = \frac{1}{2\sqrt{3}}$）では、Verma 加群 $M(0, 0)$ のレベル 2 に $L_{-1}^2 v_{0,0}$ と独立なレベル 2 特異ベクトル $v_{\text{sing}}^{(2)} = \left( L_{-2} - \frac{3}{2} L_{-1}^2 \right) v_{0,0}$ が存在する一方、2つの表現行列はともにランク $1$ に退化する：
+\begin{equation}
+  \Phi^{(2)}\left(0, \frac{1}{2\sqrt{3}}\right) = \begin{pmatrix} \frac{1}{2\sqrt{3}} & 0 \\ \frac{1}{2} & 0 \end{pmatrix}, \qquad \widetilde{\Phi}^{(2)} = \Phi^{(2)}\left(\frac{1}{\sqrt{3}}, \frac{1}{2\sqrt{3}}\right) = \begin{pmatrix} \frac{\sqrt{3}}{2} & \frac{1}{\sqrt{3}} \\ \frac{1}{2} & \frac{1}{3} \end{pmatrix}
+\end{equation}
+\begin{itemize}
+  \item \textbf{$\mathcal{F}_{0, \alpha_0}$ 側（$\Phi^{(2)}$）}：$\Phi^{(2)}(L_{-1}^2 v_{0,0}) = 0$ となりレベル 1 特異ベクトルの子孫は消滅するが、レベル 2 特異ベクトル $\Phi^{(2)}(v_{\text{sing}}^{(2)}) = \frac{1}{2\sqrt{3}} a_{-2}|0\rangle + \frac{1}{2} a_{-1}^2|0\rangle \neq 0$ は真の特異ベクトルとして生き残る。
+  \item \textbf{$\mathcal{F}_{2\alpha_0, \alpha_0}$ 側（$\widetilde{\Phi}^{(2)}$）}：$\widetilde{\Phi}^{(2)}(L_{-1}^2 v_{0,0}) \neq 0$ となりレベル 1 特異ベクトルの子孫は生き残るが、レベル 2 特異ベクトル $\widetilde{\Phi}^{(2)}(v_{\text{sing}}^{(2)}) = 0$ は殺され、代わりに $a_{-2}|2\alpha_0\rangle$ が $L_2(a_{-2}|2\alpha_0\rangle) = -\frac{2}{\sqrt{3}}|2\alpha_0\rangle \neq 0$ を満たすレベル 2 余特異ベクトルとして現れる。
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{$(c, h) = (0, 0)$（$\alpha_0 = \frac{1}{2\sqrt{3}}$）におけるレベル $0, 1, 2$ の Jantzen Filtration まとめ表}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\textwidth}{>{\bfseries}p{2.2cm}XXX}
+    \toprule
+    レベル $n$ & Verma 加群 $M(0, 0)$ & Fock 空間 $\mathcal{F}_{0, \alpha_0}$ ($\alpha = 0$) & 双対 $\mathcal{F}_{2\alpha_0, \alpha_0}$ ($\tilde{\alpha} = 2\alpha_0$) \\
+    \midrule
+    レベル 0 \newline ($p(0)=1$) &
+    $M(0)_0 = \mathbb{C} v_{0,0}$ ($\dim 1$) \newline $M(1)_0 = 0$ &
+    $\mathcal{F}(0)_0 = \mathbb{C} |0\rangle$ ($\dim 1$) \newline $\mathcal{F}(1)_0 = 0$, $\mathcal{F}^\Phi(0)_0 = \mathbb{C}|0\rangle$ &
+    $\widetilde{\mathcal{F}}(0)_0 = \mathbb{C} |2\alpha_0\rangle$ ($\dim 1$) \newline $\widetilde{\mathcal{F}}(1)_0 = 0$ \\
+    \midrule
+    レベル 1 \newline ($p(1)=1$) &
+    $M(0)_1 = M(1)_1 = \mathbb{C} L_{-1} v_{0,0}$ \newline $M(2)_1 = 0$ ($v_\varepsilon = 1$) &
+    $\mathcal{F}(0)_1 = \mathbb{C} a_{-1}|0\rangle$, $\mathcal{F}(1)_1 = 0$ \newline $\mathcal{F}^\Phi(0)_1 = 0$, $\mathcal{F}^\Phi(1)_1 = \mathbb{C} a_{-1}|0\rangle$ \newline （余特異ベクトル） &
+    $\widetilde{\mathcal{F}}(0)_1 = \widetilde{\mathcal{F}}(1)_1 = \mathbb{C} a_{-1}|2\alpha_0\rangle$ \newline $\widetilde{\mathcal{F}}(2)_1 = 0$ \newline （真の特異ベクトル） \\
+    \midrule
+    レベル 2 \newline ($p(2)=2$) &
+    $M(0)_2 = M(1)_2$ ($\dim 2$) \newline $M(2)_2 = 0$ \newline 2つの特異ベクトルがともに $M(1)_2$ に属する &
+    $\mathcal{F}(0)_2$ ($\dim 2$) \newline $\mathcal{F}(1)_2 = \mathbb{C}(\frac{1}{2\sqrt{3}}a_{-2} + \frac{1}{2}a_{-1}^2)|0\rangle$ \newline （Lv2 特異ベクトルが生存） &
+    $\widetilde{\mathcal{F}}(0)_2$ ($\dim 2$) \newline $\widetilde{\mathcal{F}}(1)_2 = \mathbb{C}(\frac{1}{\sqrt{3}}a_{-2} + \frac{1}{3}a_{-1}^2)|2\alpha_0\rangle$ \newline （Lv1 特異の子孫が生存） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

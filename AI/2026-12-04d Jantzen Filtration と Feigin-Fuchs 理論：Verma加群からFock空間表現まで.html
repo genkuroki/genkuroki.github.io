@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jantzen Filtration と Feigin-Fuchs 理論：Verma加群からFock空間表現まで</title>
+
+  <!-- Google Fonts: Noto Serif JP / Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MathJax v3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-paper: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --accent-primary: #1d4ed8;
+      --accent-primary-soft: #eff6ff;
+      --accent-indigo: #4338ca;
+      --accent-indigo-soft: #eef2ff;
+      --accent-emerald: #047857;
+      --accent-emerald-soft: #ecfdf5;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --accent-rose: #be123c;
+      --accent-rose-soft: #fff1f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Serif JP', 'Inter', Georgia, serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .layout-wrapper {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Left Sidebar Navigation */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 2rem 1.25rem;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+    }
+
+    .sidebar-header {
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .sidebar-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.35rem;
+    }
+
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      line-height: 1.45;
+    }
+
+    .toc-link:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .toc-link.active {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-weight: 600;
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .toc-sublist {
+      list-style: none;
+      padding-left: 0.95rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .toc-sublink {
+      display: block;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.8rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 5px;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .toc-sublink:hover {
+      color: var(--accent-primary);
+      background-color: rgba(29, 78, 216, 0.05);
+    }
+
+    .toc-sublink.active {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    /* Mobile Header Bar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mobile-menu-btn {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* Main Content Paper */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 2.5rem 2.5rem 5rem;
+    }
+
+    .paper-container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 3.25rem 3.5rem;
+    }
+
+    /* Title Header */
+    .doc-header {
+      border-bottom: 2px solid var(--text-main);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .doc-category {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 0.6rem;
+    }
+
+    .doc-title {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
+      margin: 0 0 0.9rem 0;
+    }
+
+    .doc-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 3.25rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1.5px solid var(--border-strong);
+      scroll-margin-top: 1.5rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 2.25rem;
+      margin-bottom: 0.9rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    h4 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.15rem;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    /* MathJax horizontal scroll safety */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.5rem 0;
+      margin: 0.85rem 0 !important;
+    }
+
+    /* Academic Callout Boxes */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin: 1.6rem 0;
+      border-left: 4px solid;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .callout-title {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout > p:last-child,
+    .callout > ul:last-child,
+    .callout > ol:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Definition Box */
+    .callout-def {
+      background-color: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+    }
+    .callout-def .callout-title {
+      color: var(--accent-primary);
+    }
+
+    /* Theorem / Proposition Box */
+    .callout-thm {
+      background-color: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo);
+    }
+    .callout-thm .callout-title {
+      color: var(--accent-indigo);
+    }
+
+    /* Example Box */
+    .callout-ex {
+      background-color: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald);
+    }
+    .callout-ex .callout-title {
+      color: var(--accent-emerald);
+    }
+
+    /* Remark / Insight Box */
+    .callout-rem {
+      background-color: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+    }
+    .callout-rem .callout-title {
+      color: var(--accent-amber);
+    }
+
+    /* Proof Box */
+    .proof-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid #64748b;
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.4rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .proof-header {
+      font-style: italic;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.5rem;
+    }
+    .qed {
+      text-align: right;
+      font-family: 'Inter', sans-serif;
+      color: #475569;
+      margin-top: 0.4rem;
+      margin-bottom: 0;
+    }
+
+    /* SVG Diagram Containers */
+    .diagram-figure {
+      margin: 2rem 0;
+      padding: 1.25rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+
+    .diagram-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.9rem;
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    /* Data Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    table.academic-table th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    table.academic-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    table.academic-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.academic-table tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    /* Interactive Simulator Box (Appendix / Section 5.3) */
+    .simulator-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-top: 2.5rem;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+    }
+
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sim-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .sim-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .preset-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.38rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .control-group {
+      background: #ffffff;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+
+    .control-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .sim-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+    }
+
+    .sim-panel h5 {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.9rem;
+      color: #334155;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.4rem;
+    }
+
+    .matrix-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      background: #f8fafc;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 0.4rem;
+    }
+
+    .status-deg {
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      border: 1px solid #fecdd3;
+    }
+
+    .status-gen {
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        left: -310px;
+        z-index: 50;
+        transition: left 0.25s ease;
+        box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-topbar {
+        display: flex;
+      }
+      .main-content {
+        padding: 1.5rem 1rem 4rem;
+      }
+      .paper-container {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .doc-title {
+        font-size: 1.55rem;
+      }
+      .paper-container {
+        padding: 1.5rem 1.1rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+      }
+      h3 {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Navigation Bar -->
+  <div class="mobile-topbar">
+    <span style="font-weight: 700; font-size: 0.92rem; color: #0f172a;">Jantzen Filtration &amp; Feigin-Fuchs 理論</span>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="目次を開く">☰ 目次</button>
+  </div>
+
+  <div class="layout-wrapper">
+    <!-- Left Sidebar Table of Contents -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-badge">Lecture Notes &amp; Reference</div>
+        <h1 class="sidebar-title">Jantzen Filtration と Feigin-Fuchs 理論</h1>
+      </div>
+
+      <nav aria-label="目次">
+        <ul class="toc-list">
+          <li class="toc-item">
+            <a href="#intro" class="toc-link">序論：なぜ Jantzen Filtration が必要なのか</a>
+          </li>
+          <li class="toc-item">
+            <a href="#ch1" class="toc-link">第1章：Jantzen Filtration の一般理論と和公式</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec1-1" class="toc-sublink">1.1 離散付値環上の変形</a></li>
+              <li><a href="#sec1-2" class="toc-sublink">1.2 反変双線形形式と定義</a></li>
+              <li><a href="#sec1-3" class="toc-sublink">1.3 単因子論と Jantzen 和公式</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch2" class="toc-link">第2章：Kazhdan-Lusztig 予想・正標数表現論への応用</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec2-1" class="toc-sublink">2.1 圏 $\mathcal{O}$ と KL 予想</a></li>
+              <li><a href="#sec2-2" class="toc-sublink">2.2 正標数 $p > 0$ の代数群</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch3" class="toc-link">第3章：Feigin-Fuchs の Jantzen Filtration（Verma 加群）</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec3-1" class="toc-sublink">3.1 ヴィラソロ代数と Verma 加群</a></li>
+              <li><a href="#sec3-2" class="toc-sublink">3.2 Kac 行列式と Kac 曲線</a></li>
+              <li><a href="#sec3-3" class="toc-sublink">3.3 2次元パラメータ空間上の直線摂動</a></li>
+              <li><a href="#sec3-4" class="toc-sublink">3.4 部分加群構造の完全分類 (Type I–IV)</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch4" class="toc-link">第4章：Feigin-Fuchs の Fock 空間表現における Jantzen Filtration</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec4-1" class="toc-sublink">4.1 ハイゼンベルク代数と Fock 空間</a></li>
+              <li><a href="#sec4-2" class="toc-sublink">4.2 ボソン化写像 $\Phi$ と形式の分解</a></li>
+              <li><a href="#sec4-3" class="toc-sublink">4.3 Fock 空間上の 2 つのフィルトレーション</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch5" class="toc-link">第5章：【詳細具体例】Fock 空間における明示計算</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec5-1" class="toc-sublink">5.1 具体例 A（レベル 1）：$h=0$ の非対称性</a></li>
+              <li><a href="#sec5-2" class="toc-sublink">5.2 具体例 B（レベル 2）：$(c,h)=(0,0)$ 完全計算</a></li>
+              <li><a href="#sec5-3" class="toc-sublink">5.3 リアルタイム計算シミュレータ</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Lecture Paper -->
+    <main class="main-content">
+      <article class="paper-container">
+
+        <!-- Document Header -->
+        <header class="doc-header">
+          <div class="doc-category">Representation Theory &amp; Conformal Field Theory</div>
+          <h1 class="doc-title">Jantzen Filtration と Feigin-Fuchs 理論：Verma加群からFock空間表現まで</h1>
+          <p class="doc-subtitle">
+            退化する標準加群の階層構造解析から、Kazhdan-Lusztig 予想、正標数モジュラー表現論、およびヴィラソロ代数の自由場表示（Fock 空間）における特異ベクトル・余特異ベクトルの双対性までを網羅する詳細講義ノート
+          </p>
+        </header>
+
+        <!-- INTRODUCTION -->
+        <section id="intro">
+          <h2>序論：なぜ Jantzen Filtration が必要なのか</h2>
+          <p>
+            リー代数、簡約代数群、ヴィラソロ代数などの無限次元・有限次元表現論において、普遍包絡環や分布代数から誘導される「標準加群（standard modules）」——すなわち Verma 加群 $M(\lambda)$ や Weyl 加群 $V(\lambda)$——は、パラメータがジェネリック（一般的）な値をとるときには既約（単純）であり、その構造は極めて単純である。しかし、パラメータが整数ウェイトや Kac 曲線、あるいは正標数 $p > 0$ のような特殊な値（臨界値・退化点）をとると、標準加群は突然既約性を失い、無数の特異ベクトル（singular vectors）と複雑な部分加群の包含関係（束構造）を持つようになる。
+          </p>
+          <p>
+            <strong>Jantzen filtration（ヤンツェンフィルトレーション）</strong>の核心的アイデアは、次の3段階の戦略に集約される：
+          </p>
+          <ol>
+            <li><strong>パラメータの摂動（ジェネリックな領域への退避）</strong>：退化して壊れてしまった表現を単独で直接調べるのではなく、パラメータに微小な摂動（変形）を与えてジェネリックな既約表現へと一度逃がす。</li>
+            <li><strong>双線形形式の退化の深さ（付値）による階層化</strong>：ジェネリックな領域で定義される非退化な反変双線形形式（シャポヴァロフ形式）が、極限 $t \to 0$（または $\bmod\, p$）でどれだけ退化するかの深さ（一意化元のべき乗で割り切れる回数）によって、元の加群に自然な減少部分加群列（フィルトレーション）を入れる。</li>
+            <li><strong>各階層上の誘導非退化形式と和公式</strong>：隣り合う階層の商空間の上には再び非退化な反変双線形形式が誘導され、さらに全階層の指標（キャラクター）の総和が元のグラム行列式の付値（Jantzen 和公式）によって明示的に計算できる。</li>
+          </ol>
+
+          <div class="callout callout-rem">
+            <div class="callout-title">💡 本講義の到達目標</div>
+            <p>
+              第1章〜第2章では離散付値環上の一般論と Kazhdan-Lusztig 予想・正標数表現論への応用を厳密に定式化する。第3章では Feigin と Fuchs によるヴィラソロ代数の Verma 加群の部分加群構造の完全分類（Type I〜IV）を解説し、第4章〜第5章ではジェネリックに Verma 加群と同型になる<strong>Fock 空間表現（Feigin-Fuchs 加群）</strong>上の Jantzen filtration の定義と、レベル 1・レベル 2 における手計算のすべてを完全収録する。
+            </p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 1 -->
+        <section id="ch1">
+          <h2>第1章：Jantzen Filtration の一般理論と和公式</h2>
+
+          <h3 id="sec1-1">1.1 離散付値環上の変形（Perturbation / Deformation）</h3>
+          <p>
+            一般的な設定として、$R$ を離散付値環（DVR: Discrete Valuation Ring）とし、その極大イデアルの生成元（一意化元）を $\pi \in R$、商体を $K = \operatorname{Frac}(R)$、剰余体を $k = R / \pi R$ とする。対応する $\pi$-進付値を $v_\pi : K^\times \to \mathbb{Z}$（$v_\pi(\pi) = 1$, $v_\pi(0) = +\infty$）と書く。表現論における代表的な2つの設定は以下の通りである：
+          </p>
+          <ul>
+            <li><strong>標数 $0$ のパラメータ変形（リー代数・ヴィラソロ代数）</strong>：$R = \mathbb{C}[t]_{(t)}$ または形式的冪級数環 $\mathbb{C}[[t]]$、一意化元 $\pi = t$、商体 $K = \mathbb{C}((t))$、剰余体 $k = \mathbb{C}$。</li>
+            <li><strong>混合標数による持ち上げ（正標数 $p > 0$ の代数群）</strong>：$R = \mathbb{Z}_p$（$p$-進整数環）、一意化元 $\pi = p$、商体 $K = \mathbb{Q}_p$、剰余体 $k = \mathbb{F}_p$。</li>
+          </ul>
+          <p>
+            調べたい退化した $k$-加群 $M$ に対し、ウェイト空間（または次数空間）ごとに有限階数自由な $R$-加群 $M_R$（すなわち $M_R = \bigoplus_\mu M_{R,\mu}$ かつ各 $M_{R,\mu} \cong R^{d_\mu}$）を構成し、次の2条件を満たすように設定する：
+          </p>
+          <ul>
+            <li><strong>ジェネリックな既約性</strong>：係数拡大 $M_K := M_R \otimes_R K$ は $A_K$-加群として既約（単純）である。</li>
+            <li><strong>特殊化による復元</strong>：剰余体への特殊化 $M_R / \pi M_R \cong M_R \otimes_R k$ は元の調べたい $A$-加群 $M$ と同型である。</li>
+          </ul>
+
+          <h3 id="sec1-2">1.2 反変双線形形式と Jantzen Filtration の定義</h3>
+          <p>
+            対象とする結合代数 $A_R$（普遍包絡環 $U(\mathfrak{g}_R)$ や $U(\mathfrak{Vir}_R)$ など）が $R$-線形の反自己同型 $\sigma : A_R \to A_R$（すなわち $\sigma(xy) = \sigma(y)\sigma(x)$ かつ $\sigma^2 = \mathrm{id}$）を持つとする。対称双線形形式 $(\cdot, \cdot)_R : M_R \times M_R \to R$ がすべての $a \in A_R$, $u, v \in M_R$ に対して
+            $$ (a \cdot u, v)_R = (u, \sigma(a) \cdot v)_R $$
+            を満たすとき、<strong>反変双線形形式（contravariant bilinear form）</strong>、あるいは最高ウェイト加群においては<strong>シャポヴァロフ形式（Shapovalov form）</strong>と呼ぶ。$M_K$ が既約であるため、$K$ 上に延長した形式 $(\cdot, \cdot)_K$ の根基 $\{ v \in M_K \mid (v, w)_K = 0 \ (\forall w \in M_K) \}$ は $M_K$ の真の部分加群となり $0$ に一致する。すなわち、$(\cdot, \cdot)_K$ は非退化（すべてのウェイト空間でグラム行列式 $\neq 0$）である。
+          </p>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 1.1（Jantzen Filtration）</div>
+            <p>
+              各非負整数 $i \ge 0$ に対し、$M_R$ の $R$-部分加群 $M_R(i)$ を次のように定義する：
+              $$ M_R(i) := \{ v \in M_R \mid (v, w)_R \in \pi^i R \quad (\forall w \in M_R) \} $$
+              標準全射 $p : M_R \to M = M_R / \pi M_R$ による $M_R(i)$ の像を
+              $$ M(i) := p(M_R(i)) = \frac{M_R(i) + \pi M_R}{\pi M_R} \subseteq M $$
+              とおく。このとき得られる $M$ の減少部分加群列
+              $$ M = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots $$
+              を $M$ の <strong>Jantzen filtration</strong> と呼ぶ。
+            </p>
+          </div>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">命題 1.2（Jantzen Filtration の基本性質）</div>
+            <ol>
+              <li><strong>部分加群性</strong>：各 $M_R(i)$ は $A_R$-部分加群であり、したがって各 $M(i)$ は元の加群 $M$ の $A$-部分加群である。</li>
+              <li><strong>極大部分加群との一致</strong>：$M$ が最高ウェイトベクトル $v_0$ で生成され $(v_0, v_0)_R = 1 \notin \pi R$ と正規化されているとき、$M(1)$ は特殊化された形式 $(\cdot, \cdot)_0 := (\cdot, \cdot)_R \bmod \pi$ の根基に一致し、<strong>$M$ の一意的な極大部分加群</strong>である。したがって商加群 $M / M(1) \cong L$ は単純（既約）加群となる。</li>
+              <li><strong>各階層商上の誘導非退化形式</strong>：任意の $u, v \in M_R(i)$ に対し $(u, v)_R \in \pi^i R$ であるから、
+                $$ \langle \bar{u}, \bar{v} \rangle_i := \left( \frac{(u, v)_R}{\pi^i} \right) \bmod \pi \in k \qquad (u, v \in M_R(i)) $$
+                は $M(i)$ 上の well-defined な反変対称双線形形式を定め、その根基は正確に $M(i+1)$ に一致する。ゆえに、隣り合う階層の商空間 $M(i) / M(i+1)$ 上に<strong>非退化な反変対称双線形形式</strong>が誘導される。
+              </li>
+            </ol>
+          </div>
+
+          <div class="proof-box">
+            <div class="proof-header">証明の骨格（命題 1.2）</div>
+            <p>
+              (1) $v \in M_R(i)$, $a \in A_R$ とすると、任意の $w \in M_R$ に対して $(a \cdot v, w)_R = (v, \sigma(a) \cdot w)_R \in \pi^i R$（$\sigma(a) \cdot w \in M_R$ ゆえ）となるため $a \cdot v \in M_R(i)$。全射 $p$ で写せば $M(i)$ は $A$-部分加群である。<br />
+              (2) $\bar{v} = p(v) \in M(1)$（$v \in M_R(1)$）に対し $(v, w)_R \in \pi R$ ゆえ $(\bar{v}, \bar{w})_0 = 0$。逆に $(\bar{v}, \bar{w})_0 = 0$（$\forall \bar{w} \in M$）ならば $(v, w)_R \in \pi R$（$\forall w \in M_R$）となり $v \in M_R(1)$。よって $M(1) = \operatorname{rad}(\cdot, \cdot)_0$。最高ウェイト空間は1次元で $(v_0, v_0)_0 = 1 \neq 0$ なので、任意の真部分加群 $N \subsetneq M$ は最高ウェイト空間と交わらず、他のウェイト空間とは直交するため $N \subseteq \operatorname{rad}(\cdot, \cdot)_0 = M(1)$ を満たす。<br />
+              (3) $u \in M_R(i) \cap \pi M_R$ とすると $u = \pi u'$（$u' \in M_R$）と書け、任意の $w \in M_R$ に対し $\pi (u', w)_R = (u, w)_R \in \pi^i R \implies (u', w)_R \in \pi^{i-1} R$（$i \ge 1$ のとき）。よって任意の $v \in M_R(i)$ に対し $(u, v)_R = \pi (u', v)_R \in \pi^{i+1} R$ となり、$\langle \bar{u}, \bar{v} \rangle_i = 0$ が従う（well-definedness）。さらに $\bar{u} \in M(i)$ がすべての $\bar{v} \in M(i)$ と $\langle \cdot, \cdot \rangle_i$ で直交することは $(u, M_R(i))_R \subseteq \pi^{i+1}R$ を意味し、単因子基底を用いた評価から $u \in M_R(i+1) + \pi M_R$、すなわち $\bar{u} \in M(i+1)$ と同値になる。
+            </p>
+            <p class="qed">$\blacksquare$</p>
+          </div>
+
+          <h3 id="sec1-3">1.3 単因子論による Jantzen の和公式（Jantzen Sum Formula）の導出</h3>
+          <p>
+            $M = \bigoplus_{\mu} M_\mu$ をウェイト空間（または次数空間）分解とし、各 $M_\mu$ は有限次元 $\dim_k M_\mu = d$ とする。$M_{R, \mu}$ の $R$-基底 $\{e_1, \dots, e_d\}$ を固定し、シャポヴァロフ形式のグラム行列を
+            $$ G_\mu := \big( (e_a, e_b)_R \big)_{1 \le a, b \le d} \in M_d(R) $$
+            とおく。$R$ は離散付値環ゆえ単項イデアル整域（PID）であるから、単因子論（Smith 標準形）により可逆行列 $P, Q \in GL_d(R)$ が存在して、$G_\mu$ は対角化される：
+            $$ P G_\mu Q = \operatorname{diag}(\pi^{n_1}, \pi^{n_2}, \dots, \pi^{n_d}), \qquad 0 \le n_1 \le n_2 \le \cdots \le n_d < \infty $$
+            ここで $(\cdot, \cdot)_K$ が非退化であるため $\det G_\mu \neq 0$ であり、すべての単因子指数 $n_a$ は有限である。新しい $R$-基底 $e'_a := \sum_{b=1}^d P_{ab} e_b$ と $f'_b := \sum_{c=1}^d Q_{cb} e_c$ をとると、$(e'_a, f'_b)_R = \delta_{ab} \pi^{n_a}$ が成り立つ。したがって任意の元 $v = \sum_{a=1}^d c_a e'_a \in M_{R, \mu}$ に対し、
+            $$ v \in M_R(i)_\mu \iff \forall b, \ (v, f'_b)_R = c_b \pi^{n_b} \in \pi^i R \iff \forall a, \ v_\pi(c_a) + n_a \ge i $$
+            が従う。これを $\bmod\, \pi$ で特殊化すると、$M(i)_\mu$ の $k$-基底は $\{ \overline{e'_a} \mid n_a \ge i \}$ で与えられ、$\dim_k M(i)_\mu = \#\{ a \in \{1,\dots,d\} \mid n_a \ge i \}$ となる。$i \ge 1$ にわたって和をとると、二重和の順序交換により
+            $$ \sum_{i \ge 1} \dim_k M(i)_\mu = \sum_{i \ge 1} \#\{ a \mid n_a \ge i \} = \sum_{a=1}^d n_a = v_\pi\left(\prod_{a=1}^d \pi^{n_a}\right) = v_\pi(\det G_\mu) $$
+            が得られる（$\det P, \det Q \in R^\times$ より $v_\pi(\det P) = v_\pi(\det Q) = 0$）。これをすべてのウェイト $\mu$ について形式的指標（formal character）$\operatorname{ch} N = \sum_\mu (\dim_k N_\mu) e^\mu$ として足し合わせることで、次の基本定理を得る。
+          </p>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">定理 1.3（Jantzen の和公式 / Jantzen Sum Formula）</div>
+            <p>
+              各ウェイト空間が有限次元であるとき、Jantzen filtration の各階層の指標の総和はグラム行列式の $\pi$-進付値に一致する：
+              $$ \sum_{i \ge 1} \operatorname{ch} M(i) = \sum_{\mu} v_\pi(\det G_\mu) e^\mu $$
+            </p>
+          </div>
+
+          <div class="callout callout-ex">
+            <div class="callout-title">小例：$\mathfrak{sl}_2(\mathbb{C})$ の Verma 加群 $M(\lambda)$（$\lambda \in \mathbb{Z}_{\ge 0}$）</div>
+            <p>
+              $\mathfrak{sl}_2(\mathbb{C})$ の標準基底 $\{e, f, h\}$（$[h,e]=2e, [h,f]=-2f, [e,f]=h$）と反自己同型 $\sigma(e) = f, \sigma(f) = e, \sigma(h) = h$ を考える。非負整数最高ウェイト $\lambda \in \mathbb{Z}_{\ge 0}$ を $R = \mathbb{C}[[t]]$ 上で $\lambda(t) = \lambda + t$ と摂動する。レベル $n$（ウェイト $\lambda - 2n$）の部分空間は $f^n v_0$ の1次元であり、交換関係 $[e, f^n] = n f^{n-1}(h - n + 1)$ を用いた帰納法により、シャポヴァロフ形式のノルムは
+              $$ (f^n v_0, f^n v_0)_t = n! \prod_{j=0}^{n-1} (\lambda + t - j) $$
+              と計算される。$t \to 0$ における $t$-進付値 $v_t$ を評価すると：
+            </p>
+            <ul>
+              <li>$0 \le n \le \lambda$ のとき：積の因子 $\lambda - j$ はすべて正整数であり、$t$ の因子は現れないため $v_t = 0$。</li>
+              <li>$n \ge \lambda + 1$ のとき：$j = \lambda$ の因子がちょうど $(\lambda + t - \lambda) = t^1$ を与え、他の因子は非零定数項を持つため $v_t = 1$（$t^2$ 以上は決して現れない）。</li>
+            </ul>
+            <p>
+              よって $M(1) = \bigoplus_{n \ge \lambda+1} \mathbb{C} f^n v_0 \cong M(-\lambda - 2)$ かつ $M(2) = 0$ となり、和公式は $\operatorname{ch} M(1) = \operatorname{ch} M(-\lambda - 2)$ を与える。
+            </p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 2 -->
+        <section id="ch2">
+          <h2>第2章：Kazhdan-Lusztig 予想および正標数の代数群の表現論への応用</h2>
+
+          <h3 id="sec2-1">2.1 複素半単純リー代数の圏 $\mathcal{O}$ と Kazhdan-Lusztig 予想</h3>
+          <p>
+            複素半単純リー代数 $\mathfrak{g}$ の BGG 圏 $\mathcal{O}$ において、支配的整ウェイト $\lambda \in P^+$ とワイル群の元 $w \in W$ に対する Verma 加群 $M(w \cdot \lambda)$（ただし $w \cdot \lambda = w(\lambda + \rho) - \rho$ はドット作用、$\rho$ は正ルートの半和）の組成因子重複度 $[M(w \cdot \lambda) : L(y \cdot \lambda)]$ を決定するのが <strong>Kazhdan-Lusztig（KL）予想</strong>（1979年提示、Beilinson-Bernstein および Brylinski-Kashiwara により 1981 年証明）である：
+            $$ \operatorname{ch} L(w \cdot \lambda) = \sum_{y \le w} (-1)^{\ell(w) - \ell(y)} P_{y, w}(1) \operatorname{ch} M(y \cdot \lambda), \qquad [M(w \cdot \lambda) : L(y \cdot \lambda)] = P_{y, w}(1) $$
+            ここで $\le$ は Bruhat 順序、$\ell(w)$ は長さ関数、$P_{y,w}(q) \in \mathbb{Z}[q]$ は Kazhdan-Lusztig 多項式である。
+          </p>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">定理 2.1（Jantzen 予想の解決：Beilinson-Bernstein, 1993）</div>
+            <p>
+              Jantzen は、組成因子重複度 $P_{y,w}(1)$ が単なる総和ではなく、Jantzen filtration $M(w \cdot \lambda) = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots$ の各階層に綺麗に分配されるという <strong>Jantzen 予想</strong> を提唱し、Beilinson と Bernstein が 1993 年にこれを完全に証明した：
+            </p>
+            <ol>
+              <li><strong>半単純性（Semisimplicity）</strong>：各階層商 $M(i) / M(i+1)$ は<strong>半単純（既約表現 $L(y \cdot \lambda)$ の直和）</strong>である。</li>
+              <li><strong>KL 多項式の係数との一致</strong>：各階層 $M(i)/M(i+1)$ に現れる単純加群 $L(y \cdot \lambda)$ の重複度は、KL 多項式 $P_{y,w}(q)$ の特定の次数の係数と完全に一致する：
+                $$ \sum_{i \ge 0} \big[ M(i)/M(i+1) : L(y \cdot \lambda) \big] \, q^i = q^{\frac{\ell(w) - \ell(y)}{2}} P_{y,w}(q^{-1}) $$
+              </li>
+              <li><strong>幾何学的同値性（重みフィルトレーションとの一致）</strong>：Beilinson-Bernstein 局所化定理と Riemann-Hilbert 対応によって Verma 加群を旗多様体 $G/B$ 上の偏屈層（perverse sheaves）へと翻訳すると、<strong>純粋に代数的に双線形形式の $t$-進付値で定義された Jantzen filtration は、偏屈層（混合 Hodge 加群）の理論における幾何学的な重みフィルトレーション（weight filtration）と完全に一致する</strong>。すなわち、双線形形式の退化の深さ $t^i$ はコホモロジーの「重み $q^i$」の代数的表現そのものである。</li>
+            </ol>
+          </div>
+
+          <h3 id="sec2-2">2.2 正標数 $p > 0$ の簡約代数群のモジュラー表現論</h3>
+          <p>
+            標数 $p > 0$ の代数閉体 $k$ 上の簡約代数群 $G$（例：$GL_n(k), SL_n(k)$）では、支配的ウェイト $\lambda \in X(T)_+$ に対する <strong>Weyl 加群</strong> $V(\lambda) := H^0(G/B, \mathcal{L}(-w_0\lambda))^*$ は標数 $0$ のときと異なり可約になりうる。
+          </p>
+          <p>
+            $p$-進整数環 $R = \mathbb{Z}_p$ 上の分布代数（Kostant $\mathbb{Z}$-形式 / hyperalgebra）$\operatorname{Dist}(G_{\mathbb{Z}_p})$ を用いて $\mathbb{Z}_p$-自由加群 $V_{\mathbb{Z}_p}(\lambda)$ を構成する。標数 $0$ の体 $\mathbb{Q}_p$ 上では $V_{\mathbb{Q}_p}(\lambda)$ は既約でありシャポヴァロフ形式は非退化だが、これを $\bmod\, p$ 還元した $V(\lambda) = V_{\mathbb{Z}_p}(\lambda) \otimes_{\mathbb{Z}_p} \mathbb{F}_p$ 上に、$p$-進付値 $v_p$ による Jantzen filtration
+            $$ V(\lambda) = V(\lambda)^0 \supseteq V(\lambda)^1 \supseteq V(\lambda)^2 \supseteq \cdots $$
+            が入る。シャポヴァロフ行列式の明示公式を代入すると、<strong>正標数の Jantzen 和公式</strong>が得られる：
+            $$ \sum_{i \ge 1} \operatorname{ch} V(\lambda)^i = \sum_{\alpha \in \Phi^+} \sum_{0 < mp < \langle \lambda + \rho, \alpha^\vee \rangle} v_p(mp) \, \chi(s_{\alpha, mp} \cdot \lambda) $$
+            ここで $\Phi^+$ は正ルート系、$s_{\alpha, mp} \cdot \lambda = \lambda - (\langle \lambda + \rho, \alpha^\vee \rangle - mp)\alpha$ はアフィンワイル群 $W_p$ の鏡映、$\chi(\mu)$ は Weyl 指標公式で定義される Euler 指標である。
+          </p>
+          <ul>
+            <li><strong>Jantzen の既約性基準</strong>：和公式の右辺 $= 0 \iff V(\lambda)^1 = 0 \iff V(\lambda)$ は既約。特にすべての $\alpha \in \Phi^+$ に対して $\langle \lambda + \rho, \alpha^\vee \rangle \le p$ ならば $V(\lambda)$ は必ず既約となる。</li>
+            <li><strong>強連結原理（Strong Linkage Principle, Andersen 1980）</strong>：和公式を最高ウェイトに関する帰納法で適用することで、$[V(\lambda) : L(\mu)] \neq 0$ ならば $\mu$ はアフィンワイル群の鏡映の連鎖によって $\lambda$ から強連結（$\mu \uparrow \lambda$）されていなければならないことが証明された。</li>
+            <li><strong>Lusztig 予想と $p$-KL 多項式</strong>：十分大きな $p$ に対する単純加群の指標を与える Lusztig 予想、および Williamson による反例発見後の $p$-Kazhdan-Lusztig 理論においても、Jantzen filtration の剛性（rigidity）や各階層の解析が理論の土台となっている。</li>
+          </ul>
+        </section>
+
+        <!-- CHAPTER 3 -->
+        <section id="ch3">
+          <h2>第3章：Feigin-Fuchs の Jantzen Filtration（ヴィラソロ代数の Verma 加群）</h2>
+
+          <h3 id="sec3-1">3.1 ヴィラソロ代数と Verma 加群</h3>
+          <p>
+            ヴィラソロ代数 $\mathfrak{Vir} = \bigoplus_{n \in \mathbb{Z}} \mathbb{C} L_n \oplus \mathbb{C} C$ は次の交換関係で定義される無限次元リー代数である：
+            $$ [L_m, L_n] = (m - n)L_{m+n} + \frac{C}{12}(m^3 - m)\delta_{m+n, 0}, \qquad [L_m, C] = 0 $$
+            中心電荷 $c \in \mathbb{C}$ と最高ウェイト $h \in \mathbb{C}$ に対する Verma 加群 $M(c, h)$ は、最高ウェイトベクトル $v_{c,h}$（$L_n v_{c,h} = 0$ ($n > 0$), $L_0 v_{c,h} = h v_{c,h}$, $C v_{c,h} = c v_{c,h}$）から負モードの生成元を自由に作用させて得られる：
+            $$ M(c, h) = \bigoplus_{n=0}^\infty M(c, h)_n, \qquad M(c, h)_n = \operatorname{span}_{\mathbb{C}} \{ L_{-n_1} L_{-n_2} \cdots L_{-n_k} v_{c,h} \mid n_1 \ge n_2 \ge \cdots \ge n_k \ge 1, \ \sum_{j=1}^k n_j = n \} $$
+            レベル $n$ の部分空間の次元は整数分割数 $p(n)$ に一致する（$\dim M(c,h)_n = p(n)$）。
+          </p>
+
+          <h3 id="sec3-2">3.2 Kac 行列式（Kac Determinant Formula）と Kac 曲線</h3>
+          <p>
+            反自己同型 $\sigma(L_n) = L_{-n}, \sigma(C) = C$ に関するシャポヴァロフ形式のレベル $n$ におけるグラム行列 $G_n(c, h)$ の行列式は、Kac によって予想され Feigin と Fuchs によって証明された <strong>Kac 行列式公式</strong> によって与えられる：
+            $$ \det G_n(c, h) = K_n \prod_{\substack{r, s \ge 1 \\ rs \le n}} \big( h - h_{r,s}(c) \big)^{p(n - rs)} $$
+            ここで $K_n > 0$ は $(c, h)$ に依存しない正定数（具体的には $\prod_{rs \le n} ((2r)^s s!)^{p(n-rs) - p(n-r(s+1))}$）である。パラメータ $c$ を背景電荷 $\alpha_0$ あるいはパラメータ $t$ を用いて
+            $$ c = 1 - 12\alpha_0^2 = 13 - 6(t + t^{-1}), \qquad \alpha_\pm = \alpha_0 \pm \sqrt{\alpha_0^2 + 2} \quad (\alpha_+ + \alpha_- = 2\alpha_0, \ \alpha_+ \alpha_- = -2) $$
+            と表示するとき（ただし $t = \alpha_+^2 / 2 = 2 / \alpha_-^2$）、<strong>Kac 曲線</strong> $h = h_{r,s}(c)$ は次のように表される：
+            $$ h_{r,s}(c) = \frac{1}{4}\left( (r \alpha_+ + s \alpha_-)^2 - 4\alpha_0^2 \right) = \frac{((r+1)t - (s+1))^2 - (t-1)^2}{4t} $$
+          </p>
+
+          <h3 id="sec3-3">3.3 2次元パラメータ空間上の直線摂動と方向依存性</h3>
+          <p>
+            $(c_0, h_0) \in \mathbb{C}^2$ が Kac 曲線上の点であるとき、Feigin と Fuchs は $(c_0, h_0)$ を通る1パラメータ直線（摂動）
+            $$ (c(\varepsilon), h(\varepsilon)) = (c_0 + \varepsilon c_1, \, h_0 + \varepsilon h_1) \qquad (R = \mathbb{C}[[\varepsilon]]) $$
+            をとる（第4章のパラメータ $t$ と混同しないよう、ここでは摂動変数を $\varepsilon$ と書く）。$\varepsilon \neq 0$ では直線はすべての Kac 曲線から外れるため、変形された Verma 加群 $M_\varepsilon = M(c(\varepsilon), h(\varepsilon))$ は既約であり、シャポヴァロフ形式 $(\cdot, \cdot)_\varepsilon$ は非退化となる。
+          </p>
+          <p>
+            これにより、$M(c_0, h_0) = M(0) \supseteq M(1) \supseteq M(2) \supseteq \cdots$ 上に Jantzen filtration が定義される。$\det G_n(c(\varepsilon), h(\varepsilon))$ が $\varepsilon$ で割り切れる回数 $v_\varepsilon(\det G_n)$ は、直線 $(c(\varepsilon), h(\varepsilon))$ が各 Kac 曲線 $h - h_{r,s}(c) = 0$ と $(c_0, h_0)$ で交わる交点重複度 $m_{r,s}$ を用いて $\sum_{rs \le n} m_{r,s} p(n - rs)$ と計算される。特に、<strong>どの Kac 曲線の接線方向とも一致しない一般的な直線方向</strong>（例えば $c(\varepsilon) = c_0$ を固定して $h(\varepsilon) = h_0 + \varepsilon$ と縦にずらす摂動）を選ぶと、$(c_0, h_0)$ を通るすべての Kac 曲線と横断的に交わるため $m_{r,s} = 1$ となり、Jantzen 和公式は次の明快な形になる：
+            $$ \sum_{i \ge 1} \operatorname{ch} M(i) = \sum_{\substack{r, s \ge 1 \\ h_0 = h_{r,s}(c_0)}} \operatorname{ch} M(c_0, h_0 + rs) $$
+          </p>
+
+          <h3 id="sec3-4">3.4 Feigin-Fuchs の部分加群構造の完全分類（Type I, II, III, IV）</h3>
+          <p>
+            半単純リー代数と異なり、ヴィラソロ代数の Verma 加群では各レベルの次元が $p(n)$ に制限されているため、Feigin と Fuchs は Jantzen filtration と特異ベクトルの関係式を精密に解析することで、<strong>すべての $(c_0, h_0) \in \mathbb{C}^2$ における $M(c_0, h_0)$ の部分加群の包含束（Hasse 図）を完全に分類</strong>した。
+          </p>
+
+          <!-- SVG Diagram: Feigin-Fuchs Classification Types I, II, III, IV -->
+          <figure class="diagram-figure">
+            <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Feigin-Fuchs による Verma 加群の部分加群包含構造の4分類">
+              <defs>
+                <marker id="arrow-down" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+              </defs>
+
+              <!-- Background Panels for 4 Types -->
+              <!-- Type I -->
+              <rect x="10" y="15" width="185" height="310" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="102" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">Type I (既約)</text>
+              <text x="102" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">h ≠ h_{r,s}(c)</text>
+              <circle cx="102" cy="145" r="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="102" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1d4ed8">M(c,h)</text>
+              <text x="102" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#334155">M(1) = 0</text>
+              <text x="102" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">非自明な部分加群なし</text>
+
+              <!-- Type II -->
+              <rect x="210" y="15" width="195" height="310" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="307" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">Type II (1本鎖型)</text>
+              <text x="307" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">単一 Kac 曲線 (t ∉ Q)</text>
+              <circle cx="307" cy="95" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="307" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1d4ed8">M(0)</text>
+              <line x1="307" y1="113" x2="307" y2="142" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-down)" />
+              <circle cx="307" cy="162" r="18" fill="#eef2ff" stroke="#4338ca" stroke-width="2" />
+              <text x="307" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#4338ca">M(1)</text>
+              <line x1="307" y1="180" x2="307" y2="209" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-down)" />
+              <circle cx="307" cy="229" r="18" fill="#ecfdf5" stroke="#047857" stroke-width="2" />
+              <text x="307" y="233" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#047857">M(2)</text>
+              <line x1="307" y1="247" x2="307" y2="275" stroke="#475569" stroke-width="1.6" stroke-dasharray="3,3" />
+              <text x="307" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#475569">⋮ (無限の1本鎖)</text>
+
+              <!-- Type III -->
+              <rect x="420" y="15" width="245" height="310" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="542" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">Type III (編み込み型)</text>
+              <text x="542" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">ミニマルモデル (t = p/q ∈ Q_{&gt;0})</text>
+              <!-- Top node M(0) -->
+              <circle cx="542" cy="92" r="17" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="542" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1d4ed8">M(0)</text>
+              <!-- Level 1: 2 singular vectors -->
+              <line x1="530" y1="106" x2="495" y2="136" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+              <line x1="554" y1="106" x2="589" y2="136" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+              <circle cx="485" cy="150" r="16" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" />
+              <text x="485" y="154" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#4338ca">v₁⁺</text>
+              <circle cx="599" cy="150" r="16" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" />
+              <text x="599" y="154" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#4338ca">v₁⁻</text>
+              <!-- Level 2: Braided crossing -->
+              <line x1="485" y1="166" x2="485" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <line x1="498" y1="162" x2="586" y2="206" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <line x1="586" y1="162" x2="498" y2="206" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <line x1="599" y1="166" x2="599" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <circle cx="485" cy="218" r="16" fill="#ecfdf5" stroke="#047857" stroke-width="1.8" />
+              <text x="485" y="222" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#047857">v₂⁺</text>
+              <circle cx="599" cy="218" r="16" fill="#ecfdf5" stroke="#047857" stroke-width="1.8" />
+              <text x="599" y="222" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#047857">v₂⁻</text>
+              <!-- Level 3 continuation -->
+              <line x1="485" y1="234" x2="485" y2="262" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="498" y1="230" x2="586" y2="262" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="586" y1="230" x2="498" y2="262" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="599" y1="234" x2="599" y2="262" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <text x="542" y="285" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">M(1) = M(v₁⁺) + M(v₁⁻)</text>
+              <text x="542" y="303" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">無限ダイヤモンド網目構造</text>
+
+              <!-- Type IV -->
+              <rect x="680" y="15" width="190" height="310" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="775" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">Type IV (退化境界型)</text>
+              <text x="775" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">格子境界・退化点</text>
+              <circle cx="775" cy="92" r="17" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="775" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1d4ed8">M(0)</text>
+              <line x1="775" y1="109" x2="775" y2="136" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow-down)" />
+              <circle cx="775" cy="152" r="16" fill="#fffbeb" stroke="#b45309" stroke-width="1.8" />
+              <text x="775" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#b45309">v₀</text>
+              <line x1="763" y1="165" x2="735" y2="195" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <line x1="787" y1="165" x2="815" y2="195" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow-down)" />
+              <circle cx="730" cy="210" r="15" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <text x="730" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#4338ca">v₁⁺</text>
+              <circle cx="820" cy="210" r="15" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <text x="820" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#4338ca">v₁⁻</text>
+              <line x1="730" y1="225" x2="730" y2="258" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="742" y1="221" x2="808" y2="258" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="808" y1="221" x2="742" y2="258" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <line x1="820" y1="225" x2="820" y2="258" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,3" />
+              <text x="775" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">1本鎖 + 編み込みの結合</text>
+            </svg>
+            <figcaption class="diagram-caption">
+              <strong>図 3.1：Feigin-Fuchs によるヴィラソロ Verma 加群 $M(c, h)$ の部分加群包含束の4分類。</strong>矢印 $A \to B$ は部分加群の包含関係 $A \supset B$（特異ベクトルによる生成）を表す。Type III では極大部分加群 $M(1)$ が2つの独立な特異ベクトル $v_1^+, v_1^-$ で生成され、下の階層で交差・合流を繰り返す。
+            </figcaption>
+          </figure>
+
+          <ul>
+            <li><strong>Type I（既約 / Irreducible）</strong>：$(c_0, h_0)$ がどの Kac 曲線にも乗らない場合。$M(1) = 0$ であり、非自明な部分加群は存在しない。</li>
+            <li><strong>Type II（1本鎖型 / Single Chain）</strong>：パラメータ $t$ が無理数（$t \notin \mathbb{Q}$）であり、$h_0 = h_{r,s}(c_0)$ を満たす正整数対 $(r, s)$ が格子上の1直線上にのみ並ぶ場合。極大部分加群 $M(1) = M(c_0, h_0 + rs)$ は単一の特異ベクトルで生成され、その部分加群もまた単一の特異ベクトルを持つ…というように、部分加群の列が<strong>1本の鎖（$M \supset M_1 \supset M_2 \supset \cdots$）</strong>として無限に連なる。</li>
+            <li><strong>Type III（編み込み型 / Braided Lattice）</strong>：ミニマルモデル $c_{p,q} = 1 - \frac{6(p-q)^2}{pq}$（$p, q \ge 2, \gcd(p,q) = 1$, $t = p/q \in \mathbb{Q}_{>0}$）などにおいて、点 $(c_0, h_0)$ を無限本の Kac 曲線が同時に通過する場合。極大部分加群 $M(1)$ は <strong>2つの独立な特異ベクトル</strong> $v_1^+, v_1^-$ によって生成される（$M(1) = M(h_0 + r_1 s_1) + M(h_0 + r_2 s_2)$）。さらに下のレベルでそれら2つの Verma 部分加群が共通の特異ベクトルで合流・交差し、以下無限に2本ずつ分岐・合流を繰り返す<strong>網目状（ダイヤモンド型の無限編み込み構造 / Braided diagram）</strong>を形成する。</li>
+            <li><strong>Type IV（退化編み込み型 / Boundary Braided）</strong>：$t = -p/q \in \mathbb{Q}_{<0}$ や格子境界の退化点において、Type III の片側が退化して1本鎖と分岐構造が結合した部分加群束を持つ場合。</li>
+          </ul>
+
+          <div class="callout callout-rem">
+            <div class="callout-title">共形場理論（CFT）へのインパクト：BGG 型分解と Rocha-Caridi 公式</div>
+            <p>
+              Type III の編み込み構造が完全に決定されたことで、既約表現 $L(c, h) = M(c, h) / M(1)$ を Verma 加群たちの長完全列（<strong>BGG 型分解 / Felder の BRST 複体</strong>）
+              $$ \cdots \longrightarrow M(h_2^+) \oplus M(h_2^-) \longrightarrow M(h_1^+) \oplus M(h_1^-) \longrightarrow M(c, h) \longrightarrow L(c, h) \longrightarrow 0 $$
+              として構成でき、そのオイラー標数をとることで 2次元共形場理論のミニマルモデルの指標公式（<strong>Rocha-Caridi 公式</strong>）が数学的に厳密に証明された。
+            </p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4 -->
+        <section id="ch4">
+          <h2>第4章：Feigin-Fuchs の Fock 空間表現における Jantzen Filtration</h2>
+
+          <h3 id="sec4-1">4.1 ハイゼンベルク代数と Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$（Feigin-Fuchs 加群）</h3>
+          <p>
+            Feigin と Fuchs は、Verma 加群 $M(c, h)$ そのものだけでなく、<strong>「ジェネリックなパラメータでは Verma 加群と同型になるが、Kac 曲線上（特殊なパラメータ）では Verma 加群と同型ではなくなる別の実現」</strong>——すなわち自由ボソン場の <strong>Fock 空間表現（Feigin-Fuchs 加群）</strong>——に対しても Jantzen filtration を定義した。
+          </p>
+          <p>
+            ハイゼンベルク代数 $\mathfrak{H} = \bigoplus_{n \in \mathbb{Z}} \mathbb{C} a_n \oplus \mathbb{C} \mathbf{1}$ を交換関係
+            $$ [a_m, a_n] = m \delta_{m+n, 0} \mathbf{1}, \qquad [a_m, \mathbf{1}] = 0 $$
+            で定義する。運動量パラメータ $\alpha \in \mathbb{C}$ に対する Fock 空間 $\mathcal{F}_\alpha$ は、最高ウェイトベクトル（真空）$|\alpha\rangle$（$a_n |\alpha\rangle = 0$ ($n > 0$), $a_0 |\alpha\rangle = \alpha |\alpha\rangle$）から負モードのボソン生成元を自由に作用させて得られる多項式空間である：
+            $$ \mathcal{F}_\alpha := \mathbb{C}[a_{-1}, a_{-2}, a_{-3}, \dots] |\alpha\rangle = \bigoplus_{n=0}^\infty \mathcal{F}_{\alpha, n} $$
+            ここに背景電荷（background charge）パラメータ $\alpha_0 \in \mathbb{C}$ を導入し、Feigin-Fuchs のねじれ Sugawara 構成によってヴィラソロ生成元 $L_n$ を定義する：
+            $$ L_n := \frac{1}{2} \sum_{k \in \mathbb{Z}} :a_{n-k} a_k: - \alpha_0 (n + 1) a_n $$
+            ここで正規順序 $:a_p a_q:$ は $p \le q$ のとき $a_p a_q$、$p > q$ のとき $a_q a_p$ を意味する。具体的に展開すると：
+          </p>
+          <ul>
+            <li>$L_0 = \frac{1}{2} a_0^2 - \alpha_0 a_0 + \sum_{k=1}^\infty a_{-k} a_k$</li>
+            <li>$L_n = \frac{1}{2}\sum_{k=1}^{n-1} a_{n-k} a_k + \sum_{k=0}^\infty a_{-k} a_{n+k} - \alpha_0(n+1) a_n \quad (n > 0)$</li>
+            <li>$L_{-n} = \frac{1}{2}\sum_{k=1}^{n-1} a_{-k} a_{-n+k} + \sum_{k=0}^\infty a_{-n-k} a_k - \alpha_0(1 - n) a_{-n} \quad (n > 0)$</li>
+          </ul>
+          <p>
+            この作用によって $\mathcal{F}_{\alpha, \alpha_0}$ は次の中心電荷 $c$ と最高ウェイト $h$ を持つ $\mathfrak{Vir}$-加群となる：
+            $$ c(\alpha_0) = 1 - 12\alpha_0^2, \qquad h(\alpha, \alpha_0) = \frac{1}{2}\alpha(\alpha - 2\alpha_0) = \frac{1}{2}(\alpha - \alpha_0)^2 - \frac{1}{2}\alpha_0^2 $$
+          </p>
+
+          <div class="callout callout-rem">
+            <div class="callout-title">反射対称性 $\alpha \leftrightarrow 2\alpha_0 - \alpha$ の重要性</div>
+            <p>
+              最高ウェイト $h(\alpha, \alpha_0) = \frac{1}{2}(\alpha - \alpha_0)^2 - \frac{1}{2}\alpha_0^2$ は、運動量の反射変換 $\alpha \mapsto \tilde{\alpha} := 2\alpha_0 - \alpha$ のもとで完全に不変である（$h(2\alpha_0 - \alpha, \alpha_0) = h(\alpha, \alpha_0)$）。したがって、同じ $(c, h)$ に対して <strong>2つの Fock 空間表現 $\mathcal{F}_{\alpha, \alpha_0}$ と $\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$</strong> が存在する。ジェネリックなパラメータでは両者は互いに同型（かつ Verma 加群 $M(c,h)$ とも同型）であるが、Kac 曲線上では両者は同型ではなくなり、<strong>互いに反傾双対（contragredient dual）</strong>の関係になる。
+            </p>
+          </div>
+
+          <h3 id="sec4-2">4.2 ボソン化写像 $\Phi$、双対写像 $\Psi$、およびシャポヴァロフ形式の分解</h3>
+          <p>
+            Verma 加群 $M(c, h)$ の最高ウェイトベクトル $v_{c,h}$ の普遍性により、自然な $\mathfrak{Vir}$-準同型写像（<strong>ボソン化写像 / bosonization map</strong>）が定まる：
+            $$ \Phi_{\alpha, \alpha_0} : M(c, h) \longrightarrow \mathcal{F}_{\alpha, \alpha_0}, \qquad P(L_{-1}, L_{-2}, \dots) v_{c,h} \longmapsto P(L_{-1}, L_{-2}, \dots) |\alpha\rangle $$
+            同様に双対パラメータ $\tilde{\alpha} = 2\alpha_0 - \alpha$ に対しても $\Phi_{2\alpha_0 - \alpha, \alpha_0} : M(c, h) \to \mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$ が定まる。
+          </p>
+          <p>
+            一方、2つの Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$ と $\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$ の間には、ハイゼンベルク代数の反自己同型 $\sigma_{\mathfrak{H}}(a_n) = -a_{-n}$（$n \neq 0$）に関して反変な<strong>標準双線形ペアリング</strong>が存在する：
+            $$ \langle \cdot, \cdot \rangle : \mathcal{F}_{\alpha, \alpha_0} \times \mathcal{F}_{2\alpha_0 - \alpha, \alpha_0} \longrightarrow \mathbb{C} $$
+            このペアリングは真空の正規化 $\langle |\alpha\rangle, |2\alpha_0 - \alpha\rangle \rangle = 1$ と随伴条件 $\langle a_{-n} u, w \rangle = \langle u, a_n w \rangle$（$n > 0$）によって一意に決まり、分割 $\lambda = (\lambda_1 \ge \dots \ge \lambda_k \ge 1)$（各部品 $j$ の重複度を $m_j$ とする）に対応する単項式基底 $a_{-\lambda}|\alpha\rangle = a_{-\lambda_1}\cdots a_{-\lambda_k}|\alpha\rangle$ に対して直交関係をなす：
+            $$ \langle a_{-\lambda}|\alpha\rangle, \, a_{-\mu}|2\alpha_0 - \alpha\rangle \rangle = \delta_{\lambda, \mu} z_\lambda, \qquad z_\lambda := \prod_{j \ge 1} j^{m_j} m_j! > 0 $$
+            <strong>ここで決定的なのは、このペアリング $\langle \cdot, \cdot \rangle$ が $(\alpha, \alpha_0)$ のいかなる値に対しても常に非退化である（レベル $n$ のグラム行列式 $\prod_{|\lambda|=n} z_\lambda > 0$ が決して $0$ にならない）</strong>という事実である。
+          </p>
+          <p>
+            さらに、任意の $n \in \mathbb{Z}$ に対してヴィラソロ生成元との反変性 $\langle L_n u, w \rangle = \langle u, L_{-n} w \rangle$ が成り立つ（実際、$L_n$ の定義式の $-\alpha_0(n+1)a_n$ を随伴で右へ移すと $+\alpha_0(n+1)a_{-n}$ となり、双対空間上の $a_0$ の固有値 $2\alpha_0 - \alpha$ によるシフト $\alpha_0(n+1)a_{-n} - 2\alpha_0 a_{-n} = -\alpha_0(-n+1)a_{-n}$ と符号が完全に一致する）。これより次の2つの基本帰結が得られる：
+          </p>
+          <ol>
+            <li>$\mathcal{F}_{2\alpha_0 - \alpha, \alpha_0}$ は $\mathcal{F}_{\alpha, \alpha_0}$ の制限双対（contragredient dual）$\mathcal{F}_{\alpha, \alpha_0}^*$ と同型であり、$\Phi_{2\alpha_0 - \alpha, \alpha_0}$ の双対写像として逆向きの $\mathfrak{Vir}$-準同型が得られる：
+              $$ \Psi_{\alpha, \alpha_0} := \Phi_{2\alpha_0 - \alpha, \alpha_0}^* : \mathcal{F}_{\alpha, \alpha_0} \longrightarrow M(c, h)^* $$
+            </li>
+            <li><strong>シャポヴァロフ形式の分解公式</strong>：任意の $u, v \in M(c, h)$ に対して、Verma 加群上のシャポヴァロフ形式 $(u, v)$ は次のように分解される：
+              $$ (u, v) = \langle \Phi_{\alpha, \alpha_0}(u), \, \Phi_{2\alpha_0 - \alpha, \alpha_0}(v) \rangle $$
+              ジェネリックなパラメータ（$h \neq h_{r,s}(c)$）では $(u, v)$ が非退化であるため、各レベル $n$（次元 $p(n)$）において $\Phi_{\alpha, \alpha_0}$ と $\Phi_{2\alpha_0 - \alpha, \alpha_0}$ はともに単射かつ全射、すなわち<strong>同型写像</strong>となる：
+              $$ M(c, h) \xrightarrow[\sim]{\ \Phi_{\alpha, \alpha_0}\ } \mathcal{F}_{\alpha, \alpha_0} \xrightarrow[\sim]{\ \Psi_{\alpha, \alpha_0}\ } M(c, h)^* \quad \text{（ジェネリックな場合）} $$
+            </li>
+          </ol>
+
+          <h3 id="sec4-3">4.3 Fock 空間上の Jantzen Filtration の厳密な定義と双対性</h3>
+          <p>
+            Kac 曲線上の特殊パラメータ $(\alpha_*, \alpha_{0,*})$ を通る1パラメータ摂動 $(\alpha(\varepsilon), \alpha_0(\varepsilon)) = (\alpha_* + \varepsilon \alpha_1, \alpha_{0,*} + \varepsilon \alpha_{0,1})$（$R = \mathbb{C}[[\varepsilon]]$）をとる。変形された Fock 空間 $\mathcal{F}_\varepsilon = \mathcal{F}_{\alpha(\varepsilon), \alpha_0(\varepsilon)}$ と双対 Fock 空間 $\widetilde{\mathcal{F}}_\varepsilon = \mathcal{F}_{2\alpha_0(\varepsilon) - \alpha(\varepsilon), \alpha_0(\varepsilon)}$ 上には、$R$-線形写像
+            $$ \Phi_\varepsilon : M_\varepsilon \longrightarrow \mathcal{F}_\varepsilon, \qquad \widetilde{\Phi}_\varepsilon : M_\varepsilon \longrightarrow \widetilde{\mathcal{F}}_\varepsilon, \qquad \Psi_\varepsilon : \mathcal{F}_\varepsilon \longrightarrow M_\varepsilon^* $$
+            および常に非退化な標準ペアリング $\langle \cdot, \cdot \rangle_\varepsilon : \mathcal{F}_\varepsilon \times \widetilde{\mathcal{F}}_\varepsilon \to R$ が定義される。このとき、特殊化された Fock 空間 $\mathcal{F} = \mathcal{F}_{\alpha_*, \alpha_{0,*}}$ 上に<strong>互いに双対な2つの Jantzen filtration</strong> が定義される：
+          </p>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 4.1（ペアリング引き戻しによる Jantzen Filtration $\mathcal{F}(i)$）</div>
+            <p>
+              双対側の Verma 加群の像 $\widetilde{\Phi}_\varepsilon(M_\varepsilon) \subseteq \widetilde{\mathcal{F}}_\varepsilon$ とのペアリングが $\varepsilon^i$ で割り切れる元の全体として
+              $$ \mathcal{F}_\varepsilon(i) := \{ w \in \mathcal{F}_\varepsilon \mid \langle w, \widetilde{\Phi}_\varepsilon(v) \rangle_\varepsilon \in \varepsilon^i R \quad (\forall v \in M_\varepsilon) \} $$
+              とおき、$\varepsilon = 0$ への特殊化 $\mathcal{F}(i) := \mathcal{F}_\varepsilon(i) \bmod \varepsilon$ をとると、部分加群列
+              $$ \mathcal{F} = \mathcal{F}(0) \supseteq \mathcal{F}(1) \supseteq \mathcal{F}(2) \supseteq \cdots $$
+              が得られる。特に $\mathcal{F}(1) = \ker(\Psi_0 : \mathcal{F} \to M^*)$ である。
+            </p>
+          </div>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 4.2（押し出しによる Jantzen Filtration $\mathcal{F}^\Phi(i)$）</div>
+            <p>
+              写像 $\Phi_\varepsilon : M_\varepsilon \to \mathcal{F}_\varepsilon$ の像が $\varepsilon^i$ で割り切れる度合いによって定義される：
+              $$ \mathcal{F}_\varepsilon^\Phi(i) := \{ w \in \mathcal{F}_\varepsilon \mid \varepsilon^i w \in \operatorname{Im}(\Phi_\varepsilon) \}, \qquad \mathcal{F}^\Phi(i) := \mathcal{F}_\varepsilon^\Phi(i) \bmod \varepsilon $$
+              ここで $\mathcal{F}^\Phi(0) = \operatorname{Im}(\Phi_0) \subseteq \mathcal{F}$ であり、一般には $\mathcal{F}^\Phi(0) \neq \mathcal{F}$ である（$\operatorname{Im}(\Phi_0)$ からはみ出した部分が、Fock 空間特有の「余特異ベクトル（cosingular vectors）」を構成する）。
+            </p>
+          </div>
+
+          <!-- SVG Diagram: Bosonization, Pairing Decomposition, and Dual Filtrations -->
+          <figure class="diagram-figure">
+            <svg viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verma加群と2つのFock空間の間の写像および標準ペアリングの可換図式">
+              <defs>
+                <marker id="arr-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+                </marker>
+                <marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca" />
+                </marker>
+                <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+                </marker>
+              </defs>
+
+              <!-- Top Center: Verma Module M_eps -->
+              <rect x="330" y="18" width="200" height="58" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="430" y="43" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#1d4ed8">Verma 加群 M_ε</text>
+              <text x="430" y="63" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#334155">シャポヴァロフ形式 (u, v)_ε</text>
+
+              <!-- Middle Left: Fock space F_eps -->
+              <rect x="55" y="140" width="230" height="66" rx="10" fill="#eef2ff" stroke="#4338ca" stroke-width="2" />
+              <text x="170" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#4338ca">Fock 空間 ℱ_ε = ℱ_{α(ε), α₀(ε)}</text>
+              <text x="170" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">階層 ℱ(i) と ℱ^Φ(i) を保持</text>
+
+              <!-- Middle Right: Dual Fock space ~F_eps -->
+              <rect x="575" y="140" width="230" height="66" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2" />
+              <text x="690" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#047857">双対 Fock 空間 ℱ̃_ε</text>
+              <text x="690" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">ℱ_{2α₀(ε)-α(ε), α₀(ε)}</text>
+
+              <!-- Bottom Center: Ring R / Dual Verma M_eps^* -->
+              <rect x="330" y="238" width="200" height="54" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2" />
+              <text x="430" y="261" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#b45309">R = ℂ[[ε]] (非退化ペアリング)</text>
+              <text x="430" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#475569">(u, v)_ε = ⟨Φ_ε(u), Φ̃_ε(v)⟩_ε</text>
+
+              <!-- Arrows -->
+              <!-- M_eps -> F_eps -->
+              <line x1="330" y1="62" x2="215" y2="136" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-indigo)" />
+              <text x="235" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#4338ca">Φ_ε (ボソン化)</text>
+
+              <!-- M_eps -> ~F_eps -->
+              <line x1="530" y1="62" x2="645" y2="136" stroke="#047857" stroke-width="2" marker-end="url(#arr-emerald)" />
+              <text x="625" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#047857">Φ̃_ε (双対ボソン化)</text>
+
+              <!-- Horizontal pairing between F_eps and ~F_eps -->
+              <line x1="288" y1="173" x2="572" y2="173" stroke="#1e293b" stroke-width="2" stroke-dasharray="5,4" />
+              <rect x="355" y="157" width="150" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="430" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">⟨ · , · ⟩_ε (常に非退化)</text>
+
+              <!-- F_eps -> R -->
+              <line x1="230" y1="206" x2="328" y2="255" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-solid)" />
+              <!-- ~F_eps -> R -->
+              <line x1="630" y1="206" x2="532" y2="255" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-solid)" />
+            </svg>
+            <figcaption class="diagram-caption">
+              <strong>図 4.1：シャポヴァロフ形式の分解と Fock 空間上の Jantzen Filtration の構造。</strong>Verma 加群 $M_\varepsilon$ 上で退化する双線形形式 $(u, v)_\varepsilon$ は、2つの写像 $\Phi_\varepsilon, \widetilde{\Phi}_\varepsilon$ を経由して、常に非退化な標準ペアリング $\langle \cdot, \cdot \rangle_\varepsilon$ へと引き戻される。
+            </figcaption>
+          </figure>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">定理 4.3（Verma 加群との階層比較と和公式・スクリーニング作用素）</div>
+            <p>
+              分解公式 $(u, v)_\varepsilon = \langle \Phi_\varepsilon(u), \widetilde{\Phi}_\varepsilon(v) \rangle_\varepsilon$ より、任意の $u \in M_\varepsilon$ に対して
+              $$ u \in M_\varepsilon(i) \iff \Phi_\varepsilon(u) \in \mathcal{F}_\varepsilon(i) $$
+              が成り立つ。したがって特殊化写像 $\Phi_0 : M \to \mathcal{F}$ は $\Phi_0(M(i)) \subseteq \mathcal{F}(i)$ を満たす。
+            </p>
+            <ul>
+              <li><strong>消える特異ベクトルと生き残る特異ベクトル</strong>：Verma 加群 $M$ で特異ベクトルであっても、$\Phi_0$ で $0$ に写る元（$\ker \Phi_0$）は $\mathcal{F}$ の中では消滅している。</li>
+              <li><strong>余特異ベクトル（Cosingular Vectors）の出現</strong>：その代償として、双対側 $\widetilde{\Phi}_0$ で生き残った特異ベクトルの双対相手が、$\mathcal{F}$ の中で $\operatorname{Im}(\Phi_0)$ の外側に位置する<strong>余特異ベクトル</strong>（負モードでは到達できないが、正モード $L_n$ ($n > 0$) を作用させると下の階層へ落ちるベクトル）として現れる。</li>
+              <li><strong>スクリーニング作用素との接続</strong>：フィルトレーションの階層間の摂動パラメータ $\varepsilon$ による1階微分（Jantzen 微分）を計算すると、スクリーニング作用素 $Q_\pm = \oint :e^{\alpha_\pm \varphi(z)}: dz$ が自然に導出され、これが Felder の BRST コホモロジーによる既約表現の分解へと直結する。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- CHAPTER 5 -->
+        <section id="ch5">
+          <h2>第5章：【詳細具体例】Feigin-Fuchs の Fock 空間における Jantzen Filtration の明示計算</h2>
+          <p>
+            本章では、抽象的な定義が実際にどのように機能するかを完全に把握するため、<strong>レベル $1$ およびレベル $2$ における明示的な手計算</strong>を行う。
+          </p>
+
+          <h3 id="sec5-1">5.1 具体例 A（レベル 1 での退化）：$h = 0$ における $\mathcal{F}_{0, \alpha_0}$ と $\mathcal{F}_{2\alpha_0, \alpha_0}$ の非対称性</h3>
+          <p>
+            背景電荷 $\alpha_0 \neq 0$ を1つ固定し（例えば $c = 0$ のときは $1 - 12\alpha_0^2 = 0 \implies \alpha_0 = \frac{1}{2\sqrt{3}}$）、最高ウェイト $h = 0$ を実現する2つの運動量パラメータを比較する：
+          </p>
+          <ul>
+            <li><strong>ケース 1（$\alpha = 0$）</strong>：Fock 空間 $\mathcal{F}_{0, \alpha_0}$</li>
+            <li><strong>ケース 2（双対運動量 $\tilde{\alpha} = 2\alpha_0 - 0 = 2\alpha_0$）</strong>：Fock 空間 $\mathcal{F}_{2\alpha_0, \alpha_0}$</li>
+          </ul>
+
+          <h4>Step 1：レベル 1 での生成元の作用とシャポヴァロフ形式</h4>
+          <p>
+            Verma 加群 $M(c, 0)$ のレベル 1 部分空間は $M(c, 0)_1 = \mathbb{C} L_{-1} v_{c,0}$（1次元）である。交換関係 $[L_1, L_{-1}] = 2L_0$ より $L_1 (L_{-1} v_{c,0}) = 2h v_{c,0} = 0$ であるため、$L_{-1} v_{c,0}$ は $M(c, 0)$ の<strong>レベル 1 特異ベクトル</strong>であり、シャポヴァロフ形式のレベル 1 成分は $(L_{-1} v_{c,0}, L_{-1} v_{c,0}) = 2h = 0$ である。
+          </p>
+          <p>
+            一方、Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$ のレベル 1 部分空間は $\mathcal{F}_{\alpha, 1} = \mathbb{C} a_{-1} |\alpha\rangle$（1次元）である。$L_{-1}$ の Fock 表示 $L_{-1} = \sum_{k=0}^\infty a_{-1-k} a_k = a_{-1} a_0 + a_{-2} a_1 + \cdots$（$1 - n = 0$ のため $\alpha_0$ の項は消える）を $|\alpha\rangle$ に作用させると、
+            $$ \Phi_{\alpha, \alpha_0}(L_{-1} v_{c,h}) = L_{-1} |\alpha\rangle = \alpha \, a_{-1} |\alpha\rangle $$
+            となる。また、下降演算子 $L_1 = a_0 a_1 + a_{-1} a_2 + \cdots - 2\alpha_0 a_1$ を $a_{-1}|\alpha\rangle$ に作用させると、
+            $$ L_1 (a_{-1} |\alpha\rangle) = (a_0 - 2\alpha_0) a_1 a_{-1} |\alpha\rangle = (\alpha - 2\alpha_0) |\alpha\rangle $$
+            となる。ここに $\alpha = 0$ と $\tilde{\alpha} = 2\alpha_0$（$\alpha_0 \neq 0$）を代入すると、決定的な非対称性が現れる：
+          </p>
+          <ol>
+            <li><strong>ケース 1（$\alpha = 0$）</strong>：$\Phi_{0, \alpha_0}(L_{-1} v_{c,0}) = 0 \cdot a_{-1}|0\rangle = 0$。写像 $\Phi_{0, \alpha_0}$ は特異ベクトル $L_{-1} v_{c,0}$ を<strong>殺す（$\ker \Phi_{0, \alpha_0}$ に送る）</strong>。その代わり、$L_1(a_{-1}|0\rangle) = -2\alpha_0 |0\rangle \neq 0$ であるため、$a_{-1}|0\rangle$ は特異ベクトルではなく、$L_1$ で真空 $|0\rangle$ へと降りる<strong>余特異ベクトル（cosingular vector）</strong>になる！</li>
+            <li><strong>ケース 2（$\tilde{\alpha} = 2\alpha_0 \neq 0$）</strong>：$\Phi_{2\alpha_0, \alpha_0}(L_{-1} v_{c,0}) = 2\alpha_0 \, a_{-1}|2\alpha_0\rangle \neq 0$。写像 $\Phi_{2\alpha_0, \alpha_0}$ はレベル 1 で<strong>同型</strong>であり、$L_1(a_{-1}|2\alpha_0\rangle) = (2\alpha_0 - 2\alpha_0)|2\alpha_0\rangle = 0$ より、$a_{-1}|2\alpha_0\rangle$ は Fock 空間内の<strong>真の特異ベクトル</strong>として生き残る！</li>
+          </ol>
+
+          <h4>Step 2：1パラメータ摂動 $\alpha(\varepsilon) = \varepsilon$ による Jantzen Filtration の計算</h4>
+          <p>
+            摂動パラメータ $\varepsilon$ を導入し、$\alpha(\varepsilon) = \varepsilon$（$\alpha_0$ 固定）とおく。このとき $\tilde{\alpha}(\varepsilon) = 2\alpha_0 - \varepsilon$、$h(\varepsilon) = \frac{1}{2}\varepsilon(\varepsilon - 2\alpha_0) = -\alpha_0 \varepsilon + \frac{1}{2}\varepsilon^2$ である。
+          </p>
+          <ul>
+            <li>$\varepsilon \neq 0$ での写像の像：
+              $$ \Phi_\varepsilon(L_{-1} v_\varepsilon) = \varepsilon \, a_{-1}|\varepsilon\rangle, \qquad \widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon) = (2\alpha_0 - \varepsilon) \, a_{-1}|2\alpha_0 - \varepsilon\rangle $$
+            </li>
+            <li>標準ペアリング $\langle a_{-1}|\varepsilon\rangle, a_{-1}|2\alpha_0 - \varepsilon\rangle \rangle_\varepsilon = z_{(1)} = 1$ によるシャポヴァロフ形式の分解の検証：
+              $$ \langle \Phi_\varepsilon(L_{-1} v_\varepsilon), \, \widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon) \rangle_\varepsilon = \varepsilon(2\alpha_0 - \varepsilon) \cdot 1 = 2h(\varepsilon) = (L_{-1} v_\varepsilon, L_{-1} v_\varepsilon)_\varepsilon $$
+            </li>
+            <li><strong>$\mathcal{F}_{0, \alpha_0}$ 側の Jantzen filtration</strong>：
+              レベル 1 基底 $w = a_{-1}|\varepsilon\rangle$ に対して $\widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon)$ とのペアリングを計算すると、
+              $$ \langle a_{-1}|\varepsilon\rangle, \, \widetilde{\Phi}_\varepsilon(L_{-1} v_\varepsilon) \rangle_\varepsilon = 2\alpha_0 - \varepsilon \notin \varepsilon R \qquad (\because \alpha_0 \neq 0) $$
+              したがって $a_{-1}|\varepsilon\rangle \notin \mathcal{F}_\varepsilon(1)$ であり、特殊化 $\varepsilon = 0$ において
+              $$ a_{-1}|0\rangle \in \mathcal{F}(0) \setminus \mathcal{F}(1) $$
+              となる（$\mathcal{F}(1)_1 = 0$）。一方、押し出しフィルトレーションでは $\varepsilon \cdot a_{-1}|\varepsilon\rangle = \Phi_\varepsilon(L_{-1} v_\varepsilon) \in \operatorname{Im}\Phi_\varepsilon$ なので $a_{-1}|0\rangle \in \mathcal{F}^\Phi(1)$ となり、$\mathcal{F}^\Phi(0)_1 = 0$ である。
+            </li>
+            <li><strong>$\mathcal{F}_{2\alpha_0, \alpha_0}$ 側の Jantzen filtration</strong>：
+              逆に双対側 $\tilde{w} = a_{-1}|2\alpha_0 - \varepsilon\rangle$ に対して $\Phi_\varepsilon(L_{-1} v_\varepsilon)$ とのペアリングを計算すると、
+              $$ \langle \Phi_\varepsilon(L_{-1} v_\varepsilon), \, a_{-1}|2\alpha_0 - \varepsilon\rangle \rangle_\varepsilon = \varepsilon \in \varepsilon^1 R \setminus \varepsilon^2 R $$
+              したがって特殊化 $\varepsilon = 0$ において
+              $$ a_{-1}|2\alpha_0\rangle \in \widetilde{\mathcal{F}}(1) \setminus \widetilde{\mathcal{F}}(2) $$
+              となる（$\widetilde{\mathcal{F}}(1)_1 = \mathbb{C} a_{-1}|2\alpha_0\rangle$ は極大部分加群の特異ベクトル！）。
+            </li>
+          </ul>
+
+          <h3 id="sec5-2">5.2 具体例 B（レベル 2 での行列分解と $(c, h) = (0, 0)$ の完全計算）</h3>
+          <p>
+            次にレベル $n = 2$（次元 $p(2) = 2$）において、Verma 加群の基底 $\{ L_{-2} v_{c,h}, \, L_{-1}^2 v_{c,h} \}$ から Fock 空間の基底 $\{ a_{-2}|\alpha\rangle, \, a_{-1}^2|\alpha\rangle \}$ への写像 $\Phi_{\alpha, \alpha_0}^{(2)}$ を $2 \times 2$ 行列として明示計算する。
+          </p>
+
+          <h4>Step 1：$L_{-2}|\alpha\rangle$ と $L_{-1}^2|\alpha\rangle$ の計算</h4>
+          <ol>
+            <li>$L_{-2} = \frac{1}{2} a_{-1}^2 + a_{-2} a_0 + a_{-3} a_1 + \cdots - \alpha_0(1 - 2)a_{-2} = \frac{1}{2} a_{-1}^2 + (a_0 + \alpha_0) a_{-2} + \cdots$ を $|\alpha\rangle$ に作用させると：
+              $$ L_{-2} |\alpha\rangle = (\alpha + \alpha_0) a_{-2}|\alpha\rangle + \frac{1}{2} a_{-1}^2 |\alpha\rangle $$
+            </li>
+            <li>$L_{-1}^2 |\alpha\rangle = L_{-1}(\alpha a_{-1}|\alpha\rangle) = \alpha(a_{-1} a_0 + a_{-2} a_1) a_{-1}|\alpha\rangle = \alpha a_{-2}|\alpha\rangle + \alpha^2 a_{-1}^2|\alpha\rangle$。</li>
+          </ol>
+          <p>
+            よって、レベル 2 におけるボソン化写像 $\Phi^{(2)}(\alpha, \alpha_0)$ の表現行列は次のようになる：
+            $$ \Phi^{(2)}(\alpha, \alpha_0) = \begin{pmatrix} \alpha + \alpha_0 & \alpha \\ \frac{1}{2} & \alpha^2 \end{pmatrix} $$
+            また、標準ペアリングのグラム行列 $Z^{(2)}$ は $z_{(2)} = 2^1 \cdot 1! = 2$, $z_{(1,1)} = 1^2 \cdot 2! = 2$ より
+            $$ Z^{(2)} = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix} $$
+            であり、双対側の表現行列は $\widetilde{\Phi}^{(2)} = \Phi^{(2)}(2\alpha_0 - \alpha, \alpha_0)$ で与えられる。
+          </p>
+
+          <h4>Step 2：Kac 行列式の2つの Fock 空間への分裂</h4>
+          <p>
+            $\Phi^{(2)}(\alpha, \alpha_0)$ の行列式を計算すると：
+            $$ \det \Phi^{(2)}(\alpha, \alpha_0) = (\alpha + \alpha_0)\alpha^2 - \frac{1}{2}\alpha = \alpha \left( \alpha^2 + \alpha_0 \alpha - \frac{1}{2} \right) $$
+            したがってシャポヴァロフ行列式 $\det G_2(c, h) = \det \Phi^{(2)} \cdot \det Z^{(2)} \cdot \det \widetilde{\Phi}^{(2)}$ は次のように分解される：
+            $$ \det G_2(c, h) = 4 \, \underbrace{\alpha(2\alpha_0 - \alpha)}_{=-2(h - h_{1,1})} \, \underbrace{\left( \alpha^2 + \alpha_0 \alpha - \frac{1}{2} \right)}_{\Phi^{(2)} \text{ 側の因子}} \, \underbrace{\left( (2\alpha_0 - \alpha)^2 + \alpha_0(2\alpha_0 - \alpha) - \frac{1}{2} \right)}_{\widetilde{\Phi}^{(2)} \text{ 側の因子}} $$
+            $u = \alpha(\alpha - 2\alpha_0) = 2h$ を用いて後ろ2つの因子の積を展開すると、
+            $$ 4\left(u + 3\alpha_0\alpha - \frac{1}{2}\right)\left(u - 3\alpha_0\alpha + 6\alpha_0^2 - \frac{1}{2}\right) = 4h^2 - (6\alpha_0^2 + 2)h - 3\alpha_0^2 + \frac{1}{4} = 4(h - h_{1,2})(h - h_{2,1}) $$
+            となり、Kac 行列式 $\det G_2(c, h) = 4(h - h_{1,1})(h - h_{1,2})(h - h_{2,1})$ と<strong>完全に一致</strong>する！さらに、Kac 曲線の2因子 $(h - h_{1,2})$ と $(h - h_{2,1})$ が、$\Phi^{(2)}$ 側（$\alpha = -\frac{1}{2}\alpha_\mp$）と $\widetilde{\Phi}^{(2)}$ 側（$2\alpha_0 - \alpha = -\frac{1}{2}\alpha_\mp$）に<strong>真っ二つに割り振られる</strong>ことが直接見て取れる。
+          </p>
+
+          <h4>Step 3：$(c, h) = (0, 0)$（$\alpha_0 = \frac{1}{2\sqrt{3}}$, $\alpha = 0$ vs $\tilde{\alpha} = 2\alpha_0 = \frac{1}{\sqrt{3}}$）での完全解析</h4>
+          <p>
+            ミニマルモデル $M(3, 2)$ の真空表現 $(c, h) = (0, 0)$ では $\alpha_0 = \frac{1}{2\sqrt{3}}$ であり、$h = 0 = h_{1,1} = h_{1,2}$ を満たすため、レベル 1 とレベル 2 の両方に特異ベクトルが存在する（Type III の最初の合流点）。
+          </p>
+          <ul>
+            <li>Verma 加群 $M(0, 0)$ のレベル 2 には、レベル 1 特異ベクトル $L_{-1} v_{0,0}$ から生成される $L_{-1}^2 v_{0,0}$ に加えて、独立な<strong>レベル 2 特異ベクトル</strong>
+              $$ v_{\text{sing}}^{(2)} = \left( L_{-2} - \frac{3}{2} L_{-1}^2 \right) v_{0,0} $$
+              が存在する（実際 $L_1 v_{\text{sing}}^{(2)} = (3 L_{-1} - \frac{3}{2}(2 L_{-1}))v_{0,0} = 0$ かつ $L_2 v_{\text{sing}}^{(2)} = (\frac{c}{2} - \frac{3}{2}(6h))v_{0,0} = 0$）。
+            </li>
+            <li>一方、2つの Fock 空間のレベル 2 変換行列を代入すると、どちらも<strong>ランク 1</strong> になる：
+              $$ \Phi^{(2)}\left(0, \frac{1}{2\sqrt{3}}\right) = \begin{pmatrix} \frac{1}{2\sqrt{3}} & 0 \\ \frac{1}{2} & 0 \end{pmatrix}, \qquad \widetilde{\Phi}^{(2)} = \Phi^{(2)}\left(\frac{1}{\sqrt{3}}, \frac{1}{2\sqrt{3}}\right) = \begin{pmatrix} \frac{\sqrt{3}}{2} & \frac{1}{\sqrt{3}} \\ \frac{1}{2} & \frac{1}{3} \end{pmatrix} $$
+            </li>
+          </ul>
+
+          <p><strong>それぞれの核（Kernel）と像（Image）の対比：</strong></p>
+          <ol>
+            <li><strong>$\mathcal{F}_{0, \alpha_0}$ 側（$\Phi^{(2)}$）</strong>：
+              <ul>
+                <li>$\Phi^{(2)}(L_{-1}^2 v_{0,0}) = 0$（レベル 1 特異ベクトルの子孫は消滅）。</li>
+                <li>$\Phi^{(2)}(v_{\text{sing}}^{(2)}) = \frac{1}{2\sqrt{3}} a_{-2}|0\rangle + \frac{1}{2} a_{-1}^2|0\rangle \neq 0$（レベル 2 特異ベクトルは<strong>真の特異ベクトルとして生き残る</strong>！）。</li>
+                <li>さらに $\operatorname{Im}\Phi^{(2)}$ の外にあるベクトル $a_{-2}|0\rangle$ に $L_1$ を作用させると $L_1(a_{-2}|0\rangle) = 2 a_{-1}|0\rangle \neq 0$ となり、レベル 1 の余特異ベクトル $a_{-1}|0\rangle$ を経由して真空 $|0\rangle$ に繋がる。</li>
+              </ul>
+            </li>
+            <li><strong>$\mathcal{F}_{2\alpha_0, \alpha_0}$ 側（$\widetilde{\Phi}^{(2)}$）</strong>：
+              <ul>
+                <li>$\widetilde{\Phi}^{(2)}(L_{-1}^2 v_{0,0}) = \frac{1}{\sqrt{3}} a_{-2}|2\alpha_0\rangle + \frac{1}{3} a_{-1}^2|2\alpha_0\rangle \neq 0$（レベル 1 特異ベクトルの子孫は生き残る）。</li>
+                <li>$\widetilde{\Phi}^{(2)}(v_{\text{sing}}^{(2)}) = \begin{pmatrix} \frac{\sqrt{3}}{2} & \frac{1}{\sqrt{3}} \\ \frac{1}{2} & \frac{1}{3} \end{pmatrix} \begin{pmatrix} 1 \\ -3/2 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix}$（レベル 2 特異ベクトル $v_{\text{sing}}^{(2)}$ は<strong>完全に殺される</strong>！）。</li>
+                <li>その代わり、$\operatorname{Im}\widetilde{\Phi}^{(2)}$ の外にある独立なベクトル（例えば $a_{-2}|2\alpha_0\rangle$）に $L_2$ を作用させると $L_2(a_{-2}|2\alpha_0\rangle) = 2(\alpha_0 - 3\alpha_0)|2\alpha_0\rangle = -\frac{2}{\sqrt{3}}|2\alpha_0\rangle \neq 0$ となり、レベル 2 から一気に真空 $|2\alpha_0\rangle$ へ落ちる<strong>レベル 2 余特異ベクトル</strong>として現れる！</li>
+              </ul>
+            </li>
+          </ol>
+
+          <!-- SVG Diagram: Level 0, 1, 2 Structure Comparison at (c,h) = (0,0) -->
+          <figure class="diagram-figure">
+            <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="(c,h)=(0,0) における Verma 加群 M(0,0) と 2つの Fock 空間のレベル 0, 1, 2 構造比較図">
+              <defs>
+                <marker id="arr-m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+                <marker id="arr-up-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c" />
+                </marker>
+              </defs>
+
+              <!-- Level Labels on Left -->
+              <text x="32" y="75" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 0</text>
+              <text x="32" y="168" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 1</text>
+              <text x="32" y="272" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 2</text>
+
+              <!-- Column 1: Verma Module M(0,0) -->
+              <rect x="70" y="15" width="245" height="315" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="192" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#1d4ed8">Verma 加群 M(0, 0)</text>
+              <circle cx="192" cy="72" r="16" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="192" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1d4ed8">v₀,₀</text>
+              <!-- Lv 1 singular -->
+              <line x1="192" y1="88" x2="192" y2="142" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-m)" />
+              <text x="232" y="120" font-family="Inter, sans-serif" font-size="10.5" fill="#1d4ed8">L₋₁ (特異)</text>
+              <rect x="147" y="148" width="90" height="28" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" />
+              <text x="192" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#4338ca">L₋₁ v₀,₀</text>
+              <!-- Lv 2: 2 singular vectors -->
+              <line x1="180" y1="176" x2="140" y2="245" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-m)" />
+              <line x1="205" y1="86" x2="250" y2="245" stroke="#047857" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-m)" />
+              <rect x="88" y="250" width="92" height="30" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <text x="134" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#4338ca">L₋₁² v₀,₀</text>
+              <rect x="194" y="250" width="106" height="30" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.8" />
+              <text x="247" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#047857">v_sing^(2) (特異)</text>
+              <text x="192" y="312" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">L₁, L₂ で上へは上がれない</text>
+
+              <!-- Column 2: Fock Space F_{0, alpha_0} -->
+              <rect x="335" y="15" width="255" height="315" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="462" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#4338ca">Fock 空間 ℱ_{0, α₀} (α = 0)</text>
+              <circle cx="462" cy="72" r="16" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="462" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#1d4ed8">|0⟩</text>
+              <!-- Lv 1 cosingular -->
+              <line x1="462" y1="146" x2="462" y2="92" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-up-rose)" />
+              <text x="515" y="122" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#be123c">L₁ ≠ 0 (余特異)</text>
+              <rect x="412" y="148" width="100" height="28" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.8" />
+              <text x="462" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#be123c">a₋₁|0⟩ ∈ ℱ(0)\ℱ(1)</text>
+              <!-- Lv 2: 1 cosingular + 1 surviving singular -->
+              <line x1="405" y1="248" x2="442" y2="180" stroke="#be123c" stroke-width="1.6" marker-end="url(#arr-up-rose)" />
+              <text x="382" y="218" font-family="Inter, sans-serif" font-size="10" fill="#be123c">L₁ ≠ 0</text>
+              <rect x="350" y="250" width="96" height="30" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.6" />
+              <text x="398" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#be123c">a₋₂|0⟩ (余特異)</text>
+              <rect x="460" y="250" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.8" />
+              <text x="518" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#047857">Φ(v_sing^(2)) ∈ ℱ(1)</text>
+              <text x="462" y="312" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">Lv1 特異は消滅 / Lv2 特異は生存</text>
+
+              <!-- Column 3: Dual Fock Space F_{2alpha_0, alpha_0} -->
+              <rect x="610" y="15" width="255" height="315" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="737" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#047857">双対 ℱ_{2α₀, α₀} (α̃ = 2α₀)</text>
+              <circle cx="737" cy="72" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="737" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#1d4ed8">|2α₀⟩</text>
+              <!-- Lv 1 singular survives -->
+              <line x1="737" y1="90" x2="737" y2="144" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-m)" />
+              <text x="788" y="122" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#1d4ed8">L₋₁ ≠ 0 (特異)</text>
+              <rect x="682" y="148" width="110" height="28" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.8" />
+              <text x="737" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10.5" fill="#4338ca">a₋₁|2α₀⟩ ∈ ℱ̃(1)</text>
+              <!-- Lv 2: 1 surviving descendant + 1 cosingular -->
+              <line x1="715" y1="176" x2="682" y2="246" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-m)" />
+              <line x1="795" y1="248" x2="755" y2="88" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-up-rose)" />
+              <text x="816" y="185" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#be123c">L₂ ≠ 0</text>
+              <rect x="624" y="250" width="112" height="30" rx="6" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+              <text x="680" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#4338ca">Φ̃(L₋₁²v) ∈ ℱ̃(1)</text>
+              <rect x="746" y="250" width="108" height="30" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.8" />
+              <text x="800" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#be123c">a₋₂|2α₀⟩ (余特異)</text>
+              <text x="737" y="312" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">Lv1 特異は生存 / Lv2 特異は消滅</text>
+            </svg>
+            <figcaption class="diagram-caption">
+              <strong>図 5.1：$(c, h) = (0, 0)$（$\alpha_0 = \frac{1}{2\sqrt{3}}$）におけるレベル 0, 1, 2 の構造対比。</strong>青い矢印は $L_{-n}$ による下降（特異ベクトル生成）、赤い矢印は $L_n$ ($n > 0$) による上昇（余特異ベクトルからの遷移）を表す。Verma 加群の2つの特異ベクトルが、2つの Fock 空間へ相補的に分配されている。
+            </figcaption>
+          </figure>
+
+          <h4>摂動 $\alpha(\varepsilon) = \varepsilon$（$\alpha_0 = \frac{1}{2\sqrt{3}}$）によるレベル 0, 1, 2 の Jantzen Filtration まとめ表</h4>
+          <p>
+            摂動行列
+            $$ \Phi_\varepsilon^{(2)} = \begin{pmatrix} \alpha_0 + \varepsilon & \varepsilon \\ \frac{1}{2} & \varepsilon^2 \end{pmatrix}, \qquad \widetilde{\Phi}_\varepsilon^{(2)} = \begin{pmatrix} 3\alpha_0 - \varepsilon & 2\alpha_0 - \varepsilon \\ \frac{1}{2} & (2\alpha_0 - \varepsilon)^2 \end{pmatrix} $$
+            を用いて計算した、レベル 0, 1, 2 における $M(0,0)$、$\mathcal{F}_{0, \alpha_0}$、$\mathcal{F}_{2\alpha_0, \alpha_0}$ の Jantzen filtration 各階層の次元・基底・構造の一覧は以下の通りである：
+          </p>
+
+          <div class="table-wrapper">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th style="width: 11%;">レベル $n$</th>
+                  <th style="width: 29%;">Verma 加群 $M(0, 0)$<br /><span style="font-weight:400; font-size:0.82rem;">形式 $(u,v)_\varepsilon = \langle \Phi_\varepsilon u, \widetilde{\Phi}_\varepsilon v \rangle_\varepsilon$</span></th>
+                  <th style="width: 30%;">Fock 空間 $\mathcal{F}_{0, \alpha_0}$ ($\alpha = 0$)<br /><span style="font-weight:400; font-size:0.82rem;">フィルトレーション $\mathcal{F}(i)$ と $\mathcal{F}^\Phi(i)$</span></th>
+                  <th style="width: 30%;">双対 Fock 空間 $\mathcal{F}_{2\alpha_0, \alpha_0}$ ($\tilde{\alpha} = 2\alpha_0$)<br /><span style="font-weight:400; font-size:0.82rem;">フィルトレーション $\widetilde{\mathcal{F}}(i)$</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>レベル 0</strong><br />($p(0)=1$)</td>
+                  <td>
+                    $M(0)_0 = \mathbb{C} v_{0,0}$ ($\dim 1$)<br />
+                    $M(1)_0 = 0$<br />
+                    <small>$(v_\varepsilon, v_\varepsilon)_\varepsilon = 1 \implies v_\varepsilon = 0$</small>
+                  </td>
+                  <td>
+                    $\mathcal{F}(0)_0 = \mathbb{C} |0\rangle$ ($\dim 1$)<br />
+                    $\mathcal{F}(1)_0 = 0$, $\mathcal{F}^\Phi(0)_0 = \mathbb{C}|0\rangle$<br />
+                    <small>$\Phi_0(v_{0,0}) = |0\rangle$</small>
+                  </td>
+                  <td>
+                    $\widetilde{\mathcal{F}}(0)_0 = \mathbb{C} |2\alpha_0\rangle$ ($\dim 1$)<br />
+                    $\widetilde{\mathcal{F}}(1)_0 = 0$<br />
+                    <small>$\widetilde{\Phi}_0(v_{0,0}) = |2\alpha_0\rangle$</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>レベル 1</strong><br />($p(1)=1$)</td>
+                  <td>
+                    $M(0)_1 = M(1)_1 = \mathbb{C} L_{-1} v_{0,0}$ ($\dim 1$)<br />
+                    $M(2)_1 = 0$<br />
+                    <small>$(L_{-1}v_\varepsilon, L_{-1}v_\varepsilon)_\varepsilon = 2h(\varepsilon) \sim -2\alpha_0 \varepsilon \implies v_\varepsilon = 1$</small>
+                  </td>
+                  <td>
+                    $\mathcal{F}(0)_1 = \mathbb{C} a_{-1}|0\rangle$ ($\dim 1$)<br />
+                    $\mathcal{F}(1)_1 = 0$（<strong>余特異ベクトル</strong>）<br />
+                    $\mathcal{F}^\Phi(0)_1 = 0$, $\mathcal{F}^\Phi(1)_1 = \mathbb{C} a_{-1}|0\rangle$
+                  </td>
+                  <td>
+                    $\widetilde{\mathcal{F}}(0)_1 = \widetilde{\mathcal{F}}(1)_1 = \mathbb{C} a_{-1}|2\alpha_0\rangle$ ($\dim 1$)<br />
+                    $\widetilde{\mathcal{F}}(2)_1 = 0$（<strong>真の特異ベクトル</strong>）<br />
+                    <small>$L_1(a_{-1}|2\alpha_0\rangle) = 0$</small>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>レベル 2</strong><br />($p(2)=2$)</td>
+                  <td>
+                    $M(0)_2 = M(1)_2 = \mathbb{C} L_{-2}v_{0,0} \oplus \mathbb{C} L_{-1}^2 v_{0,0}$ ($\dim 2$)<br />
+                    $M(2)_2 = 0$（横断的摂動 $\alpha(\varepsilon)=\varepsilon$ のため $\det G_2 \propto \varepsilon^2$、単因子は $(\varepsilon^1, \varepsilon^1)$）<br />
+                    <small>2つの特異ベクトルがともに $M(1)_2$ に属する</small>
+                  </td>
+                  <td>
+                    $\mathcal{F}(0)_2 = \mathbb{C} a_{-2}|0\rangle \oplus \mathbb{C} a_{-1}^2|0\rangle$ ($\dim 2$)<br />
+                    $\mathcal{F}(1)_2 = \mathbb{C}\left(\frac{1}{2\sqrt{3}}a_{-2} + \frac{1}{2}a_{-1}^2\right)|0\rangle$ ($\dim 1$, <strong>Lv2 特異ベクトル</strong>)<br />
+                    $\mathcal{F}(2)_2 = 0$<br />
+                    <small>商 $\mathcal{F}(0)_2/\mathcal{F}(1)_2$ は余特異ベクトル $a_{-2}|0\rangle$ で張られる</small>
+                  </td>
+                  <td>
+                    $\widetilde{\mathcal{F}}(0)_2 = \mathbb{C} a_{-2}|2\alpha_0\rangle \oplus \mathbb{C} a_{-1}^2|2\alpha_0\rangle$ ($\dim 2$)<br />
+                    $\widetilde{\mathcal{F}}(1)_2 = \mathbb{C}\left(\frac{1}{\sqrt{3}}a_{-2} + \frac{1}{3}a_{-1}^2\right)|2\alpha_0\rangle$ ($\dim 1$, <strong>Lv1 特異の子孫</strong>)<br />
+                    $\widetilde{\mathcal{F}}(2)_2 = 0$<br />
+                    <small>商 $\widetilde{\mathcal{F}}(0)_2/\widetilde{\mathcal{F}}(1)_2$ は Lv2 余特異ベクトル $a_{-2}|2\alpha_0\rangle$ で張られる</small>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Interactive Level 2 Matrix & Filtration Simulator -->
+          <div class="simulator-card" id="sec5-3">
+            <div class="sim-header">
+              <div>
+                <h4 class="sim-title">5.3 インタラクティブ計算確認：レベル 2 ボソン化行列と Kac 行列式分解</h4>
+                <p style="margin:0.25rem 0 0 0; font-size:0.84rem; color:#475569;">
+                  背景電荷 $\alpha_0$ と運動量 $\alpha$ を動かして、$\Phi^{(2)}(\alpha, \alpha_0)$ と $\widetilde{\Phi}^{(2)}(2\alpha_0 - \alpha, \alpha_0)$ のランク退化および Kac 行列式の因数分解を確認できます。
+                </p>
+              </div>
+              <div class="sim-presets">
+                <button class="preset-btn active" data-a0="0.28867513459" data-a="0">$(c,h)=(0,0), \alpha=0$</button>
+                <button class="preset-btn" data-a0="0.28867513459" data-a="0.57735026919">$(c,h)=(0,0), \tilde{\alpha}=2\alpha_0$</button>
+                <button class="preset-btn" data-a0="0.20412414523" data-a="0">Ising $c=1/2, h=0$</button>
+                <button class="preset-btn" data-a0="0.6" data-a="0.35">ジェネリック点</button>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>背景電荷 $\alpha_0$</span>
+                  <span class="control-val" id="val-a0">0.2887</span>
+                </div>
+                <input type="range" id="slider-a0" min="-1.0" max="1.0" step="0.0001" value="0.28867513459" />
+              </div>
+              <div class="control-group">
+                <div class="control-label">
+                  <span>運動量パラメータ $\alpha$</span>
+                  <span class="control-val" id="val-a">0.0000</span>
+                </div>
+                <input type="range" id="slider-a" min="-1.5" max="1.5" step="0.0001" value="0" />
+              </div>
+            </div>
+
+            <div class="sim-grid">
+              <div class="sim-panel">
+                <h5>ヴィラソロ・パラメータ &amp; Kac 行列式</h5>
+                <div class="matrix-display" id="sim-params-out"></div>
+              </div>
+              <div class="sim-panel">
+                <h5>Fock 空間 $\mathcal{F}_{\alpha, \alpha_0}$ 側の表現行列 $\Phi^{(2)}$</h5>
+                <div class="matrix-display" id="sim-phi-out"></div>
+              </div>
+              <div class="sim-panel">
+                <h5>双対 Fock 空間 $\mathcal{F}_{2\alpha_0-\alpha, \alpha_0}$ 側の行列 $\widetilde{\Phi}^{(2)}$</h5>
+                <div class="matrix-display" id="sim-tphi-out"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+
+        // Close sidebar when clicking a link on mobile
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            if (window.innerWidth <= 1024) {
+              sidebar.classList.remove('open');
+            }
+          });
+        });
+      }
+
+      // Active TOC highlighting on scroll
+      const sections = document.querySelectorAll('section[id], h3[id]');
+      const tocLinks = document.querySelectorAll('.toc-link, .toc-sublink');
+
+      function updateActiveToc() {
+        let currentId = '';
+        const scrollPos = window.scrollY + 120;
+
+        sections.forEach(function (sec) {
+          if (sec.offsetTop <= scrollPos) {
+            currentId = sec.getAttribute('id');
+          }
+        });
+
+        tocLinks.forEach(function (link) {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + currentId) {
+            link.classList.add('active');
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateActiveToc, { passive: true });
+      updateActiveToc();
+
+      // Interactive Level-2 Bosonization & Jantzen Filtration Calculator
+      const sliderA0 = document.getElementById('slider-a0');
+      const sliderA = document.getElementById('slider-a');
+      const valA0 = document.getElementById('val-a0');
+      const valA = document.getElementById('val-a');
+      const paramsOut = document.getElementById('sim-params-out');
+      const phiOut = document.getElementById('sim-phi-out');
+      const tphiOut = document.getElementById('sim-tphi-out');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      function fmt(num) {
+        if (Math.abs(num) < 1e-9) return '0.0000';
+        return num.toFixed(4);
+      }
+
+      function computeMatrixInfo(alpha, alpha0) {
+        const m11 = alpha + alpha0;
+        const m12 = alpha;
+        const m21 = 0.5;
+        const m22 = alpha * alpha;
+        const det = m11 * m22 - m12 * m21;
+
+        let rank = 2;
+        if (Math.abs(det) < 1e-6) {
+          if (Math.abs(m11) < 1e-6 && Math.abs(m12) < 1e-6 && Math.abs(m21) < 1e-6 && Math.abs(m22) < 1e-6) {
+            rank = 0;
+          } else {
+            rank = 1;
+          }
+        }
+        return { m11, m12, m21, m22, det, rank };
+      }
+
+      function updateSimulator() {
+        const a0 = parseFloat(sliderA0.value);
+        const a = parseFloat(sliderA.value);
+        const ta = 2 * a0 - a;
+
+        valA0.textContent = fmt(a0);
+        valA.textContent = fmt(a);
+
+        const c = 1 - 12 * a0 * a0;
+        const h = 0.5 * a * (a - 2 * a0);
+
+        const phi = computeMatrixInfo(a, a0);
+        const tphi = computeMatrixInfo(ta, a0);
+        // det G_2 = det(Phi) * det(Z) * det(TPhi), where det(Z) = 4
+        const detG2 = 4 * phi.det * tphi.det;
+
+        const isDeg = Math.abs(detG2) < 1e-5;
+        paramsOut.innerHTML =
+          `c = ${fmt(c)}<br>` +
+          `h = ${fmt(h)}<br>` +
+          `α̃ = 2α₀ - α = ${fmt(ta)}<br>` +
+          `det G₂(c, h) = ${fmt(detG2)}<br>` +
+          `<span class="status-badge ${isDeg ? 'status-deg' : 'status-gen'}">` +
+          `${isDeg ? 'Kac 曲線上の退化点 (可約)' : 'ジェネリック点 (M ≅ ℱ ≅ ℱ̃)'}` +
+          `</span>`;
+
+        phiOut.innerHTML =
+          `[ ${fmt(phi.m11)}   ${fmt(phi.m12)} ]<br>` +
+          `[ ${fmt(phi.m21)}   ${fmt(phi.m22)} ]<br>` +
+          `det Φ⁽²⁾ = ${fmt(phi.det)}<br>` +
+          `rank Φ⁽²⁾ = ${phi.rank} / 2<br>` +
+          `<span class="status-badge ${phi.rank < 2 ? 'status-deg' : 'status-gen'}">` +
+          `${phi.rank < 2 ? '退化：ker Φ⁽²⁾ ≠ 0 (特異消失)' : '全単射 (Lv2 で同型)'}` +
+          `</span>`;
+
+        tphiOut.innerHTML =
+          `[ ${fmt(tphi.m11)}   ${fmt(tphi.m12)} ]<br>` +
+          `[ ${fmt(tphi.m21)}   ${fmt(tphi.m22)} ]<br>` +
+          `det Φ̃⁽²⁾ = ${fmt(tphi.det)}<br>` +
+          `rank Φ̃⁽²⁾ = ${tphi.rank} / 2<br>` +
+          `<span class="status-badge ${tphi.rank < 2 ? 'status-deg' : 'status-gen'}">` +
+          `${tphi.rank < 2 ? '退化：ker Φ̃⁽²⁾ ≠ 0 (余特異出現)' : '全単射 (Lv2 で同型)'}` +
+          `</span>`;
+      }
+
+      if (sliderA0 && sliderA) {
+        sliderA0.addEventListener('input', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          updateSimulator();
+        });
+        sliderA.addEventListener('input', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          updateSimulator();
+        });
+
+        presetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            presetBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            sliderA0.value = btn.getAttribute('data-a0');
+            sliderA.value = btn.getAttribute('data-a');
+            updateSimulator();
+          });
+        });
+
+        updateSimulator();
+      }
+    })();
+  </script>
+</body>
+</html>

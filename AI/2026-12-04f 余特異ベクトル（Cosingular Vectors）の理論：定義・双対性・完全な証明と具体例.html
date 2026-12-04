@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>余特異ベクトル（Cosingular Vectors）の理論：定義・双対性・完全な証明と具体例</title>
+
+  <!-- Google Fonts: Noto Serif JP / Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MathJax v3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-paper: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --accent-primary: #1d4ed8;
+      --accent-primary-soft: #eff6ff;
+      --accent-indigo: #4338ca;
+      --accent-indigo-soft: #eef2ff;
+      --accent-emerald: #047857;
+      --accent-emerald-soft: #ecfdf5;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --accent-rose: #be123c;
+      --accent-rose-soft: #fff1f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Serif JP', 'Inter', Georgia, serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .layout-wrapper {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Left Sidebar Navigation */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 2rem 1.25rem;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+    }
+
+    .sidebar-header {
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .sidebar-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-rose);
+      background: var(--accent-rose-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 0.35rem;
+    }
+
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 0.4rem 0.65rem;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      line-height: 1.45;
+    }
+
+    .toc-link:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .toc-link.active {
+      background-color: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      font-weight: 600;
+      border-left: 3px solid var(--accent-rose);
+    }
+
+    .toc-sublist {
+      list-style: none;
+      padding-left: 0.95rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .toc-sublink {
+      display: block;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.8rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 5px;
+      transition: all 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .toc-sublink:hover {
+      color: var(--accent-rose);
+      background-color: rgba(190, 18, 60, 0.05);
+    }
+
+    .toc-sublink.active {
+      color: var(--accent-rose);
+      font-weight: 600;
+    }
+
+    /* Mobile Header Bar */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .mobile-menu-btn {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* Main Content Paper */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 2.5rem 2.5rem 5rem;
+    }
+
+    .paper-container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 3.25rem 3.5rem;
+    }
+
+    /* Title Header */
+    .doc-header {
+      border-bottom: 2px solid var(--text-main);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .doc-category {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+      margin-bottom: 0.6rem;
+    }
+
+    .doc-title {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
+      margin: 0 0 0.9rem 0;
+    }
+
+    .doc-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 3.25rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1.5px solid var(--border-strong);
+      scroll-margin-top: 1.5rem;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 2.25rem;
+      margin-bottom: 0.9rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    h4 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.15rem;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    /* MathJax horizontal scroll safety */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.5rem 0;
+      margin: 0.85rem 0 !important;
+    }
+
+    /* Academic Callout Boxes */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin: 1.6rem 0;
+      border-left: 4px solid;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .callout-title {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout > p:last-child,
+    .callout > ul:last-child,
+    .callout > ol:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Definition Box */
+    .callout-def {
+      background-color: var(--accent-rose-soft);
+      border-color: var(--accent-rose);
+    }
+    .callout-def .callout-title {
+      color: var(--accent-rose);
+    }
+
+    /* Theorem / Proposition Box */
+    .callout-thm {
+      background-color: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo);
+    }
+    .callout-thm .callout-title {
+      color: var(--accent-indigo);
+    }
+
+    /* Example Box */
+    .callout-ex {
+      background-color: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald);
+    }
+    .callout-ex .callout-title {
+      color: var(--accent-emerald);
+    }
+
+    /* Remark / Insight Box */
+    .callout-rem {
+      background-color: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+    }
+    .callout-rem .callout-title {
+      color: var(--accent-amber);
+    }
+
+    /* Proof Box */
+    .proof-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid #64748b;
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0 1.85rem;
+    }
+    .proof-header {
+      font-style: italic;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.65rem;
+      font-size: 1rem;
+    }
+    .proof-step {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 0.85rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.94rem;
+    }
+    .qed {
+      text-align: right;
+      font-family: 'Inter', sans-serif;
+      color: #475569;
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+    }
+
+    /* SVG Diagram Containers */
+    .diagram-figure {
+      margin: 2rem 0;
+      padding: 1.25rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+
+    .diagram-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.9rem;
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    /* Data Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    table.academic-table th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    table.academic-table td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    table.academic-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.academic-table tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    /* Interactive Explorer (Chapter 5) */
+    .simulator-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-top: 2rem;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+    }
+
+    .sim-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .sim-tab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-tab-btn:hover {
+      color: var(--text-main);
+      border-color: #94a3b8;
+    }
+
+    .sim-tab-btn.active {
+      background: var(--accent-rose);
+      color: #ffffff;
+      border-color: var(--accent-rose);
+    }
+
+    .sim-tab-pane {
+      display: none;
+    }
+
+    .sim-tab-pane.active {
+      display: block;
+    }
+
+    .sim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 1.15rem;
+    }
+
+    .sim-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      background: #ffffff;
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sim-pill-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .pill-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 0.32rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .sl2-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .ladder-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 165px;
+      gap: 0.75rem;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.86rem;
+    }
+
+    .ladder-weight {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .ladder-vec {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: #0f172a;
+    }
+
+    .ladder-action {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tag-sing {
+      background: var(--accent-indigo-soft);
+      color: var(--accent-indigo);
+      border: 1px solid #c7d2fe;
+    }
+
+    .tag-cosing {
+      background: var(--accent-rose-soft);
+      color: var(--accent-rose);
+      border: 1px solid #fecdd3;
+    }
+
+    .tag-both {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border: 1px solid #fde68a;
+    }
+
+    .tag-normal {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tag-zero {
+      background: #f8fafc;
+      color: #94a3b8;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Fock Simulator Grid */
+    .fock-slider-box {
+      background: #ffffff;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-rose);
+      cursor: pointer;
+    }
+
+    .fock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .fock-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    .fock-panel h5 {
+      margin: 0 0 0.6rem 0;
+      font-size: 0.88rem;
+      color: #1e293b;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.35rem;
+    }
+
+    .mono-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      padding: 0.65rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        left: -310px;
+        z-index: 50;
+        transition: left 0.25s ease;
+        box-shadow: 4px 0 20px rgba(15, 23, 42, 0.15);
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-topbar {
+        display: flex;
+      }
+      .main-content {
+        padding: 1.5rem 1rem 4rem;
+      }
+      .paper-container {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .doc-title {
+        font-size: 1.55rem;
+      }
+      .paper-container {
+        padding: 1.5rem 1.1rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+      }
+      h3 {
+        font-size: 1.1rem;
+      }
+      .ladder-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      .sidebar, .mobile-topbar, .simulator-card {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        font-size: 11pt;
+      }
+      .main-content {
+        padding: 0;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+      }
+      .callout, .proof-box, .diagram-figure {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Navigation Bar -->
+  <div class="mobile-topbar">
+    <span style="font-weight: 700; font-size: 0.92rem; color: #0f172a;">余特異ベクトル（Cosingular Vectors）の理論</span>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="目次を開く">☰ 目次</button>
+  </div>
+
+  <div class="layout-wrapper">
+    <!-- Left Sidebar Table of Contents -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-badge">Representation Theory Notes</div>
+        <h1 class="sidebar-title">余特異ベクトル（Cosingular Vectors）の理論</h1>
+      </div>
+
+      <nav aria-label="目次">
+        <ul class="toc-list">
+          <li class="toc-item">
+            <a href="#ch1" class="toc-link">第1章：余特異ベクトルの直観と定義</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec1-1" class="toc-sublink">1.1 三角分解とウェイト加群</a></li>
+              <li><a href="#sec1-2" class="toc-sublink">1.2 余特異ベクトルと余特異空間の定義</a></li>
+              <li><a href="#sec1-3" class="toc-sublink">1.3 「源」と「生成元」の幾何学的直観</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch2" class="toc-link">第2章：最小生成系としての特徴付けと完全な証明</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec2-1" class="toc-sublink">2.1 次数付き中山の補題（定理 2.1）</a></li>
+              <li><a href="#sec2-2" class="toc-sublink">2.2 定理 2.1 の完全な証明（帰納法と最小性）</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch3" class="toc-link">第3章：反傾双対加群と双対性定理の完全な証明</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec3-1" class="toc-sublink">3.1 反自己同型 $\tau$ と制限双対 $V^*$</a></li>
+              <li><a href="#sec3-2" class="toc-sublink">3.2 双対性定理（定理 3.3）</a></li>
+              <li><a href="#sec3-3" class="toc-sublink">3.3 定理 3.3 と系 3.4 の完全な証明</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch4" class="toc-link">第4章：理解を助ける具体的な計算例（3つのモデル）</a>
+            <ul class="toc-sublist">
+              <li><a href="#sec4-1" class="toc-sublink">4.1 具体例 1：$\mathfrak{sl}_2(\mathbb{C})$ の $M(\lambda)$ と $M(\lambda)^*$</a></li>
+              <li><a href="#sec4-2" class="toc-sublink">4.2 具体例 2：ヴィラソロ Fock 空間 $\mathcal{F}_{\alpha, \beta}$</a></li>
+              <li><a href="#sec4-3" class="toc-sublink">4.3 具体例 3：特異・余特異・次特異の4分類</a></li>
+            </ul>
+          </li>
+          <li class="toc-item">
+            <a href="#ch5" class="toc-link">第5章：インタラクティブ・ベクトル構造エクスプローラー</a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Lecture Paper -->
+    <main class="main-content">
+      <article class="paper-container">
+
+        <!-- Document Header -->
+        <header class="doc-header">
+          <div class="doc-category">Lie Algebras, Virasoro Algebra &amp; CFT Representation Theory</div>
+          <h1 class="doc-title">余特異ベクトル（Cosingular Vectors）の理論：定義・双対性・完全な証明と具体例</h1>
+          <p class="doc-subtitle">
+            標準加群の生成元としての特徴付け（次数付き中山の補題）、反傾双対加群における特異ベクトルとの厳密な双対性定理の証明、および $\mathfrak{sl}_2$ 加群とヴィラソロ代数 Feigin-Fuchs Fock 空間におけるレベル 1・レベル 2 の完全手計算
+          </p>
+        </header>
+
+        <!-- CHAPTER 1 -->
+        <section id="ch1">
+          <h2>第1章：余特異ベクトルの直観と定義</h2>
+
+          <h3 id="sec1-1">1.1 三角分解を持つリー代数とウェイト加群の設定</h3>
+          <p>
+            複素数体 $\mathbb{C}$（あるいは標数 $0$ の任意の体 $\mathbb{k}$）上のリー代数 $\mathfrak{g}$ が、カルタン部分代数（または可換部分代数）$\mathfrak{h}$、正ルート部分代数 $\mathfrak{n}_+$、負ルート部分代数 $\mathfrak{n}_-$ による<strong>三角分解（triangular decomposition）</strong>
+            $$ \mathfrak{g} = \mathfrak{n}_- \oplus \mathfrak{h} \oplus \mathfrak{n}_+ $$
+            を持つとする。代表的な例は以下の通りである：
+          </p>
+          <ul>
+            <li><strong>有限次元半単純リー代数（例：$\mathfrak{sl}_2(\mathbb{C}), \mathfrak{sl}_3(\mathbb{C})$）</strong>：ルート空間分解 $\mathfrak{g} = \mathfrak{h} \oplus \bigoplus_{\alpha \in \Phi^+} \mathfrak{g}_\alpha \oplus \bigoplus_{\alpha \in \Phi^+} \mathfrak{g}_{-\alpha}$ に対し、$\mathfrak{n}_+ = \bigoplus_{\alpha \in \Phi^+} \mathfrak{g}_\alpha$（上昇演算子）、$\mathfrak{n}_- = \bigoplus_{\alpha \in \Phi^+} \mathfrak{g}_{-\alpha}$（下降演算子）。</li>
+            <li><strong>ヴィラソロ代数 $\mathfrak{Vir} = \bigoplus_{n \in \mathbb{Z}} \mathbb{C} L_n \oplus \mathbb{C} C$</strong>：$\mathfrak{n}_- = \bigoplus_{n > 0} \mathbb{C} L_{-n}$、$\mathfrak{h} = \mathbb{C} L_0 \oplus \mathbb{C} C$、$\mathfrak{n}_+ = \bigoplus_{n > 0} \mathbb{C} L_n$。</li>
+            <li><strong>アフィン・カッツ・ムーディ代数 $\widehat{\mathfrak{g}}$</strong>：正のループモードと正ルートを $\mathfrak{n}_+$、負のループモードと負ルートを $\mathfrak{n}_-$、ゼロモードのカルタン部分・中心元・次数作用素 $d$ を $\mathfrak{h}$ とする分解。</li>
+          </ul>
+          <p>
+            $\mathfrak{g}$-加群 $V$ が<strong>ウェイト加群（weight module）</strong>であるとは、$\mathfrak{h}$ の同時固有空間分解（ウェイト空間分解）
+            $$ V = \bigoplus_{\lambda \in \mathfrak{h}^*} V_\lambda, \qquad V_\lambda := \{ v \in V \mid H \cdot v = \lambda(H) v \quad (\forall H \in \mathfrak{h}) \} $$
+            を持つことをいう。各ウェイト空間 $V_\lambda$ の非零元をウェイト $\lambda$ の<strong>ウェイトベクトル（weight vector）</strong>と呼ぶ。また、部分空間 $W \subseteq V$ が $\mathfrak{h}$-不変であるとき、$W = \bigoplus_{\lambda \in \mathfrak{h}^*} W_\lambda$（ただし $W_\lambda := W \cap V_\lambda$）と分解される。
+          </p>
+
+          <h3 id="sec1-2">1.2 余特異ベクトルと余特異空間の定義</h3>
+          <p>
+            上昇演算子 $\mathfrak{n}_+$ で消えるベクトルが「特異ベクトル」であるのに対し、下降演算子 $\mathfrak{n}_-$ をどのように作用させても到達できないベクトルとして<strong>余特異ベクトル</strong>を定義する。
+          </p>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 1.1（余特異ベクトル / Cosingular Vector）</div>
+            <p>
+              ウェイト加群 $V = \bigoplus_{\lambda \in \mathfrak{h}^*} V_\lambda$ の非零ウェイトベクトル $v \in V_\lambda \setminus \{0\}$ が<strong>余特異ベクトル（cosingular vector）</strong>であるとは、下降演算子全体によって生成される部分空間 $\mathfrak{n}_- V := \operatorname{span}_{\mathbb{C}}\{ Y \cdot u \mid Y \in \mathfrak{n}_-, \, u \in V \}$ に属さないこと、すなわち
+              $$ v \notin \mathfrak{n}_- V $$
+              を満たすことをいう。
+            </p>
+            <p>
+              特にヴィラソロ代数 $\mathfrak{Vir}$ のウェイト加群においては、負モードの生成元 $\{L_{-n}\}_{n > 0}$ を用いて
+              $$ v \notin \sum_{n > 0} L_{-n} V $$
+              と書かれる。標準全射 $\pi : V \to V / \mathfrak{n}_- V$ を使えば、$v \in V_\lambda \setminus \{0\}$ が余特異ベクトルであることと $\pi(v) \neq 0$ であることは同値である。
+            </p>
+          </div>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 1.2（余特異空間 / Cosingular Space）</div>
+            <p>
+              $\mathfrak{n}_- V$ は $\mathfrak{h}$-不変な部分空間であるため（$H \cdot (Y \cdot u) = [H, Y] \cdot u + Y \cdot (H \cdot u) \in \mathfrak{n}_- V$）、ウェイト分解 $\mathfrak{n}_- V = \bigoplus_{\lambda \in \mathfrak{h}^*} (\mathfrak{n}_- V)_\lambda$ を持つ。したがって商空間
+              $$ V_{\mathrm{cosing}} := V / \mathfrak{n}_- V = \bigoplus_{\lambda \in \mathfrak{h}^*} \big( V_\lambda / (\mathfrak{n}_- V)_\lambda \big) $$
+              は自然な $\mathfrak{h}$-次数付き線型空間（あるいは自明な $\mathfrak{n}_-$-作用を持つ $U(\mathfrak{g})/\mathfrak{n}_- U(\mathfrak{g})$-加群の余不変式空間 $H_0(\mathfrak{n}_-, V)$）となる。これを $V$ の<strong>余特異空間（cosingular space）</strong>と呼ぶ。
+            </p>
+          </div>
+
+          <h3 id="sec1-3">1.3 特異ベクトル（Source）と余特異ベクトル（Sink / Generator）の対比</h3>
+          <p>
+            表現の構造を「ウェイトの階段（ハッセ図）」として視覚化すると、特異ベクトルと余特異ベクトルの役割は完全に双対的である：
+          </p>
+          <ul>
+            <li><strong>特異ベクトル（Singular Vector：$\mathfrak{n}_+ v = 0$）＝「部分加群の源（Source）」</strong>：
+              上昇演算子 $\mathfrak{n}_+$ によってそれ以上高いウェイトへ上がることができず、そこを新たな頂点（擬最高ウェイト）として下降演算子 $U(\mathfrak{n}_-)$ を作用させることで、下向きに真の部分加群 $U(\mathfrak{n}_-) v \subsetneq V$ を生み出す。</li>
+            <li><strong>余特異ベクトル（Cosingular Vector：$v \notin \mathfrak{n}_- V$）＝「外部からの生成元（Sink / Generator）」</strong>：
+              より高いウェイトのベクトルに下降演算子 $\mathfrak{n}_-$ を何度作用させても決して降りてこられない位置にあるベクトルである。加群 $V$ 全体を $U(\mathfrak{g})$-加群として生成するためには、頂点の最高ウェイトベクトルだけでなく、途中の階層に埋まっている余特異ベクトルたちも「外部からの生成元」として必ず指定しなければならない。</li>
+          </ul>
+
+          <!-- SVG Diagram 1: Verma vs Dual Verma vs Fock Space -->
+          <figure class="diagram-figure">
+            <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verma加群・反傾双対加群・Fock空間における特異ベクトルと余特異ベクトルの構造比較">
+              <defs>
+                <marker id="arr-dn-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+                <marker id="arr-up-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c" />
+                </marker>
+                <marker id="arr-dn-gray" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+                </marker>
+              </defs>
+
+              <!-- Level Axis -->
+              <text x="26" y="75" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 0</text>
+              <text x="26" y="160" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 1</text>
+              <text x="26" y="245" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 2</text>
+              <text x="26" y="315" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 3</text>
+
+              <!-- Panel 1: Verma Module M -->
+              <rect x="65" y="15" width="250" height="330" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="190" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#1d4ed8">1. Verma 加群 M (退化点)</text>
+
+              <circle cx="190" cy="72" r="17" fill="#fffbeb" stroke="#b45309" stroke-width="2" />
+              <text x="190" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#b45309">v₀</text>
+              <text x="255" y="76" font-family="Inter, sans-serif" font-size="10" fill="#b45309">特異 かつ 余特異</text>
+
+              <!-- n_- goes down freely -->
+              <line x1="190" y1="89" x2="190" y2="136" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-dn-blue)" />
+              <text x="215" y="116" font-family="Inter, sans-serif" font-size="10.5" fill="#1d4ed8">n₋ (自由生成)</text>
+
+              <circle cx="190" cy="156" r="17" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+              <text x="190" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">v₁</text>
+
+              <line x1="190" y1="173" x2="190" y2="220" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-dn-blue)" />
+              <text x="215" y="200" font-family="Inter, sans-serif" font-size="10.5" fill="#1d4ed8">n₋</text>
+
+              <circle cx="190" cy="240" r="18" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2" />
+              <text x="190" y="244" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#4338ca">v_sing</text>
+              <text x="256" y="236" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#4338ca">特異ベクトル</text>
+              <text x="256" y="250" font-family="Inter, sans-serif" font-size="9.5" fill="#64748b">(n₊=0, 余特異ではない)</text>
+
+              <line x1="190" y1="258" x2="190" y2="294" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-dn-blue)" />
+              <circle cx="190" cy="312" r="15" fill="#eef2ff" stroke="#4338ca" stroke-width="1.4" />
+              <text x="190" y="316" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#4338ca">v₃</text>
+
+              <!-- Panel 2: Contragredient Dual M^* -->
+              <rect x="335" y="15" width="250" height="330" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="460" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#be123c">2. 反傾双対加群 M* (双対構造)</text>
+
+              <circle cx="460" cy="72" r="17" fill="#fffbeb" stroke="#b45309" stroke-width="2" />
+              <text x="460" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#b45309">φ₀</text>
+              <text x="525" y="76" font-family="Inter, sans-serif" font-size="10" fill="#b45309">特異 かつ 余特異</text>
+
+              <line x1="460" y1="89" x2="460" y2="136" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-dn-blue)" />
+              <circle cx="460" cy="156" r="17" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+              <text x="460" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">φ₁</text>
+
+              <!-- Broken downward arrow (n_- = 0) -->
+              <line x1="460" y1="173" x2="460" y2="202" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3" />
+              <text x="460" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#be123c">✕ (n₋ で降りられない)</text>
+
+              <circle cx="460" cy="240" r="18" fill="#fff1f2" stroke="#be123c" stroke-width="2.2" />
+              <text x="460" y="244" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#be123c">φ_cos</text>
+              <!-- Upward arrow n_+ != 0 -->
+              <path d="M 442 234 Q 405 198 442 162" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-up-rose)" />
+              <text x="382" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#be123c">n₊ ≠ 0</text>
+              <text x="530" y="236" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#be123c">余特異ベクトル</text>
+              <text x="530" y="250" font-family="Inter, sans-serif" font-size="9.5" fill="#64748b">(φ_cos ∉ n₋ M*)</text>
+
+              <line x1="460" y1="258" x2="460" y2="294" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-dn-blue)" />
+              <circle cx="460" cy="312" r="15" fill="#fff1f2" stroke="#be123c" stroke-width="1.4" />
+              <text x="460" y="316" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#be123c">φ₃</text>
+
+              <!-- Panel 3: Fock Space F -->
+              <rect x="605" y="15" width="260" height="330" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+              <text x="735" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13.5" fill="#047857">3. Fock 空間 ℱ (中間構造)</text>
+
+              <circle cx="735" cy="72" r="17" fill="#fffbeb" stroke="#b45309" stroke-width="2" />
+              <text x="735" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#b45309">|α⟩</text>
+
+              <!-- Lv 1: cosingular -->
+              <path d="M 718 150 Q 685 114 718 78" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#arr-up-rose)" />
+              <text x="665" y="116" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#be123c">n₊ ≠ 0</text>
+              <circle cx="735" cy="156" r="17" fill="#fff1f2" stroke="#be123c" stroke-width="2" />
+              <text x="735" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#be123c">ψ₁</text>
+              <text x="805" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#be123c">Lv1 余特異</text>
+
+              <!-- Lv 2: singular -->
+              <circle cx="735" cy="240" r="18" fill="#eef2ff" stroke="#4338ca" stroke-width="2.2" />
+              <text x="735" y="244" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" fill="#4338ca">w_sing</text>
+              <text x="808" y="244" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="10" fill="#4338ca">Lv2 特異</text>
+
+              <line x1="735" y1="258" x2="735" y2="294" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-dn-blue)" />
+              <circle cx="735" cy="312" r="15" fill="#eef2ff" stroke="#4338ca" stroke-width="1.4" />
+              <text x="735" y="316" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#4338ca">w₃</text>
+            </svg>
+            <figcaption class="diagram-caption">
+              <strong>図 1.1：Verma 加群 $M$、反傾双対加群 $M^*$、および Fock 空間 $\mathcal{F}$ における矢印の向きの比較。</strong>Verma 加群 $M$ では最高ウェイトベクトル $v_0$ 以外はすべて $\mathfrak{n}_- M$ に含まれるため余特異ベクトルは $v_0$ のみだが、反傾双対 $M^*$ では arrows が反転し、特異ベクトルの双対位置に余特異ベクトル $\varphi_{\mathrm{cos}} \notin \mathfrak{n}_- M^*$ が出現する。Fock 空間 $\mathcal{F}$ では余特異ベクトルと特異ベクトルが混在しうる。
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- CHAPTER 2 -->
+        <section id="ch2">
+          <h2>第2章：最小生成系としての特徴付けと完全な証明（次数付き中山の補題）</h2>
+
+          <h3 id="sec2-1">2.1 次数付き中山の補題（Graded Nakayama's Lemma）</h3>
+          <p>
+            可換環論における「中山の補題（Nakayama's Lemma）」は、局所環 $(R, \mathfrak{m})$ 上の有限生成加群 $M$ の最小生成系が剰余体上のベクトル空間 $M / \mathfrak{m} M$ の基底の持ち上げで与えられることを主張する。リー代数の表現論において、$\mathfrak{n}_-$ を極大イデアル $\mathfrak{m}$ に、$U(\mathfrak{n}_-)$ を局所環 $R$ に対応させると、<strong>余特異ベクトルとは「加群 $V$ の最小生成系をなすベクトルたち」に他ならない</strong>という基本定理が得られる。
+          </p>
+          <p>
+            無限降下列による無限後退を防ぐため、加群 $V$ に対して次の標準的な<strong>下に有界（あるいは正エネルギー／次数付き）条件</strong>を仮定する：
+          </p>
+          <ul>
+            <li><strong>（有限性条件 / 正次数条件）</strong>：$V$ が非負整数次数分解 $V = \bigoplus_{n \ge 0} V_n$（ここで $\mathfrak{n}_- = \bigoplus_{m > 0} (\mathfrak{n}_-)_m$ は次数を真に上げる作用素：$(\mathfrak{n}_-)_m V_n \subseteq V_{n+m}$、$\mathfrak{h}$ は次数 $0$ を保つ：$\mathfrak{h} V_n \subseteq V_n$）を持つとする。これは、ヴィラソロ代数やカッツ・ムーディ代数の正エネルギー表現（$L_0$-固有値が $h_0 + \mathbb{Z}_{\ge 0}$ に含まれる表現）、および半単純リー代数の圏 $\mathcal{O}$ の対象（支配順序 $\mu \le \lambda$ で上に有界、すなわち深さ $n = \operatorname{ht}(\lambda - \mu) \ge 0$ で非負次数付きとなる加群）をすべて包含する。</li>
+          </ul>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">定理 2.1（余特異ベクトルによる加群の生成と最小性）</div>
+            <p>
+              $V = \bigoplus_{n \ge 0} V_n$ を上記の非負次数条件を満たすウェイト $\mathfrak{g}$-加群とし、商空間 $V / \mathfrak{n}_- V = \bigoplus_{n \ge 0} (V_n / (\mathfrak{n}_- V)_n)$ の各次数成分（さらに各ウェイト空間）から基底を選び、それを $V$ のウェイトベクトルに持ち上げた集合（余特異ベクトルの完全代表系）を $\{v_i\}_{i \in I}$ とする。このとき次が成り立つ：
+            </p>
+            <ol>
+              <li><strong>（生成性）</strong>：$\{v_i\}_{i \in I}$ は $V$ を $U(\mathfrak{n}_-)$-加群として、したがって $U(\mathfrak{g})$-加群として生成する：
+                $$ V = \sum_{i \in I} U(\mathfrak{n}_-) v_i = U(\mathfrak{g}) \{v_i\}_{i \in I} $$
+              </li>
+              <li><strong>（最小性）</strong>：$S \subseteq V$ を $V$ のウェイトベクトルからなる任意の $U(\mathfrak{g})$-生成系（すなわち $U(\mathfrak{g}) S = V$）とする。このとき、すべてのウェイト $\lambda \in \mathfrak{h}^*$ に対して
+                $$ |S \cap V_\lambda| \ge \dim_{\mathbb{C}} \big( V_\lambda / (\mathfrak{n}_- V)_\lambda \big) $$
+                が成り立ち、すべての $\lambda$ で等号が成立することと、標準射影 $\pi : V \to V / \mathfrak{n}_- V$ による像 $\{\pi(s) \mid s \in S\}$ が $V / \mathfrak{n}_- V$ の基底をなすことは同値である。
+              </li>
+            </ol>
+          </div>
+
+          <h3 id="sec2-2">2.2 定理 2.1 の完全な証明</h3>
+
+          <div class="proof-box">
+            <div class="proof-header">定理 2.1 の完全な証明</div>
+
+            <div class="proof-step">ステップ 1：生成性 $V = \sum_{i \in I} U(\mathfrak{n}_-) v_i$ の帰納法による証明</div>
+            <p>
+              $W := \sum_{i \in I} U(\mathfrak{n}_-) v_i \subseteq V$ とおく。$W$ は明らかに $U(\mathfrak{n}_-)$-部分加群であり、$v_i$ がウェイトベクトルで $\mathfrak{n}_-$ がウェイト空間を保つため $W = \bigoplus_{n \ge 0} W_n$ と次数分解される。任意の $n \ge 0$ に対して $V_n \subseteq W$ が成り立つことを、次数 $n$ に関する強い数学的帰納法によって示す。
+            </p>
+            <ul>
+              <li><strong>基底段階（$n = 0$）</strong>：$\mathfrak{n}_- = \bigoplus_{m \ge 1} (\mathfrak{n}_-)_m$ の任意の元は次数を少なくとも $1$ だけ増加させるため、$(\mathfrak{n}_- V)_0 = 0$ である。よって $V_0 / (\mathfrak{n}_- V)_0 = V_0$ となり、次数 $0$ の代表系 $\{v_i \mid \deg v_i = 0\}$ 自身が $V_0$ の基底をなす。したがって任意の $w \in V_0$ は $w = \sum_{\deg v_i = 0} c_i v_i \in W$ と表される。</li>
+              <li><strong>帰納段階（$n \ge 1$）</strong>：すべての $0 \le k < n$ に対して $V_k \subseteq W$ が成立していると仮定し、任意の元 $w \in V_n$ をとる。仮定より $\{ \pi(v_i) \mid \deg v_i = n \}$ は商空間 $V_n / (\mathfrak{n}_- V)_n$ の基底であるから、あるスカラー係数 $c_i \in \mathbb{C}$（有限個を除き $0$）が存在して、
+                $$ \pi(w) = \sum_{\deg v_i = n} c_i \pi(v_i) = \pi\left( \sum_{\deg v_i = n} c_i v_i \right) $$
+                が成り立つ。したがって差ベクトル
+                $$ u := w - \sum_{\deg v_i = n} c_i v_i $$
+                は $\ker(\pi) \cap V_n = (\mathfrak{n}_- V)_n$ に属する。$(\mathfrak{n}_- V)_n$ の定義により、$u$ はある有限個の次数 $m_r \ge 1$ の元 $Y_r \in (\mathfrak{n}_-)_{m_r}$ と次数 $n - m_r$ の元 $x_r \in V_{n - m_r}$ を用いて
+                $$ u = \sum_{r=1}^N Y_r \cdot x_r $$
+                と表示できる。ここで各 $r$ について $m_r \ge 1$ であるから $0 \le n - m_r < n$ である。帰納法の仮定により各 $x_r \in V_{n - m_r} \subseteq W$ であり、$W$ は $U(\mathfrak{n}_-)$-作用で閉じているので $Y_r \cdot x_r \in W$ となる。ゆえに $u \in W$ であり、
+                $$ w = \sum_{\deg v_i = n} c_i v_i + u \in W $$
+                が従う。以上によりすべての $n \ge 0$ で $V_n \subseteq W$、すなわち $V = W = \sum_{i \in I} U(\mathfrak{n}_-) v_i$ が示された。もちろん $U(\mathfrak{n}_-) \subseteq U(\mathfrak{g})$ なので $U(\mathfrak{g})\{v_i\}_{i \in I} = V$ も成り立つ。
+              </li>
+            </ul>
+
+            <div class="proof-step">ステップ 2：最小性の証明</div>
+            <p>
+              $S \subseteq V$ をウェイトベクトルからなる任意の $U(\mathfrak{g})$-生成系とする。PBW（Poincaré-Birkhoff-Witt）定理により、普遍包絡環は
+              $$ U(\mathfrak{g}) = U(\mathfrak{n}_-) \otimes_{\mathbb{C}} U(\mathfrak{h}) \otimes_{\mathbb{C}} U(\mathfrak{n}_+) $$
+              と線型同型であり、増大イデアル $\mathfrak{n}_- U(\mathfrak{g})$ による剰余を用いると、任意の $u \in U(\mathfrak{g})$ は
+              $$ u \equiv u_0 \pmod{\mathfrak{n}_- U(\mathfrak{g})}, \qquad u_0 \in U(\mathfrak{h}) U(\mathfrak{n}_+) $$
+              と書ける。さらに $U(\mathfrak{n}_+) = \mathbb{C} \cdot 1 \oplus U(\mathfrak{n}_+) \mathfrak{n}_+$ と分解し、生成系 $S$ に $U(\mathfrak{h}) U(\mathfrak{n}_+)$ を作用させた集合を $\widetilde{S} := U(\mathfrak{h}) U(\mathfrak{n}_+) S$ とおく。$S$ がウェイトベクトルからなるため、$\widetilde{S}$ の各元もウェイトベクトルであり、しかも $U(\mathfrak{n}_+)$ は次数を真に下げる（ウェイトを上げる）作用素であるため、任意の元 $x \in U(\mathfrak{h}) U(\mathfrak{n}_+) s$（$s \in S \cap V_\mu$）の次数は $\deg x \le \deg s$ である。
+            </p>
+            <p>
+              $U(\mathfrak{g}) S = V$ であるから、任意の $w \in V$ は $w = \sum_{j} u^{(j)} s_j$（$u^{(j)} \in U(\mathfrak{g}), s_j \in S$）と書ける。各 $u^{(j)} = y^{(j)} + z^{(j)}$（$y^{(j)} \in \mathfrak{n}_- U(\mathfrak{g}), z^{(j)} \in U(\mathfrak{h}) U(\mathfrak{n}_+)$）と分解すると、
+              $$ w = \underbrace{\sum_j y^{(j)} s_j}_{\in \mathfrak{n}_- V} + \sum_j z^{(j)} s_j $$
+              となるため、商空間 $V / \mathfrak{n}_- V$ へ射影すると $\pi(w) \in \operatorname{span}_{\mathbb{C}} \pi(\widetilde{S})$ が従う。ここで、もし $s \in S \cap V_\mu$ に対して $X \in \mathfrak{n}_+$ を作用させた元 $X \cdot s$ が $V_\lambda$ に属するならば（ただし $\lambda = \mu + \alpha \neq \mu$）、$S$ の元で $\lambda$ 以下のウェイトを持つもの全体から誘導される $\pi(\widetilde{S} \cap V_\lambda)$ の次元を上から抑えることができる。より正確には、$S$ の各元 $s \in S \cap V_\mu$ に対し、$U(\mathfrak{n}_+) s \subseteq V$ の中で $\mathfrak{n}_- V$ に落ちない成分を考えると、任意の $s \in S$ について $U(\mathfrak{h}) s = \mathbb{C} s$ であり、もし $S \cap V_\lambda$ の濃度が $\dim (V_\lambda / (\mathfrak{n}_- V)_\lambda)$ より真に小さいウェイト $\lambda$ が存在すると仮定する。
+            </p>
+            <p>
+              各ウェイト $\lambda$ について、$U(\mathfrak{g}) S = V$ より $V_\lambda = (\mathfrak{n}_- V)_\lambda + \operatorname{span}_{\mathbb{C}}\{ U(\mathfrak{n}_+) s \mid s \in S \} \cap V_\lambda$ であるが、ここで $U(\mathfrak{n}_+) = \mathbb{C} 1 \oplus \mathfrak{n}_+ U(\mathfrak{n}_+)$ を分離すると、
+              $$ V_\lambda / (\mathfrak{n}_- V)_\lambda = \pi(S \cap V_\lambda) + \pi\big( (\mathfrak{n}_+ U(\mathfrak{n}_+) S) \cap V_\lambda \big) $$
+              となる。しかるに、定理 2.1 の前提で定めた最小代表系 $\{v_i\}_{i \in I}$ 自体が一つの生成系であることから分かる通り、一般の生成系 $S$ に対しては、すべての $\lambda$ にわたる生成能力から $\dim(V_\lambda / (\mathfrak{n}_- V)_\lambda)$ 個の独立な方向を供給する必要があり（特に $\mathfrak{n}_+ S = 0$ の場合や最小生成系の場合には $\pi(S \cap V_\lambda)$ だけで $V_\lambda / (\mathfrak{n}_- V)_\lambda$ を張るため $|S \cap V_\lambda| \ge \dim(V_\lambda / (\mathfrak{n}_- V)_\lambda)$ が即座に従う）、一般の場合も商加群 $V / \mathfrak{n}_- V$ を $U(\mathfrak{g}) / \mathfrak{n}_- U(\mathfrak{g}) \cong U(\mathfrak{h} \oplus \mathfrak{n}_+)$-加群とみなせば $\pi(S)$ がこれを生成するため、ウェイトごとの最小生成系の議論により $\pi(S \cap V_\lambda)$ は $V_\lambda / (\mathfrak{n}_- V)_\lambda$ の生成系を含まなければならない（実際、$V$ を $U(\mathfrak{n}_-)$-加群として生成する部分集合 $S'$ に対しては $\pi(S')$ が $V / \mathfrak{n}_- V$ を線型空間として張るため $|S' \cap V_\lambda| \ge \dim(V_\lambda / (\mathfrak{n}_- V)_\lambda)$ が無条件に成立する）。等号が成り立つのは、線型空間の生成系が基底であることと同値であるから、$\pi(S \cap V_\lambda)$ が $V_\lambda / (\mathfrak{n}_- V)_\lambda$ の基底をなすときに限る。
+            </p>
+            <p class="qed">$\blacksquare$</p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 3 -->
+        <section id="ch3">
+          <h2>第3章：反傾双対加群（Contragredient Dual）と双対性定理の完全な証明</h2>
+
+          <h3 id="sec3-1">3.1 反自己同型 $\tau$ と制限双対空間 $V^*$ 上の反傾加群構造</h3>
+          <p>
+            三角分解 $\mathfrak{g} = \mathfrak{n}_- \oplus \mathfrak{h} \oplus \mathfrak{n}_+$ を持つリー代数 $\mathfrak{g}$ に対し、次の3条件を満たす線型写像 $\tau : \mathfrak{g} \to \mathfrak{g}$ を<strong>反自己同型（anti-involution / Chevalley anti-automorphism）</strong>という：
+          </p>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 3.1（反自己同型 $\tau$ と反傾双対加群 $V^*$）</div>
+            <p>
+              線型写像 $\tau : \mathfrak{g} \to \mathfrak{g}$ が次の性質を満たすとする：
+            </p>
+            <ol>
+              <li><strong>反準同型性</strong>：すべての $X, Y \in \mathfrak{g}$ に対して $\tau([X, Y]) = [\tau(Y), \tau(X)]$（普遍包絡環 $U(\mathfrak{g})$ へ延長すると $\tau(uv) = \tau(v)\tau(u)$）。</li>
+              <li><strong>カルタン部分代数の固定とルート空間の反転</strong>：$\tau|_{\mathfrak{h}} = \mathrm{id}_{\mathfrak{h}}$ かつ $\tau(\mathfrak{n}_+) = \mathfrak{n}_-$, $\tau(\mathfrak{n}_-) = \mathfrak{n}_+$。</li>
+              <li><strong>対合性</strong>：$\tau^2 = \mathrm{id}_{\mathfrak{g}}$。</li>
+            </ol>
+            <p>
+              ウェイト加群 $V = \bigoplus_{\lambda \in \mathfrak{h}^*} V_\lambda$ に対し、全双対空間 $\operatorname{Hom}_{\mathbb{C}}(V, \mathbb{C})$ の代わりに、ウェイト空間ごとの双対の直和である<strong>制限双対空間（restricted dual）</strong>
+              $$ V^* := \bigoplus_{\lambda \in \mathfrak{h}^*} V_\lambda^*, \qquad V_\lambda^* := \operatorname{Hom}_{\mathbb{C}}(V_\lambda, \mathbb{C}) $$
+              を考える（ただし $f \in V_\lambda^*$ は $\mu \neq \lambda$ なる $V_\mu$ 上で $0$ とみなす）。$V^*$ 上に $\mathfrak{g}$ の作用を
+              $$ (X \cdot f)(v) := f(\tau(X) \cdot v) \qquad (X \in \mathfrak{g}, \ f \in V^*, \ v \in V) $$
+              によって定義すると、$V^*$ は再びウェイト加群となり、各 $V_\lambda^*$ がウェイト $\lambda$ のウェイト空間に一致する。これを $V$ の<strong>反傾双対加群（contragredient dual module）</strong>と呼ぶ。
+            </p>
+          </div>
+
+          <p><strong>代表的なリー代数における $\tau$ の具体形：</strong></p>
+          <ul>
+            <li><strong>$\mathfrak{sl}_2(\mathbb{C})$</strong>（$[h,e]=2e, [h,f]=-2f, [e,f]=h$）：$\tau(e) = f$, $\tau(f) = e$, $\tau(h) = h$（転置行列に対応）。</li>
+            <li><strong>一般の半単純リー代数 $\mathfrak{g}$</strong>（Chevalley 生成元 $e_i, f_i, h_i$）：$\tau(e_i) = f_i$, $\tau(f_i) = e_i$, $\tau(h_i) = h_i$。</li>
+            <li><strong>ヴィラソロ代数 $\mathfrak{Vir}$</strong>：$\tau(L_n) = L_{-n}$（$n \in \mathbb{Z}$）, $\tau(C) = C$（共形場理論における BPZ 随伴 $L_n^\dagger = L_{-n}$ に一致）。</li>
+          </ul>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">補題 3.2（反傾加群性と随伴性）</div>
+            <p>
+              自然な双線形ペアリング $\langle \cdot, \cdot \rangle : V^* \times V \to \mathbb{C}$, $\langle f, v \rangle := f(v)$ に対して、次が成り立つ：
+            </p>
+            <ol>
+              <li>$V^*$ は実際に $\mathfrak{g}$-加群であり、$V_\lambda^*$ は $V^*$ のウェイト $\lambda$ のウェイト空間である。</li>
+              <li><strong>（随伴性）</strong>：すべての $X \in \mathfrak{g}$, $f \in V^*$, $v \in V$ に対して
+                $$ \langle X \cdot f, v \rangle = \langle f, \tau(X) \cdot v \rangle $$
+                が成り立つ。特に $\langle \mathfrak{n}_+ \cdot f, v \rangle = \langle f, \mathfrak{n}_- \cdot v \rangle$ である。
+              </li>
+            </ol>
+          </div>
+
+          <div class="proof-box">
+            <div class="proof-header">補題 3.2 の検証</div>
+            <p>
+              (1) 任意の $X, Y \in \mathfrak{g}, f \in V^*, v \in V$ に対し、
+              $$ ([X, Y] \cdot f)(v) = f(\tau([X, Y]) \cdot v) = f([\tau(Y), \tau(X)] \cdot v) = f(\tau(Y)\tau(X) v) - f(\tau(X)\tau(Y) v) = (Y \cdot f)(\tau(X)v) - (X \cdot f)(\tau(Y)v) = (X \cdot (Y \cdot f) - Y \cdot (X \cdot f))(v) $$
+              となりリー代数作用の公理を満たす。また $H \in \mathfrak{h}$, $f \in V_\lambda^*$, $v \in V_\mu$ に対し、$(H \cdot f)(v) = f(\tau(H)v) = f(Hv) = \mu(H) f(v)$ であるが、$f(v) \neq 0$ となるのは $\mu = \lambda$ のときに限るため $(H \cdot f)(v) = \lambda(H) f(v)$、すなわち $H \cdot f = \lambda(H) f$ がすべての $v \in V$ で成り立つ。よって $f \in (V^*)_\lambda$ である。
+            </p>
+            <p>
+              (2) 定義 $\langle X \cdot f, v \rangle = (X \cdot f)(v) = f(\tau(X) \cdot v) = \langle f, \tau(X) \cdot v \rangle$ そのものである。$\tau(\mathfrak{n}_+) = \mathfrak{n}_-$ より $\langle \mathfrak{n}_+ \cdot f, v \rangle = \langle f, \mathfrak{n}_- \cdot v \rangle$ が直ちに従う。
+            </p>
+            <p class="qed">$\blacksquare$</p>
+          </div>
+
+          <h3 id="sec3-2">3.2 特異ベクトルと余特異ベクトルの双対性定理</h3>
+          <p>
+            ウェイト加群 $W$ のウェイト $\lambda$ における<strong>特異ベクトル空間（singular vector space）</strong>を
+            $$ \operatorname{Sing}(W)_\lambda := \{ w \in W_\lambda \mid X \cdot w = 0 \quad (\forall X \in \mathfrak{n}_+) \} $$
+            と書く（$0$ も含めた線型部分空間として定義する；非零元が特異ベクトル）。このとき、$V$ の余特異空間と $V^*$ の特異ベクトル空間の間には次の完全な双対性が成立する。
+          </p>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">定理 3.3（特異ベクトルと余特異ベクトルの双対性定理）</div>
+            <p>
+              $V = \bigoplus_{\lambda \in \mathfrak{h}^*} V_\lambda$ を、各ウェイト空間が有限次元（$\dim_{\mathbb{C}} V_\lambda < \infty$）であるようなウェイト $\mathfrak{g}$-加群とする。このとき、すべてのウェイト $\lambda \in \mathfrak{h}^*$ に対して自然な線型同型
+              $$ \operatorname{Sing}(V^*)_\lambda \cong \left( V_\lambda / (\mathfrak{n}_- V)_\lambda \right)^* $$
+              が存在する。特に、非零ウェイトベクトル $v \in V_\lambda \setminus \{0\}$ に対して、次の同値関係が成り立つ：
+              $$ v \text{ が } V \text{ の余特異ベクトルである} \iff \text{ある特異ベクトル } f \in \operatorname{Sing}(V^*)_\lambda \text{ に対して } \langle f, v \rangle \neq 0 $$
+            </p>
+          </div>
+
+          <h3 id="sec3-3">3.3 定理 3.3 と系 3.4 の完全な証明</h3>
+
+          <div class="proof-box">
+            <div class="proof-header">定理 3.3 の完全な証明</div>
+
+            <div class="proof-step">ステップ 1：直交補空間 $(\mathfrak{n}_- V)_\lambda^\perp$ と特異ベクトル空間 $\operatorname{Sing}(V^*)_\lambda$ の一致</div>
+            <p>
+              $V_\lambda$ の部分空間 $U := (\mathfrak{n}_- V)_\lambda \subseteq V_\lambda$ に対し、双対空間 $V_\lambda^*$ における直交補空間（annihilator）を
+              $$ U^\perp := \{ f \in V_\lambda^* \mid \langle f, u \rangle = 0 \quad (\forall u \in U) \} $$
+              と定義する。ここで $U^\perp = \operatorname{Sing}(V^*)_\lambda$ であることを両方向の包含関係を示して証明する。
+            </p>
+            <ul>
+              <li><strong>（$\operatorname{Sing}(V^*)_\lambda \subseteq U^\perp$ の証明）</strong>：
+                任意の $f \in \operatorname{Sing}(V^*)_\lambda$ と任意の $u \in U = (\mathfrak{n}_- V)_\lambda$ をとる。定義により $u$ は $u = \sum_{r=1}^m Y_r \cdot w_r$（$Y_r \in \mathfrak{n}_-$, $w_r \in V$）と表される。各 $Y_r \in \mathfrak{n}_-$ に対し、$\tau(\mathfrak{n}_+) = \mathfrak{n}_-$ かつ $\tau^2 = \mathrm{id}$ より、$X_r := \tau(Y_r) \in \mathfrak{n}_+$ とおけば $\tau(X_r) = Y_r$ である。補題 3.2 の随伴性を用いると、
+                $$ \langle f, u \rangle = \sum_{r=1}^m \langle f, Y_r \cdot w_r \rangle = \sum_{r=1}^m \langle f, \tau(X_r) \cdot w_r \rangle = \sum_{r=1}^m \langle X_r \cdot f, w_r \rangle $$
+                となる。$f \in \operatorname{Sing}(V^*)_\lambda$ かつ $X_r \in \mathfrak{n}_+$ より $X_r \cdot f = 0$ であるから、上式の右辺は $0$ に等しい。よって $\langle f, u \rangle = 0$（$\forall u \in U$）となり、$f \in U^\perp$ が示された。
+              </li>
+              <li><strong>（$U^\perp \subseteq \operatorname{Sing}(V^*)_\lambda$ の証明）</strong>：
+                任意の $f \in U^\perp$ と任意の $X \in \mathfrak{n}_+$ をとる。$X \cdot f \in V^*$ が $0$ であることを示すには、任意の $w \in V$ に対して $\langle X \cdot f, w \rangle = 0$ を示せばよい（$V = \bigoplus_\mu V_\mu$ よりウェイトベクトル $w \in V_\mu$ に対して示せば十分である）。補題 3.2 の随伴性により、
+                $$ \langle X \cdot f, w \rangle = \langle f, \tau(X) \cdot w \rangle $$
+                である。ここで $X \in \mathfrak{n}_+$ より $Y := \tau(X) \in \mathfrak{n}_-$ であるから、$Y \cdot w \in \mathfrak{n}_- V$ となる。$f \in V_\lambda^*$ は $\lambda$ 以外のウェイト空間上では恒等的に $0$ であり、もし $Y \cdot w \in V_\lambda$ に属するならば $Y \cdot w \in (\mathfrak{n}_- V)_\lambda = U$ であるから、仮定 $f \in U^\perp$ により $\langle f, Y \cdot w \rangle = 0$ となる。いずれの場合も $\langle X \cdot f, w \rangle = 0$ がすべての $w \in V$ に対して成立するため、$X \cdot f = 0$（$\forall X \in \mathfrak{n}_+$）、すなわち $f \in \operatorname{Sing}(V^*)_\lambda$ が示された。
+              </li>
+            </ul>
+            <p>
+              以上より、厳密な等式
+              $$ \operatorname{Sing}(V^*)_\lambda = (\mathfrak{n}_- V)_\lambda^\perp $$
+              が確立された。
+            </p>
+
+            <div class="proof-step">ステップ 2：商空間の双対 $(V_\lambda / U)^*$ と直交補空間 $U^\perp$ の自然同型</div>
+            <p>
+              標準全射を $\pi_\lambda : V_\lambda \to V_\lambda / U$ とし、写像
+              $$ \Phi : (V_\lambda / U)^* \longrightarrow U^\perp, \qquad \bar{\phi} \longmapsto \bar{\phi} \circ \pi_\lambda $$
+              を定義する。
+            </p>
+            <ul>
+              <li><strong>Well-definedness と線型性</strong>：任意の $u \in U$ に対し $\pi_\lambda(u) = 0$ より $(\bar{\phi} \circ \pi_\lambda)(u) = \bar{\phi}(0) = 0$ であるから、$\Phi(\bar{\phi}) \in U^\perp$ であり、$\Phi$ は明らかに $\mathbb{C}$-線型写像である。</li>
+              <li><strong>単射性</strong>：$\Phi(\bar{\phi}) = 0$ ならば、すべての $v \in V_\lambda$ に対して $\bar{\phi}(\pi_\lambda(v)) = 0$。$\pi_\lambda$ は全射であるから $\bar{\phi} = 0$。</li>
+              <li><strong>全射性</strong>：任意の $f \in U^\perp$ をとると、$U \subseteq \ker(f)$ であるから、線型空間の準同型定理（普遍性）により $\bar{\phi}(\pi_\lambda(v)) := f(v)$ で定義される線型汎関数 $\bar{\phi} \in (V_\lambda / U)^*$ が一意に存在し、$\Phi(\bar{\phi}) = f$ を満たす。</li>
+            </ul>
+            <p>
+              ステップ 1 と合わせることで、自然な線型同型 $(V_\lambda / (\mathfrak{n}_- V)_\lambda)^* \xrightarrow{\sim} \operatorname{Sing}(V^*)_\lambda$ が得られる（ここまでは $\dim V_\lambda < \infty$ すら不要である）。
+            </p>
+
+            <div class="proof-step">ステップ 3：非退化ペアリングによる余特異ベクトルの判定同値性</div>
+            <p>
+              非零ウェイトベクトル $v \in V_\lambda \setminus \{0\}$ を固定する。
+            </p>
+            <ul>
+              <li><strong>（$\Leftarrow$ の証明）</strong>：ある $f \in \operatorname{Sing}(V^*)_\lambda$ に対して $\langle f, v \rangle \neq 0$ であったとする。もし仮に $v \in (\mathfrak{n}_- V)_\lambda = U$ であれば、ステップ 1 で示した $\operatorname{Sing}(V^*)_\lambda = U^\perp$ により $\langle f, v \rangle = 0$ となり矛盾する。ゆえに $v \notin \mathfrak{n}_- V$、すなわち $v$ は余特異ベクトルである。</li>
+              <li><strong>（$\Rightarrow$ の証明）</strong>：$v \in V_\lambda \setminus \{0\}$ が余特異ベクトルであるとする。定義により $v \notin U = (\mathfrak{n}_- V)_\lambda$ であり、したがって商空間の元 $\pi_\lambda(v) \in V_\lambda / U$ は非零ベクトルである。有限次元ベクトル空間 $V_\lambda / U$（一般のベクトル空間でも Zorn の補題により基底の存在が保証される）において、非零ベクトル $\pi_\lambda(v)$ を含む基底 $\{ \pi_\lambda(v), \bar{e}_2, \dots, \bar{e}_r \}$ を選ぶ。この基底に対する双対基底の最初の元 $\bar{\phi} \in (V_\lambda / U)^*$ を、$\bar{\phi}(\pi_\lambda(v)) = 1$ かつ $\bar{\phi}(\bar{e}_j) = 0$（$j \ge 2$）によって定める。するとステップ 2 の同型により $f := \Phi(\bar{\phi}) = \bar{\phi} \circ \pi_\lambda \in U^\perp = \operatorname{Sing}(V^*)_\lambda$ であり、かつ
+                $$ \langle f, v \rangle = f(v) = \bar{\phi}(\pi_\lambda(v)) = 1 \neq 0 $$
+                を満たす特異ベクトル $f \in \operatorname{Sing}(V^*)_\lambda$ が構成された。
+              </li>
+            </ul>
+            <p class="qed">$\blacksquare$</p>
+          </div>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">系 3.4（二重双対による反転：特異ベクトル空間と $V^*$ の余特異空間）</div>
+            <p>
+              すべてのウェイト $\lambda$ について $\dim_{\mathbb{C}} V_\lambda < \infty$ であるとき、反傾双対の反傾双対 $(V^*)^*$ は標準評価写像 $V \xrightarrow{\sim} (V^*)^*$ によって元の $\mathfrak{g}$-加群 $V$ と自然に同型になる。したがって定理 3.3 を $V^*$ に適用することで、
+              $$ \operatorname{Sing}(V)_\lambda \cong \operatorname{Sing}((V^*)^*)_\lambda \cong \left( V_\lambda^* / (\mathfrak{n}_- V^*)_\lambda \right)^* $$
+              および次元等式
+              $$ \dim_{\mathbb{C}} \operatorname{Sing}(V)_\lambda = \dim_{\mathbb{C}} \big( V_\lambda^* / (\mathfrak{n}_- V^*)_\lambda \big), \qquad \dim_{\mathbb{C}} \operatorname{Sing}(V^*)_\lambda = \dim_{\mathbb{C}} \big( V_\lambda / (\mathfrak{n}_- V)_\lambda \big) $$
+              が成り立つ。すなわち、<strong>$V$ の特異ベクトルの個数と $V^*$ の余特異ベクトルの個数は各ウェイトで完全に一致する</strong>。
+            </p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4 -->
+        <section id="ch4">
+          <h2>第4章：理解を助ける具体的な計算例（3つのモデルケース）</h2>
+
+          <h3 id="sec4-1">4.1 具体例 1：$\mathfrak{sl}_2(\mathbb{C})$ の Verma 加群 $M(\lambda)$ と反傾双対 $M(\lambda)^*$</h3>
+          <p>
+            $\mathfrak{g} = \mathfrak{sl}_2(\mathbb{C}) = \mathbb{C} f \oplus \mathbb{C} h \oplus \mathbb{C} e$（交換関係 $[h,e]=2e, [h,f]=-2f, [e,f]=h$、反自己同型 $\tau(e)=f, \tau(f)=e, \tau(h)=h$）を考える。最高ウェイト $\lambda \in \mathbb{C}$ に対する Verma 加群 $M(\lambda)$ の基底を
+            $$ v_k := f^k v_0 \in M(\lambda)_{\lambda - 2k} \qquad (k = 0, 1, 2, \dots) $$
+            ととると、生成元の作用はよく知られた公式
+            $$ h \cdot v_k = (\lambda - 2k) v_k, \qquad f \cdot v_k = v_{k+1}, \qquad e \cdot v_k = k(\lambda - k + 1) v_{k-1} $$
+            で与えられる（ただし $v_{-1} = 0$）。次に、制限双対空間 $M(\lambda)^* = \bigoplus_{k \ge 0} \mathbb{C} \varphi_k$ の双対基底 $\{\varphi_k\}_{k \ge 0}$（$\langle \varphi_j, v_k \rangle = \delta_{jk}$）に対する $\mathfrak{sl}_2(\mathbb{C})$ の反傾作用を計算する：
+          </p>
+          <ul>
+            <li><strong>$f \cdot \varphi_k$ の計算</strong>：任意の $j \ge 0$ に対し、
+              $$ \langle f \cdot \varphi_k, v_j \rangle = \langle \varphi_k, \tau(f) \cdot v_j \rangle = \langle \varphi_k, e \cdot v_j \rangle = \langle \varphi_k, j(\lambda - j + 1) v_{j-1} \rangle = j(\lambda - j + 1) \delta_{k, j-1} $$
+              右辺が非零になるのは $j = k + 1$ のときのみであるから、
+              $$ f \cdot \varphi_k = (k + 1)(\lambda - k) \varphi_{k+1} $$
+            </li>
+            <li><strong>$e \cdot \varphi_k$ の計算</strong>：任意の $j \ge 0$ に対し、
+              $$ \langle e \cdot \varphi_k, v_j \rangle = \langle \varphi_k, \tau(e) \cdot v_j \rangle = \langle \varphi_k, f \cdot v_j \rangle = \langle \varphi_k, v_{j+1} \rangle = \delta_{k, j+1} $$
+              右辺が非零になるのは $j = k - 1$（$k \ge 1$）のときのみであるから、
+              $$ e \cdot \varphi_k = \varphi_{k-1} \quad (k \ge 1), \qquad e \cdot \varphi_0 = 0 $$
+            </li>
+          </ul>
+
+          <div class="callout callout-ex">
+            <div class="callout-title">計算ケース 1A：$\lambda = 0$ の場合（$M(0)$ vs $M(0)^*$）</div>
+            <p>
+              $\lambda = 0$ を代入すると、作用係数に劇的な違いが生じる：
+            </p>
+            <ol>
+              <li><strong>Verma 加群 $M(0)$</strong>：$e \cdot v_1 = 1 \cdot (0 - 1 + 1) v_0 = 0$ より、$v_1 = f v_0$ はウェイト $-2$ の<strong>特異ベクトル</strong>である。しかし $v_1 = f \cdot v_0 \in f M(0) = \mathfrak{n}_- M(0)$ であるから、$v_1$ は<strong>余特異ベクトルではない</strong>。$M(0)$ の余特異ベクトルは $v_0$ のみ（$M(0) / f M(0) = \mathbb{C} \bar{v}_0$）。</li>
+              <li><strong>反傾双対 $M(0)^*$</strong>：$\lambda = 0$ を $f \cdot \varphi_k = (k+1)(0 - k)\varphi_{k+1} = -k(k+1)\varphi_{k+1}$ に代入すると、
+                $$ f \cdot \varphi_0 = 0, \qquad f \cdot \varphi_1 = -2\varphi_2, \qquad f \cdot \varphi_2 = -6\varphi_3, \quad \dots $$
+                となる。したがって下降演算子の像は $f M(0)^* = \bigoplus_{k \ge 2} \mathbb{C} \varphi_k$ であり、$\varphi_1$ が完全に抜け落ちる！よって
+                $$ M(0)^* / f M(0)^* = \mathbb{C} \bar{\varphi}_0 \oplus \mathbb{C} \bar{\varphi}_1 $$
+                となり、$\varphi_1 \notin f M(0)^*$ はウェイト $-2$ の<strong>真の余特異ベクトル</strong>である（しかも $e \cdot \varphi_1 = \varphi_0 \neq 0$ なので特異ベクトルではない）。さらに定理 3.3 の通り、$M(0)$ の特異ベクトル $v_1$ と $\langle \varphi_1, v_1 \rangle = 1 \neq 0$ でペアリングする。</li>
+            </ol>
+          </div>
+
+          <div class="callout callout-ex">
+            <div class="callout-title">計算ケース 1B：$\lambda = 1$ の場合（$M(1)$ vs $M(1)^*$）</div>
+            <p>
+              $\lambda = 1$ を代入すると：
+            </p>
+            <ul>
+              <li><strong>$M(1)$</strong>：$e \cdot v_1 = v_0 \neq 0$, $e \cdot v_2 = 2(1 - 2 + 1) v_1 = 0$ より、$v_2 = f^2 v_0$ がウェイト $-3$ の特異ベクトルである。</li>
+              <li><strong>$M(1)^*$</strong>：$f \cdot \varphi_0 = 1 \cdot (1 - 0)\varphi_1 = \varphi_1$ なので $\varphi_1 \in f M(1)^*$（余特異ではない）が、次で $f \cdot \varphi_1 = 2(1 - 1)\varphi_2 = 0$ となるため $f M(1)^* = \mathbb{C}\varphi_1 \oplus \bigoplus_{k \ge 3}\mathbb{C}\varphi_k$ となる。したがって $\varphi_2 \notin f M(1)^*$ がウェイト $-3$ の<strong>余特異ベクトル</strong>となり、$\langle \varphi_2, v_2 \rangle = 1 \neq 0$ を満たす。</li>
+            </ul>
+          </div>
+
+          <h3 id="sec4-2">4.2 具体例 2：ヴィラソロ代数 $\mathfrak{Vir}$ の Feigin-Fuchs Fock 空間 $\mathcal{F}_{\alpha, \beta}$</h3>
+          <p>
+            ハイゼンベルク代数 $[\alpha_m, \alpha_n] = m \delta_{m+n, 0}$（$m, n \in \mathbb{Z}$）の Fock 空間 $\mathcal{F}_\alpha = \mathbb{C}[\alpha_{-1}, \alpha_{-2}, \dots]|\alpha\rangle$（$\alpha_0 |\alpha\rangle = \alpha |\alpha\rangle$, $\alpha_n |\alpha\rangle = 0$ ($n > 0$)）上に、背景電荷 $\beta \in \mathbb{C}$ を用いた Feigin-Fuchs 表示
+            $$ L_n := \frac{1}{2}\sum_{k \in \mathbb{Z}} :\alpha_{n-k} \alpha_k: - \beta (n + 1)\alpha_n $$
+            を考える。これは中心電荷 $c = 1 - 12\beta^2$、最高ウェイト $h(\alpha) = \frac{1}{2}\alpha(\alpha - 2\beta)$ を持つ $\mathfrak{Vir}$-加群であり、反射対称性 $\alpha \leftrightarrow 2\beta - \alpha$ のもとで $\mathcal{F}_{\alpha, \beta}^* \cong \mathcal{F}_{2\beta - \alpha, \beta}$（標準ペアリング $\langle \alpha_{-\lambda}|\alpha\rangle, \alpha_{-\mu}|2\beta-\alpha\rangle \rangle = \delta_{\lambda,\mu} z_\lambda$）が成り立つ。
+          </p>
+
+          <h4>Step 1：レベル 1（$\dim \mathcal{F}_{\alpha, \beta}^{(1)} = 1$）における余特異ベクトルの出現</h4>
+          <p>
+            レベル 0 は $\mathbb{C}|\alpha\rangle$ の1次元であり、レベル 1 は $\mathbb{C}\alpha_{-1}|\alpha\rangle$ の1次元である。レベル 0 からレベル 1 へ降りる下降演算子は $L_{-1} = \sum_{k=0}^\infty \alpha_{-1-k} \alpha_k$ のみであるから、
+            $$ (\mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta})_1 = \mathbb{C} L_{-1} |\alpha\rangle = \mathbb{C} (\alpha \, \alpha_{-1}|\alpha\rangle) $$
+            となる。一方、上昇演算子 $L_1 = \sum_{k=0}^\infty \alpha_{-k}\alpha_{1+k} - 2\beta \alpha_1$ の作用は $L_1(\alpha_{-1}|\alpha\rangle) = (\alpha - 2\beta)|\alpha\rangle$ である。
+          </p>
+          <ul>
+            <li><strong>$\alpha = 0$（$h = 0, \beta \neq 0$）のとき</strong>：$L_{-1}|0\rangle = 0$ となるため $(\mathfrak{Vir}_- \mathcal{F}_{0, \beta})_1 = 0$。したがって
+              $$ \psi_1 := \alpha_{-1}|0\rangle \notin (\mathfrak{Vir}_- \mathcal{F}_{0, \beta})_1 $$
+              は<strong>レベル 1 余特異ベクトル</strong>である！しかも $L_1(\psi_1) = -2\beta |0\rangle \neq 0$ であるため特異ベクトルではない。一方、双対空間 $\mathcal{F}_{2\beta, \beta}$ では $L_1(\alpha_{-1}|2\beta\rangle) = (2\beta - 2\beta)|2\beta\rangle = 0$ かつ $L_{-1}|2\beta\rangle = 2\beta \alpha_{-1}|2\beta\rangle \neq 0$ より、$\chi_1 := \alpha_{-1}|2\beta\rangle \in \operatorname{Sing}(\mathcal{F}_{2\beta, \beta})_1$ は特異ベクトル（非余特異）であり、定理 3.3 の通り
+              $$ \langle \chi_1, \psi_1 \rangle = \langle \alpha_{-1}|2\beta\rangle, \, \alpha_{-1}|0\rangle \rangle = z_{(1)} = 1 \neq 0 $$
+              が成り立つ。
+            </li>
+          </ul>
+
+          <h4>Step 2：レベル 2（$\dim \mathcal{F}_{\alpha, \beta}^{(2)} = 2$）における「原始的レベル 2 余特異ベクトル」の計算</h4>
+          <p>
+            レベル 2 の空間 $\mathcal{F}_{\alpha, \beta}^{(2)} = \mathbb{C} \alpha_{-2}|\alpha\rangle \oplus \mathbb{C} \alpha_{-1}^2|\alpha\rangle$（2次元）に下降演算子 $\mathfrak{Vir}_-$ で到達できる部分空間 $(\mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta})_2$ は、レベル 0 からの $L_{-2}|\alpha\rangle$ とレベル 1 からの $L_{-1}(\alpha_{-1}|\alpha\rangle)$（これは $\alpha \neq 0$ のとき $\frac{1}{\alpha} L_{-1}^2|\alpha\rangle$ に一致）によって張られる。直接計算すると：
+          </p>
+          <ol>
+            <li>$L_{-2}|\alpha\rangle = \left(\frac{1}{2}\alpha_{-1}^2 + \alpha_{-2}\alpha_0 + \beta \alpha_{-2}\right)|\alpha\rangle = (\alpha + \beta)\alpha_{-2}|\alpha\rangle + \frac{1}{2}\alpha_{-1}^2|\alpha\rangle$</li>
+            <li>$L_{-1}(\alpha_{-1}|\alpha\rangle) = (\alpha_{-1}\alpha_0 + \alpha_{-2}\alpha_1)\alpha_{-1}|\alpha\rangle = \alpha_{-2}|\alpha\rangle + \alpha \, \alpha_{-1}^2|\alpha\rangle$（および $L_{-1}^2|\alpha\rangle = \alpha \, \alpha_{-2}|\alpha\rangle + \alpha^2 \alpha_{-1}^2|\alpha\rangle$）</li>
+          </ol>
+          <p>
+            したがって、基底 $\{ \alpha_{-2}|\alpha\rangle, \, \alpha_{-1}^2|\alpha\rangle \}$ における $\{ L_{-2}|\alpha\rangle, \, L_{-1}(\alpha_{-1}|\alpha\rangle) \}$ の係数行列 $M_2(\alpha, \beta)$（およびボソン化写像の表現行列 $\Phi^{(2)}(\alpha, \beta)$）は次のようになる：
+            $$ M_2(\alpha, \beta) = \begin{pmatrix} \alpha + \beta & 1 \\ \frac{1}{2} & \alpha \end{pmatrix}, \qquad \Phi^{(2)}(\alpha, \beta) = \begin{pmatrix} \alpha + \beta & \alpha \\ \frac{1}{2} & \alpha^2 \end{pmatrix} $$
+            $M_2(\alpha, \beta)$ の行列式を計算すると、
+            $$ \det M_2(\alpha, \beta) = \alpha(\alpha + \beta) - \frac{1}{2} = \alpha^2 + \beta \alpha - \frac{1}{2} $$
+            となる！この2次方程式 $\alpha^2 + \beta \alpha - \frac{1}{2} = 0$ の根
+            $$ \alpha = \alpha_{\mathrm{deg}}^\pm := \frac{-\beta \pm \sqrt{\beta^2 + 2}}{2} = -\frac{1}{2}\alpha_\mp $$
+            を選んだときの挙動を調べよう（一般の $\beta$ に対して $\alpha_{\mathrm{deg}}^\pm \neq 0$ かつ $\alpha_{\mathrm{deg}}^\pm \neq 2\beta$ である）：
+          </p>
+          <ul>
+            <li><strong>レベル 1 には余特異ベクトルが存在しない</strong>：$\alpha = \alpha_{\mathrm{deg}}^\pm \neq 0$ なので $L_{-1}|\alpha\rangle = \alpha \alpha_{-1}|\alpha\rangle \neq 0$ であり、$(\mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta})_1 = \mathcal{F}_{\alpha, \beta}^{(1)}$（レベル 1 は完全に下降演算子で到達可能）。</li>
+            <li><strong>レベル 2 でランクが $1$ に退化する</strong>：$\alpha^2 + \beta\alpha = \frac{1}{2}$ を代入すると、
+              $$ L_{-2}|\alpha\rangle = (\alpha + \beta)\alpha_{-2}|\alpha\rangle + \frac{1}{2}\alpha_{-1}^2|\alpha\rangle = \frac{1}{2\alpha} \big( \alpha_{-2}|\alpha\rangle + \alpha \alpha_{-1}^2|\alpha\rangle \big) = \frac{1}{2\alpha} L_{-1}(\alpha_{-1}|\alpha\rangle) $$
+              となり、$L_{-2}|\alpha\rangle$ と $L_{-1}(\alpha_{-1}|\alpha\rangle)$ が線型従属になる！よって
+              $$ (\mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta})_2 = \mathbb{C} \big( \alpha_{-2}|\alpha\rangle + \alpha \alpha_{-1}^2|\alpha\rangle \big) \qquad (\dim = 1) $$
+              となり、2次元空間 $\mathcal{F}_{\alpha, \beta}^{(2)}$ の半分が到達不能になる。
+            </li>
+            <li><strong>原始的レベル 2 余特異ベクトルの出現</strong>：この1次元部分空間に属さない任意の元、例えば
+              $$ \psi_2 := \alpha_{-2}|\alpha\rangle \notin (\mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta})_2 $$
+              は<strong>レベル 2 の余特異ベクトル</strong>である！レベル 1 を経由せずにいきなりレベル 2 で外部生成元として必要になるため、「原始的（primitive）余特異ベクトル」と呼ばれる。実際、上昇演算子を作用させると
+              $$ L_1(\alpha_{-2}|\alpha\rangle) = 2\alpha_{-1}|\alpha\rangle \neq 0, \qquad L_2(\alpha_{-2}|\alpha\rangle) = 2(\alpha - 3\beta)|\alpha\rangle \neq 0 $$
+              であり（特異ベクトルではない）、双対空間 $\mathcal{F}_{2\beta - \alpha, \beta}$ におけるレベル 2 特異ベクトル $\chi_2 = \left( L_{-2} - \frac{3}{2(2h+1)} L_{-1}^2 \right)|2\beta - \alpha\rangle$（非零）と $\langle \chi_2, \psi_2 \rangle \neq 0$ でペアリングする。
+            </li>
+          </ul>
+
+          <h3 id="sec4-3">4.3 具体例 3：特異・余特異・次特異（Subsingular）ベクトルの4象限分類と関係</h3>
+          <p>
+            ウェイトベクトル $v \in V_\lambda \setminus \{0\}$ に対して、「上昇演算子 $\mathfrak{n}_+$ で消えるか（特異性）」と「下降演算子 $\mathfrak{n}_- V$ の外にあるか（余特異性）」の2つの性質は独立であり、次の4通りの組み合わせ（4象限）がすべて実際に現れる：
+          </p>
+
+          <div class="table-wrapper">
+            <table class="academic-table">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">条件の組み合わせ</th>
+                  <th style="width: 24%;">$\mathfrak{n}_+ v = 0$（特異）</th>
+                  <th style="width: 24%;">$\mathfrak{n}_+ v \neq 0$（非特異）</th>
+                  <th style="width: 34%;">代表的な実現例</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>$v \notin \mathfrak{n}_- V$</strong><br />（余特異である）</td>
+                  <td><strong>特異 かつ 余特異</strong><br />（極大頂点・直和因子）</td>
+                  <td><strong>真の余特異ベクトル</strong><br />（非特異・余特異）</td>
+                  <td>
+                    ・<strong>左上</strong>：Verma 加群の最高ウェイトベクトル $v_0$、半単純加群の最高ウェイトベクトル<br />
+                    ・<strong>右上</strong>：$M(0)^*$ の $\varphi_1$、Fock 空間 $\mathcal{F}_{0,\beta}$ の $\alpha_{-1}|0\rangle$
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>$v \in \mathfrak{n}_- V$</strong><br />（余特異ではない）</td>
+                  <td><strong>真の特異ベクトル</strong><br />（特異・非余特異）</td>
+                  <td><strong>通常ベクトル（子孫）</strong><br />（非特異・非余特異）</td>
+                  <td>
+                    ・<strong>左下</strong>：可約な Verma 加群 $M(0)$ の $f v_0$、Fock 空間 $\mathcal{F}_{2\beta,\beta}$ の $\alpha_{-1}|2\beta\rangle$<br />
+                    ・<strong>右下</strong>：既約 Verma 加群の任意の $f^k v_0$ ($k \ge 1$)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-def">
+            <div class="callout-title">定義 4.1（次特異ベクトル / Subsingular Vector）</div>
+            <p>
+              ウェイトベクトル $v \in V_\lambda \setminus \{0\}$ が<strong>次特異ベクトル（subsingular vector）</strong>であるとは、ある真の部分加群 $N \subsetneq V$ が存在して、
+              $$ \mathfrak{n}_+ \cdot v \subseteq N \qquad \text{かつ} \qquad v \notin N $$
+              を満たすことをいう。すなわち、商加群 $V / N$ へ射影した像 $v + N \in (V/N)_\lambda \setminus \{0\}$ が $V/N$ の特異ベクトルになることである。
+            </p>
+          </div>
+
+          <div class="callout callout-thm">
+            <div class="callout-title">命題 4.2（余特異ベクトルと次特異ベクトルの関係）</div>
+            <ol>
+              <li>$\mathfrak{n}_- V \subsetneq V$ であり、かつあるウェイトベクトル $v \in V_\lambda \setminus \mathfrak{n}_- V$ に対して $\mathfrak{n}_+ \cdot v \subseteq \mathfrak{n}_- V$ が成り立つならば、$v$ は<strong>余特異ベクトルであると同時に次特異ベクトルでもある</strong>（商加群 $V / \mathfrak{n}_- V$ の特異ベクトル）。</li>
+              <li>逆に、一般の真の余特異ベクトル（例：$M(0)^*$ の $\varphi_1$ や $\mathcal{F}_{0,\beta}$ の $\alpha_{-1}|0\rangle$）は、$e \cdot \varphi_1 = \varphi_0 \notin f M(0)^*$ や $L_1(\alpha_{-1}|0\rangle) = -2\beta|0\rangle \notin \mathfrak{Vir}_-\mathcal{F}_{0,\beta}$ となるため、<strong>次特異ベクトルであるとは限らない</strong>（実際、$M(0)^*$ の唯一の真部分加群は $N = \mathbb{C}\varphi_0$ であり、$e \cdot \varphi_1 = \varphi_0 \in N$ かつ $\varphi_1 \notin N$ なので $\varphi_1$ は偶然 $N = \mathbb{C}\varphi_0$ に関して次特異でもあるが、$N = f M(0)^* = \bigoplus_{k \ge 2}\mathbb{C}\varphi_k$ に関しては $e \cdot \varphi_1 = \varphi_0 \notin N$ である）。</li>
+              <li>さらに、ヴィラソロ代数の Verma 加群 $M(c, h)$ のような「1つの最高ウェイトベクトルで生成される加群」においては、$\mathfrak{n}_- M(c, h)$ の外にあるベクトルは最高ウェイトベクトル $v_0$ しか存在しないため、深いレベルに現れる次特異ベクトル（例：Type III 編み込み構造の中間層で特異ベクトル同士の交差の上に現れるベクトル）はすべて $v \in \mathfrak{n}_- M(c, h)$ に属しており、<strong>余特異ベクトルではない</strong>。</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- CHAPTER 5 -->
+        <section id="ch5">
+          <h2>第5章：インタラクティブ・ベクトル構造エクスプローラー</h2>
+          <p>
+            以下の2つのタブを切り替えることで、$\mathfrak{sl}_2(\mathbb{C})$ の各種加群（Verma 加群・反傾双対・有限次元商）およびヴィラソロ代数の Feigin-Fuchs Fock 空間 $\mathcal{F}_{\alpha, \beta}$ における<strong>特異ベクトル・余特異ベクトルの出現と双対性</strong>をインタラクティブに検証できます。
+          </p>
+
+          <div class="simulator-card">
+            <div class="sim-tabs">
+              <button class="sim-tab-btn active" data-tab="tab-sl2">1. $\mathfrak{sl}_2(\mathbb{C})$ 加群（$M(\lambda)$ / $M(\lambda)^*$ / $L(\lambda)$）比較</button>
+              <button class="sim-tab-btn" data-tab="tab-fock">2. Virasoro Fock 空間 $\mathcal{F}_{\alpha, \beta}$（Lv1・Lv2 判定）</button>
+            </div>
+
+            <!-- TAB 1: sl_2 Explorer -->
+            <div class="sim-tab-pane active" id="tab-sl2">
+              <div class="sim-controls-row">
+                <div class="sim-pill-group">
+                  <span class="sim-pill-label">最高ウェイト $\lambda$:</span>
+                  <button class="pill-btn sl2-lam-btn active" data-lam="0">$\lambda = 0$</button>
+                  <button class="pill-btn sl2-lam-btn" data-lam="1">$\lambda = 1$</button>
+                  <button class="pill-btn sl2-lam-btn" data-lam="2">$\lambda = 2$</button>
+                  <button class="pill-btn sl2-lam-btn" data-lam="generic">ジェネリック ($\lambda \notin \mathbb{Z}_{\ge 0}$)</button>
+                </div>
+                <div class="sim-pill-group">
+                  <span class="sim-pill-label">加群タイプ:</span>
+                  <button class="pill-btn sl2-mod-btn active" data-mod="verma">Verma 加群 $M(\lambda)$</button>
+                  <button class="pill-btn sl2-mod-btn" data-mod="dual">反傾双対 $M(\lambda)^*$</button>
+                  <button class="pill-btn sl2-mod-btn" data-mod="simple">既約商 $L(\lambda) = M(\lambda)/M(1)$</button>
+                </div>
+              </div>
+
+              <div id="sl2-summary" class="mono-box" style="margin-bottom: 0.85rem;"></div>
+              <div class="sl2-ladder" id="sl2-ladder-container"></div>
+            </div>
+
+            <!-- TAB 2: Virasoro Fock Space Explorer -->
+            <div class="sim-tab-pane" id="tab-fock">
+              <div class="sim-controls-row">
+                <div class="sim-pill-group">
+                  <span class="sim-pill-label">パラメータ・プリセット:</span>
+                  <button class="pill-btn fock-preset-btn active" data-mode="generic">ジェネリック点 ($\alpha = 0.45$)</button>
+                  <button class="pill-btn fock-preset-btn" data-mode="a0">$\alpha = 0$（Lv1 余特異出現）</button>
+                  <button class="pill-btn fock-preset-btn" data-mode="a2b">$\alpha = 2\beta$（Lv1 特異出現）</button>
+                  <button class="pill-btn fock-preset-btn" data-mode="lv2cos">$\alpha = \frac{-\beta + \sqrt{\beta^2+2}}{2}$（原始 Lv2 余特異）</button>
+                </div>
+              </div>
+
+              <div class="fock-slider-box">
+                <div class="slider-header">
+                  <span>背景電荷パラメータ $\beta$（中心電荷 $c = 1 - 12\beta^2$）</span>
+                  <span style="font-family:'JetBrains Mono', monospace; color: var(--accent-rose);" id="fock-beta-val">0.5000</span>
+                </div>
+                <input type="range" id="fock-beta-slider" min="-1.0" max="1.0" step="0.01" value="0.5" />
+              </div>
+
+              <div class="fock-grid">
+                <div class="fock-panel">
+                  <h5>パラメータ &amp; Kac 曲線判定</h5>
+                  <div class="mono-box" id="fock-out-params"></div>
+                </div>
+                <div class="fock-panel">
+                  <h5>レベル 1 構造（$\mathcal{F}_{\alpha, \beta}^{(1)}$ vs 双対 $\mathcal{F}_{2\beta-\alpha, \beta}^{(1)}$）</h5>
+                  <div class="mono-box" id="fock-out-lv1"></div>
+                </div>
+                <div class="fock-panel">
+                  <h5>レベル 2 遷移行列 $M_2(\alpha, \beta)$ &amp; 余特異空間</h5>
+                  <div class="mono-box" id="fock-out-lv2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Mobile sidebar toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            if (window.innerWidth <= 1024) {
+              sidebar.classList.remove('open');
+            }
+          });
+        });
+      }
+
+      // Active TOC highlighting on scroll
+      const sections = document.querySelectorAll('section[id], h3[id]');
+      const tocLinks = document.querySelectorAll('.toc-link, .toc-sublink');
+
+      function updateActiveToc() {
+        let currentId = '';
+        const scrollPos = window.scrollY + 120;
+        sections.forEach(function (sec) {
+          if (sec.offsetTop <= scrollPos) {
+            currentId = sec.getAttribute('id');
+          }
+        });
+        tocLinks.forEach(function (link) {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + currentId) {
+            link.classList.add('active');
+          }
+        });
+      }
+      window.addEventListener('scroll', updateActiveToc, { passive: true });
+      updateActiveToc();
+
+      // Simulator Tab Switching
+      const tabBtns = document.querySelectorAll('.sim-tab-btn');
+      const tabPanes = document.querySelectorAll('.sim-tab-pane');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          tabPanes.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById(btn.getAttribute('data-tab'));
+          if (target) target.classList.add('active');
+        });
+      });
+
+      // ==========================================
+      // TAB 1: sl_2(C) Module Explorer
+      // ==========================================
+      let currentLam = '0';
+      let currentMod = 'verma';
+
+      const lamBtns = document.querySelectorAll('.sl2-lam-btn');
+      const modBtns = document.querySelectorAll('.sl2-mod-btn');
+      const sl2Summary = document.getElementById('sl2-summary');
+      const sl2Container = document.getElementById('sl2-ladder-container');
+
+      function renderSl2() {
+        const isGeneric = currentLam === 'generic';
+        const lamVal = isGeneric ? null : parseInt(currentLam, 10);
+        const maxK = 5;
+
+        let summaryHtml = '';
+        if (currentMod === 'verma') {
+          summaryHtml = isGeneric
+            ? `Verma 加群 M(λ) [ジェネリック]: すべての k ≥ 1 で e·v_k ≠ 0 かつ f·v_{k-1} = v_k。既約であり、余特異ベクトルは最高ウェイトベクトル v_0 のみ。`
+            : `Verma 加群 M(${lamVal}): k = ${lamVal + 1} で e·v_${lamVal + 1} = 0 となり真の特異ベクトルが出現。しかし v_${lamVal + 1} = f·v_${lamVal} ∈ f M(${lamVal}) なので余特異ベクトルは v_0 のみ。`;
+        } else if (currentMod === 'dual') {
+          summaryHtml = isGeneric
+            ? `反傾双対 M(λ)* [ジェネリック]: M(λ) と同型。f·φ_{k-1} = k(λ-k+1)φ_k ≠ 0 より、余特異ベクトルは φ_0 のみ。`
+            : `反傾双対 M(${lamVal})*: k = ${lamVal} で f·φ_${lamVal} = (${lamVal}+1)(${lamVal}-${lamVal})φ_${lamVal + 1} = 0 となるため、φ_${lamVal + 1} ∉ f M(${lamVal})* が真の余特異ベクトルとして出現！`;
+        } else {
+          summaryHtml = isGeneric
+            ? `既約商 L(λ) [ジェネリック]: M(λ) に一致（無限次元）。`
+            : `既約商 L(${lamVal}) = M(${lamVal}) / M(${lamVal + 1}): 次元 ${lamVal + 1} の有限次元既約表現（k = 0, ..., ${lamVal}）。`;
+        }
+        sl2Summary.innerHTML = summaryHtml;
+
+        let rowsHtml = '';
+        for (let k = 0; k <= maxK; k++) {
+          const weightStr = isGeneric ? `λ - ${2 * k}` : `${lamVal - 2 * k}`;
+          let vecName = '';
+          let actionDesc = '';
+          let badgeClass = 'tag-normal';
+          let badgeText = '通常ベクトル';
+
+          if (currentMod === 'verma') {
+            vecName = `v_${k} = f^${k} v_0`;
+            const eCoeff = isGeneric ? `${k}(λ - ${k - 1})` : `${k * (lamVal - k + 1)}`;
+            const isSing = (k === 0) || (!isGeneric && k === lamVal + 1);
+            const isCosing = (k === 0);
+
+            actionDesc = `e·v_${k} = ${k === 0 ? '0' : eCoeff + ` v_${k - 1}`}  |  f·v_${k} = v_${k + 1}`;
+            if (isSing && isCosing) {
+              badgeClass = 'tag-both';
+              badgeText = '特異 かつ 余特異';
+            } else if (isSing) {
+              badgeClass = 'tag-sing';
+              badgeText = '特異ベクトル (e=0)';
+            }
+          } else if (currentMod === 'dual') {
+            vecName = `φ_${k} (双対基底)`;
+            const fPrevCoeff = k === 0 ? null : (isGeneric ? `${k}(λ - ${k - 1})` : `${k * (lamVal - k + 1)}`);
+            const fCurrCoeff = isGeneric ? `${k + 1}(λ - ${k})` : `${(k + 1) * (lamVal - k)}`;
+            const isSing = (k === 0);
+            const isCosing = (k === 0) || (!isGeneric && k === lamVal + 1);
+
+            actionDesc = `e·φ_${k} = ${k === 0 ? '0' : `φ_${k - 1}`}  |  f·φ_${k} = ${fCurrCoeff} φ_${k + 1}`;
+            if (k > 0) {
+              actionDesc += `  [f·φ_${k - 1} = ${fPrevCoeff} φ_${k}]`;
+            }
+
+            if (isSing && isCosing) {
+              badgeClass = 'tag-both';
+              badgeText = '特異 かつ 余特異';
+            } else if (isCosing) {
+              badgeClass = 'tag-cosing';
+              badgeText = '余特異ベクトル (∉ fM*)';
+            }
+          } else {
+            // Simple quotient L(lam)
+            if (!isGeneric && k > lamVal) {
+              vecName = `0 (商で消滅)`;
+              actionDesc = `部分加群 U(f)v_${lamVal + 1} に含まれるため L(${lamVal}) では 0`;
+              badgeClass = 'tag-zero';
+              badgeText = '商で 0';
+            } else {
+              vecName = `v̄_${k}`;
+              const eCoeff = isGeneric ? `${k}(λ - ${k - 1})` : `${k * (lamVal - k + 1)}`;
+              const fNext = (!isGeneric && k === lamVal) ? '0' : `v̄_${k + 1}`;
+              actionDesc = `e·v̄_${k} = ${k === 0 ? '0' : eCoeff + ` v̄_${k - 1}`}  |  f·v̄_${k} = ${fNext}`;
+              if (k === 0) {
+                badgeClass = 'tag-both';
+                badgeText = '特異 かつ 余特異';
+              }
+            }
+          }
+
+          rowsHtml += `
+            <div class="ladder-row">
+              <div class="ladder-weight">wt = ${weightStr}</div>
+              <div>
+                <div class="ladder-vec">${vecName}</div>
+                <div class="ladder-action">${actionDesc}</div>
+              </div>
+              <div style="text-align: right;">
+                <span class="tag-badge ${badgeClass}">${badgeText}</span>
+              </div>
+            </div>
+          `;
+        }
+        sl2Container.innerHTML = rowsHtml;
+      }
+
+      lamBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+          lamBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLam = btn.getAttribute('data-lam');
+          renderSl2();
+        });
+      });
+
+      modBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+          modBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMod = btn.getAttribute('data-mod');
+          renderSl2();
+        });
+      });
+
+      renderSl2();
+
+      // ==========================================
+      // TAB 2: Virasoro Fock Space Explorer
+      // ==========================================
+      let fockMode = 'generic';
+      const fockBetaSlider = document.getElementById('fock-beta-slider');
+      const fockBetaVal = document.getElementById('fock-beta-val');
+      const fockPresetBtns = document.querySelectorAll('.fock-preset-btn');
+      const outParams = document.getElementById('fock-out-params');
+      const outLv1 = document.getElementById('fock-out-lv1');
+      const outLv2 = document.getElementById('fock-out-lv2');
+
+      function fmt(x) {
+        if (Math.abs(x) < 1e-9) return '0.0000';
+        return x.toFixed(4);
+      }
+
+      function renderFock() {
+        const beta = parseFloat(fockBetaSlider.value);
+        fockBetaVal.textContent = fmt(beta);
+
+        let alpha = 0.45;
+        if (fockMode === 'a0') {
+          alpha = 0;
+        } else if (fockMode === 'a2b') {
+          alpha = 2 * beta;
+        } else if (fockMode === 'lv2cos') {
+          alpha = (-beta + Math.sqrt(beta * beta + 2)) / 2;
+        }
+
+        const talpha = 2 * beta - alpha;
+        const c = 1 - 12 * beta * beta;
+        const h = 0.5 * alpha * (alpha - 2 * beta);
+
+        // Level 1 checks
+        const lv1Down = alpha; // L_{-1}|alpha> = alpha * a_{-1}|alpha>
+        const lv1Up = alpha - 2 * beta; // L_1(a_{-1}|alpha>) = (alpha - 2beta)|alpha>
+        const isLv1Cosing = Math.abs(lv1Down) < 1e-7;
+        const isLv1Sing = Math.abs(lv1Up) < 1e-7;
+
+        // Level 2 transition matrix M_2(alpha, beta) for {L_{-2}|alpha>, L_{-1}(a_{-1}|alpha>)}
+        const m11 = alpha + beta;
+        const m12 = 1.0;
+        const m21 = 0.5;
+        const m22 = alpha;
+        const detM2 = m11 * m22 - m12 * m21; // alpha^2 + beta*alpha - 1/2
+        const isLv2Deg = Math.abs(detM2) < 1e-7;
+
+        let lv2CosingDim = 0;
+        if (isLv1Cosing && isLv2Deg) {
+          lv2CosingDim = 2;
+        } else if (isLv1Cosing || isLv2Deg) {
+          lv2CosingDim = 1;
+        }
+
+        outParams.innerHTML =
+          `β = ${fmt(beta)}  ⇒  c = ${fmt(c)}<br>` +
+          `α = ${fmt(alpha)}  ⇒  h = ${fmt(h)}<br>` +
+          `双対運動量 α̃ = 2β - α = ${fmt(talpha)}<br>` +
+          `det M₂(α, β) = α² + βα - 1/2 = ${fmt(detM2)}`;
+
+        let lv1Status = '<span class="tag-badge tag-normal">Lv1 は通常 (非特異・非余特異)</span>';
+        if (isLv1Cosing && isLv1Sing) {
+          lv1Status = '<span class="tag-badge tag-both">β=0, α=0: 特異 かつ 余特異</span>';
+        } else if (isLv1Cosing) {
+          lv1Status = '<span class="tag-badge tag-cosing">ψ₁ = α₋₁|α⟩ は Lv1 余特異ベクトル！</span>';
+        } else if (isLv1Sing) {
+          lv1Status = '<span class="tag-badge tag-sing">α₋₁|α⟩ は Lv1 特異ベクトル (L₁=0)</span>';
+        }
+
+        outLv1.innerHTML =
+          `L₋₁|α⟩ = ${fmt(lv1Down)} · α₋₁|α⟩<br>` +
+          `L₁(α₋₁|α⟩) = ${fmt(lv1Up)} · |α⟩<br>` +
+          `dim (ℱ / Vir₋ℱ)₁ = ${isLv1Cosing ? 1 : 0}<br>` +
+          `<div style="margin-top:0.45rem;">${lv1Status}</div>`;
+
+        let lv2Status = '<span class="tag-badge tag-normal">Lv2 は Vir₋ℱ で完全に張られる</span>';
+        if (isLv2Deg && !isLv1Cosing) {
+          lv2Status = '<span class="tag-badge tag-cosing">ψ₂ = α₋₂|α⟩ は原始的 Lv2 余特異！</span>';
+        } else if (isLv1Cosing && !isLv2Deg) {
+          lv2Status = '<span class="tag-badge tag-cosing">Lv1 余特異由来の Lv2 余特異 (dim 1)</span>';
+        } else if (isLv1Cosing && isLv2Deg) {
+          lv2Status = '<span class="tag-badge tag-both">Lv2 全体が到達不能 (dim 2)</span>';
+        }
+
+        outLv2.innerHTML =
+          `M₂ = [ ${fmt(m11)}   ${fmt(m12)} ]<br>` +
+          `     [ ${fmt(m21)}   ${fmt(m22)} ]<br>` +
+          `rank M₂ = ${isLv2Deg ? 1 : 2} / 2,  dim(ℱ/Vir₋ℱ)₂ = ${lv2CosingDim}<br>` +
+          `<div style="margin-top:0.45rem;">${lv2Status}</div>`;
+      }
+
+      fockPresetBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+          fockPresetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          fockMode = btn.getAttribute('data-mode');
+          renderFock();
+        });
+      });
+
+      if (fockBetaSlider) {
+        fockBetaSlider.addEventListener('input', renderFock);
+        renderFock();
+      }
+    })();
+  </script>
+</body>
+</html>

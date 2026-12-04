@@ -1,0 +1,374 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{japanese}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{xcolor}
+\definecolor{primary}{HTML}{1D4ED8}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{purple}{HTML}{6D28D9}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={Alpöge–Claude によるリーマン予想証明の本質と Weil II 簡略化証明との構造的類似性}
+}
+
+\title{\textbf{Alpöge–Claude によるリーマン予想証明の本質と、\textit{Weil II} 簡略化証明との構造的類似性（完全統合・詳解版）}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent 2026年11月20日にレベント・アルポゲ（Levent Alpöge）と Claude が公開したリーマン予想（RH / GRH）証明方針の3大メカニズム（テータリフトの長い連鎖・$L^2$ ユニタリ性の反復蓄積・単一符号／正値性への統一）と、同一ノート脚注3を起源とする有限体上の \textit{Weil II} 簡略化証明（離散フーリエ変換の連鎖・弱レフシェッツ定理・テンソル積トリック）の深い同型構造を、省略一切なし・8個の具体的な計算例とともに徹底解説する。
+
+\vspace{0.5em}
+\noindent \textbf{構成：} 第I部 リーマン予想証明の本質詳解 ／ 第II部 \textit{Weil II} 簡略化との4大類似性
+
+\tableofcontents
+\newpage
+
+\section{全体構造：2つの解説を貫く統一原理}
+
+本ガイドは、以下の2つの主題を1つの体系として完全に統合・深化させたものです。
+
+\begin{itemize}
+  \item \textbf{第I部（Alpöge–Claude によるリーマン予想証明方針の本質）：} 整数環 $\mathbb{Z}$ 上のリーマン予想（RH）および一般化リーマン予想（GRH）を証明するにあたり、高次 $L$ 関数の解析接続やランキン＝セルバーグ法、ガロア表現のモノドロミー群計算を一切使わず、\textbf{(1) テータリフトの長い連鎖による代替的高次元化}、\textbf{(2) 積分変換の $L^2$ ユニタリ性の反復蓄積による誤差圧縮}、\textbf{(3) 単一符号（正値性）への統一による零点相殺の防止}という3つの原理だけで臨界線 $\mathrm{Re}(\rho) = 1/2$ を強制する仕組みを詳述します。
+  \item \textbf{第II部（テータリフト連鎖と \textit{Weil II} 簡略化証明の類似性）：} 同じ2026年11月20日のノート（\texttt{remark.pdf}）の本丸（整数環 $\mathbb{Z}$ 上のリーマン予想証明）と「脚注3」（有限体 $\mathbb{F}_q$ 上の \textit{Weil II} 新証明スケッチ、のちに Dingxin Zhang と Hexagon v2 によって論文として整備）が、なぜ完全に平行した構造を持つのかを4つの核心的同型軸（核関数の同一性・鎖状トポロジー・単一符号化・重装備のバイパス）から解き明かします。
+\end{itemize}
+
+\subsection{3つの統一エンジン}
+
+\begin{enumerate}
+  \item \textbf{Engine 1（高次元化とトポロジー：鎖状（パス状）の核関数連結）：} 変数を独立ペアに分断せず、隣り合う変数だけを二次形式の核（テータ核 $\theta(y_i,y_{i+1})$ または指標核 $\psi(x_i x_{i+1})$）で1本の鎖に繋ぎ、境界損失を鎖の長さに依存しない定数へ閉じ込める。
+  \item \textbf{Engine 2（初等調和解析の反復：$L^2$ ユニタリ性の蓄積と極限）：} ヴェイユ表現のユニタリ性（プランシュレル／パーセバルの等式）と掛け算作用素の $\sup$ ノルム評価を交互に $k-1$ 回（$n-1$ 回）反復して平方根キャンセルを積み上げ、$k, n \to \infty$ で定数損失を消去する。
+  \item \textbf{Engine 3（スペクトル隠蔽の防止：単一符号（正値性）への統一）：} 異符号の相殺による巨大零点・巨大固有値の隠蔽を封じるため、正値エルミート形式（RH側）や弱レフシェッツ定理（\textit{Weil II} 側）によって単一空間上の同符号トレースへ帰着させる。
+\end{enumerate}
+
+\subsection{整数環 \texorpdfstring{$\mathbb{Z}$}{Z} と有限体 \texorpdfstring{$\mathbb{F}_q$}{Fq} の平行構造対比}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+段階 & 第I部：整数環 $\mathbb{Z}$ 上のリーマン予想（本丸） & 第II部：有限体 $\mathbb{F}_q$ 上の \textit{Weil II}（脚注3の結晶） \\
+\midrule
+1. 障害 & $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れる（$\mathbb{Z} \otimes \mathbb{Z} \cong \mathbb{Z}$） & トレース和 $M_m$ の自明上界（重み $w+2$）を削る \\
+2. 核関数 & テータ核 $\theta(y_i, y_{i+1}) = \sum e^{\pi i Q(y_i,y_{i+1})}$ & 双線形指標核 $\psi(x_i x_{i+1})$（有限体ヴェイユ表現） \\
+3. 連鎖 & テータリフト $\mathcal{T}_\theta$ の $k-1$ 回鎖状反復 & 離散フーリエ変換 $FT_\psi$ の $n-1$ 回鎖状反復（パーセバル） \\
+4. 符号 & 単一ヒルベルト空間の正値エルミート形式 & 弱レフシェッツで単一空間 $W$ の同符号トレースへ \\
+5. 極限 & $k \to \infty$ で誤差指数 $1/2 + C/k \to 1/2$ & $n \to \infty$ で指数 $(w+1)/2 + 3/(2n) \to (w+1)/2$ \\
+帰結 & \textbf{すべての非自明零点が $\mathrm{Re}(\rho) = 1/2$ 上に確定} & \textbf{フロベニウス固有値が $|\alpha| \le q^{(w+1)/2}$ に確定} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+\section*{第I部：Alpöge–Claude によるリーマン予想（RH / GRH）証明方針の本質}
+\addcontentsline{toc}{section}{第I部：Alpöge–Claude によるリーマン予想（RH / GRH）証明方針の本質}
+
+2026年11月20日にレベント・アルポゲ（Levent Alpöge）と Claude が公開したリーマン予想（RH および一般化リーマン予想 GRH）の証明（\texttt{remark.pdf} および Lean による形式検証）の本質は、ゼータ関数・ディリクレ $L$ 関数の非自明零点 $\rho = \beta + i\gamma$ がすべて臨界線 $\beta = 1/2$ 上にあること（素数分布の誤差評価 $O(x^{1/2+\varepsilon})$）を導くにあたり、従来の解析的数論の主軸であった\textbf{「高次 $L$ 関数の極解析（ランキン＝セルバーグ法）」や「ガロア表現・モノドロミー群の計算」を一切用いず、(1) テータリフトの長い連鎖による代替的高次元化、(2) 積分変換の $L^2$ ユニタリ性の反復蓄積による誤差圧縮、(3) 単一符号（正値性）への統一による零点相殺の防止}という3つの原理を組み合わせる点にあります。
+
+\section{\texorpdfstring{I-1. 出発点となる構造的障害：なぜ整数環 $\mathbb{Z}$ では素朴な高次元化が破綻するのか}{I-1. 出発点となる構造的障害：なぜ整数環 Z では素朴な高次元化が破綻するのか}}
+
+リーマン予想の本質は、フォン・マンゴルト関数 $\Lambda(n)$ やディリクレ指標 $\chi(n)$ にわたる振動和
+$$\psi(x) = \sum_{n \le x} \Lambda(n) = x + O\!\left(x^{\frac{1}{2}+\varepsilon}\right), \qquad \sum_{n \le x} \chi(n)\Lambda(n) = O\!\left(x^{\frac{1}{2}+\varepsilon}\right)$$
+において、自明な三角不等式による上界 $O(x)$ のちょうど半分（平方根レベル）である $O(x^{1/2+\varepsilon})$ までの打ち消し合い（square-root cancellation）を示すことにあります。
+
+一般に、ある数論的対象に対して「目標の $1/2$ よりも少し甘い上界（たとえば $x^{1/2 + c}$ のように定数 $c > 0$ だけ指数が大きい評価）」しか直接得られない場合、その対象を $k$ 重に増幅（$k$ 次元化）して評価し、最後に $k$ 乗根をとって $k \to \infty$ とすることで余分な指数誤差 $c/k \to 0$ を消し去る「増幅と極限」の戦略が考えられます。
+
+しかし、整数環 $\mathbb{Z}$ 上では幾何学的な素朴な直積 $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れてしまう（環のテンソル積として $\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z} \cong \mathbb{Z}$ であり、新たな独立変数の空間が生まれない）ため、単純な直積による高次元化が機能しません。さらに、整数環上には無限素点（実数体 $\mathbb{R}$ 上の解析的構造）と格子の離散性が絡み合うため、変数を増やして平方根キャンセルを引き出すには、$\mathbb{Z}$ 上の空間そのものを直積するのではなく、\textbf{保型形式の空間の間を行き来する積分変換を鎖状に反復して擬似的な高次元空間を作り出す}必要があります。
+
+\subsection*{理解を助ける具体例 1：なぜ \texorpdfstring{$\mathrm{Spec}\,\mathbb{Z}$}{Spec Z} の直積は潰れ、保型空間の積分変換が必要になるのか？}
+
+代数幾何学における「直積」は、対応する可換環のテンソル積に対応します。関数体（有限体 $\mathbb{F}_q$ 上の曲線）と数体（整数環 $\mathbb{Z}$）で環のテンソル積を実際に計算して比較してみましょう。
+
+\begin{itemize}
+  \item \textbf{関数体側（アフィン直線 $\mathbb{A}^1_{\mathbb{F}_q} = \mathrm{Spec}\,\mathbb{F}_q[t]$）：}
+    2つのコピーのテンソル積をとると、
+    $$\mathbb{F}_q[t] \otimes_{\mathbb{F}_q} \mathbb{F}_q[t] \cong \mathbb{F}_q[t_1, t_2]$$
+    となり、独立な2変数 $t_1, t_2$ を持つ2次元空間 $\mathbb{A}^2_{\mathbb{F}_q}$ が生まれます。$k$ 回テンソル積をとれば $k$ 次元空間 $\mathbb{A}^k_{\mathbb{F}_q}$ が得られ、その中で超曲面を切り出して自由度を操ることができます。
+  \item \textbf{整数環側（$\mathrm{Spec}\,\mathbb{Z}$）：}
+    $\mathbb{Z}$ は素環（initial object）であるため、任意の整数 $a, b \in \mathbb{Z}$ に対して $a \otimes b = (ab)(1 \otimes 1)$ となり、
+    $$\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z} \cong \mathbb{Z}$$
+    と1次元のまま完全に潰れてしまいます。つまり「$\mathrm{Spec}\,\mathbb{Z}$ の $k$ 重直積多様体の中で一般超平面切断をとる」という幾何学的操作が存在しません。そのため、$\mathbb{Z}$ 上で $k$ 個の変数を結合して平方根キャンセルを引き出すには、アデール空間 $\mathbb{A}_{\mathbb{Q}}$ や実数空間 $\mathbb{R}^m$ 上の\textbf{保型形式に対するテータ積分変換を $k$ 段鎖状に合成する}という調和解析的・保型的な代替高次元化が不可欠になるのです。
+\end{itemize}
+
+\section{I-2. 本質的メカニズム (1)：テータリフトの長い連鎖（Long Chain of Theta Lifts）}
+
+$\mathrm{Spec}\,\mathbb{Z}$ の直積が潰れるという障害を乗り越えるために Alpöge–Claude が採用した核心エンジンが、\textbf{テータリフト（theta lift）の長い連鎖}です。
+
+\subsection{テータリフトとは何か}
+
+テータリフトとは、直交群 $O(V)$ とシンプレクティック群 $\mathrm{Sp}_{2m}$（あるいは $\mathrm{GL}_2$ とそのメタプレクティック被覆・直交群）のような簡約双対対（reductive dual pair）の間で、二次形式 $Q(x, y)$ から構成されるテータ核関数
+$$\theta(x, y) = \sum e^{\pi i Q(x, y)}$$
+（アデール的にはシュヴァルツ＝ブリュア関数 $\Phi \in \mathcal{S}(V(\mathbb{A}_{\mathbb{Q}})^m)$ に対するヴェイユ表現 $\omega_\psi$ のテータ級数 $\theta_\Phi(g, h) = \sum_{v \in V(\mathbb{Q})^m} (\omega_\psi(g,h)\Phi)(v)$）を積分核として掛け合わせて積分し、一方の群上の保型形式や数論的関数を他方の群上の保型形式へと写す線形積分作用素です。
+
+\subsection{\texorpdfstring{なぜ「1回」ではなく「長さ $k$ の鎖状連結」にするのか}{なぜ「1回」ではなく「長さ k の鎖状連結」にするのか}}
+
+Alpöge–Claude の方針では、テータリフトを1回だけ適用して高い次数の $L$ 関数を構成するのではなく、関わる素数の規模（パラメータ $x$）の平方根程度の長さ $k$（$k \asymp x^{1/2}$ などの増大する長さ）だけ、\textbf{テータ核による積分変換を鎖状（パス状）に何段も反復合成（連鎖）}させます。
+
+概念的には、中間変数 $y_1, y_2, \dots, y_{k-1}$ を介して
+$$\mathcal{I}_k(f_1, \dots, f_k) := \int \cdots \int f_1(y_1)\,\theta(y_1, y_2)\,f_2(y_2)\,\theta(y_2, y_3)\cdots \theta(y_{k-1}, y_k)\,f_k(y_k)\,dy_1\cdots dy_k$$
+のように、\textbf{隣り合う変数同士だけを二次形式のテータ核 $\theta(y_i, y_{i+1})$ で結合する構造}をとります。この「隣り合う変数だけを1本の鎖で繋ぐ」トポロジーには、決定的な理由があります。
+
+\begin{itemize}
+  \item \textbf{独立なペアに分断した場合の破綻：} もし $k$ 個の変数を独立なペア $(y_1, y_2), (y_3, y_4), \dots$ に分断すると、積分全体が個々のペア積分の積に分解してしまいます。この場合、各ペアごとに発生する境界損失（$L^2$ ノルムから $L^\infty$ ノルムへ移す際の損失）がペアの個数 $k/2$ に比例して積として膨らむため、連鎖をどれほど長くしても1変数あたりの誤差指数が $1/2$ まで下がりません。
+  \item \textbf{鎖状（パス状）連結による結合数の最大化と定数損失化：} 隣り合う変数を1本の鎖で連結すると、結合の個数が $k - 1$ 個へと倍増するうえ、鎖の途中にある中間変数 $y_2, \dots, y_{k-1}$ には $\sup$ ノルム $\|f_i\|_\infty$ しか掛からないため、中間ステップで新たな体積損失が発生しません。その結果、全体の変換に伴う余分な損失が\textbf{鎖の長さ $k$ に依存しない定数規模}に封じ込められます。
+\end{itemize}
+
+\subsection*{理解を助ける具体例 2：連続ガウス核による「鎖状テータ変換」の計算モデル}
+
+テータ核による鎖状積分がなぜ境界損失を増やさずに振動を圧縮するのか、最も基本的な双線形核 $K(x, y) = e^{2\pi i x y}$ と幅 $X$ の窓関数 $f_j(y) = e^{-\pi y^2 / X^2}$（$\|f_j\|_\infty = 1$、$L^2$ ノルム $\|f_j\|_2 = (X/\sqrt{2})^{1/2} \asymp X^{1/2}$）を用いた $k$ 変数積分で確認しましょう。
+
+自明な絶対値評価では、各変数が区間 $[-X, X]$ に実質的に集中しているため、$k$ 重積分の自明な大きさは $X^k$ です。ここで隣り合う変数だけを $K(y_j, y_{j+1}) = e^{2\pi i y_j y_{j+1}}$ で結んだ鎖状積分
+$$\mathcal{I}_k = \int_{\mathbb{R}^k} f_1(y_1)\,e^{2\pi i y_1 y_2}\,f_2(y_2)\,e^{2\pi i y_2 y_3}\cdots e^{2\pi i y_{k-1} y_k}\,f_k(y_k)\,dy_1\cdots dy_k$$
+を $y_1$ から順にフーリエ変換 $\mathcal{F}g(\xi) = \int_{\mathbb{R}} g(y)e^{2\pi i y \xi}dy$ として評価します：
+
+\begin{enumerate}
+  \item $y_1$ の積分：$\mathcal{F}(f_1)(y_2)$ の $L^2$ ノルムはプランシュレルの等式により $\|\mathcal{F}(f_1)\|_2 = \|f_1\|_2 \asymp X^{1/2}$。
+  \item $f_2(y_2)$ を掛けて $y_2$ の積分：$\|\mathcal{F}(f_2 \cdot \mathcal{F}(f_1))\|_2 = \|f_2 \cdot \mathcal{F}(f_1)\|_2 \le \|f_2\|_\infty \|\mathcal{F}(f_1)\|_2 = 1 \cdot X^{1/2}$。\textbf{ここで新たな $X^{1/2}$ は一切掛かりません。}
+  \item これを $k-1$ 回繰り返して最後に $f_k$ と内積をとると、
+    $$|\mathcal{I}_k| \le \|f_1\|_2 \|f_k\|_2 \prod_{j=2}^{k-1}\|f_j\|_\infty \asymp X^{1/2} \cdot X^{1/2} \cdot 1^{k-2} = X^1$$
+    となります。自明上界 $X^k$ に対して $X^{k-1}$ ものキャンセルが起き、$k$ 乗根をとると $(X^1)^{1/k} = X^{1/k} \to 1$（正規化前では $X^{1/2 + 1/(2k)} \to X^{1/2}$）と、鎖の長さ $k$ を大きくするほど境界損失が消えていくことが手計算レベルで明瞭に見えます。
+\end{enumerate}
+
+\section{\texorpdfstring{I-3. 本質的メカニズム (2)：$L^2$ ユニタリ性の反復蓄積による誤差圧縮}{I-3. 本質的メカニズム (2)：L2 ユニタリ性の反復蓄積による誤差圧縮}}
+
+テータリフトの積分核（フーリエ変換およびそのメタプレクティック一般化であるヴェイユ表現の作用素）が持つ最も強力で初等的な性質は、プランシュレル／パーセバルの等式に由来する \textbf{$L^2$ ノルムの保存性（ユニタリ性）} です。
+
+鎖状に連結されたテータ変換作用素を $\mathcal{T}_\theta$、各段の関数 $f_i$ を掛ける掛け算作用素を $M_{f_i}$ と書くと、$k$ 段の連鎖積分は、ヒルベルト空間 $L^2$ 上で $\mathcal{T}_\theta$ と $M_{f_i}$ を交互に $k - 1$ 回合成した内積として表現されます：
+$$\mathcal{I}_k(f_1, \dots, f_k) = \left\langle \bigl(\mathcal{T}_\theta \circ M_{f_{k-1}} \circ \mathcal{T}_\theta \circ \cdots \circ M_{f_2} \circ \mathcal{T}_\theta\bigr)(f_1),\; \overline{f}_k \right\rangle_{L^2}$$
+
+この作用素連鎖に対して、左端から順に以下の3つの基本不等式を機械的に反復適用します。
+
+\begin{enumerate}
+  \item \textbf{テータ核作用素 $\mathcal{T}_\theta$ の $L^2$ 評価：} ヴェイユ表現のユニタリ性（プランシュレルの等式）により、各ステップで平方根レベルのキャンセル（固有スケール $Q^{-1/2}$ の減衰、あるいは正規化されたユニタリ性 $\|\mathcal{T}_\theta g\|_2 = \|g\|_2$）が厳密に成立する。
+  \item \textbf{掛け算作用素 $M_{f_i}$ の $L^2$ 評価：} $\|M_{f_i} g\|_2 \le \|f_i\|_\infty \|g\|_2$ により、中間変数では $L^2$ 空間の次元（体積）に依存する損失が一切生じない。
+  \item \textbf{終端でのコーシー・シュワルツの不等式：} 最後に $|\langle u, \overline{f}_k \rangle_{L^2}| \le \|u\|_2 \|f_k\|_2$ を1回適用する。
+\end{enumerate}
+
+この単純な $L^2$ 連鎖により、$k - 1$ 段すべての結合で平方根キャンセルが蓄積し、両端 $f_1, f_k$ の $L^2 \to L^\infty$ 変換から生じる定数次数のズレを除いて、全体の誤差評価は
+$$\left|\mathcal{I}_k\right| \ll x^{\frac{k}{2} + C}$$
+（ここで定数 $C$ は鎖の長さ $k$ に依存しない）という形に収まります。ここで鎖の長さ $k$ を十分に大きく（$k \to \infty$、あるいは $x$ に対して適切な増大オーダーに）とることで、1段あたりの平均指数は $\frac{1}{2} + \frac{C}{k} \to \frac{1}{2}$ へと収束し、誤差項が臨界線 $x^{1/2 + \varepsilon}$ の内側へと完全に押し潰されます。
+
+\subsection*{理解を助ける具体例 3：モジュラー算術空間 \texorpdfstring{$\mathbb{Z}/N\mathbb{Z}$}{Z/NZ} 上の「ピンポン \texorpdfstring{$L^2$}{L2} 評価」数値トレース}
+
+離散的な法 $N$（たとえば $N = 100$）の巡回群 $\mathbb{Z}/N\mathbb{Z}$ 上で、ユニタリ離散フーリエ変換 $(Ug)(y) = \frac{1}{\sqrt{N}} \sum_{x \bmod N} g(x)e^{2\pi i xy/N}$（$\|Ug\|_2 = \|g\|_2$）と、$k$ 個の振動関数 $f_1, \dots, f_k$（各 $|f_i(x)| \le 1$）を交互に掛ける操作を追跡してみましょう。
+
+\begin{itemize}
+  \item \textbf{初期ベクトル $f_1$ のノルム：} 各成分の絶対値が $1$ 以下なので、ユークリッドノルムは $\|f_1\|_2 = \bigl(\sum_{x=0}^{N-1} |f_1(x)|^2\bigr)^{1/2} \le \sqrt{N} = 10$。
+  \item \textbf{第1段（$U$ を適用して $f_2$ を掛ける）：} $U$ はユニタリなので $\|Uf_1\|_2 = \|f_1\|_2 \le 10$。次に各成分ごとに $|f_2(y)| \le 1$ を掛けてもノルムは増えず、$\|M_{f_2}Uf_1\|_2 \le 1 \cdot 10 = 10$。
+  \item \textbf{第2段〜第 $k-1$ 段（何度繰り返してもノルムは膨張しない）：}
+    どれだけ鎖の長さ $k$ を $k = 10, 50, 1000$ と伸ばしても、ユニタリ変換 $U$ と $\sup$ ノルム $\le 1$ の掛け算 $M_{f_i}$ の交互合成は縮小写像であるため、
+    $$\left\|\bigl(U \circ M_{f_{k-1}} \circ \cdots \circ M_{f_2} \circ U\bigr)(f_1)\right\|_2 \le 10 \quad (\text{常に } \sqrt{N} \text{ のまま})$$
+  \item \textbf{終端の内積と正規化戻し：} 最後に $\|\overline{f}_k\|_2 \le \sqrt{N} = 10$ とコーシー・シュワルツをとると内積は $10 \times 10 = 100 = N^1$ 以下。各 $U$ に含まれていた $1/\sqrt{N}$ が $(k-1)$ 回分あるため、正規化前の生和は $N^{(k-1)/2} \cdot N^1 = N^{(k+1)/2}$ 以下となります。$N = 100$ で $k = 10$ なら自明上界 $100^{10} = 10^{20}$ に対して $100^{5.5} = 10^{11}$ まで圧縮され、$k$ 乗根をとると $100^{0.55}$（$k=100$ なら $100^{0.505}$）と、目標の平方根 $100^{0.5} = 10$ へ急速に収束します。
+\end{itemize}
+
+\section{I-4. 本質的メカニズム (3)：符号の制御（正値性）と明示公式を通じた零点の排除}
+
+解析側で素数べきの和や保型トレースに対して $O(x^{1/2+\varepsilon})$ という上界が得られても、それだけでは直ちに「すべての非自明零点 $\rho$ が $\mathrm{Re}(\rho) \le 1/2$ を満たす」とは言えません。最大の落とし穴は、\textbf{もし臨界線の外側に巨大な実部 $\beta = \mathrm{Re}(\rho) > 1/2$ を持つ零点が複数存在したとしても、それらの振動項 $x^{\beta + i\gamma}$ が虚部 $\gamma$ の位相によって正負に打ち消し合い（相殺し）、和の上では $O(x^{1/2+\varepsilon})$ に見えてしまう可能性}です。
+
+この「零点同士の相殺による隠蔽」を封じ込めるのが、証明の第3の柱である\textbf{符号の制御（単一符号・正値性への統一）}です。
+
+\begin{enumerate}
+  \item \textbf{明示公式とべき和への帰着：}
+    リーマンの明示公式（explicit formula）により、素数べきにわたりフォン・マンゴルト関数 $\Lambda(n)$ を足し上げた数論的和は、非自明零点 $\rho$ にわたるスペクトル和（あるいは適切なテスト関数 $h$ を施したトレース和 $\sum_{\rho} h(\rho)$）と等式で結ばれます。
+    $$\sum_{n \ge 1} \Lambda(n)\,g(n) = \widehat{g}(1) - \sum_{\rho} \widehat{g}(\rho) + (\text{自明零点・ガンマ因子項})$$
+  \item \textbf{正値エルミート形式（単一符号トレース）の構築：}
+    Alpöge–Claude の構成では、対象となるスペクトル和が「異なる空間のトレースの差（正負が混在する交代和）」ではなく、\textbf{正定値エルミート内積を持つ単一のヒルベルト空間上の正値作用素のトレース（あるいはすべての重複度・係数が正の実数となるべき和）} に一致するように設定します。
+  \item \textbf{母関数の正則性と極の非相殺（べき和の原理）：}
+    ある離散スペクトル $\{\lambda_j\}$ に対して重複度 $m_j > 0$（すべて同じ正の符号）を持つトレース和 $S(m) = \sum_j m_j \lambda_j^m$ が $|S(m)| \le C B^m$ を満たすとき、その母関数
+    $$F(T) := \sum_{m=1}^\infty S(m)\,T^{m-1} = \sum_j \frac{m_j \lambda_j}{1 - \lambda_j T}$$
+    は円板 $|T| < B^{-1}$ で正則になります。すべての係数 $m_j$ が正であるため、異なる極 $T = \lambda_j^{-1}$ の留数 $-m_j$ が互いに打ち消し合って消えることは原理的に不可能です。同様に、正値重みを持つ零点和のラプラス／メリン変換においても、実部が最大の特異点（零点 $\rho$）が相殺して消えることが封じられ、解析側の上界 $O(x^{1/2+\varepsilon})$ から直ちにすべての零点に対する $\mathrm{Re}(\rho) \le 1/2$（関数等式 $\rho \leftrightarrow 1 - \bar{\rho}$ と合わせて $\mathrm{Re}(\rho) = 1/2$）が強制されます。
+\end{enumerate}
+
+\subsection*{理解を助ける具体例 4：ランダウの特異点原理と「正値化」による零点隠蔽の防止}
+
+なぜ「符号の制御（正値性）」がないと臨界線外の零点を見逃すのか、簡単な数値モデルで確かめましょう。
+
+\begin{itemize}
+  \item \textbf{符号制御がない場合（振動による相殺）：}
+    仮に臨界線の外側に複素共役な零点ペア $\rho_1 = 0.8 + 14.1347i$ と $\bar{\rho}_1 = 0.8 - 14.1347i$ が存在すると、明示公式の寄与は
+    $$-\left(\frac{x^{\rho_1}}{\rho_1} + \frac{x^{\bar{\rho}_1}}{\bar{\rho}_1}\right) = -\frac{2 x^{0.8}}{|\rho_1|}\cos(14.1347\log x - \theta_0)$$
+    となります。$\cos(14.1347\log x - \theta_0) = 0$ となる特定の $x$ の列上では、この項は厳密に $0$ になってしまい、$x^{0.8}$ という巨大な成長が完全に隠蔽されます。
+  \item \textbf{正値エルミート形式（同符号トレース）へ帰着した場合：}
+    テスト関数を自己畳み込み $h = \phi * \tilde{\phi}$（フーリエ／メリン側で $\widehat{h}(1/2 + it) = |\widehat{\phi}(1/2 + it)|^2 \ge 0$）の形にして正値化すると、零点ペア $\rho_1 = 0.8 + i\gamma, \bar{\rho}_1 = 0.8 - i\gamma$ の寄与は実軸上の絶対値 $|\lambda_1|^m \cos(m\gamma)$ ではなく、\textbf{正の重み $m_j > 0$ を持つスペクトル測度の積分（または母関数の極 $\frac{m_j \lambda_j}{1 - \lambda_j T}$）}へ変換されます。極の留数 $-m_j < 0$ がすべて同符号であるため、どんなに多くの零点が異なる虚部 $\gamma_j$ を持っていても、最大実部 $\beta_{\max} = \max \mathrm{Re}(\rho)$ に対応する特異点が打ち消し合って消えることは絶対に起こりません。
+\end{itemize}
+
+\section{I-5. 従来のアプローチとの比較と形式証明（Lean）における意義}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+比較項目 & 従来の解析的数論・保型形式アプローチ & Alpöge–Claude の証明方針（2026年） \\
+\midrule
+高次元化の手段 & ランキン＝セルバーグ畳み込み $L(s, \pi \times \tilde{\pi})$ や高次対称べき $L$ 関数の構成 & 二次形式のテータ核 $\theta(y_i, y_{i+1})$ による\textbf{鎖状のテータリフト反復（長さ $k$）} \\
+誤差評価の核心 & 高次 $L$ 関数の解析接続・関数等式・極の位置の特定・凸性評価の打破 & ヴェイユ表現（フーリエ／テータ変換）の \textbf{$L^2$ ユニタリ性とコーシー・シュワルツの反復連鎖} \\
+相殺防止の仕組み & アダマール＝ド・ラ・ヴァレ・プーサンの三角不等式（$3 + 4\cos\theta + \cos 2\theta \ge 0$）や保型表現のユニタリ性分類 & 単一空間上の\textbf{正値エルミート形式（同符号トレース）}への帰着と母関数の特異点非相殺 \\
+形式検証との相性 & 膨大な代数幾何・表現論のインフラ構築が必要で形式化が極めて困難 & 核積分の反復・$L^2$ 不等式・正値トレースの収束半径に集約され、Lean での厳密検証が可能 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+このように、Alpöge–Claude の証明方針の真髄は、リーマン予想という数論の最深部の問題を「未知の高次 $L$ 関数の解析接続」という大域的・代数的な難問として正面突破するのではなく、\textbf{「初等的な $L^2$ 調和解析（テータ核のユニタリ性）を鎖状に長く反復して誤差を圧縮し、正値性（単一符号）によって零点の隠蔽を許さない」という純粋に解析的・構成的な不等式の連鎖へと還元した点}にあります。
+
+\newpage
+\section*{\texorpdfstring{第II部：リーマン予想の「テータリフト連鎖」と \textit{Weil II} 簡略化証明の類似性}{第II部：リーマン予想の「テータリフト連鎖」と Weil II 簡略化証明の類似性}}
+\addcontentsline{toc}{section}{第II部：リーマン予想の「テータリフト連鎖」と Weil II 簡略化証明の類似性}
+
+2026年11月20日の同一ノート（\texttt{remark.pdf}）の「本丸（整数環 $\mathbb{Z}$ 上のRH証明）」と「脚注3（有限体 $\mathbb{F}_q$ 上の \textit{Weil II} 新証明スケッチ）」の間に横たわる4つの核心的同型構造を徹底比較します。
+
+\section{II-1. 親子関係と6軸の完全平行対応表}
+
+Alpöge–Claude によるリーマン予想（RH / GRH）の証明における\textbf{「テータリフトの長い連鎖」}と、有限体上の \textit{Weil II}（ドリーニュによるフロベニウス固有値評価）の簡略化された新証明における\textbf{「パス状二次形式に対する離散フーリエ変換の連鎖」}は、2026年11月20日に公開された同一のノート（\texttt{remark.pdf}）の\textbf{本丸（整数環 $\mathbb{Z}$ 上の証明）}と\textbf{脚注3（有限体 $\mathbb{F}_q$ 上のスケッチ）}として同時に誕生した直接の親子関係にあり、数論における最大の難所である\textbf{「平方根キャンセル（見かけ上の自明上界のちょうど半分までの誤差相殺）」を初等的な $L^2$ 調和解析と単一符号化だけで引き出す}という同一の設計思想を共有しています。
+
+有限体側の新証明（のちに Dingxin Zhang \texttt{arXiv:2611.30749v1} と Hexagon v2 \texttt{2611.00789v2} によって論文として整備）は、整数環上のリーマン予想証明から「無限素点（アルキメデス素点）の解析や格子の傾き」といった数論的な複雑さをすべて取り払い、\textbf{核関数の長い連鎖による $L^2$ 誤差圧縮と単一符号化というコアエンジンだけを純粋抽出した結晶}として位置づけられます。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+比較の軸 & リーマン予想の証明（整数環 $\mathbb{Z}$／アデール環） & \textit{Weil II} の簡略化証明（有限体 $\mathbb{F}_q$／アフィン空間） \\
+\midrule
+1. 解決すべき本質的障害 & 素朴な積 $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れてしまうため、通常のテンソル積トリックによる高次元化が使えない & トレース和 $M_m = \sum_{x \in \mathbb{F}_{q^m}} t(x)$ の自明上界 $q^{m(w/2+1)}$（重み $w+2$）から、指数を $1/2$ だけ削って重み $w+1$ の評価 $q^{m(w+1)/2}$ を出す必要がある \\
+2. 高次元化の幾何・保型舞台 & 関わる素数規模の平方根程度の長さ $k$ だけ保型形式の空間を鎖状に連結する & $n$ 重直積 $\mathbb{A}^n_{\mathbb{F}_q}$ 内に、パス状二次形式を含む超曲面 $Y = \{x_1x_2 + \cdots + x_{n-1}x_n + \sum a_i x_i + c = 0\}$ を切り出す \\
+3. 核関数と変換作用素 & 二次形式 $Q(x,y)$ から作る\textbf{テータ核} $\theta(x,y) = \sum e^{\pi i Q(x,y)}$ を掛けて積分する\textbf{テータリフト $\mathcal{T}_\theta$} & 双線形形式 $x_i x_{i+1}$ に加法指標 $\psi$ を施した核 $\psi(x_i x_{i+1})$ を掛けて和をとる\textbf{離散フーリエ変換 $FT_\psi$} \\
+4. 誤差圧縮の解析エンジン & ヴェイユ表現のユニタリ性（プランシュレル／パーセバル等式）を $(k-1)$ 回反復蓄積する & 離散フーリエ変換のパーセバル等式 $\|FT_\psi f\|_2 = Q^{1/2}\|f\|_2$ を $(n-1)$ 回反復蓄積する \\
+5. 零点・固有値の相殺防止 & 明示公式で現れる零点和を、単一ヒルベルト空間上の\textbf{正値エルミート形式（同符号トレース）}へ帰着させる & \textbf{パーバース弱レフシェッツ定理}で高次コホモロジーを対消滅させ、単一空間 $W = V^{\otimes n} \oplus K$ 上の\textbf{同符号トレース} $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$ へ帰着させる \\
+6. 極限操作による損失消去 & 鎖の長さ $k \to \infty$ とすることで境界損失 $C/k \to 0$ となり、誤差が臨界線 $x^{1/2+\varepsilon}$ へ押し潰される & 変数個数 $n \to \infty$（テンソル積トリック）とすることで両端の損失 $\frac{3}{2n} \to 0$ となり、重み評価 $|\alpha| \le q^{(w+1)/2}$ が確定する \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{\texorpdfstring{II-2. 核心的類似性 (1)：二次形式に基づく「核関数」の同一性（テータ核 $\theta(x,y)$ と指標核 $\psi(x_i x_{i+1})$）}{II-2. 核心的類似性 (1)：二次形式に基づく「核関数」の同一性}}
+
+テータリフトの要であるテータ核 $\theta(x,y) = \sum e^{\pi i Q(x,y)}$ は、双線形形式（二次形式）$Q(x,y)$ を指数関数に載せた積分核であり、表現論的にはメタプレクティック群の\textbf{ヴェイユ表現（シュレーディンガー表現）}を実現する作用素の核関数です。
+
+一方、\textit{Weil II} の新証明におけるパス状超曲面
+$$P(x_1, \dots, x_n) = x_1x_2 + x_2x_3 + \cdots + x_{n-1}x_n + \sum_{i=1}^n a_i x_i + c = 0$$
+を加法指標 $\psi$ の直交性 $\frac{1}{Q}\sum_{h \in \mathbb{F}_Q}\psi(h P(x)) = \mathbf{1}_{P(x)=0}$ で展開したときに現れる核関数 $\psi(x_i x_{i+1})$ は、まさに\textbf{有限体 $\mathbb{F}_Q$ 上の最も単純な双線形形式 $B(x_i, x_{i+1}) = x_i x_{i+1}$ に対する指標}であり、有限体上のヴェイユ表現の核そのものです。したがって、「テータリフト $\mathcal{T}_\theta$ を1回施す」操作の有限体における最小模型が、「離散フーリエ変換 $FT_\psi$ を1回施す」操作に厳密に対応しています。
+
+\subsection*{理解を助ける具体例 5：離散フーリエ変換 \texorpdfstring{$FT_\psi$}{FT\_psi} が「有限体上のヴェイユ表現」そのものであることの明示確認}
+
+表現論の観点から見ると、$FT_\psi$ とテータリフト $\mathcal{T}_\theta$ は比喩ではなく\textbf{同じ群表現の異なる素点での実現}です。
+
+\begin{itemize}
+  \item $\mathrm{SL}_2(\mathbb{F}_Q)$ の標準生成元であるワイル元 $w = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ は、2次元シンプレクティック空間 $\mathbb{F}_Q^2 = \mathbb{F}_Q \oplus \mathbb{F}_Q^*$ の座標 $(x, y)$ を入れ替える変換です。
+  \item ハイゼンベルク群 $H(\mathbb{F}_Q) = \mathbb{F}_Q^2 \times \mathbb{F}_Q$ の中心指標 $\psi$ に対するシュレーディンガー表現（ヴェイユ表現 $\omega_\psi$）を $L^2(\mathbb{F}_Q)$ 上に実現すると、ワイル元 $w$ の作用は厳密に
+    $$\bigl(\omega_\psi(w) f\bigr)(y) = \gamma(\psi)\, Q^{-1/2} \sum_{x \in \mathbb{F}_Q} f(x)\,\psi(xy) = \gamma(\psi)\,Q^{-1/2}\,(FT_\psi f)(y)$$
+    （ここで $|\gamma(\psi)| = 1$ はガウス和の位相因子）となります。
+  \item つまり、\textit{Weil II} 新証明の $(n-1)$ 回の $FT_\psi$ 連鎖は、表現論的には「$\mathrm{SL}_2(\mathbb{F}_Q)$ のワイル元 $w$ によるヴェイユ表現の作用と、トーラス／ボレル側の掛け算作用素 $T_{t_i}$ を $(n-1)$ 回交互に合成した行列要素を計算している」ことにほかならず、整数環 $\mathbb{Z}$ 側のテータリフト連鎖と\textbf{完全に同一の表現論的骨格}を持っています。
+\end{itemize}
+
+\section{II-3. 核心的類似性 (2)：「鎖状（パス状）トポロジー」による作用素連鎖と定数損失化}
+
+両証明において最も技術的に共通し、かつ不可欠な工夫は、$k$ 個（または $n$ 個）の変数を導入する際に\textbf{「独立なペアに分断する」のではなく「隣り合う変数だけを1本の鎖（パス）で繋ぐ」}という結合トポロジーを採用している点です。ヒルベルト空間上の作用素の合成として書き下すと、両者はまったく同じ形になります。
+
+\begin{itemize}
+  \item \textbf{リーマン予想側（テータリフトの連鎖）：}
+    $$\mathcal{I}_k(f_1, \dots, f_k) = \left\langle \bigl(\mathcal{T}_\theta \circ M_{f_{k-1}} \circ \mathcal{T}_\theta \circ \cdots \circ M_{f_2} \circ \mathcal{T}_\theta\bigr)(f_1),\; \overline{f}_k \right\rangle_{L^2}$$
+    （$\mathcal{T}_\theta$ はテータ核による積分作用素、$M_{f_i}$ は関数 $f_i$ を掛ける掛け算作用素）
+  \item \textbf{\textit{Weil II} 側（離散フーリエ変換の連鎖）：}
+    $$S(t_1, \dots, t_n) = \left\langle \bigl(FT_\psi \circ T_{t_{n-1}} \circ FT_\psi \circ \cdots \circ T_{t_2} \circ FT_\psi\bigr)(t_1),\; \overline{t}_n \right\rangle_{L^2(\mathbb{F}_Q)}$$
+    （$FT_\psi$ は離散フーリエ変換作用素、$T_{t_i}$ は関数 $t_i$ を掛ける掛け算作用素）
+\end{itemize}
+
+\subsection{なぜ「独立ペア」では破綻し、「鎖状連結」なら成功するのか（完全共通メカニズム）}
+
+\begin{enumerate}
+  \item \textbf{ペア分断の破綻：} もし変数を独立なペア $(x_1, x_2), (x_3, x_4), \dots$ に分けてしまうと、全体が $n/2$ 個の独立な双線形和（または双線形テータ積分）の積に分解します。この場合、各ペアの境界で $L^2$ ノルムを $L^\infty$ ノルムへ評価し直す際の体積損失がペアの個数 $n/2$ に比例して積として膨らむため、どれほど変数を増やしても1変数あたりの指数に定数ズレ（\textit{Weil II} では $+1/4$）が残って破綻します。
+  \item \textbf{鎖状連結による損失の封じ込め：} 隣り合う変数だけを1本の鎖で連結すると、結合の回数が $n-1$ 回へと倍増します。しかも鎖の途中にある中間関数 $f_2, \dots, f_{k-1}$（または $t_2, \dots, t_{n-1}$）には掛け算作用素の不等式 $\|M_{f_i} g\|_2 \le \|f_i\|_\infty \|g\|_2$ しか適用されないため、中間ステップで新たな体積損失が一切発生しません。結果として、パーセバルの等式（ユニタリ性）によってすべての結合で平方根キャンセルが蓄積し、$L^2 \to L^\infty$ 変換に伴う余分な損失は\textbf{鎖の長さに依存しない定数個（両端の2変数分のみ）}に抑え込まれます。
+\end{enumerate}
+
+\subsection*{理解を助ける具体例 6：\texorpdfstring{$n=4$}{n=4} 変数における「行列構造」と「作用素連鎖分解」の対比}
+
+$n = 4$ 変数の二次形式 $Q(x_1, x_2, x_3, x_4) = \frac{1}{2} x^T A x$ の対称行列 $A$ を見比べると、なぜ鎖状連結が特別なのかが一目で分かります。
+
+\begin{itemize}
+  \item \textbf{独立ペア結合 $x_1 x_2 + x_3 x_4$ の行列：}
+    $$A_{\text{pair}} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \oplus \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$$
+    ブロック対角に完全に分裂しているため、4重和が $(x_1, x_2)$ の2重和と $(x_3, x_4)$ の2重和の\textbf{積}に分解し、$L^2 \to L^\infty$ 損失が \textbf{4変数すべて（2ペア分）} から発生します。
+  \item \textbf{パス状（鎖状）結合 $x_1 x_2 + x_2 x_3 + x_3 x_4$ の行列（三重対角行列）：}
+    $$A_{\text{path}} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}$$
+    非退化（$\det A_{\text{path}} = 1$）でありながら、変数 $x_1$ は $x_2$ のみに、$x_2$ は $x_1, x_3$ のみに、$x_3$ は $x_2, x_4$ のみに結合しています。そのため、
+    $$S(t_1, t_2, t_3, t_4) = \left\langle FT_\psi\Bigl(T_{t_3}\bigl(FT_\psi(T_{t_2}(FT_\psi t_1))\bigr)\Bigr),\; \overline{t}_4 \right\rangle$$
+    という\textbf{3段階の直列パイプライン}が成立し、中間変数 $t_2, t_3$ は演算子 $T_{t_2}, T_{t_3}$ としてパイプラインの途中で掛け算されるだけなので、$L^2 \to L^\infty$ 損失は入り口の $t_1$ と出口の $t_4$ の \textbf{2変数分だけ} に封じ込められます（$n = 100$ にしても入り口と出口の2変数分だけです）。
+\end{itemize}
+
+\section{II-4. 核心的類似性 (3)：「単一符号への統一」によるスペクトル・固有値の隠蔽防止}
+
+解析側で平方根レベルの上界（RH における $O(x^{1/2+\varepsilon})$、\textit{Weil II} における残余の上界 $|R_m| \le C B^m$）が得られても、異なる零点や異なるコホモロジー次数の固有値が\textbf{正負の符号や位相で打ち消し合って隠れてしまう}と、個々の零点・固有値の評価は導けません。両証明は、この「相殺による隠蔽」を\textbf{トレースの符号を単一に揃える}ことで封じています。
+
+\begin{itemize}
+  \item \textbf{リーマン予想側：} 明示公式によって数論的和と結びつく零点スペクトル和が「正負混在の交代和」にならないよう、正定値エルミート内積を持つ単一のヒルベルト空間上の正値作用素トレース（すべての重複度・係数が正の実数）として定式化します。これによりラプラス／メリン変換の特異点（零点 $\rho$）同士の打ち消し合いが不可能になり、解析側の上界 $O(x^{1/2+\varepsilon})$ がすべての非自明零点に $\mathrm{Re}(\rho) \le 1/2$ を強制します。
+  \item \textbf{\textit{Weil II} 側：} 超曲面 $Y = \{P=0\}$ 上の重み付き点数と全体空間の差 $R_m = q^m N_m - M_m^n$ が「2つのコホモロジー空間のトレースの差」にならないよう、ドリーニュのパーバース弱レフシェッツ定理を適用します。これにより高次コホモロジーのペアが Gysin 同型を通じて正負逆符号で完全に対消滅し、生き残るのは単一空間 $W = V^{\otimes n} \oplus K$ 上の同符号トレース $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$ だけになります。あとはべき和補題により、母関数
+    $$\sum_{m=1}^\infty \mathrm{Tr}(F^m \mid W)\,T^{m-1} = \sum_j \frac{m_j \beta_j}{1 - \beta_j T}$$
+    の極 $T = \beta_j^{-1}$ の留数 $-m_j$ がすべて同符号（負の整数）となるため、極が消えることなく $|\alpha|^n \le B$ が直ちに導かれます。
+\end{itemize}
+
+\subsection*{理解を助ける具体例 7：単一符号統一の威力——2つの数値モデルによる直接対照}
+
+両証明における「単一符号化」の役割を、具体的なトレース計算で並べて確認しましょう。
+
+\begin{itemize}
+  \item \textbf{もし符号統一に失敗していたら（2空間の差 $\mathrm{Tr}_1(m) - \mathrm{Tr}_2(m)$）：}
+    たとえば巨大固有値 $\beta_1 = 50$（RH側なら $x^{0.9}$ のような臨界線外の巨大零点寄与）が空間 1 にあり、同じ $\beta_1 = 50$ が空間 2 にもあると、差をとった瞬間に $50^m - 50^m = 0$ と完全に消滅し、残った小さな固有値 $2^m$ だけが観測されます。母関数で見ても $\frac{50}{1-50T} - \frac{50}{1-50T} = 0$ となり、極 $T = 1/50$ の痕跡は一切残りません。
+  \item \textbf{符号統一に成功した場合（単一空間の同符号トレース $\sum_j m_j \beta_j^m,\ m_j \in \mathbb{Z}_{\ge 1}$）：}
+    RH側の正値エルミート形式でも、\textit{Weil II} 側の $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid V^{\otimes n} \oplus K)$ でも、すべての固有値・スペクトル成分の係数 $m_j$ が\textbf{厳密に正}です。したがって母関数 $\sum_j \frac{m_j \beta_j}{1 - \beta_j T}$ において、最大絶対値を持つ極 $T = \beta_1^{-1}$ の留数 $-m_1 \le -1$ は決してゼロにならず、級数の収束半径 $|\beta_1|^{-1} \ge B^{-1}$ から即座に $|\beta_1| \le B$ が確定します。
+\end{itemize}
+
+\section{II-5. 核心的類似性 (4)：従来の「重装備のバイパス」と形式化（Lean）への適合性}
+
+従来のリーマン予想や \textit{Weil II} のアプローチでは、高い対称べき $L$ 関数やランキン＝セルバーグ型 $L$ 関数の解析接続・極の位置の特定、アダマール＝ド・ラ・ヴァレ・プーサンの三角不等式（$3 + 4\cos\theta + \cos 2\theta \ge 0$）、あるいは巨大な幾何学的モノドロミー群の計算や層レベルの幾何的フーリエ変換・暴分岐解析といった重厚な代数的・大域的インフラが不可欠でした。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+削ぎ落とされた従来の重装備 & リーマン予想側での代替手段 & \textit{Weil II} 側での代替手段 \\
+\midrule
+高次 $L$ 関数の構成と極解析（ランキン＝セルバーグ法・対称べき $L$ 関数） & テータ核 $\theta(y_i, y_{i+1})$ の鎖状積分変換 $\mathcal{T}_\theta$ の反復 & 片側テンソル積 $\mathcal{E}^{\otimes n}$ とパス状超曲面 $Y = \{P=0\}$ 上の点の数え上げ（双対層 $\mathcal{E}^\vee$ 不要） \\
+三角不等式による正値性技巧（アダマール＝ド・ラ・ヴァレ・プーサン法） & 単一ヒルベルト空間上の正値エルミート形式（同符号スペクトル和） & パーバース弱レフシェッツ定理による高次コホモロジー対消滅（単一空間 $W$ の同符号トレース） \\
+群論・局所分岐の精密解析（モノドロミー群・レフシェッツ束・層フーリエ変換・暴分岐スワン導手） & ヴェイユ表現の $L^2$ ユニタリ性（プランシュレル等式）とコーシー・シュワルツの反復 & 関数レベルの離散フーリエ変換 $FT_\psi$ のパーセバル等式 $\|FT_\psi f\|_2 = Q^{1/2}\|f\|_2$ の反復 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{理解を助ける具体例 8：なぜ「暴分岐（wild ramification）」さえも導手計算なしに処理できるのか？}
+
+ローモン（Laumon 1987）による従来の \textit{Weil II} 証明では、アフィン直線上のアルティン＝シュライヤー層 $\mathcal{L}_{\psi(x^p - x)}$ のように無限遠点 $\infty$ で激しく暴分岐する層を扱う際、層レベルのフーリエ＝ドリーニュ変換の局所停滞位相法とスワン導手（Swan conductor）の公式を精密に計算する必要がありました。
+
+ところが Alpöge–Claude の方針では、関数 $t(x) = \iota\,\mathrm{Tr}(F_x, \mathcal{E}_{\bar{x}})$ に対して\textbf{「各点での大きさの上界 $\|t\|_\infty \le r_0 q^{mw/2}$」しか使いません}。無限遠点付近で $t(x)$ がどれほど激しく振動しようとも（暴分岐の傾きが $1$ でも $100$ でも）、有限体 $\mathbb{F}_Q$ 上の有限次元空間 $L^2(\mathbb{F}_Q)$ におけるパーセバルの等式
+$$\|FT_\psi(t)\|_2 = Q^{1/2}\,\|t\|_2 \le Q^{1/2} \cdot Q^{1/2}\|t\|_\infty = Q\,\|t\|_\infty$$
+は関数の振動の激しさに一切依存せず\textbf{無条件の恒等式}として成立します。整数環 $\mathbb{Z}$ 側のリーマン予想証明においても同様に、各素数での局所的な保型表現の複雑な分岐構造を個別に分類する代わりに、ヴェイユ表現の $L^2$ ユニタリ性という大域的・無条件の等式を長い鎖として積み上げることで、局所分岐の複雑さをバイパスしているのです。
+
+Alpöge–Claude の手法は、これら大域的な $L$ 関数やモノドロミーの精密構造を正面から追いかける代わりに、\textbf{「二次の積分核（テータ核／指標核）の $L^2$ ユニタリ性を鎖状に長く反復して誤差を圧縮し、単一符号のトレース評価から極限 $k, n \to \infty$ で定数損失を消し去る」}という純粋に調和解析的・構成的な不等式連鎖へ問題を還元しています。まさにこの「大域的・代数的な重装備を削ぎ落とし、$L^2$ ノルム評価と単一符号トレースの収束半径だけで完結させる」という構造的シンプルさこそが、整数環上での Lean による形式証明の達成と、有限体上でのわずか5〜6ページという劇的な短さの \textit{Weil II} 証明を同時に可能にした共通の原動力です。
+
+\vspace{1.5em}
+\hrule
+\vspace{0.8em}
+\noindent \textbf{対象文献・関連資料：}
+\begin{itemize}
+  \item L. Alpöge \& Claude, \textit{リーマン予想の形式証明およびノート \texttt{remark.pdf}（本丸および脚注3）}（2026年11月20日）
+  \item Dingxin Zhang, \textit{On an Elementary Proof of Weil II}（\texttt{arXiv:2611.30749v1}, 2026年11月23日）
+  \item Hexagon v2, \textit{A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge}（\texttt{2611.00789v2}, 2026年11月24日）
+\end{itemize}
+
+\end{document}

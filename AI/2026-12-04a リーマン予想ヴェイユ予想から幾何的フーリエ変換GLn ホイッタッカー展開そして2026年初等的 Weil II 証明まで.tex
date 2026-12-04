@@ -1,0 +1,649 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\babelfont[japanese]{sf}{Noto Sans CJK JP}
+
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+
+\definecolor{primary}{HTML}{1B365D}
+\definecolor{secondary}{HTML}{2B5B84}
+\definecolor{accent}{HTML}{0F766E}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\title{\textbf{リーマン予想・ヴェイユ予想から幾何的フーリエ変換、$\mathrm{GL}_n$ ホイッタッカー展開、そして2026年「初等的 Weil II 証明」まで}}
+\author{}
+\date{}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=primary,
+  pdftitle={リーマン予想・ヴェイユ予想から幾何的フーリエ変換、GL(n) ホイッタッカー展開、そして2026年「初等的 Weil II 証明」まで}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent 2026年11月のリーマン予想形式証明を発端に、有限体上のヴェイユ予想、ドリーニュとローモンの重み理論、ラングランズ対応、$\mathrm{GL}_n$ の表現論的フーリエ係数、そしてアルポゲの脚注から生まれた「符号のみによる \emph{Weil II} の新証明（Zhang \& Hexagon v2）」までを一貫した視点で詳解する統合ノート。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==================== CHAPTER 0 ====================
+\section{全体見取り図：なぜこれらの話題は一本の線で繋がるのか}
+
+本稿は、2026年11月20日に発表された\textbf{レベント・アルポゲ（Levent Alpöge）氏と Claude によるリーマン予想の形式証明}を出発点として、数論幾何学・保型表現論の壮大な連関を一貫して解き明かすものです。一見すると、「古典的リーマン予想」「有限体上のヴェイユ予想」「幾何的フーリエ変換」「関数体ラングランズ対応」「$\mathrm{GL}_n$ のホイッタッカー関数とフーリエ係数」「そして添付2論文（Dingxin Zhang \texttt{arXiv:2611.30749v1} および Hexagon \texttt{2611.00789v2}）による初等的 \emph{Weil II} 証明」は別々の専門分野に見えるかもしれません。しかし実際には、すべての章がたった1つの中心的な問いの変奏曲として密接に結びついています。
+
+\subsection*{本稿全体を貫く統一テーマ：「平方根キャンセル（重み評価）」をいかにして引き出すか}
+数論における最も深い評価——リーマン予想（$\mathrm{Re}(\rho)=1/2$）、ヴェイユ予想（$|\alpha|=q^{i/2}$）、ラマヌジャン予想（佐武パラメータ $|\alpha_j|=1$）、指数和の評価（$O(q^{1/2})$）——はいずれも\textbf{「見かけ上の自明な上界のちょうど半分（平方根レベル）まで誤差が打ち消し合う」}という主張です。これを証明するためには、歴史的に次の4つのエンジンが繰り返し組み合わされてきました。
+
+\begin{enumerate}
+  \item \textbf{正値性・符号の制御（打ち消し合いの防止）：} 偶数次テンソル積、アダマール＝ド・ラ・ヴァレ・プーサン不等式、あるいは2026年新証明における弱レフシェッツ定理による「単一の符号への統一」。
+  \item \textbf{増幅と極限（テンソル積トリック）：} 対象を $k$ 重に拡大して「少し甘い上界」の余分な定数や指数誤差を $1/k \to 0$ で完全に消し去る手法。
+  \item \textbf{フーリエ変換の双対性と反復：} ローモンの幾何的フーリエ変換（層のレベル）、$\mathrm{GL}_n$ ホイッタッカー展開の $(n-1)$ 回フーリエ変換（表現論のレベル）、そして2026年新証明のパス状指数和における離散フーリエ変換の $(n-1)$ 回反復（初等 $L^2$ 解析のレベル）。
+  \item \textbf{局所と大域の架け橋：} オイラー積分解、局所 $\varepsilon$ 因子の積公式、シャリカの重複度1定理、カッセルマン＝シャリカ公式。
+\end{enumerate}
+
+% ==================== CHAPTER 1 ====================
+\section{2026年11月 リーマン予想の形式証明と検証の経緯}
+
+\subsection{発表と Lean による形式検証の経緯}
+2026年11月20日、Anthropic に所属する数学者\textbf{レベント・アルポゲ（Levent Alpöge）氏}が、生成AI「Claude」との共同研究により、1859年のリーマンによる提起以来167年間未解決であった\textbf{リーマン予想（Riemann Hypothesis, RH）}の証明を発見したと発表し、数学界とAI研究の双方に歴史的衝撃を与えました。しかもこの発表には、通常のリーマンゼータ関数 $\zeta(s)$ だけでなく、すべてのディリクレ $L$ 関数 $L(s, \chi)$ に対する\textbf{一般化リーマン予想（Generalized Riemann Hypothesis, GRH）}の証明も含まれています。
+
+今回の発表が過去の無数の「自称証明」と決定的に異なっていたのは、従来の自然言語による論文形式ではなく、定理証明支援系ソフトウェア\textbf{「Lean」}の機械検証可能な形式コードとして公開された点です。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{日付（2026年）} & \textbf{出来事・マイルストーン} & \textbf{詳細と意義} \\
+\midrule
+\textbf{11月20日} & アルポゲ氏と Claude がリーマン予想・GRH の証明を公開 & 約\textbf{1,700万行}に及ぶ Lean 形式コードと、背景を述べる短いノート（\texttt{remark.pdf}）を公開。このノートの\textbf{脚注3}に、のちに第7章で詳解する「有限体上の \emph{Weil II} の新証明」のスケッチが記されていた。 \\
+\addlinespace
+\textbf{11月21日} & Lean FRO \& Mathlib Initiative による形式検証完了 & 「形式化された定理のステートメントが確かにリーマン予想（および GRH）と論理的に一致すること」および「公理系からの導出に論理的欠陥や抜け道（\texttt{sorry} 等）が一切ないこと」を確認し、正しさに完全な確信を持つと公式声明を発表。 \\
+\addlinespace
+\textbf{11月21日〜24日} & 脚注3（有限体版）の独立展開 & Hexagon ノート（GPT-6 Astra 生成・Claude 検証）および Dingxin Zhang 氏の解説論文（\texttt{arXiv:2611.30749}）が相次いで公開され、アルポゲのアイデアの有限体版がわずか6ページの証明として具体化。 \\
+\addlinespace
+\textbf{11月26日まで} & 短縮版 Lean コードの検証通過 & 初期の1,700万行を整理した約\textbf{30万行の「可読版（readable）」}および約\textbf{7万6,000行の「圧縮版（compact）」}が公開され、いずれも Lean のカーネルによる機械検証を通過。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+なお、同時期にイタリアの独立研究者からも約940ページの証明草稿が公開されましたが、こちらは検証チームによって論理の飛躍や誤りが指摘されており、現在数学界の議論の中心にあるのはアルポゲ氏と Claude による形式検証済みの証明です。
+
+\subsection{今後の課題とミレニアム懸賞金の行方}
+Lean のカーネルによって論理的妥当性（soundness）が保証されたとはいえ、数学界での「完全な決着」にはまだ重要なプロセスが残されています。
+\begin{itemize}
+  \item \textbf{「正しさの保証」と「人間の理解」のギャップ：} 12月初旬現在、人間の数学者が最初から最後まで読んで本質的なアイデアや構造的必然性を腑に落とせる形の査読済み学術論文はまだ刊行されていません。機械が検証するスピードが人間の理解スピードを遥かに凌駕したことで、AI時代における「数学的証明とは何か」という根源的な議論が起きています。
+  \item \textbf{クレイ数学研究所と100万ドル懸賞金：} クレイ数学研究所（Clay Mathematics Institute）は、リーマン予想のステータスを「未解決（Unsolved）」から\textbf{「進行中（Active）」}へと更新しました。しかしミレニアム懸賞問題の公式規定はAI以前の時代に策定されたものであり、\textbf{「査読付き専門誌への掲載」}と\textbf{「掲載後2年間の待機期間および数学界での広範な受容」}を要件としています。形式検証済みコードに対して賞金をどう扱うかは現在検討段階にあります。
+\end{itemize}
+
+\subsection{証明の数学的核心：ヴェイユ予想の精神とチェビシェフ法の壮大な一般化}
+初期の査読者や解析者（マイケル・ルビンシュタイン氏らによる解説草稿など）によると、今回の証明は現代数論の極めて幅広い道具立てを結集しており、その精神は\textbf{「有限体上のヴェイユ予想の手法を整数環 $\mathbb{Z}$ に移植すること」}と評されています。骨格は以下の4要素から成ります。
+\begin{enumerate}
+  \item \textbf{チェビシェフ法の格子・写像族への拡張：} 古典的なチェビシェフは二項係数 $\binom{2n}{n}$ の素因数分解と大きさの比較から素数個数の上下界を得た。本証明では、単一の整数の代わりに\textbf{大きな階数（rank）を持つ格子（lattice）間の線形写像の族}へと対象を一般化する。
+  \item \textbf{ボストの傾き不等式とジャケの相対跡公式：} 写像の像がターゲット格子全体に均等に広がることを示すために、アラケロフ幾何の\textbf{ボスト（Bost）の傾き不等式}と保型表現論の\textbf{ジャケ（Jacquet）の相対跡公式}を結合し、「最大の傾き」だけでなく「平均の傾き」を精密に制御する。
+  \item \textbf{テータリフトの長い連鎖（Claude 提案の決定打）：} 有限体のように多様体の積 $X \times X$ を直接作れない $\mathbb{Z}$ 上で誤差を臨界線レベル（$x^{1/2+\varepsilon}$）まで追い込むため、関わる素数の平方根程度の長さに及ぶ\textbf{テータリフト（theta lifts）の長い連鎖}を構成する。
+  \item \textbf{メリン変換の高階微分による零点排除：} ゼータ関数の零点が $\mathrm{Re}(s)=1/2$ から外れると、平滑化した素数計数関数の誤差 $G(x)$ が激しく振動する。メリン変換の\textbf{高階微分}をとって特定区間に情報を集中させることで、$G(x) \le x^{1/2+\varepsilon}$ という\textbf{片側からの上界のみ}で零点の不在を導く。
+\end{enumerate}
+
+\subsubsection*{具体例 1.1：チェビシェフの二項係数法から「格子の傾き」への直観}
+チェビシェフ（1852年）が素数定理の前段階 $\pi(x) \asymp x/\ln x$ を初等的に証明したときの原点を、小さな数 $n = 10$ で確認します。中心二項係数 $\binom{20}{10} = \frac{20!}{(10!)^2} = 184{,}756$ を素因数分解すると：
+\[
+\binom{20}{10} = 2^2 \cdot 11 \cdot 13 \cdot 17 \cdot 19 = 4 \times 46{,}189 = 184{,}756
+\]
+ここで2つの事実が噛み合います。
+\begin{itemize}
+  \item \textbf{素因数側（下界）：} $10 < p \le 20$ のすべての素数 $p \in \{11, 13, 17, 19\}$ は分子 $20!$ を割り、分母 $(10!)^2$ を割らないため、必ず $\binom{20}{10}$ を割ります。よって $\prod_{10 < p \le 20} p \le \binom{20}{10}$。
+  \item \textbf{大きさ側（上界）：} 二項展開 $(1+1)^{20} = \sum_{k=0}^{20}\binom{20}{k}$ の最大項なので、$\frac{2^{20}}{21} \le \binom{20}{10} \le 2^{20} = 1{,}048{,}576$。
+\end{itemize}
+対数をとれば、$\vartheta(2n) - \vartheta(n) = \sum_{n < p \le 2n} \ln p \le 2n \ln 2$ という上界が一瞬で出ます（ここで $\vartheta(x)=\sum_{p \le x}\ln p$）。単一の整数 $\binom{2n}{n}$ の大きさは $4^n$ 程度で、誤差は $O(n)$ の定数倍までしか詰められず、$x$ に対して $O(\sqrt{x})$ の精度を出すには情報が粗すぎます。そこでアルポゲらの証明では、「1つの整数の大きさ（＝階数1の格子の余体積）と素因数分解（＝各素点での高さ）の比較」を、\textbf{巨大な階数 $N$ を持つ格子間の写像の族}へと引き上げ、ボストの傾き不等式（アラケロフ幾何版の「大きさ $\ge$ 素因数の寄与」）とテータリフトの連鎖で誤差を平方根レベルまで絞り込んだのです。
+
+% ==================== CHAPTER 2 ====================
+\section{ヴェイユ予想における素数定理の類似とフロベニウス固有値}
+
+アルポゲらのリーマン予想証明が「ヴェイユ予想の手法の移植」と呼ばれる背景を理解するには、まず有限体 $\mathbb{F}_q$ 上の代数多様体 $X$ の世界において、古典的な素数定理（PNT）とリーマン予想（RH）がどのような姿をしているかを正確に把握する必要があります。
+
+\subsection{古典的数論（$\mathbb{Z}$）と有限体上の幾何学（$X/\mathbb{F}_q$）の対応}
+有限体 $\mathbb{F}_q$ 上の $d$ 次元代数多様体 $X$ に対して、その合同ゼータ関数は変数 $t = q^{-s}$ を用いて次のように定義されます。
+\[
+Z(X, t) = \exp\!\left(\sum_{n=1}^{\infty} \frac{\#X(\mathbb{F}_{q^n})}{n}\, t^n\right) = \prod_{x \in |X|} \left(1 - t^{\deg(x)}\right)^{-1}
+\]
+ここで $|X|$ は $X$ の閉点（ガロア共役類の軌道）全体の集合、$\deg(x) = [\kappa(x):\mathbb{F}_q]$ は剰余体の拡大次数です。$t = q^{-s}$ とおくと $t^{\deg(x)} = N(x)^{-s}$（ただし $N(x) = q^{\deg(x)}$ は閉点 $x$ のノルム）となり、リーマンゼータ関数のオイラー積 $\zeta(s) = \prod_p (1 - p^{-s})^{-1}$ と完全に同じ形が現れます。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{概念} & \textbf{古典的数論（整数環 $\mathbb{Z}$）} & \textbf{ヴェイユ予想の文脈（$d$ 次元多様体 $X/\mathbb{F}_q$）} \\
+\midrule
+\textbf{素元（原始的対象）} & 素数 $p$ & 閉点 $x \in |X|$（$\mathbb{A}^1_{\mathbb{F}_q}$ ならモニック既約多項式） \\
+\addlinespace
+\textbf{大きさ（ノルム）} & $p$ & $N(x) = |\kappa(x)| = q^{\deg(x)}$ \\
+\addlinespace
+\textbf{素数計数関数（PNT）} & $\pi(x) \sim \dfrac{x}{\ln x}$ & 次数 $n$ の閉点個数 $\pi_X(n) \sim \dfrac{q^{dn}}{n}$ \\
+\addlinespace
+\textbf{重み付き計数（$\psi$ 関数）} & チェビシェフ関数 $\psi(x) = \sum_{p^k \le x} \ln p \sim x$ & 有理点の個数 $\#X(\mathbb{F}_{q^n}) = \sum_{k \mid n} k\,\pi_X(k) \sim q^{dn}$ \\
+\addlinespace
+\textbf{ゼータ関数の極と主要項} & $s=1$ に 1 位の極 $\implies \psi(x) \sim x$ & $t = q^{-d}$（$s=d$）に 1 位の極 $\implies \#X(\mathbb{F}_{q^n}) \sim q^{dn}$ \\
+\addlinespace
+\textbf{リーマン予想（誤差項）} & $\mathrm{Re}(\rho) = \tfrac{1}{2} \iff \psi(x) = x + O(x^{1/2}\ln^2 x)$ & $|\alpha_{i,j}| = q^{i/2} \implies \#X(\mathbb{F}_{q^n}) = q^{dn} + O\!\left(q^{(d-1/2)n}\right)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{閉点の数え上げ（$\pi(x)$ の類似）と有理点数評価（$\psi(x)$ の類似）}
+
+\subsubsection*{1. アフィン直線 $\mathbb{A}^1_{\mathbb{F}_q}$ とモニック既約多項式}
+最も基本的な1次元空間 $\mathbb{A}^1_{\mathbb{F}_q}$（多項式環 $\mathbb{F}_q[T]$）では、すべての点 $x \in \mathbb{F}_{q^n}$ は次数が $n$ を割るモニック既約多項式の根として一意に分類されます。次数 $k$ のモニック既約多項式の個数を $\pi_q(k)$ とすると、次数の和の恒等式
+\[
+q^n = \#\mathbb{A}^1(\mathbb{F}_{q^n}) = \sum_{k \mid n} k\,\pi_q(k)
+\]
+が得られます。これにメビウス反転公式を適用すれば、厳密公式と漸近公式が直ちに得られます。
+\[
+\pi_q(n) = \frac{1}{n}\sum_{k \mid n} \mu\!\left(\frac{n}{k}\right) q^k = \frac{q^n}{n} + O\!\left(\frac{q^{n/2}}{n}\right)
+\]
+$x = q^n$ とおくと $n = \log_q x$ ですから、主要項 $\frac{q^n}{n}$ は古典的素数定理の $\frac{x}{\ln x}$ に直接対応します。しかも驚くべきことに、$\mathbb{F}_q[T]$ ではリーマン予想レベルの誤差評価 $O(q^{n/2}/n)$ が、複雑な複素解析を一切使わずメビウス反転だけで完全に成立します。
+
+\paragraph{具体例 2.1：$\mathbb{F}_2[T]$ のモニック既約多項式を全列挙して確認する}
+$q=2$ のとき、次数 $n=1,2,3,4$ のモニック既約多項式をすべて数え上げ、メビウス反転公式 $\pi_2(n) = \frac{1}{n}\sum_{k\mid n}\mu(n/k)2^k$ と比較します。
+\begin{itemize}
+  \item \textbf{$n=1$：} $T,\ T+1$ の \textbf{2個}。公式：$\frac{1}{1}(2^1) = 2$。主要項 $2^1/1 = 2$。
+  \item \textbf{$n=2$：} $T^2+T+1$ の \textbf{1個}。公式：$\frac{1}{2}(2^2 - 2^1) = 1$。主要項 $2^2/2 = 2$（誤差 $-1$、大きさ $2^{2/2}/2 = 1$）。
+  \item \textbf{$n=3$：} $T^3+T+1,\ T^3+T^2+1$ の \textbf{2個}。公式：$\frac{1}{3}(2^3 - 2^1) = 2$。主要項 $2^3/3 \approx 2.67$。
+  \item \textbf{$n=4$：} $T^4+T+1,\ T^4+T^3+1,\ T^4+T^3+T^2+T+1$ の \textbf{3個}。公式：$\frac{1}{4}(2^4 - 2^2) = 3$。主要項 $2^4/4 = 4$（誤差 $-1$、大きさ $2^{4/2}/4 = 1$）。
+\end{itemize}
+さらに $n=10$ になると $\pi_2(10) = \frac{1}{10}(2^{10}-2^5-2^2+2^1) = \frac{990}{10} = 99$ となり、主要項 $2^{10}/10 = 102.4$ との差 $-3.4$ は平方根レベル $2^5/10 = 3.2$ にぴったり寄り添います。
+
+\subsubsection*{2. 一般の多様体におけるラング＝ヴェイユ評価とハッセ＝ヴェイユ境界}
+一般の $d$ 次元の幾何学的既約多様体 $X/\mathbb{F}_q$ に対しては、次数 $n$ の閉点個数 $\pi_X(n)$ と有理点数 $\#X(\mathbb{F}_{q^n})$ はそれぞれ次を満たします。
+\[
+\pi_X(n) = \frac{q^{dn}}{n} + O\!\left(\frac{q^{(d-1/2)n}}{n}\right), \qquad \#X(\mathbb{F}_{q^n}) = q^{dn} + O\!\left(q^{(d-1/2)n}\right)
+\]
+後者は\textbf{ラング＝ヴェイユ評価（Lang–Weil bound）}と呼ばれます。特に $d=1$ の種数 $g$ の平滑射影曲線 $C/\mathbb{F}_q$ では、誤差の定数まで明示された\textbf{ハッセ＝ヴェイユの定理}が成り立ちます。
+\[
+\left|\#C(\mathbb{F}_{q^n}) - (q^n + 1)\right| \le 2g\,q^{n/2}
+\]
+
+\paragraph{具体例 2.2：$\mathbb{F}_5$ 上の楕円曲線 $E: y^2 = x^3 - x$ の有理点数とフロベニウス固有値}
+種数 $g=1$ の最も身近な非自明例として、$\mathbb{F}_5$ 上の射影楕円曲線 $E: y^2 = x^3 - x$（無限遠点 $\mathcal{O}$ を含む）の有理点を手計算します。$\mathbb{F}_5 = \{0, 1, 2, 3, 4\}$ 上の平方剰余は $0^2=0,\ (\pm 1)^2=1,\ (\pm 2)^2=4$ です。各 $x$ に対し $x^3-x$ を計算すると：
+\begin{itemize}
+  \item $x=0 \implies 0$（$y=0$ の \textbf{1点}）、$x=1 \implies 0$（$y=0$ の \textbf{1点}）
+  \item $x=2 \implies 8-2=6 \equiv 1$（$y=1,4$ の \textbf{2点}）、$x=3 \implies 27-3=24 \equiv 4$（$y=2,3$ の \textbf{2点}）
+  \item $x=4 \implies 64-4=60 \equiv 0$（$y=0$ の \textbf{1点}）
+\end{itemize}
+無限遠点 $\mathcal{O}$ を加えて $\#E(\mathbb{F}_5) = 1+1+2+2+1+1 = \mathbf{8}$ です。主要項は $q+1 = 6$ なので誤差項は $E(1) = 8 - 6 = \mathbf{+2}$。一方、ハッセ境界は $2\sqrt{5} \approx 4.472$ なので $|2| \le 4.472$ を満たします。
+
+$H^1_{\text{ét}}(\bar{E}, \mathbb{Q}_\ell)$ の2つの固有値 $\alpha, \bar{\alpha}$ は、$\alpha + \bar{\alpha} = (q+1) - \#E(\mathbb{F}_5) = -2$ かつ $\alpha\bar{\alpha} = q = 5$ を満たします。二次方程式 $T^2 + 2T + 5 = 0$ を解くと
+\[
+\alpha = -1 + 2i, \qquad \bar{\alpha} = -1 - 2i
+\]
+確かに $|\alpha| = \sqrt{(-1)^2 + 2^2} = \sqrt{5} = q^{1/2}$ です。すると拡大体 $\mathbb{F}_{5^2} = \mathbb{F}_{25}$ 上の点の個数も自動的に予言できます：
+\[
+\alpha^2 + \bar{\alpha}^2 = (-1+2i)^2 + (-1-2i)^2 = (-3-4i) + (-3+4i) = -6 \implies \#E(\mathbb{F}_{25}) = 25 + 1 - (-6) = \mathbf{32}
+\]
+誤差は $+6$ であり、ハッセ境界 $2 \cdot 5^{2/2} = 10$ の内側に収まっています。さらに $n=3$ なら $\alpha^3 + \bar{\alpha}^3 = 22$ より $\#E(\mathbb{F}_{125}) = 126 - 22 = 104$（誤差 $-22$、境界 $2\cdot 5^{3/2} \approx 22.36$）となります。
+
+\subsection{フロベニウス固有値の絶対値評価における「素数定理の類似」}
+グロタンディーク＝レフシェッツの跡公式により、滑らかな射影多様体 $X/\mathbb{F}_q$（次元 $d$）の有理点数は、$\ell$ 進エタールコホモロジー群 $H^i_{\text{ét}}(\bar{X}, \mathbb{Q}_\ell)$ に作用する幾何学的フロベニウス写像の固有値 $\alpha_{i,j}$ を用いて次のように表されます。
+\[
+\#X(\mathbb{F}_{q^n}) = q^{dn} + \sum_{i=0}^{2d-1} (-1)^i \sum_j \alpha_{i,j}^n
+\]
+ここで最高次コホモロジー $H^{2d}$ は1次元で唯一の固有値 $q^d$ を持ち、これが主要項 $q^{dn}$ を与えます。変数変換 $t = q^{-s}$ のもとで各因子 $(1 - \alpha t)$ の零点は $\alpha = q^s$、すなわち $|\alpha| = q^{\mathrm{Re}(s)}$ と翻訳されます。これにより、古典的数論とヴェイユ予想の文脈は3つの階層で完璧に対応します。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X X}
+\toprule
+\textbf{精度の段階} & \textbf{古典的数論（$\zeta(s)$ の非自明零点 $\rho$）} & \textbf{ヴェイユ予想の文脈（$H^i$ の固有値 $\alpha_{i,j},\ i < 2d$）} & \textbf{有理点数・素数個数の帰結} \\
+\midrule
+\textbf{① 自明な境界} & $\mathrm{Re}(\rho) \le 1$ & $|\alpha_{i,j}| \le q^d$ & $\#X(\mathbb{F}_{q^n}) = O(q^{dn})$ \\
+\addlinespace
+\textbf{② 素数定理の類似（PNT）} & \textbf{$\mathrm{Re}(\rho) < 1$}（直線 $\mathrm{Re}(s)=1$ 上に零点なし） & \textbf{$|\alpha_{i,j}| < q^d$}（曲線 $d=1$ なら $|\alpha| < q$） & $\#X(\mathbb{F}_{q^n}) = q^{dn} + o(q^{dn})$，$\pi_X(n) \sim \dfrac{q^{dn}}{n}$ \\
+\addlinespace
+\textbf{③ リーマン予想の類似} & \textbf{$\mathrm{Re}(\rho) = \dfrac{1}{2}$} & \textbf{$|\alpha_{i,j}| = q^{i/2}$}（曲線 $d=1$ なら $|\alpha| = q^{1/2}$） & $\#X(\mathbb{F}_{q^n}) = q^{dn} + O\!\left(q^{(d-1/2)n}\right)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{古典的数論との決定的違い：固有値の「有限性」がもたらす自動的ギャップ}
+同じ「境界上に零点がない（PNT型評価）」であっても、$\mathbb{Z}$ と $X/\mathbb{F}_q$ ではそこから引き出せる誤差評価の強さに巨大な違いが生じます。
+\begin{itemize}
+  \item \textbf{古典的数論（$\zeta(s)$）：} 非自明零点 $\rho$ は\textbf{無限個}存在するため、$\mathrm{Re}(\rho) < 1$ を示しただけでは、零点の列 $\rho_k$ が直線 $\mathrm{Re}(s)=1$ に限りなく漸近していく可能性を排除できません。そのため素数定理単体では $\psi(x) = x + o(x)$ 止まりとなり、冪乗の節約 $O(x^{1-\delta})$ は得られません。
+  \item \textbf{ヴェイユ予想の文脈（$X/\mathbb{F}_q$）：} エタールコホモロジー群 $H^i_{\text{ét}}(\bar{X}, \mathbb{Q}_\ell)$ は有限次元ベクトル空間であり、固有値 $\alpha_{i,j}$ は\textbf{有限個}しかありません。有限個の実数がすべて $q^d$ 未満であれば、その最大値と $q^d$ の間には必ず正の隙間 $\delta > 0$ が存在します：
+  \[
+  \max_{i < 2d,\, j} |\alpha_{i,j}| \le q^{d - \delta}
+  \]
+  したがって、\textbf{有限体上では「素数定理の類似」が成立した瞬間に、自動的に冪乗レベルの誤差評価 $O(q^{(d-\delta)n})$ が手に入る}のです。
+\end{itemize}
+
+% ==================== CHAPTER 3 ====================
+\section{テンソル積トリックとドリーニュの証明（\emph{Weil I} 対 \emph{Weil II}）}
+
+\subsection{テンソル積トリック（Tensor Power Trick）の原理と直観}
+ドリーニュによるヴェイユ予想の証明（1974年 \emph{Weil I} および 1980年 \emph{Weil II}）を貫く最も印象的な技法が\textbf{テンソル積トリック（Tensor power trick）}です。その本質は極めて明快で、\textbf{「そのままでは消せない余分な定数 $C$ や指数上のズレを、対象を何乗（$2k$ 乗）も掛け合わせて増幅してから $2k$ 乗根をとって $k \to \infty$ とすることで消し去る」}という増幅手法にあります。
+
+\begin{enumerate}
+  \item \textbf{Step 1（甘い上界を確保する）：} 直接 $|\alpha| \le q^{i/2}$ を示す代わりに、余分な定数 $C$ や指数ズレ $+1$ がついた緩い評価 $|\alpha| \le C \cdot q^{i/2}$ を既存の解析手法で引き出せる枠組みを作る。
+  \item \textbf{Step 2（偶数次テンソル積で増幅）：} 層 $\mathcal{F}$ の $2k$ 重テンソル積 $\mathcal{F}^{\otimes 2k}$（幾何学的には $X^{2k}$）を考える。固有値は $\alpha^{2k}$ と $2k$ 乗される一方、余分なズレ $C$ や $q^1$ は $k$ に依存しない（または増え方が遅い）まま抑えられる。
+  \item \textbf{Step 3（$2k$ 乗根と $k \to \infty$）：} $|\alpha|^{2k} \le C \cdot (q^{i/2})^{2k}$ の両辺の $2k$ 乗根をとると $|\alpha| \le C^{1/(2k)} q^{i/2}$。極限 $k \to \infty$ で $C^{1/(2k)} \to 1$ となり、余分な因子が完全に蒸発する。
+\end{enumerate}
+
+\paragraph{具体例 3.1：テンソル積トリックの原型（ゲルファントのスペクトル半径公式）}
+$2 \times 2$ 行列 $A = \begin{pmatrix} 2 & 100 \\ 0 & 2 \end{pmatrix}$ をとると、固有値は $\alpha = 2$ なのに、フロベニウスノルムは $\|A\|_F = \sqrt{4 + 10000 + 4} \approx 100.04$ と50倍も甘い評価になります。しかし $A^k = \begin{pmatrix} 2^k & 100 k \cdot 2^{k-1} \\ 0 & 2^k \end{pmatrix}$ のノルムをとって $k$ 乗根をとると、$|\alpha| \le \|A^k\|_F^{1/k} \approx (50 k)^{1/k} \cdot 2$ となり、$k=1 \to 100.04$、$k=10 \to 3.72$、$k=100 \to 2.18$、$k=10000 \to 2.0026 \to \mathbf{2}$ へと収束します。どれほど巨大な定数因子や多項式増大が邪魔をしていても、べき乗の $k$ 乗根をとって $k \to \infty$ とすれば、指数関数的成長率である固有値の絶対値だけが純粋に浮かび上がります。
+
+\subsection{ドリーニュの証明の4ステップ：素数定理型評価とテンソル積の結合}
+ドリーニュの証明（\emph{Weil I} および \emph{Weil II}）は、高次元多様体 $X$ を曲線（$\mathbb{P}^1$ の開部分集合 $U$）上のファイバー束へ分解し、\textbf{「曲線 $U$ 上の重み $w$ の $\ell$ 進層 $\mathcal{F}$ について、各閉点 $x \in |U|$ でのフロベニウス固有値 $\alpha$ が $|\alpha| \le N(x)^{w/2}$ を満たす」}という問題へ帰着させてから、次の4ステップで等号 $|\alpha|=q^{i/2}$ を仕留めます。
+
+\begin{enumerate}
+  \item \textbf{ステップ1：偶数次テンソル積 $\mathcal{F}^{\otimes 2k}$（\emph{Weil II} では $\mathcal{F}^{\otimes k} \otimes (\mathcal{F}^\vee)^{\otimes k}$）による正値性確保} \\
+  $2k$ 重のテンソル積 $\mathcal{F}^{\otimes 2k}$ をとると、実数値トレースを持つ層では $\mathrm{Tr}(\mathrm{Frob}_x, \mathcal{F}^{\otimes 2k}) = (\mathrm{Tr}(\mathrm{Frob}_x, \mathcal{F}))^{2k} \ge 0$（一般の層では $|\mathrm{Tr}(\mathrm{Frob}_x, \mathcal{F})|^{2k} \ge 0$）となり、\textbf{すべての係数が非負実数}になります。これでオイラー積の対数微分における符号の打ち消し合いが完全に封じられます。
+  \item \textbf{ステップ2：素数定理型の評価で「甘い上界」を得る} \\
+  係数が非負のべき級数では、収束円周上の正の実軸上の点 $t = R$ が必ず極になる（ランダウ＝プリングスハイムの定理）。一方、グロタンディークの跡公式により $L(U, \mathcal{F}^{\otimes 2k}, t)$ は有理関数であり、モノドロミー群の巨大さ（\emph{Weil I}）あるいは古典的素数定理の不等式 $3 + 4\cos\theta + \cos 2\theta \ge 0$ の類似（\emph{Weil II}）を使って $L$ 関数の極の位置を抑えると、$|t| < q^{-(kw+1)}$ で極を持たないことが導かれます。よって次の\textbf{指数に $+1$ の余裕がある甘い上界}が得られます：
+  \[
+  |\alpha|^{2k} \le N(x)^{kw + 1}
+  \]
+  右辺の指数に残った \textbf{$+1$} は、底空間の曲線 $U$ の次元 $1$ に由来する「素数定理レベルのズレ」です。
+  \item \textbf{ステップ3：$2k$ 乗根と $k \to \infty$（テンソル積トリック）} \\
+  両辺の $2k$ 乗根をとると $|\alpha| \le N(x)^{\frac{w}{2} + \frac{1}{2k}}$ となり、$k \to \infty$ で $\frac{1}{2k} \to 0$ となって厳密な上界 $|\alpha| \le N(x)^{w/2}$（元の多様体では $|\alpha| \le q^{i/2}$）が確定します。
+  \item \textbf{ステップ4：ポアンカレ双対性による下界の獲得と等号確定} \\
+  滑らかな射影多様体 $X$ に対するポアンカレ双対性により、$\left|\frac{q^i}{\alpha}\right| \le q^{i/2} \iff |\alpha| \ge q^{i/2}$ が従い、ステップ3と合わせて厳密な等式 \textbf{$|\alpha| = q^{i/2}$} が証明されます。
+\end{enumerate}
+
+\subsection{\emph{Weil I}（1974年）と \emph{Weil II}（1980年）のアプローチの違い}
+ドリーニュの2つの歴史的論文は、\textbf{「滑らかな射影多様体の幾何学（\emph{Weil I}）」から「任意の多様体上の $\ell$ 進層の一般論（\emph{Weil II}）」へのパラダイム転換}を画しました。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{比較項目} & \textbf{\emph{Weil I}（1974）} & \textbf{\emph{Weil II}（1980）} \\
+\midrule
+\textbf{対象} & 有限体上の\textbf{滑らかな射影多様体} $X$ & 有限体上の\textbf{任意の多様体（特異点・非コンパクト可）と任意の $\ell$ 進層} $\mathcal{F}$ \\
+\addlinespace
+\textbf{主定理の形} & 等式（純粋性）：$H^i(\bar{X}, \mathbb{Q}_\ell)$ の固有値は $|\alpha| = q^{i/2}$ & 不等式（重みの上界保存）：$\mathcal{F}$ の重み $\le w \implies R^i f_!\mathcal{F}$ の重み $\le w+i$ \\
+\addlinespace
+\textbf{極の制御（核心）} & \textbf{カジュダン＝マルグリスの定理}（レフシェッツ束の幾何学的モノドロミー群が $\mathrm{Sp}_{2g}$ 全体と一致） & \textbf{アダマール＝ド・ラ・ヴァレ・プーサン法}（$3 + 4\cos\theta + \cos 2\theta \ge 0$ の類似でランキン＝セルバーグ型 $L$ 関数の境界上の極を排除） \\
+\addlinespace
+\textbf{テンソル積の形} & 偶数乗 $\mathcal{F}^{\otimes 2k}$（実数値トレースの正値性） & $\mathcal{F}^{\otimes k} \otimes (\mathcal{F}^\vee)^{\otimes k}$（エルミート的な正値性） \\
+\addlinespace
+\textbf{次元の帰納法} & \textbf{レフシェッツ束} $X \to \mathbb{P}^1$（滑らかさ・射影性が不可欠） & 任意の\textbf{曲線ファイブレーション}とルレー・スペクトル系列 \\
+\addlinespace
+\textbf{主な帰結} & ヴェイユ予想、ラマヌジャン＝ピーターソン予想 & \emph{Weil I} の別証、\textbf{強レフシェッツ定理}、混合層の重みフィルトレーション、偏屈層（BBD分解定理） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{具体例 3.2：古典的素数定理における $3 + 4\cos\theta + \cos 2\theta \ge 0$ の仕組み}
+任意の実数 $\theta$ に対して $3 + 4\cos\theta + \cos 2\theta = 2(1+\cos\theta)^2 \ge 0$ が成り立ちます。$\sigma > 1$ で $\ln|\zeta(\sigma+it)| = \sum_{p,m} \frac{1}{m p^{m\sigma}} \cos(mt\ln p)$ に適用すると、$\zeta(\sigma)^3\, |\zeta(\sigma+it)|^4\, |\zeta(\sigma+2it)| \ge 1$ が得られます。もし $\zeta(1+it) = 0$ だとすると、$\sigma \to 1^+$ で $(\sigma-1)^{-3+4} = (\sigma-1) \to 0$ となり矛盾します。ドリーニュは \emph{Weil II} において、この積の役割を曲線上の層 $\mathcal{F}$ と双対 $\mathcal{F}^\vee$ から作られるランキン＝セルバーグ型 $L$ 関数 $L(U, \mathcal{F} \otimes \mathcal{F}^\vee, t)$ に担わせたのです。
+
+\subsection{なぜ整数環 $\mathbb{Z}$ ではテンソル積トリックが直接使えないのか、そして2026年証明の対応物}
+有限体上の幾何学では、多様体 $X$ に対して自分自身との直積 $X \times_{\mathbb{F}_q} X \times \dots \times X$（層の言葉で $\mathcal{F}^{\otimes 2k}$）が自然に定義され、しかもそれが同じ基礎体 $\mathbb{F}_q$ 上の代数多様体になります。しかし整数環 $\mathbb{Z}$ の世界（$\mathrm{Spec}\,\mathbb{Z}$）では、$\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z} = \mathbb{Z}$ となって潰れてしまい、非自明な「自分自身との積」（幻の「一元体 $\mathbb{F}_1$ 上の直積 $\mathrm{Spec}\,\mathbb{Z} \times_{\mathbb{F}_1} \mathrm{Spec}\,\mathbb{Z}$」）が通常のスキーム論には存在しません。
+
+そのため、2026年11月のアルポゲ氏と Claude によるリーマン予想の証明では、文字通りのテンソル冪をとる代わりに、\textbf{「構造を拡大・反復して誤差を極限まで押し潰す」}という同じ役割を、\textbf{テータリフトの長い連鎖}、\textbf{高階数の格子・写像の族}、および\textbf{メリン変換の高階微分}に置き換えています。そしてこのアルポゲのアイデアの「有限体への逆輸入版」こそが、第7章で詳解する「パス状の二次形式 $x_1x_2 + \dots + x_{k-1}x_k$ を用いた離散フーリエ変換の長い連鎖による \emph{Weil II} の新証明」なのです。
+
+% ==================== CHAPTER 4 ====================
+\section{幾何的フーリエ変換（フーリエ＝ドリーニュ変換）とローモンの別証}
+
+ドリーニュの \emph{Weil II}（1980年）はアダマール＝ド・ラ・ヴァレ・プーサン法という解析的数論の技巧に依存していました。これに対して1987年、ジェラール・ローモン（Gérard Laumon）は、古典的な離散フーリエ変換を $\ell$ 進層の圏へ持ち上げた\textbf{幾何的フーリエ変換（フーリエ＝ドリーニュ変換）}を駆使して、\emph{Weil II} の全く異なる純幾何学的別証明を打ち立てました。
+
+\subsection{古典的離散フーリエ変換から層の関手への翻訳}
+有限体 $\mathbb{F}_q$ 上の非自明な加法指標 $\psi: \mathbb{F}_q \to \overline{\mathbb{Q}}_\ell^\times$ を固定します。関数 $f: \mathbb{F}_q \to \overline{\mathbb{Q}}_\ell$ に対する古典的な離散フーリエ変換は、符号 $(-1)$ を付けて $(\mathcal{F}_\psi f)(y) = -\sum_{x \in \mathbb{F}_q} f(x)\,\psi(xy)$ と書かれます。グロタンディークの「関数と層の対応（faisceaux–fonctions dictionary）」に従って古典的フーリエ変換を関手に翻訳すると、次の完全な対応表が得られます。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{古典的フーリエ変換（関数の世界）} & \textbf{幾何的フーリエ変換（$\ell$ 進層の導来圏 $D^b_c(\mathbb{A}^1, \overline{\mathbb{Q}}_\ell)$）} \\
+\midrule
+関数 $f(x)$ & 構築可能層の複体 $K \in D^b_c(\mathbb{A}^1_{\mathbb{F}_q}, \overline{\mathbb{Q}}_\ell)$ \\
+$f(x)$ を2変数 $(x,y)$ 上の関数とみなす & 第1射影 $\mathrm{pr}_1: \mathbb{A}^1 \times \mathbb{A}^1 \to \mathbb{A}^1$ による引き戻し $\mathrm{pr}_1^* K$ \\
+核となる加法指標 $\psi(xy)$ & \textbf{アルティン＝シュライヤー層}の引き戻し $m^*\mathcal{L}_\psi$（乗法 $m(x,y)=xy$） \\
+関数どうしの積 $f(x)\,\psi(xy)$ & 導来テンソル積 $\mathrm{pr}_1^* K \otimes^{\mathbb{L}} m^*\mathcal{L}_\psi$ \\
+変数 $x$ に関する和 $\sum_{x \in \mathbb{F}_q}$ & 第2射影 $\mathrm{pr}_2$ に沿ったコンパクト台付き高次順像 $R\mathrm{pr}_{2!}$ \\
+全体の符号 $(-1)$ & 複体の次数シフト $[1]$（偏屈層を偏屈層に写すための正規化） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{定義 4.1：フーリエ＝ドリーニュ変換（幾何的フーリエ変換）}
+$\mathrm{pr}_1, \mathrm{pr}_2: \mathbb{A}^1 \times \mathbb{A}^1 \to \mathbb{A}^1$ を2つの射影、$m(x,y)=xy$ を乗法写像とするとき、フーリエ＝ドリーニュ変換 $\mathcal{F}_\psi: D^b_c(\mathbb{A}^1, \overline{\mathbb{Q}}_\ell) \to D^b_c(\mathbb{A}^1, \overline{\mathbb{Q}}_\ell)$ を次で定義する：
+\[
+\mathcal{F}_\psi(K) := R\mathrm{pr}_{2!}\!\left(\mathrm{pr}_1^* K \otimes m^*\mathcal{L}_\psi\right)[1]
+\]
+
+\subsection{アルティン＝シュライヤー層 $\mathcal{L}_\psi$ の構成と指数和への威力}
+幾何的フーリエ変換の心臓部である\textbf{アルティン＝シュライヤー層 $\mathcal{L}_\psi$} は、アフィン直線 $\mathbb{A}^1_z$ 上に方程式 $t^q - t = z$ で定まる有限エタール被覆 $\wp: \mathbb{A}^1_t \to \mathbb{A}^1_z$（ガロア群 $\mathbb{F}_q$ が $t \mapsto t + a$ で作用）から、加法指標 $\psi^{-1}: \mathbb{F}_q \to \overline{\mathbb{Q}}_\ell^\times$ によって1次元表現に押し出して得られる階数1の滑らかな（lisse）$\ell$ 進層です。
+
+\paragraph{具体例 4.1：なぜ $\mathcal{L}_\psi$ のフロベニウス・トレースが $\psi(z)$ になるのか、そして二次ガウス和の計算}
+点 $z \in \mathbb{F}_q$ 上のファイバーの元 $t \in \overline{\mathbb{F}}_q$（$t^q - t = z$）に、算術フロベニウス $\sigma(t) = t^q$ を作用させると $\sigma(t) = t^q = t + z$ となり、フロベニウス作用はガロア群の元 $z \in \mathbb{F}_q$ による並進と一致します。したがって幾何学的フロベニウス $\mathrm{Frob}_z = \sigma^{-1}$ のトレースは $\psi^{-1}(-z) = \psi(z)$ となります（純粋重み $0$）。
+
+写像 $x \mapsto x^2$ による引き戻し層 $L = [x \mapsto x^2]^*\mathcal{L}_\psi$ を考えます（この層は第7章の Hexagon v2 Remark 12 でも中心的なテスト例として再登場します）。$q=5$、$\psi(u) = e^{2\pi i u / 5}$ とすると、二次ガウス和は
+\[
+g = \sum_{x \in \mathbb{F}_5} \psi(x^2) = 1 + 2 e^{2\pi i / 5} + 2 e^{8\pi i / 5} = 1 + 4\cos\!\left(\frac{2\pi}{5}\right) = \sqrt{5}
+\]
+となり、層レベルでは $H^1_c(\mathbb{A}^1, L)$ が1次元でフロベニウス固有値が $\gamma_\psi = -g = -\sqrt{5}$（純粋重み $1$、絶対値 $q^{1/2}$）を達成します。同様に、クロースターマン和 $\mathrm{Kl}_2(a; q) = \sum_{xy = a} \psi(x + y)$ も $\mathbb{G}_m$ 上の層 $[x \mapsto x^{-1}]^*\mathcal{L}_\psi$ のフーリエ＝ドリーニュ変換のトレースとして表され、ドリーニュ＝ヴェイユ評価 $|\mathrm{Kl}_2(a; q)| \le 2\sqrt{q}$ が直ちに従います。
+
+\subsubsection*{フーリエ＝ドリーニュ変換の4大基本性質}
+\begin{itemize}
+  \item \textbf{反転公式（圏同値）：} $\mathcal{F}_\psi\bigl(\mathcal{F}_\psi(K)\bigr) \cong a^* K(-1)$（ただし $a(x)=-x$）。
+  \item \textbf{純粋性の保存（\emph{Weil II} の帰結）：} $K$ が重み $w$ の純粋な複体であれば、$\mathcal{F}_\psi(K)$ は\textbf{重み $w+1$ の純粋な複体}になる。
+  \item \textbf{偏屈層（Perverse Sheaf）の保存：} $\mathcal{F}_\psi$ は偏屈層の圏 $\mathrm{Perv}(\mathbb{A}^1)$ の自己同値を与える。
+  \item \textbf{暴分岐の交換：} 無限遠点 $\infty$ での「激しい暴分岐（傾き $>1$）」を有限点での「穏やかな分岐（傾き $<1$）」へ、あるいは逆に変換する。
+\end{itemize}
+
+\subsection{ローモン（1987年）による \emph{Weil II} の4ステップ別証明}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{比較項目} & \textbf{ドリーニュの証明（1980）} & \textbf{ローモンの別証明（1987）} \\
+\midrule
+\textbf{中心となる道具} & アダマール＝ド・ラ・ヴァレ・プーサン法（$3+4\cos\theta+\cos 2\theta \ge 0$ の類似） & \textbf{幾何的フーリエ変換（フーリエ＝ドリーニュ変換）}と\textbf{定常位相法（局所フーリエ変換）} \\
+\addlinespace
+\textbf{暴分岐への対処} & $\mathcal{F} \otimes \mathcal{F}^\vee$ の大域 $L$ 関数の極の位置を直接抑え込む & フーリエ変換で\textbf{暴分岐の傾き（slope）を変換}し、穏分岐・単純な分岐へ還元 \\
+\addlinespace
+\textbf{大域と局所の関係} & 大域的 $L$ 関数の解析的性質を直接利用 & 関数等式の\textbf{局所 $\varepsilon$ 因子の積公式}を純幾何学的に証明し、局所データへ完全分解 \\
+\addlinespace
+\textbf{主な副産物} & 混合層の一般論、BBD 分解定理 & 局所 $\varepsilon$ 因子積公式の証明、幾何学的ラングランズ対応の基盤、特性サイクル理論 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{Step 1（曲線上の「暴分岐」の壁）：} 次元の帰納法で開曲線 $U \subset \mathbb{P}^1$ 上の $H^1_c(\bar{U}, \mathcal{F})$ の評価に帰着。一般の層の\textbf{暴分岐（wild ramification）}が壁になる。
+  \item \textbf{Step 2（定常位相法による暴分岐変換）：} $\mathcal{F}$ に $\mathcal{F}_\psi$ を施し、消滅サイクルを用いて\textbf{局所フーリエ変換}を構成。無限遠点 $\infty$ の傾き $>1$ の暴分岐が有限点の傾き $<1$ の分岐へと変換され、スワン導手・階数がグロタンディーク＝オッグ＝シャファレビッチ公式で精密に追跡できる。
+  \item \textbf{Step 3（局所 $\varepsilon$ 因子の積公式）：} 反転公式と定常位相法から、$L$ 関数の関数等式の大域定数 $\varepsilon(X, \mathcal{F})$ が各閉点の局所因子の積 $\prod_x \varepsilon_x(\mathcal{F}_x, \omega_x)$ に分解されることを純幾何学的に証明。
+  \item \textbf{Step 4（テンソル積トリックと \emph{Weil I}）：} 局所データに分解された後、偶数次テンソル積 $\mathcal{F}^{\otimes k}\otimes(\mathcal{F}^\vee)^{\otimes k}$ で $k\to\infty$ をとり、既知の \emph{Weil I} と比較して重みの上界を確定させる。
+\end{enumerate}
+
+% ==================== CHAPTER 5 ====================
+\section{関数体上のラングランズ対応への展開（ラフォルグと幾何学的ラングランズ）}
+
+ローモンが1987年に確立した「$\ell$ 進幾何的フーリエ変換」と「局所 $\varepsilon$ 因子・積公式の理論」は、単なる \emph{Weil II} の別証にとどまらず、その後の関数体上のラングランズ計画の\textbf{両輪——算術的対応（ローラン・ラフォルグ）と幾何学的対応（FGV・ガイツゴリ）}——さらには現代の \textbf{$p$ 進係数ラングランズ対応}を駆動する中核エンジンとなりました。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{ローモンの理論の柱} & \textbf{主な活用先} & \textbf{果たした数学的役割} \\
+\midrule
+\textbf{$\varepsilon$ 因子の積公式} & ローラン・ラフォルグ（2002）による $\mathrm{GL}_r$ 大域ラングランズ対応 & 逆定理（Converse Theorem）の前提条件を埋め、「ガロア表現 $\to$ 保型表現」の方向を確立 \\
+\addlinespace
+\textbf{幾何的フーリエ変換} & ローモン（1987）／FGV（2002）／ガイツゴリ（2004） & ホイッタッカー展開を層へ幾何化し、$\mathrm{Bun}_n(X)$ 上のヘッケ固有層を直接構成 \\
+\addlinespace
+\textbf{証明戦略（$\mathbb{P}^1$ 帰着・消滅サイクル）} & 阿部知行・マルモラ（2010年代） & 過収束 $F$-アイソクリスタルの $p$ 進積公式と $p$ 進係数ラングランズ対応へ移植 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{ラフォルグの大域ラングランズ対応（2002年）と積公式の決定的役割}
+ローラン・ラフォルグ（Laurent Lafforgue）は、有限体上の関数体 $F$ に対する $\mathrm{GL}_r$ の大域ラングランズ対応を、階数 $r$ に関する帰納法で次の双方向から証明しました：
+\begin{enumerate}
+  \item \textbf{保型側 $\longrightarrow$ ガロア側：} ドリンフェルト・シュトゥーカ（Drinfeld shtukas）のモジュライスタックのエタールコホモロジーと跡公式を比較し、尖点保型表現 $\pi$ に対応する既約 $r$ 次元 $\ell$ 進ガロア表現 $\sigma_\pi$ を構成する。
+  \item \textbf{ガロア側 $\longrightarrow$ 保型側：} 任意の既約 $r$ 次元 $\ell$ 進ガロア表現 $\sigma$（行列式が有限位数）に対し、局所ラングランズ対応で作られる候補 $\pi = \bigotimes'_x \pi_x$ が真に大域的な尖点保型表現であることを、コグデル＝ピアテツキ＝シャピロの\textbf{逆定理（Converse Theorem）}で証明する。
+\end{enumerate}
+
+逆定理が要求するのは、すべての低階数の尖点保型表現 $\tau$ でひねったランクイン＝セルバーグ $L$ 関数 $L(s, \pi \times \tau)$ が、(1) 整関数性、(2) \textbf{正しい局所 $\varepsilon$ 因子の積を定数に持つ関数等式}を満たすことです。ガロア側の層 $\mathcal{F} = \sigma \otimes \sigma_\tau$ に対し、グロタンディークの跡公式から大域的な関数等式自体は得られますが、右辺の $\varepsilon_{\mathrm{glob}}$ は純粋に大域的な量です。ローモン（1987年）はラングランズ対応を一切仮定せず、任意の $\ell$ 進層に対して\textbf{積公式（Product Formula）}を純幾何学的に証明していました：
+\[
+\varepsilon(X, \mathcal{F}) = q^{r(\mathcal{F})(1-g)} \prod_{x \in |X|} \varepsilon_x(\mathcal{F}_x, \omega_x)
+\]
+この積公式がミッシングリンクを完全に埋めたことで逆定理の条件が満たされ、「ガロア $\leftrightarrow$ 保型」の完全な全単射とともに、\textbf{一般の既約 $\ell$ 進層の純粋性（ドリーニュ予想）}および関数体上の\textbf{ラマヌジャン＝ピーターソン予想}も一気に解決されました。
+
+\subsection{幾何学的ラングランズ対応におけるヘッケ固有層の直接構成}
+ローモンは1987年の論文で、曲線 $X$ 上の階数 $n$ の既約局所系 $E$ に対し、ベクトル束のモジュライスタック $\mathrm{Bun}_n(X)$ 上の\textbf{ヘッケ固有層（Hecke eigensheaf）} $\mathrm{Aut}_E$ を幾何的フーリエ変換の反復によって直接生成するプログラムを提案しました。
+\begin{enumerate}
+  \item \textbf{ローモン層（Laumon sheaf）$\mathcal{L}_E$ の構成：} 局所系 $E$ から、捩れ連接層のモジュライ $\mathrm{Coh}_n^{\mathrm{tors}}$ 上の偏屈層 $\mathcal{L}_E$（関数レベルでは球面ホイッタッカー関数の役割）を構成する。
+  \item \textbf{幾何的フーリエ変換の反復：} ベクトル束の拡大の族に沿って、フーリエ＝ドリーニュ変換（あるいはラドン変換）を繰り返し適用し、$\mathrm{Bun}_n(X)$ 上の層 $\mathrm{Aut}_E$ を生成する。
+  \item \textbf{偏屈性と純粋性の保証：} ローモン（1987年）の「幾何的フーリエ変換は偏屈性と純粋性を保存する」という基本定理により、純粋な $E$ から得られる $\mathrm{Aut}_E$ が真に純粋な偏屈層となることが保証される。
+\end{enumerate}
+この構成は\textbf{フレンケル＝ガイツゴリ＝ヴィロネン（FGV, 2002年）}と\textbf{デニス・ガイツゴリ（Dennis Gaitsgory, 2004年）}による「消滅予想」の解決を経て、任意の基礎体上で完全に確立されました。
+
+\subsection{$p$ 進係数のラングランズ対応と局所分岐理論への波及}
+ローモンの積公式の証明戦略は、\textbf{阿部知行＝マルモラ（Abe–Marmora）}によって数論的 $\mathcal{D}$ 加群および過収束 $F$-アイソクリスタルへと移植され、\textbf{$p$ 進 $\varepsilon$ 因子の積公式}が証明されました。これを用いて阿部知行は、$p$ 進係数に対する関数体上のラングランズ対応と、ドリーニュの\textbf{「クリスタリン伴侶（petits camarades）」予想}を解決しています。また、局所フーリエ変換は特性サイクル理論（ベリンソン、斎藤毅ら）の礎を築きました。
+
+% ==================== CHAPTER 6 ====================
+\section{極大べき単部分群 $N \subset \mathrm{GL}_n$ のホイッタッカー関数と $\mathrm{GL}_n$ フーリエ係数}
+
+\subsection{極大べき単部分群 $N \subset \mathrm{GL}_n$、非退化指標、ホイッタッカー関数の定義}
+一般線形群 $\mathrm{GL}_n$ の\textbf{極大べき単部分群（maximal unipotent subgroup）} $N \subset \mathrm{GL}_n$ とは、対角成分がすべて $1$ の上三角行列がなす部分群です。$n \ge 3$ では非可換群になりますが、交換子部分群 $[N, N]$ で割った\textbf{アーベル化}は、主対角線のすぐ上（超対角線）に並ぶ $(n-1)$ 個の成分だけを取り出すことで加法群の直積と同型になります：
+\[
+N / [N, N] \cong \mathbb{G}_a^{n-1}, \qquad u \longmapsto (u_{1,2},\, u_{2,3},\, \dots,\, u_{n-1,n})
+\]
+基礎体上の非自明な加法指標 $\psi$ を1つ固定し、すべての超対角成分を足し合わせた指標を\textbf{非退化（一般）指標} $\psi_N(u) = \psi(u_{1,2} + u_{2,3} + \cdots + u_{n-1,n})$ と呼びます。
+
+\paragraph{定義 6.1：ホイッタッカー関数（抽象的定義と大域的構成）}
+\begin{itemize}
+  \item \textbf{表現論的（抽象的）定義：} 関数 $W: \mathrm{GL}_n \to \mathbb{C}$ がすべての $u \in N$ と $g \in \mathrm{GL}_n$ に対して $W(ug) = \psi_N(u)\, W(g)$ を満たすとき、$W$ を（$\psi_N$ に関する）\textbf{ホイッタッカー関数}という。
+  \item \textbf{保型形式からの大域的構成：} 大域体 $F$ 上の尖点保型形式 $\varphi$ に対し、コンパクト商 $N(F)\backslash N(\mathbb{A}_F)$ 上のフーリエ積分で定まる関数を $\varphi$ に付随する\textbf{大域ホイッタッカー関数}という：
+  \[
+  W_\varphi(g) = \int_{N(F)\backslash N(\mathbb{A}_F)} \varphi(ug)\,\overline{\psi_N(u)}\,du
+  \]
+\end{itemize}
+
+\paragraph{具体例 6.1：$\mathrm{GL}_2$ で見るホイッタッカー関数と古典的フーリエ展開の完全一致}
+$n=2$ のとき $N = \left\{ \begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix} \right\}$、$\psi_N\begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix} = e^{2\pi i x}$ です。重さ $k$ の古典的な正則尖点形式 $f(z) = \sum_{m=1}^\infty a(m)\,e^{2\pi i m z}$ に対し、$\int_0^1 f(x + iy)\,e^{-2\pi i m x}\,dx = a(m)\,e^{-2\pi m y}$ はアデール上の大域ホイッタッカー関数 $W_{\varphi_f}\!\left(\begin{pmatrix} m & 0 \\ 0 & 1 \end{pmatrix} g_\infty\right)$ にそのまま対応します。また、マース波動形式をとると、$y$ 依存部分がホイッタッカー微分方程式の急減少解 $\sqrt{y}\,K_{ir}(2\pi |m| y)$ になります。
+
+\subsection{$\mathrm{GL}_n$ における3つの核心的役割：シャリカ展開・重複度1・カッセルマン＝シャリカ公式}
+
+\subsubsection*{役割 1：ミラボリック部分群に沿った $(n-1)$ 回フーリエ展開（ピアテツキ＝シャピロ／シャリカ展開）}
+$n \ge 3$ では $N$ が非可換なので、最下行が $(0, \dots, 0, 1)$ である\textbf{ミラボリック部分群（mirabolic subgroup）} $P_n = \mathrm{GL}_{n-1} \ltimes U_n \subset \mathrm{GL}_n$（ここで $U_n \cong \mathbb{G}_a^{n-1}$ は可換なべき単根基）を用います。
+\begin{enumerate}
+  \item $\varphi$ を可換群 $U_n(F)\backslash U_n(\mathbb{A}_F)$ 上で通常のアーベル群フーリエ展開する。
+  \item $\varphi$ が尖点形式なので自明指標の項は $0$ になり、残る非自明指標たちは $\mathrm{GL}_{n-1}(F)$ の共役作用で標準指標 $(0,\dots,0,1)$ の軌道にまとまる（安定化部分群が $P_{n-1}(F)$）。
+  \item この操作を $P_n \supset P_{n-1} \supset \dots \supset P_1$ に沿って \textbf{$(n-1)$ 回帰納的に反復}すると、元の尖点保型形式 $\varphi$ が単一のホイッタッカー関数 $W_\varphi$ から完全に復元される：
+  \[
+  \varphi(g) = \sum_{\gamma \in N_{n-1}(F)\backslash \mathrm{GL}_{n-1}(F)} W_\varphi\!\left(\begin{pmatrix} \gamma & 0 \\ 0 & 1 \end{pmatrix} g\right)
+  \]
+\end{enumerate}
+
+\subsubsection*{役割 2：シャリカの重複度1定理とオイラー積分解}
+各素点 $v$ における既約許容表現 $\pi_v$ 上で左変換則を満たすホイッタッカー汎関数の空間は\textbf{高々1次元}であるという\textbf{シャリカの重複度1定理}により、大域ホイッタッカー関数は各素点の局所ホイッタッカー関数の積に分解されます：$W_\varphi(g) = \prod_v W_v(g_v)$。
+
+\subsubsection*{役割 3：カッセルマン＝シャリカ公式と佐武パラメータ}
+不分岐な非アルキメデス素点 $v$ における球面ホイッタッカー関数 $W_v^\circ$ の値は、\textbf{カッセルマン＝シャリカ公式}によって、対応する表現の佐武パラメータのシューア多項式で明示的に書き下されます。
+
+\subsection{古典的モジュラー形式のフーリエ係数の $\mathrm{GL}_n$ 一般化}
+古典的モジュラー形式（$\mathrm{GL}_2$）の1列のフーリエ係数 $a(m)$ を $\mathrm{GL}_n$ へ一般化すると、$N/[N,N] \cong \mathbb{G}_a^{n-1}$ の非退化指標 $\psi_{m_1,\dots,m_{n-1}}(u) = \exp(2\pi i(m_1 u_{1,2} + \cdots + m_{n-1} u_{n-1,n}))$ に対応して、\textbf{$(n-1)$ 個の整数で添字づけられたフーリエ＝ホイッタッカー係数 $A(m_1, m_2, \dots, m_{n-1})$} になります。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X X}
+\toprule
+\textbf{特徴} & \textbf{古典的モジュラー形式 ($\mathrm{GL}_2$)} & \textbf{$\mathrm{GL}_3$ の尖点保型形式} & \textbf{一般の $\mathrm{GL}_n$} \\
+\midrule
+\textbf{フーリエ係数の形} & $a(m)$（添字 1 個） & $A(m_1, m_2)$（添字 2 個） & $A(m_1, \dots, m_{n-1})$（添字 $n-1$ 個） \\
+\addlinespace
+\textbf{対応するヤング図形} & 1 行 $(k, 0)$ & 最大 2 行 $(k_1+k_2,\, k_2,\, 0)$ & 最大 $n-1$ 行 $\lambda = (\lambda_1, \dots, \lambda_{n-1}, 0)$ \\
+\addlinespace
+\textbf{素数 $p$ での基本係数} & $a(p) = \alpha_1 + \alpha_2$ & $A(p,1) = \sum \alpha_i$，$A(1,p) = \sum_{i<j}\alpha_i\alpha_j$ & $j$ 番目が $p$ の係数 $= j$ 次基本対称式 $e_j(\alpha)$ \\
+\addlinespace
+\textbf{標準 $L$ 関数に使う係数} & すべての $a(m)$ & $A(m, 1)$ のみ & $A(m, 1, \dots, 1)$ のみ \\
+\addlinespace
+\textbf{共役・反傾表現との関係} & 自明指標なら実数 & $\overline{A(m_1, m_2)} = A(m_2, m_1)$ & 添字反転 $A(m_{n-1},\dots,m_1)$ が反傾表現 $\tilde{\varphi}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{カッセルマン＝シャリカ公式：素数べき係数はシューア多項式}
+ヘッケ固有形式（$A(1,\dots,1)=1$）では、各素数 $p$ に付随する $n$ 個の\textbf{佐武パラメータ} $\alpha_1, \dots, \alpha_n \in \mathbb{C}^\times$ と分割 $\lambda = (\lambda_1, \dots, \lambda_{n-1}, 0)$（$\lambda_j = \sum_{i=j}^{n-1} k_i$）に対して次が成立します：
+\[
+A(p^{k_1}, p^{k_2}, \dots, p^{k_{n-1}}) = s_\lambda(\alpha_1, \alpha_2, \dots, \alpha_n)
+\]
+ここで $s_\lambda$ は双対群 $\mathrm{GL}_n(\mathbb{C})$ の最高ウェイト $\lambda$ を持つ既約表現 $V_\lambda$ の指標（\textbf{シューア多項式}）です。
+
+\subsection{標準 $L$ 関数・ピエリの規則・具体的な手計算検証}
+\begin{enumerate}
+  \item \textbf{標準 $L$ 関数（ゴドマン＝ジャケ $L$ 関数）：}
+  \[
+  L(s, \varphi) = \sum_{m=1}^\infty \frac{A(m, 1, \dots, 1)}{m^s} = \prod_p \prod_{j=1}^n \left(1 - \alpha_{p,j}\,p^{-s}\right)^{-1}
+  \]
+  \item \textbf{ヘッケ関係式からピエリの規則（Pieri's rule）へ：} $\mathrm{GL}_3$ では表現のテンソル積分解 $V_{\mathrm{Std}} \otimes V_\lambda$ を記述する次式が成立します（負の指数は $0$ とみなす）：
+  \[
+  A(p, 1)\,A(p^{k_1}, p^{k_2}) = A(p^{k_1+1}, p^{k_2}) + A(p^{k_1-1}, p^{k_2+1}) + A(p^{k_1}, p^{k_2-1})
+  \]
+\end{enumerate}
+
+\paragraph{具体例 6.3：$\mathrm{GL}_3$ の佐武パラメータ $(\alpha_1, \alpha_2, \alpha_3) = (i, -i, 1)$ での手計算とピエリの規則の検算}
+ラマヌジャン予想（$|\alpha_j|=1$）と $\mathrm{SL}_3$ 条件（$\alpha_1\alpha_2\alpha_3 = 1$）を満たす $\alpha = (i, -i, 1)$ に対し、
+\begin{itemize}
+  \item $A(p, 1) = s_{(1,0,0)}(\alpha) = i - i + 1 = \mathbf{1}$、$A(1, p) = s_{(1,1,0)}(\alpha) = 1 - i + i = \mathbf{1}$。
+  \item $A(p^2, 1) = s_{(2,0,0)}(\alpha) = (-1 - 1 + 1) + 1 = \mathbf{0}$、$A(p, p) = s_{(2,1,0)}(\alpha) = e_1 e_2 - e_3 = 1 \times 1 - 1 = \mathbf{0}$。
+\end{itemize}
+ピエリの規則（$k_1=1, k_2=0$）は、左辺 $A(p,1)^2 = \mathbf{1}$、右辺 $A(p^2,1) + A(1,p) + 0 = 0 + 1 + 0 = \mathbf{1}$ で一致します。また $k_1=1, k_2=1$ でも、左辺 $1 \times 0 = 0$、右辺 $s_{(3,1,0)} + s_{(2,2,0)} + A(p,1) = -1 + 0 + 1 = \mathbf{0}$ で一致します。
+
+% ==================== CHAPTER 7 ====================
+\section{添付2論文：2026年「初等的 \emph{Weil II} 証明」と全話題の統合的関係}
+
+本章では、\textbf{Dingxin Zhang \texttt{arXiv:2611.30749v1}（\emph{On an Elementary Proof of Weil II}）}と \textbf{Hexagon \texttt{2611.00789v2}（\emph{A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge}）}を徹底解説し、第1章から第6章までの全話題との関係を明らかにします。
+
+\subsection{2つの論文の誕生経緯と相互比較}
+両論文は、\textbf{2026年11月20日のアルポゲ（L. Alpöge）と Claude によるリーマン予想のノート（\texttt{remark.pdf}）の脚注3}を直接の起源とし、AIと人間の数学者が数日のうちに互いに参照・改良し合う往復プロセスから生まれました。
+\begin{enumerate}
+  \item \textbf{発端（11月20日）：} アルポゲがリーマン予想ノートの脚注3において、恒等式 $qN = M^k + R$、パス状の二次形式 $x_1x_2 + \dots + x_{k-1}x_k$、超平面切断による「符号のみ」の議論、およびパーセバルの等式を $k$ 回適用するだけの \emph{Weil II} の新しい証明スケッチを提示。
+  \item \textbf{Hexagon 第1版（11月21日）：} GPT-6 Astra が一般の有限型分離スキームに対する完全な証明を書き起こし、Claude Opus 5.5 と Claude Fable 5.2 が独立検証・執筆。
+  \item \textbf{Dingxin Zhang の解説論文（11月22日執筆・23日公開、\texttt{2611.30749v1}）：} 人間の数学者 Dingxin Zhang が対象をアフィン直線 $\mathbb{A}^1_{\mathbb{F}_q}$ に絞って議論の核心を透明に整理し、コホモロジー側を\textbf{単一のコホモロジー群}へ再構成した5ページの論文を公開。
+  \item \textbf{Hexagon 第2版（11月24日、\texttt{2611.00789v2}）：} Zhang の論文を読んだ Claude Fable 5.2 が単一空間でのべき和補題や弱レフシェッツ性質の統一的定義などを取り入れて改訂し、さらに手法の限界を掘り下げる\textbf{第9節（Remarks 10–13）}を追加（本文自体は人間未検証と明記）。
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{比較項目} & \textbf{Dingxin Zhang（\texttt{arXiv:2611.30749v1}）} & \textbf{Hexagon v2（\texttt{2611.00789v2}）} \\
+\midrule
+\textbf{作成・検証主体} & 人間の数学者（Dingxin Zhang）による整理・解説 & AI（GPT-6 Astra 生成、Claude Opus 5.5 / Fable 5.2 検証・執筆）。本文は人間未検証 \\
+\addlinespace
+\textbf{証明の対象範囲} & $\mathbb{A}^1_{\mathbb{F}_q}$ 上の滑らかな $\overline{\mathbb{Q}}_\ell$ 層 $\mathcal{E}$ の $H^1_c(\mathbb{A}^1, \mathcal{E})$（開集合 $U \subset \mathbb{A}^1$ へはアビヤンカー写像で帰着） & 有限体上の\textbf{任意の有限型分離スキーム $X$ 上の任意の構築可能層 $\mathcal{F}$} に対する $H^i_c(X, \mathcal{F})$ の絶対値評価（6ページの自己完結証明） \\
+\addlinespace
+\textbf{コホモロジー側の定式化} & 相対純粋性 $i^!\mathcal{G} \simeq i^*\mathcal{G}[-2](-1)$ から得られる\textbf{単一のコホモロジー群} $H^n_c(\mathbb{A}^n; Rj_*j^*\mathcal{E}^{\otimes n})$ のトレース評価に帰着 & 制限写像・Gysin写像の核 $K$ を用いた\textbf{直和} $W = H^d_c(U, \mathcal{F})^{\otimes k} \oplus K$ のトレースとして定式化（Remark 10 で同値性を証明） \\
+\addlinespace
+\textbf{特有の追加内容} & ヴィノグラードフの双線形評価との対比、パス結合と独立ペア結合の決定的な差の指摘 & 手法の限界を厳密に示す第9節（Remark 11：符号の不可欠性、Remark 12：ガウス和と非標準RH、Remark 13：半単純性と標準予想） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{歴史上の「4つの \emph{Weil II} 証明」における位置づけ}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X l X}
+\toprule
+\textbf{証明アプローチ} & \textbf{主たる道具・解析の核心} & \textbf{テンソル積} & \textbf{特徴と射程} \\
+\midrule
+\textbf{① Deligne (1980)} & アダマール＝ド・ラ・ヴァレ・プーサン法＋モノドロミー解析 & 使用 & 混合性・重みフィルトレーション・ハードレフシェッツまで与える \\
+\addlinespace
+\textbf{② Laumon (1987)} & \textbf{層レベル}のフーリエ＝ドリーニュ変換 $\mathcal{F}_\psi$＋定常位相法＋局所 $\varepsilon$ 因子積公式 & 使用 & 解析的不等式を排し、局所・大域原理とラングランズ対応へ直結 \\
+\addlinespace
+\textbf{③ Katz (2001)} & 幾何的フーリエ変換＋ラーセンの二者択一 & 使用 & モノドロミー群の表現論的特徴づけによる別ルート \\
+\addlinespace
+\textbf{④ Alpöge–Zhang–Hexagon (2026)} & パーバース弱レフシェッツ定理（符号統一）＋パス状超曲面＋\textbf{関数レベル}の離散FT連鎖（パーセバルのみ） & 使用 & レフシェッツ束・モノドロミー・ランキン法・層FTを一切使わず6ページで完結（絶対値評価のみ） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{コホモロジー側の仕組み：なぜ「弱レフシェッツ」が符号を揃えるのか}
+目標は $V = H^1_c(\mathbb{A}^1, \mathcal{E})$ の任意のフロベニウス固有値 $\alpha$ に対して $|\iota(\alpha)| \le q^{(w+1)/2}$ を示すことです。$n$ 重直積 $\mathbb{A}^n$ 上の層 $\mathcal{G} = \mathcal{E}^{\otimes n}$ を考え、その中に特定の滑らかな超曲面 $i: Y = \{P = 0\} \hookrightarrow \mathbb{A}^n$（補集合 $j: \mathbb{A}^n \setminus Y \hookrightarrow \mathbb{A}^n$）をとります。総和 $M_m = \sum_{x \in \mathbb{F}_{q^m}} t(x)$ と超曲面上の和 $N_m = \sum_{x \in Y(\mathbb{F}_{q^m})} t(x_1)\cdots t(x_n)$ に対し、残余を $R_m := q^m N_m - M_m^n$ と置きます。
+
+\paragraph{核心定理（Zhang 補題 2.1–2.2 ＆ Hexagon v2 命題 4・注釈 10）：符号統一のメカニズム}
+超曲面 $Y \subset \mathbb{A}^n$ が $\mathcal{G} = \mathcal{E}^{\otimes n}$ に対して\textbf{弱レフシェッツ性質}（すべての $e \neq n$ で $H^e_c(\mathbb{A}^n; Rj_*j^*\mathcal{G}) = 0$）を満たすとき、跡公式の交代和の中で高次コホモロジーのペアは Gysin 同型によって\textbf{完全に相殺}し、生き残るのは次数 $n$ の $V^{\otimes n}$ と次数 $n-1$ の核 $K = \ker\bigl(H^{n-1}_c(Y; \mathcal{E}^{\otimes n})(-1) \to H^{n+1}_c(\mathbb{A}^n; \mathcal{E}^{\otimes n})\bigr)$ だけとなり、両者は $R_m$ の中で\textbf{同じ符号}で足し合わされます：
+\[
+(-1)^{n-1} R_m = \mathrm{Tr}\!\left(F^m \mid H^n_c(\mathbb{A}^n; Rj_*j^*\mathcal{E}^{\otimes n})\right) = \mathrm{Tr}\!\left(F^m \mid V^{\otimes n}\right) + \mathrm{Tr}\!\left(F^m \mid K\right)
+\]
+\textbf{単一の有限次元空間 $W$ のトレース}であれば、重複度 $m_j \ge 1$ がすべて正の整数になるため、母関数 $\sum_{m=1}^\infty \mathrm{Tr}(F^m \mid W)\,T^{m-1} = \sum_j \frac{m_j \beta_j}{1 - \beta_j T}$ において極 $T = \beta_j^{-1}$ 同士が絶対に打ち消し合いません（\textbf{べき和補題}）。したがって $|R_m| \le C B^m$ が直ちに $V^{\otimes n} \subset W$ 上の固有値 $\alpha^n$ に対する $|\alpha|^n \le B$ を強制します。
+
+\paragraph{具体例 7.1：Hexagon v2 Example 5 の完全手計算（$U = \mathbb{A}^1, \mathcal{F} = \overline{\mathbb{Q}}_\ell, k = 2$）}
+$\mathbb{A}^2$ 内の二次曲線 $Y: xy + ax + by + c = 0$（$ab \neq c$）は $\mathbb{G}_m$ と同型です。点の数え上げ側では $M_n = r^n$、$N_n = r^n - 1$ より $(-1)^{2-1} R_n = -(r^n(r^n-1) - r^{2n}) = \mathbf{+r^n}$。コホモロジー側では、Gysin 写像により高次項 $H^2_c(Y)(-1) \xrightarrow{\sim} H^4_c(\mathbb{A}^2)$ が同型となって固有値 $r^2$ 同士が完全にキャンセルし、生き残る $K = H^1_c(Y)(-1)$ のトレース $\mathbf{+r^n}$ とピタリ一致します。
+
+\subsection{解析側の仕組み：パス状双線形結合と離散フーリエ変換の $(n-1)$ 回連鎖}
+超曲面 $Y = \{P=0\}$ を定義する多項式として、次の\textbf{パス状（鎖状）の二次形式}に一次項と定数項を加えたものを選びます：
+\[
+P(x_1, \dots, x_n) = x_1 x_2 + x_2 x_3 + \cdots + x_{n-1} x_n + a_1 x_1 + \cdots + a_n x_n + c
+\]
+パーバース弱レフシェッツ定理により、ある有限拡大体 $\mathbb{F}_r$ 上にパラメータを選んで $Y$ が滑らかかつ弱レフシェッツ性質を満たすようにできます。加法指標の直交性で $q^m N_m$ を展開すると、$h=0$ の項が $M_m^n$ を打ち消し、残余 $R_m$ は $h \neq 0$ のパス状指数和に帰着します。
+
+\paragraph{補題（Zhang 補題 2.6 ／ Hexagon v2 補題 3）：パスに沿った指数和の平方根評価}
+任意の有界関数 $t_1, \dots, t_n: \mathbb{F}_q \to \mathbb{C}$ に対し、パス状指数和 $S(t_1, \dots, t_n) := \sum_{x \in \mathbb{F}_q^n} t_1(x_1)\cdots t_n(x_n)\,\psi(x_1 x_2 + x_2 x_3 + \cdots + x_{n-1} x_n)$ は次を満たす：
+\[
+\left|S(t_1, \dots, t_n)\right| \le q^{\frac{n+1}{2}} \prod_{i=1}^n \|t_i\|_\infty
+\]
+\textbf{証明：} 離散フーリエ変換作用素 $FT_\psi(f)(y) = \sum_{x \in \mathbb{F}_q} f(x)\psi(xy)$（パーセバルの等式より $\|FT_\psi(f)\|_2 = q^{1/2}\|f\|_2$）と掛け算作用素 $T_g(f)(x) = g(x)f(x)$（$\|T_g(f)\|_2 \le \|g\|_\infty \|f\|_2$）を用いると、
+\[
+S(t_1, \dots, t_n) = \left\langle \bigl(FT_\psi \circ T_{t_{n-1}} \circ FT_\psi \circ \cdots \circ T_{t_2} \circ FT_\psi\bigr)(t_1),\; \overline{t}_n \right\rangle
+\]
+と書き換わります。左側からノルム評価を $(n-1)$ 回積み上げ、最後にコーシー・シュワルツ不等式を1回かけることで $|S(t_1, \dots, t_n)| \le q^{(n-1)/2} \|t_1\|_2 \|t_n\|_2 \prod_{i=2}^{n-1}\|t_i\|_\infty \le q^{(n+1)/2} \prod_{i=1}^n \|t_i\|_\infty$ が直ちに得られます。よって $|R_m| \le r_0^n \cdot (q^m)^{\frac{n(w+1)+3}{2}}$ となり、べき和補題と $n$ 乗根から $|\alpha| \le q^{\frac{w+1}{2} + \frac{3}{2n}}$。最後に\textbf{テンソル積トリック $n \to \infty$} で \textbf{$|\alpha| \le q^{(w+1)/2}$} が証明されます。
+
+\paragraph{なぜ「パス結合」でなければダメなのか？}
+もし $n = 2k$ で独立な $k$ 個のペアに分けた二次形式 $x_1 x_2 + x_3 x_4 + \cdots + x_{2k-1} x_{2k}$ を選ぶと、節約できるのは $(q^{1/2})^k = q^{n/4}$ だけで、$n$ 乗根をとっても $q^{1/4}$ の損失が残りテンソル積トリックが破綻します。変数を1本の\textbf{鎖（パス）}で繋ぐことで結合が $n-1$ 本へ倍増し、合計で $q^{(n-1)/2}$ の節約が達成されます。
+
+\subsection{これまでの全話題との深い数学的関係（総括）}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{これまでの話題} & \textbf{添付2論文（Zhang \& Hexagon v2）との具体的・本質的関係} \\
+\midrule
+\textbf{1. 2026年 リーマン予想証明}（第1章） & \textbf{直接の親子関係：} 両論文の出発点はアルポゲ＝Claude リーマン予想ノートの「脚注3」。リーマン予想証明における「\textbf{テータリフトの長い連鎖}で誤差を臨界線へ追い込む」戦略の、最も純粋な有限体版プロトタイプが「パス状二次形式による\textbf{離散フーリエ変換の $(n-1)$ 回連鎖}」である。 \\
+\addlinespace
+\textbf{2. 素数定理の類似 ＆ テンソル積トリック}（第2–3章） & \textbf{共通エンジンと改良点：} 本証明も Deligne・Laumon・Katz と同じく\textbf{テンソル積トリック（$k \to \infty$）}に依拠する。Deligne は $L$ 関数の極とアダマール法で指数 $+1$ のズレを出したが、本証明は弱レフシェッツで符号を揃え、単一空間のべき和級数とコーシー・シュワルツで指数 $+3/2$（一般次元では $+d/2+1$）のズレを出し、$k \to \infty$ で消去する。 \\
+\addlinespace
+\textbf{3. 幾何的フーリエ変換 ＆ ローモンの別証}（第4章） & \textbf{「層レベルの FT」から「関数レベルの FT 連鎖」へ：} ローモンは層の導来圏上の $\mathcal{F}_\psi$ と局所分岐を解析したが、Alpöge–Zhang–Hexagon は\textbf{関数レベルの離散フーリエ変換 $FT_\psi$ のユニタリ性（パーセバルの等式）}だけを $(n-1)$ 回連鎖させて同じ絶対値評価に到達した。 \\
+\addlinespace
+\textbf{4. 関数体ラングランズ対応}（第5章） & \textbf{射程の補完関係：} 本証明が示すのは絶対値上界のみであり、層の\textbf{混合性}や\textbf{局所 $\varepsilon$ 因子積公式}は与えない。一方、ラフォルグの定理を組み合わせれば一般の滑らかな層の構造と完全に整合する。 \\
+\addlinespace
+\textbf{5. ホイッタッカー展開 ＆ $\mathrm{GL}_n$ フーリエ係数}（第6章） & \textbf{構造的共鳴（$(n-1)$ 回のフーリエ変換連鎖）：} $\mathrm{GL}_n$ の尖点保型形式をホイッタッカー関数から復元するシャリカ展開（超対角線 $u_{1,2}, \dots, u_{n-1,n}$ に対する $(n-1)$ 回の可換フーリエ変換の反復）、および幾何学的ラングランズのローモン層構成と、パス状指数和 $x_1x_2 + \dots + x_{n-1}x_n$ の演算構造が鮮やかに共鳴している。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{手法の限界：この「符号のみ」の方法で何ができないか（Hexagon v2 第9節 Remarks 11–13）}
+\begin{enumerate}
+  \item \textbf{限界 1（Remark 11）：符号 $(-1)^{D-1}$ は一般的な有限位数作用素で置き換えられない。} 対称群 $S_3$ の2次元既約表現にフロベニウス $q^N$ を捻ると、位数2の元 $s$ が固有空間を入れ替えるためすべての $n$ で $\mathrm{Tr}(s\Phi^n) = 0$ となり、巨大な固有値 $q^N$ を一切検知できない。
+  \item \textbf{限界 2（Remark 12）：ガウス和のツイストと Mulmuley の非標準リーマン予想。} 二次ガウス和の層 $L = [x \mapsto x^2]^*\mathcal{L}_\psi$ に任意のベクトル空間 $C$ をテンソルした $\mathcal{F} = L \otimes C$ を考えると、「茎での重み $\le w$」と「コホモロジーの重み $\le w+1$」が完全に同値になり、茎での重み評価は必ず外部から供給されなければならないことが示される。
+  \item \textbf{限界 3（Remark 13）：トレース恒等式では半単純性もグロタンディーク標準予想も証明できない。} $3 \times 3$ の非ゼロ冪零ジョルダンブロック $N$ を用いた層 $\mathcal{U}$ は定数層と全く同じトレース恒等式を持ちながら半単純ではなく、トレースだけから代数的対応の正値性 $\mathrm{Tr}(u^\dagger u) > 0$ を引き出すことは不可能である。
+\end{enumerate}
+
+\section*{参考文献・関連ソース}
+\begin{itemize}
+  \item L. Alpöge, \texttt{remark.pdf} (2026).
+  \item D. Zhang, \emph{On an Elementary Proof of Weil II}, \texttt{arXiv:2611.30749v1} (2026).
+  \item Hexagon v2, \emph{A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge}, \texttt{2611.00789v2} (2026).
+  \item P. Deligne, \emph{La conjecture de Weil I}, Publ. Math. IHÉS 43 (1974), 273–307; \emph{La conjecture de Weil II}, Publ. Math. IHÉS 52 (1980), 137–252.
+  \item G. Laumon, \emph{Transformation de Fourier, constantes d'équations fonctionnelles et conjecture de Weil}, Publ. Math. IHÉS 65 (1987), 131–210.
+  \item L. Lafforgue, \emph{Chtoucas de Drinfeld et correspondance de Langlands}, Invent. Math. 147 (2002), 1–241.
+  \item E. Frenkel, D. Gaitsgory, K. Vilonen, \emph{On the geometric Langlands conjecture}, J. Amer. Math. Soc. 15 (2002), 367–417; D. Gaitsgory, \emph{On a vanishing conjecture appearing in the geometric Langlands correspondence}, Ann. of Math. 160 (2004), 617–682.
+\end{itemize}
+
+\end{document}

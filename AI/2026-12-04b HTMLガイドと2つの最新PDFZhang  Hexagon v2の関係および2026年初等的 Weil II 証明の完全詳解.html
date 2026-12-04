@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTMLガイドと2つの最新PDF（Zhang & Hexagon v2）の関係、および2026年「初等的 Weil II 証明」の完全詳解</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'ams'
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f8f9fc;
+    --surface: #ffffff;
+    --surface-alt: #f1f4fa;
+    --text: #1c2230;
+    --text-muted: #525d75;
+    --border: #dce2ee;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --sidebar-w: 305px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1420;
+    --surface: #171e2e;
+    --surface-alt: #1f2940;
+    --text: #e6ebf5;
+    --text-muted: #9aa7c2;
+    --border: #2c3854;
+    --primary: #60a5fa;
+    --primary-soft: #172554;
+    --accent: #2dd4bf;
+    --accent-soft: #134e4a;
+    --warn: #fbbf24;
+    --warn-soft: #451a03;
+    --purple: #a78bfa;
+    --purple-soft: #2e1065;
+    --rose: #fb7185;
+    --rose-soft: #4c0519;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.88;
+    font-size: 16px;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.5rem 1.2rem 2.5rem;
+  }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .theme-btn:hover { border-color: var(--primary); }
+
+  .toc {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.88rem;
+  }
+  .toc > li { margin-bottom: 0.65rem; }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    display: block;
+    padding: 0.24rem 0.48rem;
+    border-radius: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc a:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .toc-sub {
+    list-style: none;
+    padding-left: 0.9rem;
+    margin: 0.25rem 0 0.45rem;
+    border-left: 2px solid var(--border);
+  }
+  .toc-sub li { margin-bottom: 0.22rem; }
+  .toc-sub a {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 0.16rem 0.45rem;
+  }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2.5rem 3rem 5rem;
+  }
+
+  /* Hero Header */
+  .hero {
+    background: linear-gradient(135deg, var(--primary-soft) 0%, var(--purple-soft) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2.2rem 2.4rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.24rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+  .hero h1 {
+    margin: 0 0 0.85rem;
+    font-size: 1.9rem;
+    line-height: 1.38;
+    color: var(--text);
+  }
+  .hero-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.02rem;
+  }
+  .hero-meta {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.4rem;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+
+  /* Headings */
+  h2 {
+    margin-top: 3.5rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2.5px solid var(--primary);
+    font-size: 1.54rem;
+    line-height: 1.35;
+    scroll-margin-top: 1.2rem;
+  }
+  .chap-num {
+    display: inline-block;
+    color: var(--primary);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-right: 0.5rem;
+    text-transform: uppercase;
+  }
+  h3 {
+    margin-top: 2.15rem;
+    margin-bottom: 0.8rem;
+    font-size: 1.22rem;
+    color: var(--text);
+    border-left: 4px solid var(--accent);
+    padding-left: 0.75rem;
+    scroll-margin-top: 1.2rem;
+  }
+  h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.55rem;
+    font-size: 1.06rem;
+    color: var(--primary);
+  }
+
+  p { margin: 0.9rem 0; }
+  ul, ol { padding-left: 1.6rem; margin: 0.8rem 0 1.05rem; }
+  li { margin-bottom: 0.5rem; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.5rem 0;
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .box.theorem {
+    background: var(--primary-soft);
+    border-left-color: var(--primary);
+  }
+  .box.theorem .box-title { color: var(--primary); }
+
+  .box.example {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+  .box.example .box-title { color: var(--accent); }
+
+  .box.insight {
+    background: var(--purple-soft);
+    border-left-color: var(--purple);
+  }
+  .box.insight .box-title { color: var(--purple); }
+
+  .box.caution {
+    background: var(--warn-soft);
+    border-left-color: var(--warn);
+  }
+  .box.caution .box-title { color: var(--warn); }
+
+  .box.limit {
+    background: var(--rose-soft);
+    border-left-color: var(--rose);
+  }
+  .box.limit .box-title { color: var(--rose); }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 0.94rem;
+  }
+  th, td {
+    padding: 0.82rem 1rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-alt);
+    font-weight: 700;
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-alt); }
+
+  /* Flowchart Grid */
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 1rem;
+    margin: 1.3rem 0;
+  }
+  .flow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 9px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow);
+  }
+  .flow-card .step-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .flow-card h5 {
+    margin: 0.3rem 0 0.45rem;
+    font-size: 1rem;
+  }
+  .flow-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.68;
+  }
+
+  /* Interactive Widgets */
+  .widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.55rem;
+    margin: 1.7rem 0;
+    box-shadow: var(--shadow);
+  }
+  .widget-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .widget-title {
+    font-weight: 700;
+    font-size: 1.03rem;
+    color: var(--primary);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.3rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .control-group label { font-weight: 600; color: var(--text-muted); }
+  .btn-group button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.32rem 0.72rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .btn-group button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.8rem;
+    margin: 0.85rem 0 1rem;
+  }
+  .metric-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.72rem 0.92rem;
+  }
+  .metric-label { font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+  .metric-val { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-top: 0.22rem; }
+
+  .svg-container {
+    width: 100%;
+    overflow-x: auto;
+    text-align: center;
+  }
+  svg { max-width: 100%; height: auto; }
+
+  mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.4rem 0;
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.89rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .main { padding: 1.5rem 1.25rem 3.5rem; }
+    .hero { padding: 1.5rem; }
+    .hero h1 { font-size: 1.48rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar TOC -->
+  <nav class="sidebar" aria-label="目次">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Table of Contents</span>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 ダーク</button>
+    </div>
+    <ul class="toc">
+      <li><a href="#sec0">0. 全体見取り図と統一テーマ</a></li>
+      <li>
+        <a href="#sec1">1. HTMLガイドと2つのPDFの関係</a>
+        <ul class="toc-sub">
+          <li><a href="#sec1-1">2つのPDF自体の成立経緯と役割分担</a></li>
+          <li><a href="#sec1-2">HTML第1〜6章と2論文の数学的連関</a></li>
+          <li><a href="#sec1-3">具体例：タイムラインと整数環 vs 有限体</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec2">2. <em>Weil II</em> 証明はどう簡略化されたか</a>
+        <ul class="toc-sub">
+          <li><a href="#sec2-1">歴史上の4つの <em>Weil II</em> 証明の比較</a></li>
+          <li><a href="#sec2-2">何が不要になったのか（削ぎ落とされた道具）</a></li>
+          <li><a href="#sec2-3">Step 1：パス状超曲面と残余 $R_m$ の定義</a></li>
+          <li><a href="#sec2-4">Step 2：弱レフシェッツと「単一符号への統一」</a></li>
+          <li><a href="#sec2-5">Step 3：離散FTの $(n-1)$ 回連鎖とパーセバル</a></li>
+          <li><a href="#sec2-6">Step 4：テンソル積トリックと一般スキーム拡張</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec3">3. 「符号のみ」の簡略化手法の限界</a>
+        <ul class="toc-sub">
+          <li><a href="#sec3-1">限界1：スカラー符号の不可欠性（Remark 11）</a></li>
+          <li><a href="#sec3-2">限界2：ガウス和ツイストと外部重み（Remark 12）</a></li>
+          <li><a href="#sec3-3">限界3：半単純性・標準予想への不達（Remark 13）</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Document -->
+  <main class="main">
+    <header class="hero">
+      <span class="hero-badge">DETAILED MATHEMATICAL EXPOSITION &amp; WORKED EXAMPLES</span>
+      <h1>HTMLガイドと2つの最新PDF（Zhang &amp; Hexagon v2）の関係、および2026年「初等的 <em>Weil II</em> 証明」の完全詳解</h1>
+      <p class="hero-sub">先行HTMLガイド（<code>riemann_weil_langlands_guide_2.html</code>）の全6章の議論と、2つの最新論文（Dingxin Zhang <code>arXiv:2611.30749v1</code> ＆ Hexagon <code>2611.00789v2</code>）の成立経緯・数学的連関を徹底整理し、ドリーニュのフロベニウス固有値評価（<em>Weil II</em>）がどのように「符号＋離散フーリエ変換の連鎖」へと劇的に簡略化されたのか、さらにその原理的限界までを豊富な具体例とインタラクティブ視覚化とともに詳説する</p>
+      <div class="hero-meta">
+        <span><strong>対象文書：</strong> <code>riemann_weil_langlands_guide_2.html</code> ／ Dingxin Zhang <code>arXiv:2611.30749v1</code> ／ Hexagon <code>2611.00789v2</code></span>
+      </div>
+    </header>
+
+    <!-- ==================== SECTION 0 ==================== -->
+    <section id="sec0">
+      <h2><span class="chap-num">Section 0</span>全体見取り図：先行HTMLと2つのPDFを貫く統一テーマ</h2>
+      <p>先行するHTMLファイル（<code>riemann_weil_langlands_guide_2.html</code>）は、2026年11月に発表されたリーマン予想（RH / GRH）の形式証明を出発点として、現代数論幾何学・保型表現論の諸理論を一本の線で結びつけ、<strong>最終章（第7章）において「2つの最新論文（PDF）」の背景・証明構造・限界を統合的に解説するために構成されたモノグラフ</strong>です。</p>
+      <p>ここで言及されている2つのPDF——<strong>Dingxin Zhang による解説論文（<code>arXiv:2611.30749v1</code>, <em>On an Elementary Proof of Weil II</em>）</strong>と、<strong>Hexagon ノート第2版（<code>2611.00789v2</code>, <em>A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge</em>）</strong>——はいずれも、<strong>2026年11月20日にレベント・アルポゲ（Levent Alpöge）と Claude が公開したリーマン予想証明ノート（<code>remark.pdf</code>）の「脚注3」</strong>を直接の起源としています。</p>
+
+      <div class="box insight">
+        <div class="box-title">💡 全体を貫く統一テーマ：「平方根キャンセル（重み評価）」をいかにして引き出すか</div>
+        <p>数論における最も深い評価——リーマン予想（$\mathrm{Re}(\rho)=1/2$）、ヴェイユ予想（$|\alpha|=q^{i/2}$）、ラマヌジャン予想（佐武パラメータ $|\alpha_j|=1$）、指数和の評価（$O(q^{1/2})$）——はいずれも<strong>「見かけ上の自明な上界のちょうど半分（平方根レベル）まで誤差が打ち消し合う（square-root cancellation）」</strong>という主張です。</p>
+        <p>先行HTMLの第1章〜第6章と、今回の2つのPDFは、まさにこの「平方根キャンセル」を引き出すための4つのエンジンの歴史的進化と合流を描いています：</p>
+        <ol>
+          <li><strong>正値性・符号の制御（打ち消し合いの防止）：</strong> 偶数次テンソル積、アダマール＝ド・ラ・ヴァレ・プーサン不等式、あるいは2026年新証明における弱レフシェッツ定理による「単一の符号への統一」。</li>
+          <li><strong>増幅と極限（テンソル積トリック）：</strong> 対象を $k$ 重（$n$ 重）に拡大して「少し甘い上界」の余分な定数や指数誤差を $1/k \to 0$ で完全に消し去る手法。</li>
+          <li><strong>フーリエ変換の双対性と反復：</strong> ローモンの幾何的フーリエ変換（層のレベル）、$\mathrm{GL}_n$ ホイッタッカー展開の $(n-1)$ 回フーリエ変換（表現論のレベル）、そして2026年新証明のパス状指数和における離散フーリエ変換の $(n-1)$ 回反復（初等 $L^2$ 解析のレベル）。</li>
+          <li><strong>局所と大域の架け橋：</strong> オイラー積分解、局所 $\varepsilon$ 因子の積公式、シャリカの重複度1定理、カッセルマン＝シャリカ公式。</li>
+        </ol>
+      </div>
+
+      <div class="svg-container">
+        <svg viewBox="0 0 920 290" width="920" height="290" role="img" aria-label="HTMLと2つのPDFの関係図">
+          <defs>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+            </marker>
+            <marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+          </defs>
+          <!-- Origin -->
+          <rect x="20" y="20" width="250" height="84" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+          <text x="145" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">2026/11/20 Alpöge &amp; Claude</text>
+          <text x="145" y="65" text-anchor="middle" font-size="11.5" fill="#1c2230">リーマン予想形式証明ノート (remark.pdf)</text>
+          <text x="145" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">★ 脚注3：有限体版 Weil II スケッチ</text>
+
+          <!-- PDF 1 -->
+          <rect x="335" y="15" width="265" height="92" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <text x="467" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">PDF ①：Hexagon v1 → v2</text>
+          <text x="467" y="58" text-anchor="middle" font-size="11" fill="#1c2230">2611.00789v2（6ページ・AI生成＆検証）</text>
+          <text x="467" y="76" text-anchor="middle" font-size="10.5" fill="#525d75">任意の有限型分離スキーム X の構築可能層 F</text>
+          <text x="467" y="93" text-anchor="middle" font-size="10.5" fill="#be123c">＋ 第9節 Remarks 10–13（手法の限界）</text>
+
+          <!-- PDF 2 -->
+          <rect x="645" y="15" width="255" height="92" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+          <text x="772" y="40" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d28d9">PDF ②：Dingxin Zhang</text>
+          <text x="772" y="58" text-anchor="middle" font-size="11" fill="#1c2230">arXiv:2611.30749v1（5ページ・数学者整理）</text>
+          <text x="772" y="76" text-anchor="middle" font-size="10.5" fill="#525d75">A¹ 上の滑らかな層 E に絞り単一空間に整理</text>
+          <text x="772" y="93" text-anchor="middle" font-size="10.5" fill="#525d75">ヴィノグラードフ双線形和・パス結合を強調</text>
+
+          <!-- HTML Chapters 1-6 -->
+          <rect x="20" y="175" width="415" height="92" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="227" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">先行HTML 第1章〜第6章（背景理論の網羅）</text>
+          <text x="227" y="220" text-anchor="middle" font-size="11" fill="#1c2230">Ch.1 RH証明 / Ch.2–3 PNT類似・テンソル積・Weil I/II</text>
+          <text x="227" y="238" text-anchor="middle" font-size="11" fill="#1c2230">Ch.4 幾何的FT(Laumon) / Ch.5 ラングランズ / Ch.6 GLₙ展開</text>
+          <text x="227" y="256" text-anchor="middle" font-size="10.5" fill="#525d75">→ すべての概念が「第4の Weil II 証明」の理解の土台となる</text>
+
+          <!-- HTML Chapter 7 -->
+          <rect x="485" y="175" width="415" height="92" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5"/>
+          <text x="692" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">先行HTML 第7章（2つのPDFの統合解説）</text>
+          <text x="692" y="220" text-anchor="middle" font-size="11" fill="#1c2230">両PDFの相互比較・4ステップ証明構造の統合</text>
+          <text x="692" y="238" text-anchor="middle" font-size="11" fill="#1c2230">弱レフシェッツ(符号統一) ＋ 離散FT連鎖 ＋ テンソル積</text>
+          <text x="692" y="256" text-anchor="middle" font-size="10.5" fill="#be123c">＋ 第1〜6章との5軸対応表 ＆ Remarks 11–13 の限界解説</text>
+
+          <!-- Arrows -->
+          <line x1="270" y1="61" x2="330" y2="61" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+          <path d="M 600 45 L 640 45" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+          <path d="M 640 78 L 600 78" stroke="#6d28d9" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
+          <line x1="435" y1="221" x2="480" y2="221" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-b)"/>
+          <line x1="510" y1="107" x2="620" y2="170" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+          <line x1="760" y1="107" x2="720" y2="170" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr-b)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1 ==================== -->
+    <section id="sec1">
+      <h2><span class="chap-num">Section 1</span>HTMLの内容と2つのPDFの関係</h2>
+
+      <h3 id="sec1-1">1.1 2つのPDF自体の成立経緯と役割分担</h3>
+      <p>言及されている2つのPDFは、どちらも独立に偶然書かれたものではなく、<strong>2026年11月20日にアルポゲ（Levent Alpöge）と Claude が公開したリーマン予想証明ノート（<code>remark.pdf</code>）の「脚注3」</strong>に記されたスケッチをめぐり、<strong>AIと人間の数学者が数日のうちに互いの成果を取り入れて改良し合う往復プロセス</strong>から生まれました。</p>
+
+      <div class="flow-steps">
+        <div class="flow-card">
+          <div class="step-tag">2026年11月20日｜起源</div>
+          <h5>アルポゲ <code>remark.pdf</code> 脚注3</h5>
+          <p>リーマン予想の形式証明と同時に公開されたノート（<code>remark.pdf</code>）の脚注3において、恒等式 $qN = M^k + R$、パス状二次形式 $x_1x_2 + \dots + x_{k-1}x_k$、超平面切断による「符号のみ」の議論、およびパーセバルの等式を $k$ 回適用するだけの <em>Weil II</em> の新証明スケッチが提示された。</p>
+        </div>
+        <div class="flow-card">
+          <div class="step-tag">2026年11月21日｜AI初版</div>
+          <h5>Hexagon ノート v1</h5>
+          <p>F. Alderliefste が公開したノート。GPT-6 Astra（ChatGPT Pro mode）がアルポゲの脚注3から一般の有限型分離スキームに対する完全な証明を書き起こし、Claude Opus 5.5 と Claude Fable 5.2 が全ステップを独立検証・執筆した。</p>
+        </div>
+        <div class="flow-card">
+          <div class="step-tag">2026年11月22–23日｜人間の洗練</div>
+          <h5>Dingxin Zhang <code>2611.30749v1</code></h5>
+          <p>AI生成の v1 は論理的に正しいものの洗練に欠ける部分があったため、人間の数学者 Dingxin Zhang が対象をアフィン直線 $\mathbb{A}^1_{\mathbb{F}_q}$ 上の滑らかな層に絞り、コホモロジー側を<strong>単一のコホモロジー群</strong>へ透明に再構成した5ページの解説論文を公開。</p>
+        </div>
+        <div class="flow-card">
+          <div class="step-tag">2026年11月24日｜AI改訂版</div>
+          <h5>Hexagon ノート v2（<code>2611.00789v2</code>）</h5>
+          <p>Zhang 論文を読んだ Claude Fable 5.2 が、単一空間でのべき和補題や弱レフシェッツ性質の統一的定義など Zhang の明快な整理を取り入れて改訂し、さらに<strong>第9節（Remarks 10–13）で手法の限界を厳密に画定</strong>した6ページ版（本文自体は人間未検証と明記）。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>Dingxin Zhang 論文（<code>arXiv:2611.30749v1</code>）</th>
+              <th>Hexagon ノート v2（<code>2611.00789v2</code>）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ページ数・作成主体</strong></td>
+              <td><strong>5ページ</strong>／人間の数学者（Dingxin Zhang）による整理・解説</td>
+              <td><strong>6ページ</strong>／AI（GPT-6 Astra 生成、Claude Opus 5.5・Fable 5.2 検証・執筆）。本文は人間未検証</td>
+            </tr>
+            <tr>
+              <td><strong>証明の対象範囲</strong></td>
+              <td>$\mathbb{A}^1_{\mathbb{F}_q}$ 上の滑らかな（lisse）$\overline{\mathbb{Q}}_\ell$ 層 $\mathcal{E}$ の $H^1_c(\mathbb{A}^1, \mathcal{E})$ の固有値評価（開集合 $U \subset \mathbb{A}^1$ へはアビヤンカー写像 $t \mapsto t + h(t)^{-q}$ で帰着、一般次元は既存文献のデヴィサージュを参照）</td>
+              <td>有限体上の<strong>任意の有限型分離スキーム $X$ 上の任意の構築可能層（constructible sheaf）$\mathcal{F}$</strong> に対する $H^i_c(X, \mathcal{F})$ の絶対値評価（ネーター正規化と次元帰納法による完全自己完結証明）</td>
+            </tr>
+            <tr>
+              <td><strong>コホモロジー側の定式化</strong></td>
+              <td>相対純粋性 $i^!\mathcal{G} \simeq i^*\mathcal{G}[-2](-1)$ から得られる<strong>単一のコホモロジー群</strong> $H^n_c(\mathbb{A}^n; Rj_*j^*\mathcal{E}^{\otimes n})$ のトレース評価へ直接帰着</td>
+              <td>制限写像・Gysin写像の核 $K$ を用いた<strong>直和</strong> $W = H^d_c(U, \mathcal{F})^{\otimes k} \oplus K$ のトレースとして定式化（Remark 10 で Zhang の定式化との同値性を証明）</td>
+            </tr>
+            <tr>
+              <td><strong>特有の重点・追加節</strong></td>
+              <td>ヴィノグラードフの双線形評価との対比、パス結合と独立ペア結合の決定的な差の指摘</td>
+              <td>手法の限界を厳密に証明する<strong>第9節（Remarks 11–13）</strong>：スカラー符号の不可欠性、ガウス和ツイストと非標準RH、半単純性・グロタンディーク標準予想への不達</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec1-2">1.2 HTMLの第1章〜第6章と2つのPDFの数学的連関</h3>
+      <p>先行HTMLファイル（<code>riemann_weil_langlands_guide_2.html</code>）は、第1章から第6章までで構築したすべての概念・道具立てが、第7章で2つのPDF（Zhang ＆ Hexagon v2）を深く読み解くための土台になるように編まれています。各章と2論文の対応関係は以下の5つの軸に集約されます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>先行HTMLの章・トピック</th>
+              <th>2つのPDF（Zhang &amp; Hexagon v2）との具体的・本質的関係</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 第1章：2026年 リーマン予想（RH / GRH）の形式証明</strong><br>（Alpöge &amp; Claude, Lean検証）</td>
+              <td><strong>直接の親子関係（プロトタイプと本体）：</strong> 2論文の出発点はアルポゲ＝Claude リーマン予想ノートの「脚注3」そのものです。整数環 $\mathbb{Z}$ 上のリーマン予想証明における「モノドロミーやランキン法を使わず、<strong>テータリフトの長い連鎖</strong>で誤差を臨界線へ追い込む」戦略の、最も純粋な有限体版プロトタイプが、2論文の「パス状二次形式による<strong>離散フーリエ変換の $(n-1)$ 回連鎖</strong>」です。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 第2–3章：素数定理の類似 ＆ テンソル積トリック（<em>Weil I / II</em>）</strong><br>（Deligne 1974 / 1980）</td>
+              <td><strong>共通エンジンと「甘い上界」の導出法の革新：</strong> Zhang（Remark 1.4）が明言する通り、2論文も Deligne・Laumon・Katz と同じく<strong>本質的にテンソル積トリック（$k \to \infty$ で余分な指数ズレを消去）</strong>に依拠します。決定的な違いは「甘い上界」の出し方にあります。Deligne は $L$ 関数の極とアダマール＝ド・ラ・ヴァレ・プーサン法（素数定理の類似）で指数 $+1$ のズレを出しましたが、2論文は弱レフシェッツで符号を揃え、単一空間のべき和級数とコーシー・シュワルツで指数 $+3/2$（一般次元では $+d/2+1$）のズレを出し、$k \to \infty$ で消去します。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 第4章：幾何的フーリエ変換 ＆ ローモンの別証</strong><br>（Laumon 1987）</td>
+              <td><strong>「層レベルの FT」から「関数レベルの FT 連鎖」への簡略化：</strong> ローモン（1987）はフーリエ変換を $\ell$ 進層の導来圏へ持ち上げ（$\mathcal{F}_\psi$）、局所分岐（暴分岐の傾き・消滅サイクル）を精密に解析して <em>Weil II</em> を証明しました。対照的に、Alpöge–Zhang–Hexagon は<strong>古典的な関数レベルの離散フーリエ変換 $FT_\psi$ の $L^2$ ユニタリ性（パーセバルの等式）</strong>だけを $(n-1)$ 回連鎖させて同じ絶対値評価に到達しました（しかも Hexagon v2 第6節では Katz の幾何的フーリエ変換経由の系を避け、ドリーニュの直接証明のみを用いることで層フーリエ変換への依存を完全に断っています）。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 第5章：関数体上のラングランズ対応</strong><br>（Lafforgue 2002 / FGV / Gaitsgory）</td>
+              <td><strong>射程の補完関係：</strong> Hexagon v2 第1節が明示する通り、2論文が証明するのは「各閉点の重み上界 $\implies$ コホモロジー固有値の絶対値上界」のみであり、一般の層の<strong>混合性（mixedness）や重みフィルトレーション</strong>は証明しません。一方、ラフォルグの定理（既約層の純粋性とねじり分解）を組み合わせれば一般の滑らかな層の構造と完全に整合します。また、逆定理（Converse Theorem）の要であったローモンの局所 $\varepsilon$ 因子積公式は2論文の手法からは導けません。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 第6章：$\mathrm{GL}_n$ ホイッタッカー関数とフーリエ係数</strong><br>（シャリカ展開・ミラボリック鎖・シューア多項式）</td>
+              <td><strong>構造的共鳴（$(n-1)$ 回のフーリエ変換連鎖）：</strong> $\mathrm{GL}_n$ の尖点保型形式をホイッタッカー関数から復元するシャリカ展開（ミラボリック部分群の鎖 $P_n \supset P_{n-1} \supset \dots \supset P_1$ に沿った $(n-1)$ 回の可換フーリエ変換の反復）、およびそれを層へ持ち上げた幾何学的ラングランズのローモン層構成は、「隣り合う成分（超対角線 $u_{1,2}, u_{2,3}, \dots, u_{n-1,n}$）を鎖状に繋ぐ位相に対して $(n-1)$ 回のフーリエ変換を反復する」という点で、2論文のパス状指数和 $x_1x_2 + x_2x_3 + \dots + x_{n-1}x_n$ の演算構造と驚くべき構造的共鳴を見せています。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box example" id="sec1-3">
+        <div class="box-title">📘 理解を助ける具体例 1：なぜ「整数環 $\mathbb{Z}$ のテータリフト連鎖」の有限体版が「パス状フーリエ変換連鎖」になるのか？</div>
+        <p>第1章（リーマン予想証明）と第7章（2つのPDF）の繋がりを直観的に理解するため、両者の演算構造を並べて比較してみましょう。</p>
+        <ul>
+          <li><strong>整数環 $\mathbb{Z}$ 側（アルポゲのリーマン予想証明）：</strong> $\mathbb{Z}$ 上では多様体の直積 $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れてしまうため、テンソル積トリックがそのままでは使えません。そこで $\mathrm{GL}_2$ やシンプレクティック群・直交群の間を行き来する<strong>テータリフト（theta lift）</strong>——核関数 $\theta(x,y) = \sum e^{\pi i Q(x,y)}$ を掛けて積分する操作——を、関わる素数の平方根程度の長さ $k$ だけ<strong>鎖状に反復（連鎖）</strong>させ、各ステップの $L^2$ 評価を積み上げて誤差を $x^{1/2+\varepsilon}$ へ押し潰しました。</li>
+          <li><strong>有限体 $\mathbb{F}_q$ 側（脚注3 $\to$ Zhang &amp; Hexagon v2）：</strong> 有限体上では、テータ核 $e^{\pi i Q(x,y)}$ の最も単純な有限体版が、双線形形式 $xy$ に対する加法指標 $\psi(xy)$ です。そして「核関数 $\psi(x_i x_{i+1})$ を掛けて和をとる操作」を $n-1$ 回鎖状に反復したものこそが、パス状指数和
+          $$\sum_{x_1, \dots, x_n \in \mathbb{F}_q} t_1(x_1)\,\psi(x_1 x_2)\,t_2(x_2)\,\psi(x_2 x_3)\cdots \psi(x_{n-1} x_n)\,t_n(x_n)$$
+          にほかなりません！ つまり2つのPDFは、アルポゲのリーマン予想証明における「核関数の連鎖による $L^2$ 誤差圧縮」の仕組みから、無限素点や格子の傾きといった数論的複雑さをすべて取り払い、<strong>有限体上の線形代数・コホモロジーとして純粋抽出した結晶</strong>なのです。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2 ==================== -->
+    <section id="sec2">
+      <h2><span class="chap-num">Section 2</span><em>Weil II</em> の証明がどのように簡略化されたのか（完全詳解）</h2>
+
+      <h3 id="sec2-1">2.1 歴史上の「4つの <em>Weil II</em> 証明」における位置づけ</h3>
+      <p>ヴェイユ予想の最も一般的かつ強力な定式化であるドリーニュの定理（<em>Weil II</em>：有限体 $\mathbb{F}_q$ 上の多様体上の重み $\le w$ の $\ell$ 進層 $\mathcal{F}$ に対し、コンパクト台コホモロジー $H^i_c(\bar{X}, \mathcal{F})$ のフロベニウス固有値 $\alpha$ が $|\alpha| \le q^{(w+i)/2}$ を満たす）の核心は、次元の帰納法とデヴィサージュによって<strong>「曲線（特にアフィン直線 $\mathbb{A}^1_{\mathbb{F}_q}$）上の層に対する $H^1_c$ の評価 $|\alpha| \le q^{(w+1)/2}$」</strong>に帰着されます。</p>
+      <p>Zhang 論文（Remark 1.4）および Hexagon v2（第2節）が位置づけている通り、この核心定理にはこれまで3つの歴史的証明が知られていました。2026年の Alpöge–Zhang–Hexagon のアプローチはこれらに続く<strong>「第4の証明」</strong>です。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>証明アプローチ</th>
+              <th>主たる道具・解析の核心</th>
+              <th>テンソル積トリック</th>
+              <th>特徴と射程</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① Deligne (1980)</strong><br><em>Weil II</em> 原証明</td>
+              <td>アダマール＝ド・ラ・ヴァレ・プーサン法（$3+4\cos\theta+\cos 2\theta \ge 0$ の類似）＋モノドロミー解析</td>
+              <td>使用（$\mathcal{F}^{\otimes k}\otimes(\mathcal{F}^\vee)^{\otimes k}$）</td>
+              <td>混合性・重みフィルトレーション・ハードレフシェッツまで与える最も強力な枠組み</td>
+            </tr>
+            <tr>
+              <td><strong>② Laumon (1987)</strong><br>幾何的フーリエ変換</td>
+              <td><strong>層レベル</strong>のフーリエ＝ドリーニュ変換 $\mathcal{F}_\psi$＋定常位相法＋局所 $\varepsilon$ 因子積公式</td>
+              <td>使用</td>
+              <td>解析的不等式を排し、局所・大域原理とラングランズ対応へ直結</td>
+            </tr>
+            <tr>
+              <td><strong>③ Katz (2001)</strong><br>ローモンの変種</td>
+              <td>幾何的フーリエ変換＋ラーセンの二者択一（Larsen's alternative）</td>
+              <td>使用</td>
+              <td>モノドロミー群の表現論的特徴づけによる別ルート</td>
+            </tr>
+            <tr>
+              <td><strong>④ Alpöge–Zhang–Hexagon (2026)</strong><br>初等的（符号のみ）証明</td>
+              <td>ドリーニュのパーバース弱レフシェッツ定理（符号統一）＋パス状超曲面＋<strong>関数レベル</strong>の離散フーリエ変換の反復（パーセバル／コーシー・シュワルツのみ）</td>
+              <td>使用（$\mathcal{E}^{\otimes n}$ または $\mathcal{F}_k$）</td>
+              <td>レフシェッツ束・モノドロミー・ランキン法・層フーリエ変換を一切使わず5〜6ページで完結。ただし絶対値評価のみを与え、混合性や半単純性は与えない</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec2-2">2.2 何が不要になったのか（削ぎ落とされた重装備）</h3>
+      <p>第4の証明がわずか5〜6ページにまで凝縮された最大の理由は、従来の証明で不可欠と思われていた次の3大重装備を<strong>すべて不要にした</strong>点にあります。</p>
+      <ul>
+        <li><strong>① 解析的数論の技巧（アダマール＝ド・ラ・ヴァレ・プーサン法とランキン法）：</strong> ドリーニュの原証明では、$L(U, \mathcal{F}\otimes\mathcal{F}^\vee, t)$ などのランキン＝セルバーグ型 $L$ 関数を構成し、三角不等式 $3+4\cos\theta+\cos 2\theta \ge 0$ の類似を使って収束円周上の極を排除しました。新証明では $L$ 関数の極解析や双対層 $\mathcal{F}^\vee$ とのテンソル積を一切使いません（$\mathcal{E}^{\otimes n}$ という片側だけのテンソル積で十分です）。</li>
+        <li><strong>② 幾何学的モノドロミー群とレフシェッツ束の理論：</strong> <em>Weil I</em>（カジュダン＝マルグリスの定理による $\mathrm{Sp}_{2g}$ モノドロミーの巨大性）や Katz（ラーセンの二者択一）では、層の幾何学的モノドロミー群 $G_{\mathrm{geom}}$ の表現論的性質を深く調べる必要がありました。新証明ではモノドロミー群を一切計算しません。</li>
+        <li><strong>③ 層の導来圏上の幾何的フーリエ変換と暴分岐（wild ramification）解析：</strong> ローモンの別証では、アフィン直線上の層の導来圏 $D^b_c(\mathbb{A}^1, \overline{\mathbb{Q}}_\ell)$ 上にフーリエ＝ドリーニュ変換 $\mathcal{F}_\psi$ を定義し、無限遠点での暴分岐の傾き（slope）や消滅サイクル・スワン導手をグロタンディーク＝オッグ＝シャファレビッチ公式で追跡しました。新証明では<strong>層レベルのフーリエ変換を一切使わず</strong>、単なる有限集合 $\mathbb{F}_q$ 上の複素数値関数の離散フーリエ変換の $L^2$ ノルム保存（パーセバルの等式）だけで暴分岐を含む任意の層を一律に処理します。</li>
+      </ul>
+
+      <div class="box caution">
+        <div class="box-title">📌 「初等的（elementary）」の正確な意味（Zhang Remark 1.4）</div>
+        <p>Zhang 論文が注意している通り、ここで「初等的」と呼んでいるのは<strong>解析・評価の核心部分</strong>が大学初年次レベルのフーリエ解析（パーセバルの等式とコーシー・シュワルツの不等式）だけで完結することを指しています。土台となるエタールコホモロジーの標準的形式（グロタンディーク＝レフシェッツの跡公式、キュネット公式、ポアンカレ双対性、アルティン消滅定理）と、<strong>ドリーニュによるパーバース弱レフシェッツ定理（Perverse Weak Lefschetz Theorem）</strong>は依然として不可欠な前提として使われます。</p>
+      </div>
+
+      <h3 id="sec2-3">2.3 ステップ1：パス状（鎖状）超曲面と残余 $R_m$ の定義</h3>
+      <p>最も見通しのよい Zhang 論文の設定（アフィン直線 $U = \mathbb{A}^1_{\mathbb{F}_q}$ 上の階数 $r_0$ の滑らかな $\overline{\mathbb{Q}}_\ell$ 層 $\mathcal{E}$、各閉点 $x$ でのフロベニウス固有値が $|\iota(\alpha)| \le N(x)^{w/2}$ を満たす）で、簡略化された証明の全4ステップを1行ずつ追っていきましょう。</p>
+
+      <p>目標は $V := H^1_c(\mathbb{A}^1_{\overline{\mathbb{F}}_q}, \mathcal{E})$ の任意のフロベニウス固有値 $\alpha$ に対して $|\iota(\alpha)| \le q^{(w+1)/2}$ を示すことです（なお、定数層成分を除けば $H^0_c(\mathbb{A}^1, \mathcal{E}) = 0$ かつ $H^2_c(\mathbb{A}^1, \mathcal{E})$ の固有値は点での評価から直ちに $|\iota(\alpha)| \le q^{w/2 + 1}$ と分かります）。</p>
+
+      <p>任意の正の整数 $m \ge 1$ に対し、拡大体 $\mathbb{F}_{q^m}$ 上の各点 $x \in \mathbb{F}_{q^m}$ でのフロベニウス・トレースを複素数に埋め込んだ値を</p>
+      $$t(x) := \iota\,\mathrm{Tr}\!\left(F_x,\, \mathcal{E}_{\bar{x}}\right) \in \mathbb{C}$$
+      <p>と置きます。仮定より各固有値の絶対値は $(q^m)^{w/2}$ 以下なので、$\sup_{x \in \mathbb{F}_{q^m}} |t(x)| \le r_0\,q^{mw/2}$ です。$\mathbb{A}^1(\mathbb{F}_{q^m})$ 全体のトレース和を</p>
+      $$M_m := \sum_{x \in \mathbb{F}_{q^m}} t(x)$$
+      <p>と置きます。跡公式より $M_m = -\mathrm{Tr}(F^m \mid V) + \mathrm{Tr}(F^m \mid H^2_c(\mathbb{A}^1, \mathcal{E}))$ ですが、$M_m$ を直接三角不等式で評価しても $|M_m| \le r_0 q^{m(w/2 + 1)}$（重み $w+2$）しか出ず、目標の重み $w+1$ に $1/2$ だけ届きません。</p>
+
+      <p>そこで任意の偶数（または一般の整数）$n \ge 2$ をとり、$n$ 次元アフィン空間 $\mathbb{A}^n_{\mathbb{F}_q}$ 上の外積テンソル層 $\mathcal{G} := \mathcal{E}^{\boxtimes n} = \mathrm{pr}_1^*\mathcal{E} \otimes \cdots \otimes \mathrm{pr}_n^*\mathcal{E}$ を考えます。その中に、<strong>隣り合う変数だけを鎖状に結ぶパス状の二次形式</strong>に一次項と定数項を加えた多項式</p>
+      $$P(x_1, \dots, x_n) := \underbrace{x_1 x_2 + x_2 x_3 + \cdots + x_{n-1} x_n}_{\text{隣り合う変数だけを繋ぐ鎖（パス）}} + a_1 x_1 + \cdots + a_n x_n + c$$
+      <p>で定義される超曲面 $i: Y = \{P = 0\} \hookrightarrow \mathbb{A}^n$（補集合 $j: \mathbb{A}^n \setminus Y \hookrightarrow \mathbb{A}^n$）をとります。超曲面 $Y(\mathbb{F}_{q^m})$ 上の重み付き点数を</p>
+      $$N_m := \sum_{(x_1,\dots,x_n) \in Y(\mathbb{F}_{q^m})} t(x_1)\,t(x_2)\cdots t(x_n)$$
+      <p>と定義します。$\mathbb{A}^n$ 全体の積和は $\sum_{x \in \mathbb{F}_{q^m}^n} t(x_1)\cdots t(x_n) = M_m^n$ であり、一般位置の超曲面 $Y$ は全体の約 $1/q^m$ の点を含むので、$q^m N_m$ は主項 $M_m^n$ に近づくはずです。そこでそのズレ（残余）を次のように定義します：</p>
+      $$R_m := q^m N_m - M_m^n$$
+
+      <h3 id="sec2-4">2.4 ステップ2：コホモロジー側——弱レフシェッツ定理による「単一の符号への統一」</h3>
+      <p>ここが証明の<strong>第1の核心（幾何学側）</strong>です。閉埋め込み $\phi: \mathbb{A}^n \hookrightarrow \mathbb{A}^{n+1},\ (x_1,\dots,x_n) \mapsto (x_1,\dots,x_n, x_1x_2 + \dots + x_{n-1}x_n)$ による押出し層 $\phi_*\mathcal{G}[n]$（これは $\mathbb{A}^{n+1}$ 上の偏屈層）に対して、<strong>ドリーニュのパーバース弱レフシェッツ定理</strong>を適用します。すると、元の基礎体 $\mathbb{F}_q$ を必要なら有限拡大体 $\mathbb{F}_r$ に取り替えることで、パラメータ $(a_1, \dots, a_n, c) \in \mathbb{F}_r^{n+1}$ をうまく選び、超曲面 $Y = \{P=0\}$ が滑らかかつ次の<strong>弱レフシェッツ性質</strong>を満たすようにできます：</p>
+      $$H^e_c\!\left(\mathbb{A}^n_{\overline{\mathbb{F}}_q};\, Rj_* j^* \mathcal{G}\right) = 0 \qquad (\forall\, e \neq n)$$
+
+      <h4>なぜこれが $R_m$ を「単一の空間のトレース」に変えるのか？（2つの同値な見方）</h4>
+      <p><strong>【見方 A：Zhang 論文の単一コホモロジー群による定式化】</strong><br>
+      閉埋め込み $i: Y \hookrightarrow \mathbb{A}^n$ と開埋め込み $j: \mathbb{A}^n \setminus Y \hookrightarrow \mathbb{A}^n$ に付随する標準的な区別三角形（distinguished triangle）</p>
+      $$i_* i^! \mathcal{G} \longrightarrow \mathcal{G} \longrightarrow Rj_* j^* \mathcal{G} \xrightarrow{+1}$$
+      <p>にコンパクト台コホモロジー $R\Gamma_c(\mathbb{A}^n_{\overline{\mathbb{F}}_q}, -)$ を適用します。$Y$ と $\mathbb{A}^n$ はともに滑らかで余次元が $1$ なので、<strong>相対純粋性（relative purity）</strong>により $i^!\mathcal{G} \simeq i^*\mathcal{G}[-2](-1)$ が成り立ちます。したがって $H^e_c(Y, i^!\mathcal{G}) \simeq H^{e-2}_c(Y, i^*\mathcal{G})(-1)$ であり、跡公式をとるとテイト捻り $(-1)$ がフロベニウス固有値を $q^m$ 倍することから、ちょうど</p>
+      $$\mathrm{Tr}\!\left(F^m \mid R\Gamma_c(Y, i^!\mathcal{G})\right) = q^m N_m, \qquad \mathrm{Tr}\!\left(F^m \mid R\Gamma_c(\mathbb{A}^n, \mathcal{G})\right) = M_m^n$$
+      <p>となります！よって残余 $R_m = q^m N_m - M_m^n$ は、区別三角形の跡の加法性から直ちに</p>
+      $$R_m = -\mathrm{Tr}\!\left(F^m \mid R\Gamma_c(\mathbb{A}^n; Rj_* j^* \mathcal{G})\right) = \sum_{e=0}^{2n} (-1)^{e-1}\,\mathrm{Tr}\!\left(F^m \mid H^e_c(\mathbb{A}^n; Rj_* j^* \mathcal{G})\right)$$
+      <p>と表されます。ここで弱レフシェッツ性質により <strong>$e \neq n$ の項がすべてゼロで消滅する</strong>ため、交代和が崩壊して $e = n$ の<strong>たった1つのコホモロジー群</strong>だけが残ります！</p>
+      $$(-1)^{n-1} R_m = \mathrm{Tr}\!\left(F^m \mid H^n_c(\mathbb{A}^n; Rj_* j^* \mathcal{G})\right)$$
+      <p>さらに長完全列の $e = n$ 付近を取り出すと、短完全列</p>
+      $$0 \longrightarrow H^n_c(\mathbb{A}^n; \mathcal{G}) \longrightarrow H^n_c(\mathbb{A}^n; Rj_* j^* \mathcal{G}) \longrightarrow K \longrightarrow 0$$
+      <p>が得られます。ここで左端 $H^n_c(\mathbb{A}^n; \mathcal{E}^{\boxtimes n})$ はキュネット公式とアルティン消滅定理（アフィン曲線 $\mathbb{A}^1$ の $H^0_c$ が消えること）により $V^{\otimes n} = H^1_c(\mathbb{A}^1, \mathcal{E})^{\otimes n}$ に同型であり、右端 $K := \ker\bigl(H^{n-1}_c(Y; i^*\mathcal{G})(-1) \to H^{n+1}_c(\mathbb{A}^n; \mathcal{G})\bigr)$ です。</p>
+
+      <p><strong>【見方 B：Hexagon v2（Proposition 4 ＆ Remark 10）の Gysin 対消滅による定式化】</strong><br>
+      Hexagon v2 では、Gysin 写像 $\gamma_a: H^{n-1+a}_c(Y; i^*\mathcal{G})(-1) \to H^{n+1+a}_c(\mathbb{A}^n; \mathcal{G})$ が $a = 0$ で全射・$a \ge 1$ で同型になるという弱レフシェッツの古典的表現を用います。跡公式の交代和の中で、高次のペア $(-1)^{n-1+a}\mathrm{Tr}(F^m \mid H^{n-1+a}_c(Y)(-1))$ と $(-1)^{n+1+a}\mathrm{Tr}(F^m \mid H^{n+1+a}_c(\mathbb{A}^n))$ は符号が逆でかつ Gysin 同型によって固有値が完全一致するため<strong>すべて対消滅</strong>し、残るのは次数 $n$ の $V^{\otimes n}$ と $a=0$ の核 $K = \ker(\gamma_0)$ だけになります：</p>
+      $$(-1)^{n-1} R_m = \mathrm{Tr}\!\left(F^m \mid V^{\otimes n} \oplus K\right) = \mathrm{Tr}\!\left(F^m \mid V^{\otimes n}\right) + \mathrm{Tr}\!\left(F^m \mid K\right)$$
+      <p>両定式化は完全に同値（Remark 10）であり、いずれも<strong>「$R_m$ が符号 $(-1)^{n-1}$ を除いて単一の有限次元空間 $W$ 上のフロベニウス作用のトレース $\mathrm{Tr}(F^m \mid W)$ に等しい」</strong>ことを確立しています。</p>
+
+      <div class="box theorem">
+        <div class="box-title">📐 べき和補題（Power-Sum Lemma：Zhang Lemma 2.1 / Hexagon v2 Lemma 2）</div>
+        <p>$W$ を有限次元ベクトル空間、$\Phi: W \to W$ を線形写像とし、すべての $m \ge 1$ に対して $|\mathrm{Tr}(\Phi^m \mid W)| \le C B^m$（$C > 0, B \ge 0$）が成り立つとする。このとき、$\Phi$ のすべての固有値 $\beta$ は $|\beta| \le B$ を満たす。</p>
+        <p><strong>証明の仕組み：</strong> $\Phi$ の相異なる非ゼロ固有値を $\beta_1, \dots, \beta_s$、その代数的重複度を $m_1, \dots, m_s \in \mathbb{Z}_{\ge 1}$ とすると、母関数は有理関数</p>
+        $$F(T) := \sum_{m=1}^\infty \mathrm{Tr}(\Phi^m \mid W)\,T^{m-1} = \sum_{j=1}^s \frac{m_j \beta_j}{1 - \beta_j T}$$
+        <p>となる。仮定 $|\mathrm{Tr}(\Phi^m)| \le C B^m$ より、このべき級数は円板 $|T| < B^{-1}$ で絶対収束して正則である。一方、重複度 $m_j$ が<strong>すべて正の整数（同じ符号！）</strong>であるため、$T = \beta_j^{-1}$ における1位の極の留数 $-m_j \neq 0$ が互いに打ち消し合うことは絶対にない。よってすべての $j$ について $|\beta_j^{-1}| \ge B^{-1}$、すなわち $|\beta_j| \le B$ が強制される。</p>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 2：なぜ「単一の空間のトレース」なら極が消えず、「2つの空間の差」だと破綻するのか？</div>
+        <p>べき和補題の威力を、具体的な数値で体感してみましょう。</p>
+        <ul>
+          <li><strong>ケース A（2つの空間の差 $\mathrm{Tr}(\Phi_1^m) - \mathrm{Tr}(\Phi_2^m)$ の場合——破綻例）：</strong>
+            $W_1$ の固有値が $\{100,\, 2\}$、$W_2$ の固有値が $\{100,\, 1\}$ であるとします。このときトレースの差は
+            $$\mathrm{Tr}(\Phi_1^m) - \mathrm{Tr}(\Phi_2^m) = (100^m + 2^m) - (100^m + 1^m) = 2^m - 1 \le 2^m$$
+            となり、$B = 2$ で抑えられます。しかし $W_1$ 自身には巨大な固有値 $\beta = 100$ が潜んでいます！ 母関数で見ると $\frac{100}{1-100T} - \frac{100}{1-100T} = 0$ となって $T = 1/100$ の極が完全に消えてしまうため、トレースの差の評価からは $|\beta| \le 2$ を引き出せません。</li>
+          <li><strong>ケース B（単一の空間 $\mathrm{Tr}(\Phi^m \mid W)$ の場合——成功例）：</strong>
+            $W = V^{\otimes n} \oplus K$ の固有値が $\{100,\, 2,\, 1\}$ であれば、重複度はそれぞれ $m_1 = +1, m_2 = +1, m_3 = +1$（すべて正！）なので、
+            $$\mathrm{Tr}(\Phi^m \mid W) = 100^m + 2^m + 1^m$$
+            となり、巨大な固有値 $100^m$ を別の固有値が打ち消すことは原理的に不可能です（仮に他の固有値が負の複素位相をもっていても、円板 $|T| < B^{-1}$ の正則性により $T = 1/100$ の極は消えません）。したがって、いったん $|R_m| \le C B^m$ さえ示せば、部分空間 $V^{\otimes n} \subset W$ のすべての固有値 $\alpha^n$ に対して自動的に $|\alpha|^n \le B$ が確定するのです。</li>
+        </ul>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 3：Hexagon v2 Example 5 の完全手計算（高次コホモロジーの対消滅の現場）</div>
+        <p>実際に Gysin 写像が高次コホモロジーを対消滅させ、同じ符号だけが残る様子を、最も簡単な具体例（$U = \mathbb{A}^1_{\mathbb{F}_r}$、定数層 $\mathcal{F} = \overline{\mathbb{Q}}_\ell$、$k = 2$）で手計算して確認しましょう。</p>
+        <p>$\mathbb{A}^2$ 内の双曲線 $Y: xy + ax + by + c = 0$（ただし $ab \neq c$）をとります。式変形すると $(x+b)(y+a) = ab - c \neq 0$ なので、$Y$ は乗法群 $\mathbb{G}_m = \mathbb{A}^1 \setminus \{0\}$ と同型です。</p>
+        <ol>
+          <li><strong>点の数え上げ側（解析的計算）：</strong>
+            <ul>
+              <li>$M_m = \#\mathbb{A}^1(\mathbb{F}_{r^m}) = r^m \implies M_m^2 = r^{2m}$。</li>
+              <li>$N_m = \#Y(\mathbb{F}_{r^m}) = \#\mathbb{G}_m(\mathbb{F}_{r^m}) = r^m - 1$。</li>
+              <li>よって残余は $R_m = r^m N_m - M_m^2 = r^m(r^m - 1) - r^{2m} = \mathbf{-r^m}$。</li>
+              <li>符号 $(-1)^{k-1} = (-1)^1 = -1$ を掛けると、$(-1)^{k-1} R_m = \mathbf{+r^m}$。</li>
+            </ul>
+          </li>
+          <li><strong>コホモロジー側（Gysin 対消滅の計算）：</strong>
+            <ul>
+              <li>$\mathbb{A}^2$ のコンパクト台コホモロジーは $H^4_c(\mathbb{A}^2) = \overline{\mathbb{Q}}_\ell(-2)$（1次元、固有値 $r^2$）のみ非ゼロで、$H^2_c(\mathbb{A}^2) = H^1_c(\mathbb{A}^1)^{\otimes 2} = 0$、$H^3_c(\mathbb{A}^2) = 0$。</li>
+              <li>$Y \cong \mathbb{G}_m$ のコホモロジーにテイト捻り $(-1)$ を掛けたものは、$H^1_c(Y)(-1) = \overline{\mathbb{Q}}_\ell(-1)$（固有値 $r$）と $H^2_c(Y)(-1) = \overline{\mathbb{Q}}_\ell(-2)$（固有値 $r^2$）。</li>
+              <li>跡公式の交代和を展開すると：
+                $$(-1)^{2-1} R_m = \underbrace{\mathrm{Tr}(F^m \mid H^2_c(\mathbb{A}^2))}_{0} - \underbrace{\mathrm{Tr}(F^m \mid H^3_c(\mathbb{A}^2))}_{0} + \underbrace{\mathrm{Tr}(F^m \mid H^4_c(\mathbb{A}^2))}_{r^{2m}} + \underbrace{\mathrm{Tr}(F^m \mid H^1_c(Y)(-1))}_{r^m} - \underbrace{\mathrm{Tr}(F^m \mid H^2_c(Y)(-1))}_{r^{2m}}$$
+              </li>
+              <li>Gysin 写像 $H^2_c(Y)(-1) \xrightarrow{\sim} H^4_c(\mathbb{A}^2)$ が同型であるため、<strong>巨大な固有値 $r^{2m}$ 同士が完全に相殺</strong>し、生き残るのは $K = H^1_c(Y)(-1)$ のトレース $\mathbf{+r^m}$ のみ！ 点の数え上げ結果 $+r^m$ とピタリ一致します。</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Interactive Widget 1: Power-Sum Lemma Simulator -->
+      <div class="widget" id="widget-powersum">
+        <div class="widget-header">
+          <span class="widget-title">📊 インタラクティブ体験 1：べき和補題シミュレータ（単一空間のトレース vs 空間の差）</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label>定式化モード：</label>
+            <div class="btn-group" id="ps-mode-btns">
+              <button type="button" data-mode="single" class="active">単一空間 W（符号統一・成功）</button>
+              <button type="button" data-mode="diff">2空間の差 W₁ ⊖ W₂（相殺・破綻）</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="ps-big">巨大固有値 β₁：<span id="ps-big-val">8</span></label>
+            <input type="range" id="ps-big" min="3" max="15" value="8">
+          </div>
+          <div class="control-group">
+            <label for="ps-phase">第2固有値 β₂ の偏角 θ：<span id="ps-phase-val">135°</span></label>
+            <input type="range" id="ps-phase" min="0" max="180" value="135">
+          </div>
+        </div>
+        <div class="metric-grid" id="ps-metrics"></div>
+        <div class="svg-container" id="ps-chart"></div>
+      </div>
+
+      <h3 id="sec2-5">2.5 ステップ3：解析側——離散フーリエ変換の $(n-1)$ 回連鎖とパーセバルの等式</h3>
+      <p>コホモロジー側で $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$ が確立されたので、残る仕事は<strong>残余 $R_m = q^m N_m - M_m^n$ を初等解析で上から抑えること</strong>だけです。ここで第2の核心が登場します。</p>
+
+      <p>拡大体 $\mathbb{F}_{q^m}$ 上の非自明な加法指標 $\psi_m: \mathbb{F}_{q^m} \to \mathbb{C}^\times$（例：$\psi_m(u) = \psi_0(\mathrm{Tr}_{\mathbb{F}_{q^m}/\mathbb{F}_p}(u))$）を固定します。指標の直交性</p>
+      $$\frac{1}{q^m}\sum_{h \in \mathbb{F}_{q^m}} \psi_m(h\,u) = \begin{cases} 1 & (u = 0) \\ 0 & (u \neq 0) \end{cases}$$
+      <p>を $u = P(x_1, \dots, x_n)$ に適用して $q^m N_m$ を書き直すと、</p>
+      $$q^m N_m = \sum_{x \in \mathbb{F}_{q^m}^n} t(x_1)\cdots t(x_n) \sum_{h \in \mathbb{F}_{q^m}} \psi_m\!\bigl(h\,P(x_1,\dots,x_n)\bigr) = \underbrace{\sum_{x \in \mathbb{F}_{q^m}^n} t(x_1)\cdots t(x_n)}_{h = 0 \text{ の項 } = \, M_m^n} + \sum_{h \in \mathbb{F}_{q^m}^\times} (\text{指数和})$$
+      <p>となり、<strong>$h = 0$ の項がちょうど $M_m^n$ に一致して $R_m = q^m N_m - M_m^n$ の中で完全に打ち消し合います</strong>！</p>
+
+      <p>残った $h \in \mathbb{F}_{q^m}^\times$ の各項において、一次項 $\psi_m(h a_i x_i)$ を各関数 $t(x_i)$ に吸収させて $t_i(x_i) := t(x_i)\,\psi_m(h a_i x_i)$ と置き、加法指標を $\psi(u) := \psi_m(h u)$（$h \neq 0$ なので非自明）と置き直すと、各 $h$ の寄与は $|\psi_m(hc)| = 1$ を除いて次の<strong>パス状指数和</strong>になります：</p>
+      $$S(t_1, \dots, t_n) := \sum_{x_1, \dots, x_n \in \mathbb{F}_{q^m}} t_1(x_1)\,t_2(x_2)\cdots t_n(x_n)\,\psi\!\bigl(x_1 x_2 + x_2 x_3 + \cdots + x_{n-1} x_n\bigr)$$
+
+      <div class="box theorem">
+        <div class="box-title">📐 パス状指数和の平方根評価補題（Zhang Lemma 2.6 ／ Hexagon v2 Lemma 3）</div>
+        <p>有限体 $\mathbb{F}_Q$（ここでは $Q = q^m$）上の任意の複素数値関数 $t_1, \dots, t_n: \mathbb{F}_Q \to \mathbb{C}$ に対し、パス状指数和 $S(t_1, \dots, t_n)$ は次を満たす：</p>
+        $$\left|S(t_1, \dots, t_n)\right| \le Q^{\frac{n+1}{2}} \prod_{i=1}^n \|t_i\|_\infty$$
+        <p>（自明な三角不等式による上界は $Q^n \prod_{i=1}^n \|t_i\|_\infty$ なので、ちょうど <strong>$Q^{(n-1)/2}$ の平方根レベル節約</strong>が達成されている！）</p>
+      </div>
+
+      <h4>驚くほど初等的な証明：なぜ $(n-1)$ 回の離散フーリエ変換の連鎖になるのか？</h4>
+      <p>有限次元ヒルベルト空間 $L^2(\mathbb{F}_Q)$（標準内積 $\langle f, g \rangle := \sum_{x \in \mathbb{F}_Q} f(x)\overline{g(x)}$、ノルム $\|f\|_2 = \bigl(\sum_{x \in \mathbb{F}_Q} |f(x)|^2\bigr)^{1/2}$）上の2種類の線形作用素を定義します。</p>
+      <ol>
+        <li><strong>離散フーリエ変換作用素 $FT_\psi: L^2(\mathbb{F}_Q) \to L^2(\mathbb{F}_Q)$：</strong>
+          $$(FT_\psi f)(y) := \sum_{x \in \mathbb{F}_Q} f(x)\,\psi(xy)$$
+          パーセバル（プランシュレル）の等式により、任意の $f \in L^2(\mathbb{F}_Q)$ に対して
+          $$\|FT_\psi f\|_2^2 = \sum_{y \in \mathbb{F}_Q} \left|\sum_{x \in \mathbb{F}_Q} f(x)\psi(xy)\right|^2 = \sum_{x, x'} f(x)\overline{f(x')} \sum_{y \in \mathbb{F}_Q} \psi\bigl((x-x')y\bigr) = Q \sum_{x \in \mathbb{F}_Q} |f(x)|^2 = Q\,\|f\|_2^2$$
+          すなわち <strong>$\|FT_\psi f\|_2 = Q^{1/2}\,\|f\|_2$</strong>（ユニタリ作用素の厳密な $Q^{1/2}$ 倍）です。</li>
+        <li><strong>点ごとの掛け算作用素 $T_g: L^2(\mathbb{F}_Q) \to L^2(\mathbb{F}_Q)$：</strong>
+          $$(T_g f)(x) := g(x)\,f(x)$$
+          その $L^2$ ノルムは自明に <strong>$\|T_g f\|_2 \le \|g\|_\infty\,\|f\|_2$</strong> を満たします。</li>
+      </ol>
+
+      <p>ここで $S(t_1, \dots, t_n)$ の和を $x_1$ から順に内側から実行していくと、</p>
+      <ul>
+        <li>$x_1$ の和：$\sum_{x_1} t_1(x_1)\psi(x_1 x_2) = (FT_\psi t_1)(x_2)$</li>
+        <li>$t_2(x_2)$ を掛けて $x_2$ の和：$\sum_{x_2} t_2(x_2)(FT_\psi t_1)(x_2)\psi(x_2 x_3) = \bigl(FT_\psi \circ T_{t_2} \circ FT_\psi\bigr)(t_1)(x_3)$</li>
+        <li>これを $n-1$ 回繰り返すと、最後に $x_n$ の和が内積になり、次の<strong>作用素連鎖公式</strong>が得られます：</li>
+      </ul>
+      $$S(t_1, \dots, t_n) = \left\langle \bigl(FT_\psi \circ T_{t_{n-1}} \circ FT_\psi \circ \cdots \circ T_{t_2} \circ FT_\psi\bigr)(t_1),\; \overline{t}_n \right\rangle$$
+      <p>あとはコーシー・シュワルツの不等式 $|\langle u, v \rangle| \le \|u\|_2 \|v\|_2$ と、$FT_\psi$ のノルム公式（$n-1$ 回）および $T_{t_i}$ のノルム評価（$n-2$ 回）を機械的に適用し、最後に $\|t_1\|_2 \le Q^{1/2}\|t_1\|_\infty$ と $\|\overline{t}_n\|_2 \le Q^{1/2}\|t_n\|_\infty$ を使うだけです：</p>
+      $$\begin{aligned}
+      |S(t_1, \dots, t_n)| &\le \left\|\bigl(FT_\psi \circ T_{t_{n-1}} \circ \cdots \circ T_{t_2} \circ FT_\psi\bigr)(t_1)\right\|_2 \cdot \|\overline{t}_n\|_2 \\
+      &\le \bigl(Q^{1/2}\bigr)^{n-1} \left(\prod_{i=2}^{n-1} \|t_i\|_\infty\right) \|t_1\|_2 \cdot \|\overline{t}_n\|_2 \\
+      &\le Q^{\frac{n-1}{2}} \cdot Q^{\frac{1}{2}}\|t_1\|_\infty \cdot Q^{\frac{1}{2}}\|t_n\|_\infty \prod_{i=2}^{n-1}\|t_i\|_\infty = Q^{\frac{n+1}{2}} \prod_{i=1}^n \|t_i\|_\infty
+      \end{aligned}$$
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 4：$n=2$（ヴィノグラードフ双線形和）と $n=3$（2段階連鎖和）の手計算確認</div>
+        <p>上の作用素連鎖が実際にどのように機能するかを、小さな $n = 2, 3$ で式を書き下して確かめましょう。</p>
+        <ul>
+          <li><strong>$n = 2$ の場合（ヴィノグラードフの双線形指数和）：</strong>
+            $$S(t_1, t_2) = \sum_{x_1, x_2 \in \mathbb{F}_Q} t_1(x_1) t_2(x_2)\psi(x_1 x_2) = \sum_{x_2 \in \mathbb{F}_Q} \left(\sum_{x_1 \in \mathbb{F}_Q} t_1(x_1)\psi(x_1 x_2)\right) t_2(x_2) = \langle FT_\psi(t_1),\, \overline{t}_2 \rangle$$
+            コーシー・シュワルツとパーセバルより $|S(t_1, t_2)| \le \|FT_\psi(t_1)\|_2 \|\overline{t}_2\|_2 = Q^{1/2}\|t_1\|_2 \|t_2\|_2 \le Q^{3/2}\|t_1\|_\infty \|t_2\|_\infty$。これは解析的数論で古典的に有名な<strong>ヴィノグラードフの双線形評価</strong>そのものです。</li>
+          <li><strong>$n = 3$ の場合（2段階フーリエ変換連鎖）：</strong>
+            $$S(t_1, t_2, t_3) = \sum_{x_3 \in \mathbb{F}_Q} \left[\sum_{x_2 \in \mathbb{F}_Q} t_2(x_2)\left(\sum_{x_1 \in \mathbb{F}_Q} t_1(x_1)\psi(x_1 x_2)\right)\psi(x_2 x_3)\right] t_3(x_3) = \left\langle FT_\psi\bigl(T_{t_2}(FT_\psi(t_1))\bigr),\, \overline{t}_3 \right\rangle$$
+            真ん中の変数 $x_2$ には $\|t_2\|_2 \le Q^{1/2}\|t_2\|_\infty$ ではなく<strong>supノルム $\|t_2\|_\infty$ しか掛からない</strong>ため、$x_2$ の分だけ $Q^{1/2}$ の損失が増えません！ 結果として上界は $Q^{(3+1)/2} = Q^2$ となり、自明上界 $Q^3$ から $Q^1$（$2$ 段階分の平方根節約）が削り取られます。</li>
+        </ul>
+      </div>
+
+      <div class="box caution">
+        <div class="box-title">⚡ 決定的洞察：なぜ「パス結合 $x_1x_2 + x_2x_3 + \dots + x_{n-1}x_n$」でなければ破綻するのか？</div>
+        <p>Zhang 論文（Remark 2.7）と Hexagon v2（第4節）の双方が強調している最重要ポイントです。もし $n = 2k$ で、変数を<strong>独立な $k$ 個のペア</strong>に分けた二次形式 $x_1 x_2 + x_3 x_4 + \cdots + x_{2k-1} x_{2k}$ を選んだとすると、$n$ 重和は $k$ 個の独立な双線形和の積に分解してしまいます：</p>
+        $$S_{\text{pair}}(t_1, \dots, t_{2k}) = \prod_{j=1}^k S(t_{2j-1}, t_{2j}) \implies |S_{\text{pair}}| \le \bigl(Q^{3/2}\bigr)^k \prod_{i=1}^{2k} \|t_i\|_\infty = Q^{\frac{3n}{4}} \prod_{i=1}^{2k} \|t_i\|_\infty$$
+        <p>この場合、自明上界 $Q^n$ からの節約は <strong>$Q^{n/4}$ 止まり</strong>であり、$n$ 乗根をとっても指数に <strong>$+1/4$ という定数損失が永久に残ってしまう</strong>ため、テンソル積トリックが完全に破綻します！</p>
+        <p>ところが変数を1本の<strong>パス（鎖） $x_1x_2 + x_2x_3 + \dots + x_{n-1}x_n$</strong> で繋ぐと、結合の本数が $k = n/2$ 本から <strong>$n-1$ 本へほぼ倍増</strong>し、すべての結合でパーセバルの等式が $Q^{1/2}$ ずつ節約を積み上げるため、合計で <strong>$Q^{(n-1)/2}$ の節約</strong>（損失は $n$ に依存しない定数 $Q^{1/2}$ のみ！）が達成されるのです。</p>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 5：有限体 $\mathbb{F}_5$ 上での「パス結合」vs「独立ペア結合」の実測数値比較（$n=4$）</div>
+        <p>小さな素体 $\mathbb{F}_5$（$Q = 5$）、$n = 4$ 変数、すべての関数をルジャンドル記号 $t_i(x) = \left(\frac{x}{5}\right) \in \{0, +1, -1\}$（$\|t_i\|_\infty = 1$）、指標 $\psi(u) = e^{2\pi i u / 5}$ としたときの指数和を実際に計算して比べてみましょう。</p>
+        <ul>
+          <li><strong>自明な上界：</strong> $5^4 = \mathbf{625}$。</li>
+          <li><strong>独立ペア結合 $x_1x_2 + x_3x_4$ の場合：</strong>
+            $S(t_1, t_2) = \sum_{x_1, x_2 \in \mathbb{F}_5} \left(\frac{x_1}{5}\right)\left(\frac{x_2}{5}\right)\psi(x_1x_2)$ を計算すると、$x_2 \neq 0$ に対し内側のガウス和が $\left(\frac{x_2}{5}\right)\sqrt{5}$ となるため、$S(t_1, t_2) = \sum_{x_2 \neq 0} \left(\frac{x_2}{5}\right)^2 \sqrt{5} = 4\sqrt{5}$ です。したがって $n=4$ での積は
+            $$S_{\text{pair}} = (4\sqrt{5})^2 = 16 \times 5 = \mathbf{80}$$
+            理論上界は $5^{3 \times 4 / 4} = 5^3 = 125$ であり、すでに理論上界 $125$ の $64\%$ に達するほど大きく膨らんでいます（$n$ とともに指数 $3n/4$ で増大します）。</li>
+          <li><strong>パス結合 $x_1x_2 + x_2x_3 + x_3x_4$ の場合：</strong>
+            $x_1$ の和で $\left(\frac{x_2}{5}\right)\sqrt{5}$ が出た後、$t_2(x_2) = \left(\frac{x_2}{5}\right)$ と掛け合わさって $\left(\frac{x_2}{5}\right)^2 = \mathbf{1}_{x_2 \neq 0}$ に変わり、次の $x_2$ の和はデルタ関数 $\sum_{x_2 \neq 0} \psi(x_2 x_3) = 5\mathbf{1}_{x_3 = 0} - 1$ になります！ $t_3(0) = 0$ なので生存するのは $-1$ の項だけとなり、最後の $x_3, x_4$ の和も $\sum_{x_3, x_4 \neq 0} \left(\frac{x_3}{5}\right)\left(\frac{x_4}{5}\right)\psi(x_3 x_4) = 4\sqrt{5}$ となるため、全体はなんと
+            $$S_{\text{path}} = \sqrt{5} \times (-1) \times 4\sqrt{5} = \mathbf{-20} \quad (|S_{\text{path}}| = 20)$$
+            まで激減します！ 理論上界 $5^{(4+1)/2} = 5^{2.5} \approx 55.9$ の内側に余裕で収まり、独立ペア結合の $1/4$ に圧縮されています。</li>
+        </ul>
+      </div>
+
+      <!-- Interactive Widget 2: Path vs Disjoint Pairs -->
+      <div class="widget" id="widget-path">
+        <div class="widget-header">
+          <span class="widget-title">📈 インタラクティブ体験 2：パス結合 vs 独立ペア結合の節約指数と $n$ 乗根後の余剰比較</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label for="path-n">変数個数 $n$（偶数）：<span id="path-n-val">10</span></label>
+            <input type="range" id="path-n" min="2" max="40" step="2" value="10">
+          </div>
+        </div>
+        <div class="metric-grid" id="path-metrics"></div>
+        <div class="svg-container" id="path-chart"></div>
+      </div>
+
+      <h3 id="sec2-6">2.6 ステップ4：テンソル積トリック（$n \to \infty$）と一般スキームへの拡張</h3>
+      <p>ステップ3で得たパス状指数和の評価 $|S(t_1, \dots, t_n)| \le (q^m)^{\frac{n+1}{2}} \prod_{i=1}^n \|t_i\|_\infty$ に、$\|t_i\|_\infty \le r_0\,q^{mw/2}$ を代入し、$h \in \mathbb{F}_{q^m}^\times$（$q^m - 1$ 個）について三角不等式で足し合わせると、残余 $R_m$ の上界が得られます：</p>
+      $$|R_m| \le (q^m - 1) \cdot (q^m)^{\frac{n+1}{2}} \cdot \left(r_0\,q^{mw/2}\right)^n \le r_0^n \cdot \left(q^{\frac{n(w+1) + 3}{2}}\right)^m$$
+      <p>ここでステップ2で確立した「$(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$（単一空間 $W \supset V^{\otimes n}$ のトレース）」と<strong>べき和補題</strong>を適用すると、任意の固有値 $\alpha$ of $V$ に対して</p>
+      $$|\iota(\alpha)|^n \le q^{\frac{n(w+1) + 3}{2}}$$
+      <p>が得られます。両辺の正の $n$ 乗根をとると、</p>
+      $$|\iota(\alpha)| \le q^{\frac{w+1}{2} + \frac{3}{2n}}$$
+      <p>となり、この不等式は任意の偶数 $n \ge 2$ に対して成立します。最後に<strong>テンソル積トリック $n \to \infty$</strong> を適用すれば、余分な損失 $\frac{3}{2n}$ がゼロに収束し、目標の</p>
+      $$|\iota(\alpha)| \le q^{\frac{w+1}{2}}$$
+      <p>が完全に証明されます！</p>
+
+      <h4>一般次元 $d$ と任意の有限型分離スキーム $X$ への拡張（Hexagon v2 第7–8節）</h4>
+      <p>Hexagon v2 では、上の1次元 $\mathbb{A}^1$ の議論をわずか4段階の帰納法で<strong>任意の有限型分離スキーム $X$ 上の任意の構築可能層 $\mathcal{F}$</strong> へと拡張しています。</p>
+      <ol>
+        <li><strong>純 $d$ 次元の滑らかなアフィン多様体 $U$ の最低次数 $H^d_c(U, \mathcal{F})$（Theorem 9）：</strong>
+          ネーター正規化（Noether normalization）により、有限射 $\pi: U \to \mathbb{A}^d$（すべてのファイバーの幾何学的点数が定数 $B$ 以下）をとり、$\mathbb{A}^d$ 上の非退化対称双線形形式 $b(y, y')$ を固定します。$k$ 重直積 $U^k$ 上に、パス状超曲面
+          $$Y = \left\{(u_1, \dots, u_k) \in U^k \;\middle|\; \sum_{i=1}^{k-1} b\bigl(\pi(u_i),\, \pi(u_{i+1})\bigr) + \sum_{i=1}^k g_i(u_i) + c = 0 \right\}$$
+          を定義します（$g_i: U \to \mathbb{A}^1$ は閉埋め込み $U \hookrightarrow \mathbb{A}^N$ の座標関数の線形結合）。ここでもパーバース弱レフシェッツ定理から $R_m = q^m N_m - M_m^k$ が単一空間 $W = H^d_c(U, \mathcal{F})^{\otimes k} \oplus K$ のトレースになります。
+          一方、解析側では $\pi: U \to \mathbb{A}^d$ のファイバーごとに和をまとめて $\tilde{t}_i(y) := \sum_{u \in \pi^{-1}(y)} t(u)\psi_m(h g_i(u))$（$\|\tilde{t}_i\|_\infty \le B r_0 q^{mw/2}$）と置くことで、<strong>$\mathbb{A}^d$ 上のパス状指数和</strong>へ帰着します！ $\mathbb{A}^d$ 上の離散フーリエ変換は $\|FT_\psi f\|_2 = (q^{md})^{1/2}\|f\|_2$ を満たすため、同様の連鎖評価により
+          $$|\iota(\alpha)| \le q^{\frac{w+d}{2} + \frac{d/2 + 1}{k}}$$
+          が得られ、$k \to \infty$ で $|\iota(\alpha)| \le q^{(w+d)/2}$ が確定します。</li>
+        <li><strong>高次数 $i > d$ の評価：</strong> $U$ の一般超平面切断 $Y \subset U$（純 $d-1$ 次元の滑らかなアフィン多様体）をとると、弱レフシェッツ定理により Gysin 写像 $H^{i-2}_c(Y, \mathcal{F})(-1) \to H^i_c(U, \mathcal{F})$ が $i = d+1$ で全射、$i \ge d+2$ で同型になります。したがって次元 $d-1$ の帰納法の仮定から、$H^{i-2}_c(Y, \mathcal{F})(-1)$ の固有値は $q^{(w + (i-2))/2} \cdot q^1 = q^{(w+i)/2}$ 以下となり、直ちに $H^i_c(U, \mathcal{F})$ の評価が従います（なお $i < d$ はアルティン消滅定理により $H^i_c(U, \mathcal{F}) = 0$）。</li>
+        <li><strong>一般のスキーム $X$ と構築可能層 $\mathcal{F}$ への帰納法：</strong> $\dim X$ に関する帰納法を用い、$X$ の非空な滑らかなアフィン開部分スキーム $U$（その上で $\mathcal{F}|_U$ が滑らかになるようにとれる）と閉補集合 $Z = X \setminus U$（$\dim Z < \dim X$）に対するコホモロジー長完全列
+          $$\cdots \longrightarrow H^i_c(U, \mathcal{F}) \longrightarrow H^i_c(X, \mathcal{F}) \longrightarrow H^i_c(Z, \mathcal{F}) \longrightarrow \cdots$$
+          の完全性から、$H^i_c(X, \mathcal{F})$ の固有値は $H^i_c(U, \mathcal{F})$ または $H^i_c(Z, \mathcal{F})$ の固有値に一致するため、ただちに $|\iota(\alpha)| \le q^{(w+i)/2}$ が成立します。</li>
+        <li><strong>純粋性（Purity：Part (b)）の導出：</strong> $X$ が純 $d$ 次元の滑らかで固有（proper）な多様体で、$\mathcal{F}$ が純粋重み $w$ の滑らかな層であるとき、双対層 $\mathcal{F}^\vee$ は純粋重み $-w$ を持ちます。$\mathcal{F}^\vee$ の $H^{2d-i}(X, \mathcal{F}^\vee)$ に Part (a) を適用するとその固有値 $\beta$ は $|\iota(\beta)| \le q^{(-w + 2d - i)/2}$ を満たします。ポアンカレ双対性 $H^i(X, \mathcal{F})^\vee \simeq H^{2d-i}(X, \mathcal{F}^\vee)(d)$ により $\alpha = q^d / \beta$ なので、
+          $$|\iota(\alpha)| = \frac{q^d}{|\iota(\beta)|} \ge \frac{q^d}{q^{(-w + 2d - i)/2}} = q^{\frac{w+i}{2}}$$
+          となり、上界 $|\iota(\alpha)| \le q^{(w+i)/2}$ と合わせて等号 <strong>$|\iota(\alpha)| = q^{(w+i)/2}$</strong> が証明されます。</li>
+      </ol>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 6：ネーター正規化による「ファイバー圧縮」の仕組み（楕円曲線 $E \to \mathbb{A}^1$ の例）</div>
+        <p>一般次元 $d$ の証明（Theorem 9）の鍵である「有限射 $\pi: U \to \mathbb{A}^d$ によるファイバー圧縮」を、$d = 1$ のアフィン楕円曲線 $U: y^2 = x^3 - x \subset \mathbb{A}^2$ で具体的に見てみましょう。</p>
+        <p>射影 $\pi: U \to \mathbb{A}^1,\ (x, y) \mapsto x$ は次数 $B = 2$ の有限射です（各 $x \in \mathbb{F}_q$ の上に高々2個の点 $(x, \pm y)$ が乗っています）。$U^k$ 上の $k$ 重和において、$i$ 番目の変数 $u_i = (x_i, y_i) \in U$ に関する関数をファイバー $\pi^{-1}(x_i)$ ごとに合計して $\mathbb{A}^1$ 上の関数</p>
+        $$\tilde{t}_i(x_i) := \sum_{u_i \in \pi^{-1}(x_i)} t(u_i)\,\psi\!\bigl(h g_i(u_i)\bigr)$$
+        <p>を定義すると、各ファイバーに高々 $B = 2$ 個の点しかないため $\|\tilde{t}_i\|_\infty \le 2 \|t\|_\infty$ で抑えられます。そして位相部分 $\sum_{i=1}^{k-1} \pi(u_i)\pi(u_{i+1}) = \sum_{i=1}^{k-1} x_i x_{i+1}$ は<strong>底空間 $\mathbb{A}^1$ の座標 $x_i$ だけ</strong>に依存しているため、$U^k$ 上の複雑な曲線上の指数和が、まったく同じ形の $\mathbb{A}^1$ 上のパス状指数和 $S(\tilde{t}_1, \dots, \tilde{t}_k)$ に瞬時に変換されるのです！ 一般の $d$ 次元でも $\pi: U \to \mathbb{A}^d$ によって $\mathbb{A}^d$ 上のパス状指数和へ同じ仕組みで圧縮されます。</p>
+      </div>
+
+      <!-- Interactive Widget 3: Higher-Dimensional Tensor Convergence -->
+      <div class="widget" id="widget-dim">
+        <div class="widget-header">
+          <span class="widget-title">⚙️ インタラクティブ体験 3：一般次元 $d$（Hexagon v2 Theorem 9）のテンソル次数 $k$ 収束シミュレータ</span>
+        </div>
+        <div class="controls">
+          <div class="control-group">
+            <label for="dim-d">多様体の次元 $d$：<span id="dim-d-val">2</span></label>
+            <input type="range" id="dim-d" min="1" max="5" value="2">
+          </div>
+          <div class="control-group">
+            <label for="dim-w">層の重み $w$：<span id="dim-w-val">0</span></label>
+            <input type="range" id="dim-w" min="0" max="4" value="0">
+          </div>
+          <div class="control-group">
+            <label for="dim-k">テンソル次数 $k$：<span id="dim-k-val">2</span></label>
+            <input type="range" id="dim-k" min="1" max="40" value="2">
+          </div>
+        </div>
+        <div class="metric-grid" id="dim-metrics"></div>
+        <div class="svg-container" id="dim-chart"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3 ==================== -->
+    <section id="sec3">
+      <h2><span class="chap-num">Section 3</span>この「符号のみ」の簡略化手法の限界（Hexagon v2 第9節 Remarks 11–13）</h2>
+      <p>Hexagon v2 の大きな学術的貢献の1つは、第9節（Remarks 11–13）において<strong>「この驚異的に短い『符号のみ（sign-only）』の証明で何ができて、何が原理的にできないのか」</strong>を3つの具体的な反例・構成例によって厳密に画定している点です。</p>
+
+      <div class="box limit" id="sec3-1">
+        <div class="box-title">🚧 限界 1（Remark 11）：スカラー符号 $(-1)^{D-1}$ は一般的な有限位数作用素で置き換えられない</div>
+        <p><strong>主張：</strong> 証明の要（Proposition 4）は、$(-1)^{D-1} R_m$ が単一のベクトル空間 $W$ 上の $F^m$ のトレースになること——すなわち<strong>スカラー符号が空間全体に一様に作用すること</strong>でした。もしスカラー符号の代わりに、任意の有限位数 $r$ の線形作用素 $s$ を1回だけ挿入して「すべての $m \ge 1$ に対して $|\mathrm{Tr}(s\Phi^m)| \le C B^m$」という仮定を置いても、たとえ $s$ が $\Phi$ と可換であっても $\Phi$ の固有値評価 $|\beta| \le B$ を導くことはできません。</p>
+        <p><strong>理由の数学的構造：</strong> スカラー符号と異なり、一般の有限位数作用素 $s$ は異なる固有空間に異なる $r$ 乗根の位相を掛けたり、固有空間同士を入れ替えたりするため、<strong>単一のベクトル空間の中でさえトレースの相殺が復活してしまう</strong>からです。</p>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 7（Remark 11 の明示行列計算）：$S_3$ 表現の捻りと非可換交換作用素の反例</div>
+        <p>Remark 11 で構成される2つの反例を、具体的な $2 \times 2$ 行列で計算して確認しましょう。</p>
+        <ol>
+          <li><strong>可換な場合（対称群 $S_3$ の2次元既約表現の捻り）：</strong>
+            対称群 $S_3$ の2次元既約表現 $\rho: S_3 \to \mathrm{GL}_2(\mathbb{C})$ において、位数3の巡回置換 $a = (123)$ と位数2の互換 $s = (12)$ を次の行列で表します（$\omega = e^{2\pi i / 3}$）：
+            $$\rho(a) = \begin{pmatrix} \omega & 0 \\ 0 & \omega^2 \end{pmatrix}, \qquad \rho(s) = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$$
+            確かに $\rho(s)\rho(a)\rho(s)^{-1} = \begin{pmatrix} \omega^2 & 0 \\ 0 & \omega \end{pmatrix} = \rho(a)^{-1}$ を満たします。ここで任意に巨大な正の実数 $q^N$（$N$ をいくらでも大きくとれる）を掛けた作用素 $\Phi := q^N \rho(a)$ を考えると、$s$ と $\Phi$ は別々の因子（あるいは可換な設定）として扱いながら、積 $s\Phi^m$ は次のようになります：
+            $$s\,\Phi^m = q^{mN} \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} \omega^m & 0 \\ 0 & \omega^{2m} \end{pmatrix} = q^{mN} \begin{pmatrix} 0 & \omega^{2m} \\ \omega^m & 0 \end{pmatrix}$$
+            対角成分がすべて $0$ なので、<strong>すべての $m \ge 1$ に対して $\mathrm{Tr}(s\Phi^m) = 0$</strong> となります！ しかも任意のテンソル冪 $\Phi^{\otimes k}$ に対しても $\mathrm{Tr}(s^{\otimes k}(\Phi^{\otimes k})^m) = (\mathrm{Tr}(s\Phi^m))^k = 0$ となり、巨大な固有値 $q^N$ を一切検知できません。</li>
+          <li><strong>非可換な場合（座標交換作用素）：</strong>
+            $L > 1$ を任意に大きな実数とし、$\Phi = \begin{pmatrix} L & 0 \\ 0 & L^{-1} \end{pmatrix}$、座標交換 $s = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$（位数2）をとります。すると $s\Phi = \begin{pmatrix} 0 & L^{-1} \\ L & 0 \end{pmatrix}$ なので、$(s\Phi)^2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = I$ となります！ よって偶数べきでは $\mathrm{Tr}((s\Phi)^{2m}) = 2$、奇数べきでは $\mathrm{Tr}((s\Phi)^{2m+1}) = 0$ と完全に有界であるにもかかわらず、$\Phi$ 自身はいくらでも巨大な固有値 $L$ を持ちます。</li>
+        </ol>
+      </div>
+
+      <div class="box limit" id="sec3-2">
+        <div class="box-title">🚧 限界 2（Remark 12）：ガウス和のツイストと Mulmuley の非標準リーマン予想</div>
+        <p><strong>主張：</strong> 本証明は、各閉点の茎（stalk）での重み評価 $|\iota(\alpha_x)| \le N(x)^{w/2}$ を<strong>入力（前提）</strong>としてコホモロジーの重み評価 $|\iota(\alpha)| \le q^{(w+i)/2}$ を出力する機械であり、茎での重み条件を外部から与えずに「符号の論法」だけで固有値を抑えることは原理的に不可能です。</p>
+        <p><strong>証明の構成：</strong> 非自明な加法指標 $\psi: \mathbb{F}_q \to \overline{\mathbb{Q}}_\ell^\times$ に対し、2乗写像 $[x \mapsto x^2]: \mathbb{A}^1 \to \mathbb{A}^1$ によるアルティン＝シュライヤー層 $\mathcal{L}_\psi$ の引き戻し $L := [x \mapsto x^2]^*\mathcal{L}_\psi$ を考えます。このときコホモロジー $G_\psi := H^1_c(\mathbb{A}^1_{\overline{\mathbb{F}}_q}, L)$ は1次元であり、フロベニウスは二次ガウス和 $\gamma_\psi = -\sum_{x \in \mathbb{F}_q} \psi(x^2)$（$|\gamma_\psi| = q^{1/2}$）で作用します（他の次数のコホモロジーはすべて $0$）。</p>
+        <p>ここで、有限次元ベクトル空間 $C$ と任意の線形自己同型 $\Phi_C \in \mathrm{GL}(C)$（すなわち $\mathrm{Spec}\,\mathbb{F}_q$ 上の任意の $\ell$ 進層）をとり、$\mathbb{A}^1$ 上の層 $\mathcal{F} := L \otimes C$ を作ります。するとキュネット公式により $H^1_c(\mathbb{A}^1, \mathcal{F}) = G_\psi \otimes C$ となり、<strong>「$\mathcal{F}$ の茎での重み $\le w$」と「コホモロジー $H^1_c(\mathbb{A}^1, \mathcal{F})$ の重み $\le w+1$」は完全に同値な命題</strong>になってしまいます。したがって、任意の空間 $C$ をコホモロジーとして実現して符号の論法だけで $\Phi_C$ の固有値を抑え込むことは不可能です（Mulmuley の非標準リーマン予想を検証した AI ラン GCT_NSRH の結論）。</p>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 8（Remark 12 の数値計算）：$\mathbb{F}_5$ 上の二次ガウス和の層 $L = [x \mapsto x^2]^*\mathcal{L}_\psi$</div>
+        <p>Remark 12 でテストケースとして使われる二次ガウス和の層 $L$ のコホモロジーとトレースを、$\mathbb{F}_5$（$q=5$）で実際に計算してみましょう。</p>
+        <p>指標を $\psi(u) = e^{2\pi i u / 5}$ とすると、$x \in \mathbb{F}_5 = \{0, 1, 2, 3, 4\}$ に対する $x^2 \bmod 5$ の値は順に $\{0, 1, 4, 4, 1\}$ です。よって $\mathbb{A}^1(\mathbb{F}_5)$ 上のフロベニウス・トレースの総和は</p>
+        $$\sum_{x \in \mathbb{F}_5} \mathrm{Tr}(F_x, L_{\bar{x}}) = \sum_{x \in \mathbb{F}_5} \psi(x^2) = 1 + 2 e^{2\pi i / 5} + 2 e^{8\pi i / 5} = 1 + 4\cos\!\left(\frac{2\pi}{5}\right) = 1 + 4 \cdot \frac{\sqrt{5}-1}{4} = \sqrt{5}$$
+        <p>跡公式 $\sum_{x \in \mathbb{F}_5} \mathrm{Tr}(F_x, L_{\bar{x}}) = -\mathrm{Tr}(F \mid H^1_c(\mathbb{A}^1, L))$（$H^0_c = H^2_c = 0$ のため）と比較すると、1次元空間 $G_\psi = H^1_c(\mathbb{A}^1, L)$ 上のフロベニウス固有値は $\gamma_\psi = -\sqrt{5}$ であり、絶対値は厳密に $|\gamma_\psi| = \sqrt{5} = q^{1/2}$ となります。つまりこの層 $L$ は、<em>Weil II</em> の上界 $q^{(0+1)/2} = q^{1/2}$ を<strong>等号でタイトに達成する極限例</strong>です。これに任意の表現 $C$ をテンソルすると $H^1_c$ の固有値が $-\sqrt{5}\cdot(\text{C の固有値})$ にそのままスライドするため、$C$ の重みを仮定せずに $H^1_c$ の重みを出すことは原理的に不可能なのです。</p>
+      </div>
+
+      <div class="box limit" id="sec3-3">
+        <div class="box-title">🚧 限界 3（Remark 13）：トレース恒等式では半単純性もグロタンディーク標準予想も証明できない</div>
+        <p><strong>主張：</strong> 本証明に現れるすべての幾何学的・解析的量はフロベニウスべきの<strong>トレース</strong>だけであり、トレースは表現の半単純化（semisimplification）にしか依存しません。したがって、この手法からは、滑らかな多様体のコホモロジー上のフロベニウス作用の<strong>半単純性（semisimplicity）</strong>や、それを導く<strong>グロタンディークの標準予想（特に代数的対応の正値性 $\mathrm{Tr}(u^\dagger u) > 0$）</strong>を証明することは原理的に不可能です。</p>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 9（Remark 13 の明示行列計算）：冪零ジョルダンブロック $N$ による非半単純構成</div>
+        <p>Remark 13 の結論を、具体的な $3 \times 3$ 行列で確かめましょう。</p>
+        <p>非ゼロの冪零ジョルダンブロック $N = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix}$（$N^2 \neq 0,\ N^3 = 0$）をとり、$\mathrm{Spec}\,\mathbb{F}_q$ 上でガロア群 $\hat{\mathbb{Z}}$ が $z \mapsto \exp(z_\ell N)$ で作用する階数3の $\ell$ 進層 $\mathcal{U}$ を定義します。幾何学的フロベニウスの作用行列は（任意のスカラー $c$ で捻って）</p>
+        $$\Phi = c\exp(N) = c\left(I + N + \frac{1}{2}N^2\right) = \begin{pmatrix} c & c & c/2 \\ 0 & c & c \\ 0 & 0 & c \end{pmatrix}$$
+        <p>となります。このとき次の3つの事実が同時に成り立ちます：</p>
+        <ol>
+          <li><strong>すべてのトレースと特性多項式が半単純行列 $cI$ と完全一致：</strong>
+            $\Phi^m = c^m \exp(mN)$ は上三角行列で対角成分がすべて $c^m$ であるため、すべての $m \ge 1$ について $\mathrm{Tr}(\Phi^m) = 3c^m = \mathrm{Tr}((cI)^m)$ です。さらに任意のテンソル積・外積・双対表現をとっても、トレースはすべて半単純な $\Phi_0 = cI$ と1ミリも違いません。</li>
+          <li><strong>しかし $\Phi$ は半単純ではない：</strong>
+            $\Phi - cI = c(N + \frac{1}{2}N^2) \neq 0$ であり、固有空間は1次元しかなく対角化不可能です（$\mathcal{U}$ は純粋重み $0$ でありながら半単純ではありません）。</li>
+          <li><strong>代数的対応の正値性（グロタンディーク標準予想）の破綻：</strong>
+            可換環 $\mathbb{Q}[N] = \{a_0 I + a_1 N + a_2 N^2\}$ 上で、$\Phi$-不変な対合（ロザティ対合の類似）$u \mapsto u^\dagger$ を $N^\dagger = -N$ で定義すると、$\Phi^\dagger \Phi = c^2 \exp(-N)\exp(N) = c^2 I$（ユニタリ条件）を完璧に満たします。ところが非ゼロ元 $u = N \in \mathbb{Q}[N]$ に対して
+            $$\mathrm{Tr}(u^\dagger u) = \mathrm{Tr}(-N^2) = -\mathrm{Tr}\begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} = \mathbf{0} \not> 0$$
+            となり、正値性 $\mathrm{Tr}(u^\dagger u) > 0$ が破れます。つまり、トレース恒等式とユニタリ性だけでは、半単純性や標準予想を導くために必要な正値性を決して引き出せないことが数学的に証明されています。</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>対象文献・ソース一覧：</strong> 先行HTMLノート <code>riemann_weil_langlands_guide_2.html</code> ／ L. Alpöge &amp; Claude (2026年11月20日, <code>remark.pdf</code> 脚注3) ／ Dingxin Zhang, <em>On an Elementary Proof of Weil II</em> (<code>arXiv:2611.30749v1</code>, 2026年11月23日) ／ Hexagon v2, <em>A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge</em> (<code>2611.00789v2</code>, 2026年11月24日) ／ P. Deligne, <em>La conjecture de Weil I</em> (1974), <em>II</em> (1980) ／ G. Laumon, <em>Transformation de Fourier, constantes d'équations fonctionnelles et conjecture de Weil</em> (1987) ／ L. Lafforgue (2002).</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+// ========== Theme Toggle ==========
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+  renderPowerSum();
+  renderPath();
+  renderDim();
+});
+
+function getCSS(varName) {
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+}
+
+// ========== Widget 1: Power-Sum Lemma Simulator ==========
+let psMode = 'single';
+document.querySelectorAll('#ps-mode-btns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#ps-mode-btns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    psMode = btn.dataset.mode;
+    renderPowerSum();
+  });
+});
+['ps-big', 'ps-phase'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderPowerSum);
+});
+
+function renderPowerSum() {
+  const b1 = parseFloat(document.getElementById('ps-big').value);
+  const deg = parseFloat(document.getElementById('ps-phase').value);
+  document.getElementById('ps-big-val').textContent = b1;
+  document.getElementById('ps-phase-val').textContent = deg + '°';
+
+  const rad = deg * Math.PI / 180;
+  const b2 = 2.0; // smaller eigenvalue |beta_2| = 2
+  const ms = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  const rows = ms.map(m => {
+    const trBig = Math.pow(b1, m);
+    const trSmall = Math.pow(b2, m) * Math.cos(m * rad);
+    const trVal = psMode === 'single' ? (trBig + trSmall) : trSmall;
+    const growth = Math.pow(Math.abs(trVal) + 1e-12, 1 / m);
+    return { m, trVal, absVal: Math.abs(trVal), growth };
+  });
+
+  const last = rows[rows.length - 1];
+  const inferredB = psMode === 'single' ? b1 : b2;
+  document.getElementById('ps-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">真の最大固有値 |β₁|</div><div class="metric-val">${b1.toFixed(2)}</div></div>
+    <div class="metric-card"><div class="metric-label">トレースから観測される成長率</div><div class="metric-val" style="color:${psMode==='single'?'var(--accent)':'var(--rose)'};">${inferredB.toFixed(2)} (${psMode==='single'?'完全検知':'巨大固有値が消失!'})</div></div>
+    <div class="metric-card"><div class="metric-label">m = 8 での |Tr(Φ⁸)|</div><div class="metric-val">${last.absVal.toExponential(2)}</div></div>
+    <div class="metric-card"><div class="metric-label">m = 8 での |Tr(Φ⁸)|^(1/8)</div><div class="metric-val">${last.growth.toFixed(3)}</div></div>
+  `;
+
+  const W = 740, H = 230, padL = 62, padR = 24, padT = 24, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const accent = getCSS('--accent'), rose = getCSS('--rose'), primary = getCSS('--primary'),
+        muted = getCSS('--text-muted'), border = getCSS('--border');
+
+  const maxLog = Math.log10(Math.pow(15, 8)) * 1.05;
+  const xPos = m => padL + ((m - 1) / 7) * plotW;
+  const yPos = v => {
+    const lv = v <= 1 ? 0 : Math.log10(v);
+    return padT + plotH - (lv / maxLog) * plotH;
+  };
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0, 2, 4, 6, 8].forEach(p => {
+    const y = padT + plotH - (p / maxLog) * plotH;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">10^${p}</text>`;
+  });
+
+  // Reference line b1^m
+  const refPts = rows.map(r => `${xPos(r.m)},${yPos(Math.pow(b1, r.m))}`).join(' ');
+  svg += `<polyline points="${refPts}" fill="none" stroke="${primary}" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+  // Observed |Tr|
+  const obsPts = rows.map(r => `${xPos(r.m)},${yPos(r.absVal)}`).join(' ');
+  const col = psMode === 'single' ? accent : rose;
+  svg += `<polyline points="${obsPts}" fill="none" stroke="${col}" stroke-width="2.8"/>`;
+  rows.forEach(r => {
+    svg += `<circle cx="${xPos(r.m)}" cy="${yPos(r.absVal)}" r="4.5" fill="${col}"><title>m=${r.m}: |Tr|=${r.absVal.toExponential(2)}</title></circle>`;
+    svg += `<text x="${xPos(r.m)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">m=${r.m}</text>`;
+  });
+  svg += `<text x="${padL+10}" y="${padT+14}" font-size="12" fill="${primary}" font-weight="600">-- 真の巨大固有値寄与 |β₁|^m = ${b1}^m</text>`;
+  svg += `<text x="${padL+265}" y="${padT+14}" font-size="12" fill="${col}" font-weight="700">━ 観測される |Tr|（対数スケール）</text>`;
+  svg += `</svg>`;
+  document.getElementById('ps-chart').innerHTML = svg;
+}
+
+// ========== Widget 2: Path vs Disjoint Pairs ==========
+document.getElementById('path-n').addEventListener('input', renderPath);
+function renderPath() {
+  const n = parseInt(document.getElementById('path-n').value, 10);
+  document.getElementById('path-n-val').textContent = n;
+
+  const pathGain = (n - 1) / 2;
+  const pairGain = n / 4;
+  const pathLossPerVar = 3 / (2 * n);
+  const pairLossPerVar = 0.25 + 1 / n;
+
+  document.getElementById('path-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">パス結合の節約指数 (n-1)/2</div><div class="metric-val">Q^${pathGain.toFixed(1)}</div></div>
+    <div class="metric-card"><div class="metric-label">独立ペアの節約指数 n/4</div><div class="metric-val">Q^${pairGain.toFixed(1)}</div></div>
+    <div class="metric-card"><div class="metric-label">パス結合：n乗根後の余剰 3/(2n)</div><div class="metric-val" style="color:var(--accent);">+${pathLossPerVar.toFixed(4)} → 0</div></div>
+    <div class="metric-card"><div class="metric-label">独立ペア：n乗根後の余剰 1/4+1/n</div><div class="metric-val" style="color:var(--rose);">+${pairLossPerVar.toFixed(4)} → 0.25 (失敗)</div></div>
+  `;
+
+  const W = 740, H = 225, padL = 55, padR = 24, padT = 22, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const accent = getCSS('--accent'), rose = getCSS('--rose'), muted = getCSS('--text-muted'), border = getCSS('--border');
+
+  const maxY = 0.85;
+  const xPos = nv => padL + ((nv - 2) / 38) * plotW;
+  const yPos = v => padT + plotH - (v / maxY) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0, 0.25, 0.5, 0.75].forEach(v => {
+    const y = yPos(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">+${v.toFixed(2)}</text>`;
+  });
+  let ptsPath = [], ptsPair = [];
+  for (let nv = 2; nv <= 40; nv += 2) {
+    ptsPath.push(`${xPos(nv)},${yPos(3/(2*nv))}`);
+    ptsPair.push(`${xPos(nv)},${yPos(0.25 + 1/nv)}`);
+  }
+  svg += `<polyline points="${ptsPath.join(' ')}" fill="none" stroke="${accent}" stroke-width="2.8"/>`;
+  svg += `<polyline points="${ptsPair.join(' ')}" fill="none" stroke="${rose}" stroke-width="2.8" stroke-dasharray="6,4"/>`;
+  svg += `<circle cx="${xPos(n)}" cy="${yPos(pathLossPerVar)}" r="5.5" fill="${accent}" stroke="#fff" stroke-width="2"/>`;
+  svg += `<circle cx="${xPos(n)}" cy="${yPos(pairLossPerVar)}" r="5.5" fill="${rose}" stroke="#fff" stroke-width="2"/>`;
+  [2, 10, 20, 30, 40].forEach(nv => {
+    svg += `<text x="${xPos(nv)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">n=${nv}</text>`;
+  });
+  svg += `<text x="${padL+10}" y="${padT+14}" font-size="12" fill="${accent}" font-weight="700">━ パス結合の余剰指数 3/(2n) → 0（テンソル積トリック成功）</text>`;
+  svg += `<text x="${padL+10}" y="${padT+32}" font-size="12" fill="${rose}" font-weight="700">-- 独立ペア結合の余剰指数 1/4 + 1/n → 0.25（破綻）</text>`;
+  svg += `</svg>`;
+  document.getElementById('path-chart').innerHTML = svg;
+}
+
+// ========== Widget 3: Higher-Dimensional Tensor Convergence ==========
+['dim-d', 'dim-w', 'dim-k'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderDim);
+});
+function renderDim() {
+  const d = parseInt(document.getElementById('dim-d').value, 10);
+  const w = parseInt(document.getElementById('dim-w').value, 10);
+  const k = parseInt(document.getElementById('dim-k').value, 10);
+  document.getElementById('dim-d-val').textContent = d;
+  document.getElementById('dim-w-val').textContent = w;
+  document.getElementById('dim-k-val').textContent = k;
+
+  const target = (w + d) / 2;
+  const loss = (d / 2 + 1) / k;
+  const cur = target + loss;
+
+  document.getElementById('dim-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">真の目標指数 (w+d)/2</div><div class="metric-val">${target.toFixed(3)}</div></div>
+    <div class="metric-card"><div class="metric-label">現在の指数上界 (w+d)/2 + (d/2+1)/k</div><div class="metric-val">${cur.toFixed(3)}</div></div>
+    <div class="metric-card"><div class="metric-label">残存損失 (d/2+1)/k</div><div class="metric-val">+${loss.toFixed(4)}</div></div>
+    <div class="metric-card"><div class="metric-label">q=5 のときの余分な倍率</div><div class="metric-val">×${Math.pow(5, loss).toFixed(3)}</div></div>
+  `;
+
+  const W = 740, H = 220, padL = 55, padR = 24, padT = 22, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const primary = getCSS('--primary'), accent = getCSS('--accent'), muted = getCSS('--text-muted');
+
+  const maxY = target + (d / 2 + 1) + 0.2;
+  const minY = Math.max(0, target - 0.2);
+  const xPos = kv => padL + ((kv - 1) / 39) * plotW;
+  const yPos = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  svg += `<line x1="${padL}" y1="${yPos(target)}" x2="${W-padR}" y2="${yPos(target)}" stroke="${accent}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  svg += `<text x="${W-padR-4}" y="${yPos(target)-6}" text-anchor="end" font-size="11.5" fill="${accent}" font-weight="700">目標指数 (w+d)/2 = ${target.toFixed(2)}</text>`;
+
+  let pts = [];
+  for (let kv = 1; kv <= 40; kv++) pts.push(`${xPos(kv)},${yPos(target + (d/2 + 1)/kv)}`);
+  svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${primary}" stroke-width="2.6"/>`;
+  svg += `<circle cx="${xPos(k)}" cy="${yPos(cur)}" r="6" fill="${primary}" stroke="#fff" stroke-width="2"/>`;
+  svg += `<line x1="${xPos(k)}" y1="${yPos(cur)}" x2="${xPos(k)}" y2="${H-padB}" stroke="${primary}" stroke-dasharray="3,3"/>`;
+
+  [1, 10, 20, 30, 40].forEach(kv => {
+    svg += `<text x="${xPos(kv)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">k=${kv}</text>`;
+  });
+  svg += `<text x="${padL-8}" y="${yPos(target + (d/2+1))+4}" text-anchor="end" font-size="11" fill="${muted}">${(target+d/2+1).toFixed(2)}</text>`;
+  svg += `<text x="${padL-8}" y="${yPos(target)+4}" text-anchor="end" font-size="11" fill="${muted}">${target.toFixed(2)}</text>`;
+  svg += `</svg>`;
+  document.getElementById('dim-chart').innerHTML = svg;
+}
+
+renderPowerSum();
+renderPath();
+renderDim();
+</script>
+</body>
+</html>

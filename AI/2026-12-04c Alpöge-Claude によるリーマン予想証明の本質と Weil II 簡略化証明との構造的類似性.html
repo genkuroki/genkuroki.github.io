@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpöge–Claude によるリーマン予想証明の本質と Weil II 簡略化証明との構造的類似性（完全統合・詳解版）</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'ams'
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f7f9fc;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --text: #1b2232;
+    --text-muted: #505c74;
+    --border: #d9e1ee;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --sidebar-w: 310px;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0e131f;
+    --surface: #161d2d;
+    --surface-alt: #1e283e;
+    --text: #e6ebf5;
+    --text-muted: #98a6c2;
+    --border: #2b3752;
+    --primary: #60a5fa;
+    --primary-soft: #172554;
+    --accent: #2dd4bf;
+    --accent-soft: #134e4a;
+    --warn: #fbbf24;
+    --warn-soft: #451a03;
+    --purple: #a78bfa;
+    --purple-soft: #2e1065;
+    --rose: #fb7185;
+    --rose-soft: #4c0519;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.9;
+    font-size: 16px;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.5rem 1.2rem 2.5rem;
+  }
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title {
+    font-size: 0.83rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .theme-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .theme-btn:hover { border-color: var(--primary); }
+
+  .toc {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.87rem;
+  }
+  .toc > li { margin-bottom: 0.7rem; }
+  .toc-part {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 1.1rem 0 0.35rem 0.45rem;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    display: block;
+    padding: 0.24rem 0.5rem;
+    border-radius: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc a:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .toc-sub {
+    list-style: none;
+    padding-left: 0.9rem;
+    margin: 0.25rem 0 0.45rem;
+    border-left: 2px solid var(--border);
+  }
+  .toc-sub li { margin-bottom: 0.22rem; }
+  .toc-sub a {
+    font-size: 0.81rem;
+    color: var(--text-muted);
+    padding: 0.16rem 0.45rem;
+  }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 2.5rem 3rem 5rem;
+  }
+
+  /* Hero Header */
+  .hero {
+    background: linear-gradient(135deg, var(--primary-soft) 0%, var(--purple-soft) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2.3rem 2.5rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+  .hero h1 {
+    margin: 0 0 0.9rem;
+    font-size: 1.88rem;
+    line-height: 1.38;
+    color: var(--text);
+  }
+  .hero-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.02rem;
+  }
+  .hero-meta {
+    margin-top: 1.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.4rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  /* Part Divider Banner */
+  .part-banner {
+    margin-top: 4rem;
+    margin-bottom: 1.6rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 12px;
+    background: var(--surface-alt);
+    border-left: 6px solid var(--primary);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .part-banner.part2 { border-left-color: var(--accent); }
+  .part-banner.part3 { border-left-color: var(--purple); }
+  .part-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .part-banner.part2 .part-label { color: var(--accent); }
+  .part-banner.part3 .part-label { color: var(--purple); }
+  .part-banner h2 {
+    margin: 0.25rem 0 0.4rem;
+    padding: 0;
+    border: none;
+    font-size: 1.55rem;
+  }
+  .part-banner p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  /* Headings */
+  h2 {
+    margin-top: 3rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2.5px solid var(--primary);
+    font-size: 1.48rem;
+    line-height: 1.35;
+    scroll-margin-top: 1.2rem;
+  }
+  .chap-num {
+    display: inline-block;
+    color: var(--primary);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-right: 0.55rem;
+    text-transform: uppercase;
+  }
+  h3 {
+    margin-top: 2.2rem;
+    margin-bottom: 0.85rem;
+    font-size: 1.22rem;
+    color: var(--text);
+    border-left: 4px solid var(--accent);
+    padding-left: 0.75rem;
+    scroll-margin-top: 1.2rem;
+  }
+  h4 {
+    margin-top: 1.55rem;
+    margin-bottom: 0.55rem;
+    font-size: 1.07rem;
+    color: var(--primary);
+  }
+
+  p { margin: 0.92rem 0; }
+  ul, ol { padding-left: 1.65rem; margin: 0.82rem 0 1.08rem; }
+  li { margin-bottom: 0.52rem; }
+
+  /* Callout Boxes */
+  .box {
+    border-radius: 10px;
+    padding: 1.25rem 1.45rem;
+    margin: 1.55rem 0;
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .box.theorem {
+    background: var(--primary-soft);
+    border-left-color: var(--primary);
+  }
+  .box.theorem .box-title { color: var(--primary); }
+
+  .box.example {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+  .box.example .box-title { color: var(--accent); }
+
+  .box.insight {
+    background: var(--purple-soft);
+    border-left-color: var(--purple);
+  }
+  .box.insight .box-title { color: var(--purple); }
+
+  .box.caution {
+    background: var(--warn-soft);
+    border-left-color: var(--warn);
+  }
+  .box.caution .box-title { color: var(--warn); }
+
+  .box.limit {
+    background: var(--rose-soft);
+    border-left-color: var(--rose);
+  }
+  .box.limit .box-title { color: var(--rose); }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1.55rem 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 0.94rem;
+  }
+  th, td {
+    padding: 0.85rem 1.05rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-alt);
+    font-weight: 700;
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-alt); }
+
+  /* Cards Grid */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.05rem;
+    margin: 1.4rem 0;
+  }
+  .pillar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    box-shadow: var(--shadow);
+  }
+  .pillar-card.c2 { border-top-color: var(--accent); }
+  .pillar-card.c3 { border-top-color: var(--purple); }
+  .pillar-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pillar-card.c2 .pillar-tag { color: var(--accent); }
+  .pillar-card.c3 .pillar-tag { color: var(--purple); }
+  .pillar-card h5 {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 1.03rem;
+  }
+  .pillar-card p {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* Interactive Widgets */
+  .widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.45rem 1.6rem;
+    margin: 1.8rem 0;
+    box-shadow: var(--shadow);
+  }
+  .widget-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .widget-title {
+    font-weight: 700;
+    font-size: 1.04rem;
+    color: var(--primary);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.35rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .control-group label { font-weight: 600; color: var(--text-muted); }
+  .btn-group button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.32rem 0.72rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .btn-group button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.8rem;
+    margin: 0.85rem 0 1rem;
+  }
+  .metric-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem;
+  }
+  .metric-label { font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+  .metric-val { font-size: 1.08rem; font-weight: 700; color: var(--text); margin-top: 0.22rem; }
+
+  .svg-container {
+    width: 100%;
+    overflow-x: auto;
+    text-align: center;
+  }
+  svg { max-width: 100%; height: auto; }
+
+  mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.45rem 0;
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.89rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .main { padding: 1.5rem 1.25rem 3.5rem; }
+    .hero { padding: 1.5rem; }
+    .hero h1 { font-size: 1.48rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar TOC -->
+  <nav class="sidebar" aria-label="目次">
+    <div class="sidebar-header">
+      <span class="sidebar-title">Table of Contents</span>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 ダーク</button>
+    </div>
+    <ul class="toc">
+      <li><a href="#overview">0. 全体構造：2つの解説の統合見取り図</a></li>
+      <li class="toc-part">第I部：リーマン予想証明の本質</li>
+      <li><a href="#p1-1">1. 構造的障害：なぜ Z の素朴な直積は潰れるか</a></li>
+      <li><a href="#p1-2">2. メカニズム ①：テータリフトの長い連鎖</a></li>
+      <li><a href="#p1-3">3. メカニズム ②：L² ユニタリ性の反復蓄積</a></li>
+      <li><a href="#p1-4">4. メカニズム ③：符号制御（正値性）と零点排除</a></li>
+      <li><a href="#p1-5">5. 従来法との比較 ＆ Lean 形式化の意義</a></li>
+      <li class="toc-part">第II部：Weil II 簡略化との類似性</li>
+      <li><a href="#p2-1">6. 親子関係と6軸の完全平行対応表</a></li>
+      <li><a href="#p2-2">7. 類似性 ①：二次形式に基づく核関数の同一性</a></li>
+      <li><a href="#p2-3">8. 類似性 ②：鎖状トポロジーと定数損失化</a></li>
+      <li><a href="#p2-4">9. 類似性 ③：単一符号統一による隠蔽防止</a></li>
+      <li><a href="#p2-5">10. 類似性 ④：重装備のバイパスと形式化適合性</a></li>
+      <li class="toc-part">第III部：インタラクティブ体験</li>
+      <li><a href="#sim-1">11. 体験1：鎖長 k・変数数 n の臨界線収束</a></li>
+      <li><a href="#sim-2">12. 体験2：鎖状連結 vs 独立ペア分断の損失比較</a></li>
+      <li><a href="#sim-3">13. 体験3：単一符号 vs 異符号相殺の零点検知</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="hero">
+      <span class="hero-badge">COMPLETE UNIFIED EXPOSITION &amp; WORKED EXAMPLES</span>
+      <h1>Alpöge–Claude によるリーマン予想証明の本質と、<em>Weil II</em> 簡略化証明との構造的類似性（完全統合・詳解版）</h1>
+      <p class="hero-sub">2026年11月20日にレベント・アルポゲ（Levent Alpöge）と Claude が公開したリーマン予想（RH / GRH）証明方針の3大メカニズム（テータリフトの長い連鎖・$L^2$ ユニタリ性の反復蓄積・単一符号／正値性への統一）と、同一ノート脚注3を起源とする有限体上の <em>Weil II</em> 簡略化証明（離散フーリエ変換の連鎖・弱レフシェッツ定理・テンソル積トリック）の深い同型構造を、省略一切なし・8個の具体的な計算例・3種類のインタラクティブ視覚化とともに徹底解説する。</p>
+      <div class="hero-meta">
+        <span><strong>構成：</strong> 第I部 リーマン予想証明の本質詳解 ／ 第II部 <em>Weil II</em> 簡略化との4大類似性 ／ 第III部 インタラクティブ実験室</span>
+      </div>
+    </header>
+
+    <!-- ==================== OVERVIEW ==================== -->
+    <section id="overview">
+      <h2><span class="chap-num">Overview</span>全体構造：2つの解説を貫く統一原理</h2>
+      <p>本ガイドは、以下の2つの主題を1つの体系として完全に統合・深化させたものです。</p>
+      <ul>
+        <li><strong>第I部（Alpöge–Claude によるリーマン予想証明方針の本質）：</strong> 整数環 $\mathbb{Z}$ 上のリーマン予想（RH）および一般化リーマン予想（GRH）を証明するにあたり、高次 $L$ 関数の解析接続やランキン＝セルバーグ法、ガロア表現のモノドロミー群計算を一切使わず、<strong>①テータリフトの長い連鎖による代替的高次元化</strong>、<strong>②積分変換の $L^2$ ユニタリ性の反復蓄積による誤差圧縮</strong>、<strong>③単一符号（正値性）への統一による零点相殺の防止</strong>という3つの原理だけで臨界線 $\mathrm{Re}(\rho) = 1/2$ を強制する仕組みを詳述します。</li>
+        <li><strong>第II部（テータリフト連鎖と <em>Weil II</em> 簡略化証明の類似性）：</strong> 同じ2026年11月20日のノート（<code>remark.pdf</code>）の本丸（整数環 $\mathbb{Z}$ 上のリーマン予想証明）と「脚注3」（有限体 $\mathbb{F}_q$ 上の <em>Weil II</em> 新証明スケッチ、のちに Dingxin Zhang と Hexagon v2 によって論文として整備）が、なぜ完全に平行した構造を持つのかを4つの核心的同型軸（核関数の同一性・鎖状トポロジー・単一符号化・重装備のバイパス）から解き明かします。</li>
+      </ul>
+
+      <div class="pillar-grid">
+        <div class="pillar-card">
+          <div class="pillar-tag">Engine 1｜高次元化とトポロジー</div>
+          <h5>鎖状（パス状）の核関数連結</h5>
+          <p>変数を独立ペアに分断せず、隣り合う変数だけを二次形式の核（テータ核 $\theta(y_i,y_{i+1})$ または指標核 $\psi(x_i x_{i+1})$）で1本の鎖に繋ぎ、境界損失を鎖の長さに依存しない定数へ閉じ込める。</p>
+        </div>
+        <div class="pillar-card c2">
+          <div class="pillar-tag">Engine 2｜初等調和解析の反復</div>
+          <h5>$L^2$ ユニタリ性の蓄積と極限</h5>
+          <p>ヴェイユ表現のユニタリ性（プランシュレル／パーセバルの等式）と掛け算作用素の $\sup$ ノルム評価を交互に $k-1$ 回（$n-1$ 回）反復して平方根キャンセルを積み上げ、$k, n \to \infty$ で定数損失を消去する。</p>
+        </div>
+        <div class="pillar-card c3">
+          <div class="pillar-tag">Engine 3｜スペクトル隠蔽の防止</div>
+          <h5>単一符号（正値性）への統一</h5>
+          <p>異符号の相殺による巨大零点・巨大固有値の隠蔽を封じるため、正値エルミート形式（RH側）や弱レフシェッツ定理（<em>Weil II</em> 側）によって単一空間上の同符号トレースへ帰着させる。</p>
+        </div>
+      </div>
+
+      <div class="svg-container">
+        <svg viewBox="0 0 920 275" width="920" height="275" role="img" aria-label="Alpöge-ClaudeのRH証明とWeil II簡略化の平行構造図">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+            </marker>
+            <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+          </defs>
+          <!-- Left Box: RH -->
+          <rect x="20" y="20" width="405" height="235" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+          <text x="222" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">第I部：整数環 Z 上のリーマン予想（本丸）</text>
+          <text x="40" y="78" font-size="12" fill="#1b2232"><tspan font-weight="700">① 障害：</tspan> Spec Z × Spec Z が潰れる（Z ⊗ Z ≅ Z）</text>
+          <text x="40" y="106" font-size="12" fill="#1b2232"><tspan font-weight="700">② 核関数：</tspan> テータ核 θ(yᵢ, yᵢ₊₁) = ∑ e^(πi Q(yᵢ,yᵢ₊₁))</text>
+          <text x="40" y="134" font-size="12" fill="#1b2232"><tspan font-weight="700">③ 連鎖：</tspan> テータリフト T_θ の k−1 回鎖状反復</text>
+          <text x="40" y="162" font-size="12" fill="#1b2232"><tspan font-weight="700">④ 符号：</tspan> 単一ヒルベルト空間の正値エルミート形式</text>
+          <text x="40" y="190" font-size="12" fill="#1b2232"><tspan font-weight="700">⑤ 極限：</tspan> k → ∞ で誤差指数 1/2 + C/k → 1/2</text>
+          <text x="222" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">⇒ すべての非自明零点が Re(ρ) = 1/2 上に確定</text>
+
+          <!-- Right Box: Weil II -->
+          <rect x="495" y="20" width="405" height="235" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.2"/>
+          <text x="697" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">第II部：有限体 F_q 上の Weil II（脚注3の結晶）</text>
+          <text x="515" y="78" font-size="12" fill="#1b2232"><tspan font-weight="700">① 障害：</tspan> トレース和 Mₘ の自明上界（重み w+2）を削る</text>
+          <text x="515" y="106" font-size="12" fill="#1b2232"><tspan font-weight="700">② 核関数：</tspan> 双線形指標核 ψ(xᵢ xᵢ₊₁)（有限体ヴェイユ表現）</text>
+          <text x="515" y="134" font-size="12" fill="#1b2232"><tspan font-weight="700">③ 連鎖：</tspan> 離散FT FT_ψ の n−1 回鎖状反復（パーセバル）</text>
+          <text x="515" y="162" font-size="12" fill="#1b2232"><tspan font-weight="700">④ 符号：</tspan> 弱レフシェッツで単一空間 W の同符号トレースへ</text>
+          <text x="515" y="190" font-size="12" fill="#1b2232"><tspan font-weight="700">⑤ 極限：</tspan> n → ∞ で指数 (w+1)/2 + 3/(2n) → (w+1)/2</text>
+          <text x="697" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">⇒ フロベニウス固有値が |α| ≤ q^((w+1)/2) に確定</text>
+
+          <!-- Center Bridge Arrows -->
+          <line x1="428" y1="102" x2="492" y2="102" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr1)"/>
+          <line x1="492" y1="130" x2="428" y2="130" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+          <line x1="428" y1="158" x2="492" y2="158" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr1)"/>
+          <line x1="492" y1="186" x2="428" y2="186" stroke="#0f766e" stroke-width="2" marker-end="url(#arr2)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== PART I ==================== -->
+    <div class="part-banner">
+      <div class="part-label">Part I｜Alpöge–Claude's Proof Strategy for the Riemann Hypothesis</div>
+      <h2>第I部：Alpöge–Claude によるリーマン予想（RH / GRH）証明方針の本質</h2>
+      <p>2026年11月20日にレベント・アルポゲと Claude が公開したリーマン予想証明（<code>remark.pdf</code> および Lean 形式検証）の核心構造を、整数環 $\mathbb{Z}$ 上の純粋なメカニズムとして詳解する。</p>
+    </div>
+
+    <p>2026年11月20日にレベント・アルポゲ（Levent Alpöge）と Claude が公開したリーマン予想（RH および一般化リーマン予想 GRH）の証明（<code>remark.pdf</code> および Lean による形式検証）の本質は、ゼータ関数・ディリクレ $L$ 関数の非自明零点 $\rho = \beta + i\gamma$ がすべて臨界線 $\beta = 1/2$ 上にあること（素数分布の誤差評価 $O(x^{1/2+\varepsilon})$）を導くにあたり、従来の解析的数論の主軸であった<strong>「高次 $L$ 関数の極解析（ランキン＝セルバーグ法）」や「ガロア表現・モノドロミー群の計算」を一切用いず、①テータリフトの長い連鎖による代替的高次元化、②積分変換の $L^2$ ユニタリ性の反復蓄積による誤差圧縮、③単一符号（正値性）への統一による零点相殺の防止</strong>という3つの原理を組み合わせる点にあります。</p>
+
+    <section id="p1-1">
+      <h2><span class="chap-num">I-1</span>出発点となる構造的障害：なぜ整数環 $\mathbb{Z}$ では素朴な高次元化が破綻するのか</h2>
+      <p>リーマン予想の本質は、フォン・マンゴルト関数 $\Lambda(n)$ やディリクレ指標 $\chi(n)$ にわたる振動和</p>
+      $$\psi(x) = \sum_{n \le x} \Lambda(n) = x + O\!\left(x^{\frac{1}{2}+\varepsilon}\right), \qquad \sum_{n \le x} \chi(n)\Lambda(n) = O\!\left(x^{\frac{1}{2}+\varepsilon}\right)$$
+      <p>において、自明な三角不等式による上界 $O(x)$ のちょうど半分（平方根レベル）である $O(x^{1/2+\varepsilon})$ までの打ち消し合い（square-root cancellation）を示すことにあります。</p>
+
+      <p>一般に、ある数論的対象に対して「目標の $1/2$ よりも少し甘い上界（たとえば $x^{1/2 + c}$ のように定数 $c > 0$ だけ指数が大きい評価）」しか直接得られない場合、その対象を $k$ 重に増幅（$k$ 次元化）して評価し、最後に $k$ 乗根をとって $k \to \infty$ とすることで余分な指数誤差 $c/k \to 0$ を消し去る「増幅と極限」の戦略が考えられます。</p>
+
+      <p>しかし、整数環 $\mathbb{Z}$ 上では幾何学的な素朴な直積 $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れてしまう（環のテンソル積として $\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z} \cong \mathbb{Z}$ であり、新たな独立変数の空間が生まれない）ため、単純な直積による高次元化が機能しません。さらに、整数環上には無限素点（実数体 $\mathbb{R}$ 上の解析的構造）と格子の離散性が絡み合うため、変数を増やして平方根キャンセルを引き出すには、$\mathbb{Z}$ 上の空間そのものを直積するのではなく、<strong>保型形式の空間の間を行き来する積分変換を鎖状に反復して擬似的な高次元空間を作り出す</strong>必要があります。</p>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 1：なぜ $\mathrm{Spec}\,\mathbb{Z}$ の直積は潰れ、保型空間の積分変換が必要になるのか？</div>
+        <p>代数幾何学における「直積」は、対応する可換環のテンソル積に対応します。関数体（有限体 $\mathbb{F}_q$ 上の曲線）と数体（整数環 $\mathbb{Z}$）で環のテンソル積を実際に計算して比較してみましょう。</p>
+        <ul>
+          <li><strong>関数体側（アフィン直線 $\mathbb{A}^1_{\mathbb{F}_q} = \mathrm{Spec}\,\mathbb{F}_q[t]$）：</strong>
+            2つのコピーのテンソル積をとると、
+            $$\mathbb{F}_q[t] \otimes_{\mathbb{F}_q} \mathbb{F}_q[t] \cong \mathbb{F}_q[t_1, t_2]$$
+            となり、独立な2変数 $t_1, t_2$ を持つ2次元空間 $\mathbb{A}^2_{\mathbb{F}_q}$ が生まれます。$k$ 回テンソル積をとれば $k$ 次元空間 $\mathbb{A}^k_{\mathbb{F}_q}$ が得られ、その中で超曲面を切り出して自由度を操ることができます。</li>
+          <li><strong>整数環側（$\mathrm{Spec}\,\mathbb{Z}$）：</strong>
+            $\mathbb{Z}$ は素環（initial object）であるため、任意の整数 $a, b \in \mathbb{Z}$ に対して $a \otimes b = (ab)(1 \otimes 1)$ となり、
+            $$\mathbb{Z} \otimes_{\mathbb{Z}} \mathbb{Z} \cong \mathbb{Z}$$
+            と1次元のまま完全に潰れてしまいます！ つまり「$\mathrm{Spec}\,\mathbb{Z}$ の $k$ 重直積多様体の中で一般超平面切断をとる」という幾何学的操作が存在しません。そのため、$\mathbb{Z}$ 上で $k$ 個の変数を結合して平方根キャンセルを引き出すには、アデール空間 $\mathbb{A}_{\mathbb{Q}}$ や実数空間 $\mathbb{R}^m$ 上の<strong>保型形式に対するテータ積分変換を $k$ 段鎖状に合成する</strong>という調和解析的・保型的な代替高次元化が不可欠になるのです。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p1-2">
+      <h2><span class="chap-num">I-2</span>本質的メカニズム ①：テータリフトの長い連鎖（Long Chain of Theta Lifts）</h2>
+      <p>$\mathrm{Spec}\,\mathbb{Z}$ の直積が潰れるという障害を乗り越えるために Alpöge–Claude が採用した核心エンジンが、<strong>テータリフト（theta lift）の長い連鎖</strong>です。</p>
+
+      <h3>テータリフトとは何か</h3>
+      <p>テータリフトとは、直交群 $O(V)$ とシンプレクティック群 $\mathrm{Sp}_{2m}$（あるいは $\mathrm{GL}_2$ とそのメタプレクティック被覆・直交群）のような簡約双対対（reductive dual pair）の間で、二次形式 $Q(x, y)$ から構成されるテータ核関数</p>
+      $$\theta(x, y) = \sum e^{\pi i Q(x, y)}$$
+      <p>（アデール的にはシュヴァルツ＝ブリュア関数 $\Phi \in \mathcal{S}(V(\mathbb{A}_{\mathbb{Q}})^m)$ に対するヴェイユ表現 $\omega_\psi$ のテータ級数 $\theta_\Phi(g, h) = \sum_{v \in V(\mathbb{Q})^m} (\omega_\psi(g,h)\Phi)(v)$）を積分核として掛け合わせて積分し、一方の群上の保型形式や数論的関数を他方の群上の保型形式へと写す線形積分作用素です。</p>
+
+      <h3>なぜ「1回」ではなく「長さ $k$ の鎖状連結」にするのか</h3>
+      <p>Alpöge–Claude の方針では、テータリフトを1回だけ適用して高い次数の $L$ 関数を構成するのではなく、関わる素数の規模（パラメータ $x$）の平方根程度の長さ $k$（$k \asymp x^{1/2}$ などの増大する長さ）だけ、<strong>テータ核による積分変換を鎖状（パス状）に何段も反復合成（連鎖）</strong>させます。</p>
+
+      <p>概念的には、中間変数 $y_1, y_2, \dots, y_{k-1}$ を介して</p>
+      $$\mathcal{I}_k(f_1, \dots, f_k) := \int \cdots \int f_1(y_1)\,\theta(y_1, y_2)\,f_2(y_2)\,\theta(y_2, y_3)\cdots \theta(y_{k-1}, y_k)\,f_k(y_k)\,dy_1\cdots dy_k$$
+      <p>のように、<strong>隣り合う変数同士だけを二次形式のテータ核 $\theta(y_i, y_{i+1})$ で結合する構造</strong>をとります。この「隣り合う変数だけを1本の鎖で繋ぐ」トポロジーには、決定的な理由があります。</p>
+
+      <ul>
+        <li><strong>独立なペアに分断した場合の破綻：</strong> もし $k$ 個の変数を独立なペア $(y_1, y_2), (y_3, y_4), \dots$ に分断すると、積分全体が個々のペア積分の積に分解してしまいます。この場合、各ペアごとに発生する境界損失（$L^2$ ノルムから $L^\infty$ ノルムへ移す際の損失）がペアの個数 $k/2$ に比例して積として膨らむため、連鎖をどれほど長くしても1変数あたりの誤差指数が $1/2$ まで下がりません。</li>
+        <li><strong>鎖状（パス状）連結による結合数の最大化と定数損失化：</strong> 隣り合う変数を1本の鎖で連結すると、結合の個数が $k - 1$ 個へと倍増するうえ、鎖の途中にある中間変数 $y_2, \dots, y_{k-1}$ には $\sup$ ノルム $\|f_i\|_\infty$ しか掛からないため、中間ステップで新たな体積損失が発生しません。その結果、全体の変換に伴う余分な損失が<strong>鎖の長さ $k$ に依存しない定数規模</strong>に封じ込められます。</li>
+      </ul>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 2：連続ガウス核による「鎖状テータ変換」の計算モデル</div>
+        <p>テータ核による鎖状積分がなぜ境界損失を増やさずに振動を圧縮するのか、最も基本的な双線形核 $K(x, y) = e^{2\pi i x y}$ と幅 $X$ の窓関数 $f_j(y) = e^{-\pi y^2 / X^2}$（$\|f_j\|_\infty = 1$、$L^2$ ノルム $\|f_j\|_2 = (X/\sqrt{2})^{1/2} \asymp X^{1/2}$）を用いた $k$ 変数積分で確認しましょう。</p>
+        <p>自明な絶対値評価では、各変数が区間 $[-X, X]$ に実質的に集中しているため、$k$ 重積分の自明な大きさは $X^k$ です。ここで隣り合う変数だけを $K(y_j, y_{j+1}) = e^{2\pi i y_j y_{j+1}}$ で結んだ鎖状積分</p>
+        $$\mathcal{I}_k = \int_{\mathbb{R}^k} f_1(y_1)\,e^{2\pi i y_1 y_2}\,f_2(y_2)\,e^{2\pi i y_2 y_3}\cdots e^{2\pi i y_{k-1} y_k}\,f_k(y_k)\,dy_1\cdots dy_k$$
+        <p>を $y_1$ から順にフーリエ変換 $\mathcal{F}g(\xi) = \int_{\mathbb{R}} g(y)e^{2\pi i y \xi}dy$ として評価します：</p>
+        <ol>
+          <li>$y_1$ の積分：$\mathcal{F}(f_1)(y_2)$ の $L^2$ ノルムはプランシュレルの等式により $\|\mathcal{F}(f_1)\|_2 = \|f_1\|_2 \asymp X^{1/2}$。</li>
+          <li>$f_2(y_2)$ を掛けて $y_2$ の積分：$\|\mathcal{F}(f_2 \cdot \mathcal{F}(f_1))\|_2 = \|f_2 \cdot \mathcal{F}(f_1)\|_2 \le \|f_2\|_\infty \|\mathcal{F}(f_1)\|_2 = 1 \cdot X^{1/2}$。<strong>ここで新たな $X^{1/2}$ は一切掛かりません！</strong></li>
+          <li>これを $k-1$ 回繰り返して最後に $f_k$ と内積をとると、
+            $$|\mathcal{I}_k| \le \|f_1\|_2 \|f_k\|_2 \prod_{j=2}^{k-1}\|f_j\|_\infty \asymp X^{1/2} \cdot X^{1/2} \cdot 1^{k-2} = X^1$$
+            となります！ 自明上界 $X^k$ に対して $X^{k-1}$ ものキャンセルが起き、$k$ 乗根をとると $(X^1)^{1/k} = X^{1/k} \to 1$（正規化前では $X^{1/2 + 1/(2k)} \to X^{1/2}$）と、鎖の長さ $k$ を大きくするほど境界損失が消えていくことが手計算レベルで明瞭に見えます。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="p1-3">
+      <h2><span class="chap-num">I-3</span>本質的メカニズム ②：$L^2$ ユニタリ性の反復蓄積による誤差圧縮</h2>
+      <p>テータリフトの積分核（フーリエ変換およびそのメタプレクティック一般化であるヴェイユ表現の作用素）が持つ最も強力で初等的な性質は、プランシュレル／パーセバルの等式に由来する <strong>$L^2$ ノルムの保存性（ユニタリ性）</strong> です。</p>
+
+      <p>鎖状に連結されたテータ変換作用素を $\mathcal{T}_\theta$、各段の関数 $f_i$ を掛ける掛け算作用素を $M_{f_i}$ と書くと、$k$ 段の連鎖積分は、ヒルベルト空間 $L^2$ 上で $\mathcal{T}_\theta$ と $M_{f_i}$ を交互に $k - 1$ 回合成した内積として表現されます：</p>
+      $$\mathcal{I}_k(f_1, \dots, f_k) = \left\langle \bigl(\mathcal{T}_\theta \circ M_{f_{k-1}} \circ \mathcal{T}_\theta \circ \cdots \circ M_{f_2} \circ \mathcal{T}_\theta\bigr)(f_1),\; \overline{f}_k \right\rangle_{L^2}$$
+
+      <p>この作用素連鎖に対して、左端から順に以下の3つの基本不等式を機械的に反復適用します。</p>
+      <ol>
+        <li><strong>テータ核作用素 $\mathcal{T}_\theta$ の $L^2$ 評価：</strong> ヴェイユ表現のユニタリ性（プランシュレルの等式）により、各ステップで平方根レベルのキャンセル（固有スケール $Q^{-1/2}$ の減衰、あるいは正規化されたユニタリ性 $\|\mathcal{T}_\theta g\|_2 = \|g\|_2$）が厳密に成立する。</li>
+        <li><strong>掛け算作用素 $M_{f_i}$ の $L^2$ 評価：</strong> $\|M_{f_i} g\|_2 \le \|f_i\|_\infty \|g\|_2$ により、中間変数では $L^2$ 空間の次元（体積）に依存する損失が一切生じない。</li>
+        <li><strong>終端でのコーシー・シュワルツの不等式：</strong> 最後に $|\langle u, \overline{f}_k \rangle_{L^2}| \le \|u\|_2 \|f_k\|_2$ を1回適用する。</li>
+      </ol>
+
+      <p>この単純な $L^2$ 連鎖により、$k - 1$ 段すべての結合で平方根キャンセルが蓄積し、両端 $f_1, f_k$ の $L^2 \to L^\infty$ 変換から生じる定数次数のズレを除いて、全体の誤差評価は</p>
+      $$\left|\mathcal{I}_k\right| \ll x^{\frac{k}{2} + C}$$
+      <p>（ここで定数 $C$ は鎖の長さ $k$ に依存しない）という形に収まります。ここで鎖の長さ $k$ を十分に大きく（$k \to \infty$、あるいは $x$ に対して適切な増大オーダーに）とることで、1段あたりの平均指数は $\frac{1}{2} + \frac{C}{k} \to \frac{1}{2}$ へと収束し、誤差項が臨界線 $x^{1/2 + \varepsilon}$ の内側へと完全に押し潰されます。</p>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 3：モジュラー算術空間 $\mathbb{Z}/N\mathbb{Z}$ 上の「ピンポン $L^2$ 評価」数値トレース</div>
+        <p>離散的な法 $N$（たとえば $N = 100$）の巡回群 $\mathbb{Z}/N\mathbb{Z}$ 上で、ユニタリ離散フーリエ変換 $(Ug)(y) = \frac{1}{\sqrt{N}} \sum_{x \bmod N} g(x)e^{2\pi i xy/N}$（$\|Ug\|_2 = \|g\|_2$）と、$k$ 個の振動関数 $f_1, \dots, f_k$（各 $|f_i(x)| \le 1$）を交互に掛ける操作を追跡してみましょう。</p>
+        <ul>
+          <li><strong>初期ベクトル $f_1$ のノルム：</strong> 各成分の絶対値が $1$ 以下なので、ユークリッドノルムは $\|f_1\|_2 = \bigl(\sum_{x=0}^{N-1} |f_1(x)|^2\bigr)^{1/2} \le \sqrt{N} = 10$。</li>
+          <li><strong>第1段（$U$ を適用して $f_2$ を掛ける）：</strong> $U$ はユニタリなので $\|Uf_1\|_2 = \|f_1\|_2 \le 10$。次に各成分ごとに $|f_2(y)| \le 1$ を掛けてもノルムは増えず、$\|M_{f_2}Uf_1\|_2 \le 1 \cdot 10 = 10$。</li>
+          <li><strong>第2段〜第 $k-1$ 段（何度繰り返してもノルムは膨張しない！）：</strong>
+            どれだけ鎖の長さ $k$ を $k = 10, 50, 1000$ と伸ばしても、ユニタリ変換 $U$ と $\sup$ ノルム $\le 1$ の掛け算 $M_{f_i}$ の交互合成は縮小写像であるため、
+            $$\left\|\bigl(U \circ M_{f_{k-1}} \circ \cdots \circ M_{f_2} \circ U\bigr)(f_1)\right\|_2 \le 10 \quad (\text{常に } \sqrt{N} \text{ のまま！})$$
+          </li>
+          <li><strong>終端の内積と正規化戻し：</strong> 最後に $\|\overline{f}_k\|_2 \le \sqrt{N} = 10$ とコーシー・シュワルツをとると内積は $10 \times 10 = 100 = N^1$ 以下。各 $U$ に含まれていた $1/\sqrt{N}$ が $(k-1)$ 回分あるため、正規化前の生和は $N^{(k-1)/2} \cdot N^1 = N^{(k+1)/2}$ 以下となります。$N = 100$ で $k = 10$ なら自明上界 $100^{10} = 10^{20}$ に対して $100^{5.5} = 10^{11}$ まで圧縮され、$k$ 乗根をとると $100^{0.55}$（$k=100$ なら $100^{0.505}$）と、目標の平方根 $100^{0.5} = 10$ へ急速に収束します。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p1-4">
+      <h2><span class="chap-num">I-4</span>本質的メカニズム ③：符号の制御（正値性）と明示公式を通じた零点の排除</h2>
+      <p>解析側で素数べきの和や保型トレースに対して $O(x^{1/2+\varepsilon})$ という上界が得られても、それだけでは直ちに「すべての非自明零点 $\rho$ が $\mathrm{Re}(\rho) \le 1/2$ を満たす」とは言えません。最大の落とし穴は、<strong>もし臨界線の外側に巨大な実部 $\beta = \mathrm{Re}(\rho) > 1/2$ を持つ零点が複数存在したとしても、それらの振動項 $x^{\beta + i\gamma}$ が虚部 $\gamma$ の位相によって正負に打ち消し合い（相殺し）、和の上では $O(x^{1/2+\varepsilon})$ に見えてしまう可能性</strong>です。</p>
+
+      <p>この「零点同士の相殺による隠蔽」を封じ込めるのが、証明の第3の柱である<strong>符号の制御（単一符号・正値性への統一）</strong>です。</p>
+
+      <ol>
+        <li><strong>明示公式とべき和への帰着：</strong>
+          リーマンの明示公式（explicit formula）により、素数べきにわたりフォン・マンゴルト関数 $\Lambda(n)$ を足し上げた数論的和は、非自明零点 $\rho$ にわたるスペクトル和（あるいは適切なテスト関数 $h$ を施したトレース和 $\sum_{\rho} h(\rho)$）と等式で結ばれます。
+          $$\sum_{n \ge 1} \Lambda(n)\,g(n) = \widehat{g}(1) - \sum_{\rho} \widehat{g}(\rho) + (\text{自明零点・ガンマ因子項})$$
+        </li>
+        <li><strong>正値エルミート形式（単一符号トレース）の構築：</strong>
+          Alpöge–Claude の構成では、対象となるスペクトル和が「異なる空間のトレースの差（正負が混在する交代和）」ではなく、<strong>正定値エルミート内積を持つ単一のヒルベルト空間上の正値作用素のトレース（あるいはすべての重複度・係数が正の実数となるべき和）</strong> に一致するように設定します。</li>
+        <li><strong>母関数の正則性と極の非相殺（べき和の原理）：</strong>
+          ある離散スペクトル $\{\lambda_j\}$ に対して重複度 $m_j > 0$（すべて同じ正の符号）を持つトレース和 $S(m) = \sum_j m_j \lambda_j^m$ が $|S(m)| \le C B^m$ を満たすとき、その母関数
+          $$F(T) := \sum_{m=1}^\infty S(m)\,T^{m-1} = \sum_j \frac{m_j \lambda_j}{1 - \lambda_j T}$$
+          は円板 $|T| < B^{-1}$ で正則になります。すべての係数 $m_j$ が正であるため、異なる極 $T = \lambda_j^{-1}$ の留数 $-m_j$ が互いに打ち消し合って消えることは原理的に不可能です。同様に、正値重みを持つ零点和のラプラス／メリン変換においても、実部が最大の特異点（零点 $\rho$）が相殺して消えることが封じられ、解析側の上界 $O(x^{1/2+\varepsilon})$ から直ちにすべての零点に対する $\mathrm{Re}(\rho) \le 1/2$（関数等式 $\rho \leftrightarrow 1 - \bar{\rho}$ と合わせて $\mathrm{Re}(\rho) = 1/2$）が強制されます。</li>
+      </ol>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 4：ランダウの特異点原理と「正値化」による零点隠蔽の防止</div>
+        <p>なぜ「符号の制御（正値性）」がないと臨界線外の零点を見逃すのか、簡単な数値モデルで確かめましょう。</p>
+        <ul>
+          <li><strong>符号制御がない場合（振動による相殺）：</strong>
+            仮に臨界線の外側に複素共役な零点ペア $\rho_1 = 0.8 + 14.1347i$ と $\bar{\rho}_1 = 0.8 - 14.1347i$ が存在すると、明示公式の寄与は
+            $$-\left(\frac{x^{\rho_1}}{\rho_1} + \frac{x^{\bar{\rho}_1}}{\bar{\rho}_1}\right) = -\frac{2 x^{0.8}}{|\rho_1|}\cos(14.1347\log x - \theta_0)$$
+            となります。$\cos(14.1347\log x - \theta_0) = 0$ となる特定の $x$ の列上では、この項は厳密に $0$ になってしまい、$x^{0.8}$ という巨大な成長が完全に隠蔽されます！</li>
+          <li><strong>正値エルミート形式（同符号トレース）へ帰着した場合：</strong>
+            テスト関数を自己畳み込み $h = \phi * \tilde{\phi}$（フーリエ／メリン側で $\widehat{h}(1/2 + it) = |\widehat{\phi}(1/2 + it)|^2 \ge 0$）の形にして正値化すると、零点ペア $\rho_1 = 0.8 + i\gamma, \bar{\rho}_1 = 0.8 - i\gamma$ の寄与は実軸上の絶対値 $|\lambda_1|^m \cos(m\gamma)$ ではなく、<strong>正の重み $m_j > 0$ を持つスペクトル測度の積分（または母関数の極 $\frac{m_j \lambda_j}{1 - \lambda_j T}$）</strong>へ変換されます。極の留数 $-m_j < 0$ がすべて同符号であるため、どんなに多くの零点が異なる虚部 $\gamma_j$ を持っていても、最大実部 $\beta_{\max} = \max \mathrm{Re}(\rho)$ に対応する特異点が打ち消し合って消えることは絶対に起こりません。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p1-5">
+      <h2><span class="chap-num">I-5</span>従来のアプローチとの比較と形式証明（Lean）における意義</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>従来の解析的数論・保型形式アプローチ</th>
+              <th>Alpöge–Claude の証明方針（2026年）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>高次元化の手段</strong></td>
+              <td>ランキン＝セルバーグ畳み込み $L(s, \pi \times \tilde{\pi})$ や高次対称べき $L$ 関数の構成</td>
+              <td>二次形式のテータ核 $\theta(y_i, y_{i+1})$ による<strong>鎖状のテータリフト反復（長さ $k$）</strong></td>
+            </tr>
+            <tr>
+              <td><strong>誤差評価の核心</strong></td>
+              <td>高次 $L$ 関数の解析接続・関数等式・極の位置の特定・凸性評価の打破</td>
+              <td>ヴェイユ表現（フーリエ／テータ変換）の <strong>$L^2$ ユニタリ性とコーシー・シュワルツの反復連鎖</strong></td>
+            </tr>
+            <tr>
+              <td><strong>相殺防止の仕組み</strong></td>
+              <td>アダマール＝ド・ラ・ヴァレ・プーサンの三角不等式（$3 + 4\cos\theta + \cos 2\theta \ge 0$）や保型表現のユニタリ性分類</td>
+              <td>単一空間上の<strong>正値エルミート形式（同符号トレース）</strong>への帰着と母関数の特異点非相殺</td>
+            </tr>
+            <tr>
+              <td><strong>形式検証との相性</strong></td>
+              <td>膨大な代数幾何・表現論のインフラ構築が必要で形式化が極めて困難</td>
+              <td>核積分の反復・$L^2$ 不等式・正値トレースの収束半径に集約され、Lean での厳密検証が可能</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>このように、Alpöge–Claude の証明方針の真髄は、リーマン予想という数論の最深部の問題を「未知の高次 $L$ 関数の解析接続」という大域的・代数的な難問として正面突破するのではなく、<strong>「初等的な $L^2$ 調和解析（テータ核のユニタリ性）を鎖状に長く反復して誤差を圧縮し、正値性（単一符号）によって零点の隠蔽を許さない」という純粋に解析的・構成的な不等式の連鎖へと還元した点</strong>にあります。</p>
+    </section>
+
+    <!-- ==================== PART II ==================== -->
+    <div class="part-banner part2">
+      <div class="part-label">Part II｜Structural Analogy Between RH Theta-Lift Chain and Weil II Simplification</div>
+      <h2>第II部：リーマン予想の「テータリフト連鎖」と <em>Weil II</em> 簡略化証明の類似性</h2>
+      <p>2026年11月20日の同一ノート（<code>remark.pdf</code>）の「本丸（整数環 $\mathbb{Z}$ 上のRH証明）」と「脚注3（有限体 $\mathbb{F}_q$ 上の <em>Weil II</em> 新証明スケッチ）」の間に横たわる4つの核心的同型構造を徹底比較する。</p>
+    </div>
+
+    <section id="p2-1">
+      <h2><span class="chap-num">II-1</span>親子関係と6軸の完全平行対応表</h2>
+      <p>Alpöge–Claude によるリーマン予想（RH / GRH）の証明における<strong>「テータリフトの長い連鎖」</strong>と、有限体上の <em>Weil II</em>（ドリーニュによるフロベニウス固有値評価）の簡略化された新証明における<strong>「パス状二次形式に対する離散フーリエ変換の連鎖」</strong>は、2026年11月20日に公開された同一のノート（<code>remark.pdf</code>）の<strong>本丸（整数環 $\mathbb{Z}$ 上の証明）</strong>と<strong>脚注3（有限体 $\mathbb{F}_q$ 上のスケッチ）</strong>として同時に誕生した直接の親子関係にあり、数論における最大の難所である<strong>「平方根キャンセル（見かけ上の自明上界のちょうど半分までの誤差相殺）」を初等的な $L^2$ 調和解析と単一符号化だけで引き出す</strong>という同一の設計思想を共有しています。</p>
+
+      <p>有限体側の新証明（のちに Dingxin Zhang <code>arXiv:2611.30749v1</code> と Hexagon v2 <code>2611.00789v2</code> によって論文として整備）は、整数環上のリーマン予想証明から「無限素点（アルキメデス素点）の解析や格子の傾き」といった数論的な複雑さをすべて取り払い、<strong>核関数の長い連鎖による $L^2$ 誤差圧縮と単一符号化というコアエンジンだけを純粋抽出した結晶</strong>として位置づけられます。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較の軸</th>
+              <th>リーマン予想の証明（整数環 $\mathbb{Z}$／アデール環）</th>
+              <th><em>Weil II</em> の簡略化証明（有限体 $\mathbb{F}_q$／アフィン空間）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 解決すべき本質的障害</strong></td>
+              <td>素朴な積 $\mathrm{Spec}\,\mathbb{Z} \times \mathrm{Spec}\,\mathbb{Z}$ が潰れてしまうため、通常のテンソル積トリックによる高次元化が使えない</td>
+              <td>トレース和 $M_m = \sum_{x \in \mathbb{F}_{q^m}} t(x)$ の自明上界 $q^{m(w/2+1)}$（重み $w+2$）から、指数を $1/2$ だけ削って重み $w+1$ の評価 $q^{m(w+1)/2}$ を出す必要がある</td>
+            </tr>
+            <tr>
+              <td><strong>2. 高次元化の幾何・保型舞台</strong></td>
+              <td>関わる素数規模の平方根程度の長さ $k$ だけ保型形式の空間を鎖状に連結する</td>
+              <td>$n$ 重直積 $\mathbb{A}^n_{\mathbb{F}_q}$ 内に、パス状二次形式を含む超曲面 $Y = \{x_1x_2 + \cdots + x_{n-1}x_n + \sum a_i x_i + c = 0\}$ を切り出す</td>
+            </tr>
+            <tr>
+              <td><strong>3. 核関数と変換作用素</strong></td>
+              <td>二次形式 $Q(x,y)$ から作る<strong>テータ核</strong> $\theta(x,y) = \sum e^{\pi i Q(x,y)}$ を掛けて積分する<strong>テータリフト $\mathcal{T}_\theta$</strong></td>
+              <td>双線形形式 $x_i x_{i+1}$ に加法指標 $\psi$ を施した核 $\psi(x_i x_{i+1})$ を掛けて和をとる<strong>離散フーリエ変換 $FT_\psi$</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. 誤差圧縮の解析エンジン</strong></td>
+              <td>ヴェイユ表現のユニタリ性（プランシュレル／パーセバル等式）を $(k-1)$ 回反復蓄積する</td>
+              <td>離散フーリエ変換のパーセバル等式 $\|FT_\psi f\|_2 = Q^{1/2}\|f\|_2$ を $(n-1)$ 回反復蓄積する</td>
+            </tr>
+            <tr>
+              <td><strong>5. 零点・固有値の相殺防止</strong></td>
+              <td>明示公式で現れる零点和を、単一ヒルベルト空間上の<strong>正値エルミート形式（同符号トレース）</strong>へ帰着させる</td>
+              <td><strong>パーバース弱レフシェッツ定理</strong>で高次コホモロジーを対消滅させ、単一空間 $W = V^{\otimes n} \oplus K$ 上の**同符号トレース** $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$ へ帰着させる</td>
+            </tr>
+            <tr>
+              <td><strong>6. 極限操作による損失消去</strong></td>
+              <td>鎖の長さ $k \to \infty$ とすることで境界損失 $C/k \to 0$ となり、誤差が臨界線 $x^{1/2+\varepsilon}$ へ押し潰される</td>
+              <td>変数個数 $n \to \infty$（テンソル積トリック）とすることで両端の損失 $\frac{3}{2n} \to 0$ となり、重み評価 $|\alpha| \le q^{(w+1)/2}$ が確定する</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="p2-2">
+      <h2><span class="chap-num">II-2</span>核心的類似性 ①：二次形式に基づく「核関数」の同一性（テータ核 $\theta(x,y)$ と指標核 $\psi(x_i x_{i+1})$）</h2>
+      <p>テータリフトの要であるテータ核 $\theta(x,y) = \sum e^{\pi i Q(x,y)}$ は、双線形形式（二次形式）$Q(x,y)$ を指数関数に載せた積分核であり、表現論的にはメタプレクティック群の<strong>ヴェイユ表現（シュレーディンガー表現）</strong>を実現する作用素の核関数です。</p>
+
+      <p>一方、<em>Weil II</em> の新証明におけるパス状超曲面</p>
+      $$P(x_1, \dots, x_n) = x_1x_2 + x_2x_3 + \cdots + x_{n-1}x_n + \sum_{i=1}^n a_i x_i + c = 0$$
+      <p>を加法指標 $\psi$ の直交性 $\frac{1}{Q}\sum_{h \in \mathbb{F}_Q}\psi(h P(x)) = \mathbf{1}_{P(x)=0}$ で展開したときに現れる核関数 $\psi(x_i x_{i+1})$ は、まさに<strong>有限体 $\mathbb{F}_Q$ 上の最も単純な双線形形式 $B(x_i, x_{i+1}) = x_i x_{i+1}$ に対する指標</strong>であり、有限体上のヴェイユ表現の核そのものです。したがって、「テータリフト $\mathcal{T}_\theta$ を1回施す」操作の有限体における最小模型が、「離散フーリエ変換 $FT_\psi$ を1回施す」操作に厳密に対応しています。</p>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 5：離散フーリエ変換 $FT_\psi$ が「有限体上のヴェイユ表現」そのものであることの明示確認</div>
+        <p>表現論の観点から見ると、$FT_\psi$ とテータリフト $\mathcal{T}_\theta$ は比喩ではなく<strong>同じ群表現の異なる素点での実現</strong>です。</p>
+        <ul>
+          <li>$\mathrm{SL}_2(\mathbb{F}_Q)$ の標準生成元であるワイル元 $w = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ は、2次元シンプレクティック空間 $\mathbb{F}_Q^2 = \mathbb{F}_Q \oplus \mathbb{F}_Q^*$ の座標 $(x, y)$ を入れ替える変換です。</li>
+          <li>ハイゼンベルク群 $H(\mathbb{F}_Q) = \mathbb{F}_Q^2 \times \mathbb{F}_Q$ の中心指標 $\psi$ に対するシュレーディンガー表現（ヴェイユ表現 $\omega_\psi$）を $L^2(\mathbb{F}_Q)$ 上に実現すると、ワイル元 $w$ の作用は厳密に
+            $$\bigl(\omega_\psi(w) f\bigr)(y) = \gamma(\psi)\, Q^{-1/2} \sum_{x \in \mathbb{F}_Q} f(x)\,\psi(xy) = \gamma(\psi)\,Q^{-1/2}\,(FT_\psi f)(y)$$
+            （ここで $|\gamma(\psi)| = 1$ はガウス和の位相因子）となります！</li>
+          <li>つまり、<em>Weil II</em> 新証明の $(n-1)$ 回の $FT_\psi$ 連鎖は、表現論的には「$\mathrm{SL}_2(\mathbb{F}_Q)$ のワイル元 $w$ によるヴェイユ表現の作用と、トーラス／ボレル側の掛け算作用素 $T_{t_i}$ を $(n-1)$ 回交互に合成した行列要素を計算している」ことにほかならず、整数環 $\mathbb{Z}$ 側のテータリフト連鎖と<strong>完全に同一の表現論的骨格</strong>を持っています。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p2-3">
+      <h2><span class="chap-num">II-3</span>核心的類似性 ②：「鎖状（パス状）トポロジー」による作用素連鎖と定数損失化</h2>
+      <p>両証明において最も技術的に共通し、かつ不可欠な工夫は、$k$ 個（または $n$ 個）の変数を導入する際に<strong>「独立なペアに分断する」のではなく「隣り合う変数だけを1本の鎖（パス）で繋ぐ」</strong>という結合トポロジーを採用している点です。ヒルベルト空間上の作用素の合成として書き下すと、両者はまったく同じ形になります。</p>
+
+      <ul>
+        <li><strong>リーマン予想側（テータリフトの連鎖）：</strong>
+          $$\mathcal{I}_k(f_1, \dots, f_k) = \left\langle \bigl(\mathcal{T}_\theta \circ M_{f_{k-1}} \circ \mathcal{T}_\theta \circ \cdots \circ M_{f_2} \circ \mathcal{T}_\theta\bigr)(f_1),\; \overline{f}_k \right\rangle_{L^2}$$
+          （$\mathcal{T}_\theta$ はテータ核による積分作用素、$M_{f_i}$ は関数 $f_i$ を掛ける掛け算作用素）</li>
+        <li><strong><em>Weil II</em> 側（離散フーリエ変換の連鎖）：</strong>
+          $$S(t_1, \dots, t_n) = \left\langle \bigl(FT_\psi \circ T_{t_{n-1}} \circ FT_\psi \circ \cdots \circ T_{t_2} \circ FT_\psi\bigr)(t_1),\; \overline{t}_n \right\rangle_{L^2(\mathbb{F}_Q)}$$
+          （$FT_\psi$ は離散フーリエ変換作用素、$T_{t_i}$ は関数 $t_i$ を掛ける掛け算作用素）</li>
+      </ul>
+
+      <h4>なぜ「独立ペア」では破綻し、「鎖状連結」なら成功するのか（完全共通メカニズム）</h4>
+      <ol>
+        <li><strong>ペア分断の破綻：</strong> もし変数を独立なペア $(x_1, x_2), (x_3, x_4), \dots$ に分けてしまうと、全体が $n/2$ 個の独立な双線形和（または双線形テータ積分）の積に分解します。この場合、各ペアの境界で $L^2$ ノルムを $L^\infty$ ノルムへ評価し直す際の体積損失がペアの個数 $n/2$ に比例して積として膨らむため、どれほど変数を増やしても1変数あたりの指数に定数ズレ（<em>Weil II</em> では $+1/4$）が残って破綻します。</li>
+        <li><strong>鎖状連結による損失の封じ込め：</strong> 隣り合う変数だけを1本の鎖で連結すると、結合の回数が $n-1$ 回へと倍増します。しかも鎖の途中にある中間関数 $f_2, \dots, f_{k-1}$（または $t_2, \dots, t_{n-1}$）には掛け算作用素の不等式 $\|M_{f_i} g\|_2 \le \|f_i\|_\infty \|g\|_2$ しか適用されないため、中間ステップで新たな体積損失が一切発生しません。結果として、パーセバルの等式（ユニタリ性）によってすべての結合で平方根キャンセルが蓄積し、$L^2 \to L^\infty$ 変換に伴う余分な損失は<strong>鎖の長さに依存しない定数個（両端の2変数分のみ）</strong>に抑え込まれます。</li>
+      </ol>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 6：$n=4$ 変数における「行列構造」と「作用素連鎖分解」の対比</div>
+        <p>$n = 4$ 変数の二次形式 $Q(x_1, x_2, x_3, x_4) = \frac{1}{2} x^T A x$ の対称行列 $A$ を見比べると、なぜ鎖状連結が特別なのかが一目で分かります。</p>
+        <ul>
+          <li><strong>独立ペア結合 $x_1 x_2 + x_3 x_4$ の行列：</strong>
+            $$A_{\text{pair}} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \oplus \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$$
+            ブロック対角に完全に分裂しているため、4重和が $(x_1, x_2)$ の2重和と $(x_3, x_4)$ の2重和の<strong>積</strong>に分解し、$L^2 \to L^\infty$ 損失が <strong>4変数すべて（2ペア分）</strong> から発生します。</li>
+          <li><strong>パス状（鎖状）結合 $x_1 x_2 + x_2 x_3 + x_3 x_4$ の行列（三重対角行列）：</strong>
+            $$A_{\text{path}} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 0 \end{pmatrix}$$
+            非退化（$\det A_{\text{path}} = 1$）でありながら、変数 $x_1$ は $x_2$ のみに、$x_2$ は $x_1, x_3$ のみに、$x_3$ は $x_2, x_4$ のみに結合しています。そのため、
+            $$S(t_1, t_2, t_3, t_4) = \left\langle FT_\psi\Bigl(T_{t_3}\bigl(FT_\psi(T_{t_2}(FT_\psi t_1))\bigr)\Bigr),\; \overline{t}_4 \right\rangle$$
+            という<strong>3段階の直列パイプライン</strong>が成立し、中間変数 $t_2, t_3$ は演算子 $T_{t_2}, T_{t_3}$ としてパイプラインの途中で掛け算されるだけなので、$L^2 \to L^\infty$ 損失は入り口の $t_1$ と出口の $t_4$ の <strong>2変数分だけ</strong> に封じ込められます（$n = 100$ にしても入り口と出口の2変数分だけです！）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p2-4">
+      <h2><span class="chap-num">II-4</span>核心的類似性 ③：「単一符号への統一」によるスペクトル・固有値の隠蔽防止</h2>
+      <p>解析側で平方根レベルの上界（RH における $O(x^{1/2+\varepsilon})$、<em>Weil II</em> における残余の上界 $|R_m| \le C B^m$）が得られても、異なる零点や異なるコホモロジー次数の固有値が<strong>正負の符号や位相で打ち消し合って隠れてしまう</strong>と、個々の零点・固有値の評価は導けません。両証明は、この「相殺による隠蔽」を<strong>トレースの符号を単一に揃える</strong>ことで封じています。</p>
+
+      <ul>
+        <li><strong>リーマン予想側：</strong> 明示公式によって数論的和と結びつく零点スペクトル和が「正負混在の交代和」にならないよう、正定値エルミート内積を持つ単一のヒルベルト空間上の正値作用素トレース（すべての重複度・係数が正の実数）として定式化します。これによりラプラス／メリン変換の特異点（零点 $\rho$）同士の打ち消し合いが不可能になり、解析側の上界 $O(x^{1/2+\varepsilon})$ がすべての非自明零点に $\mathrm{Re}(\rho) \le 1/2$ を強制します。</li>
+        <li><strong><em>Weil II</em> 側：</strong> 超曲面 $Y = \{P=0\}$ 上の重み付き点数と全体空間の差 $R_m = q^m N_m - M_m^n$ が「2つのコホモロジー空間のトレースの差」にならないよう、ドリーニュのパーバース弱レフシェッツ定理を適用します。これにより高次コホモロジーのペアが Gysin 同型を通じて正負逆符号で完全に対消滅し、生き残るのは単一空間 $W = V^{\otimes n} \oplus K$ 上の同符号トレース $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid W)$ だけになります。あとはべき和補題により、母関数
+          $$\sum_{m=1}^\infty \mathrm{Tr}(F^m \mid W)\,T^{m-1} = \sum_j \frac{m_j \beta_j}{1 - \beta_j T}$$
+          の極 $T = \beta_j^{-1}$ の留数 $-m_j$ がすべて同符号（負の整数）となるため、極が消えることなく $|\alpha|^n \le B$ が直ちに導かれます。</li>
+      </ul>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 7：単一符号統一の威力——2つの数値モデルによる直接対照</div>
+        <p>両証明における「単一符号化」の役割を、具体的なトレース計算で並べて確認しましょう。</p>
+        <ul>
+          <li><strong>もし符号統一に失敗していたら（2空間の差 $\mathrm{Tr}_1(m) - \mathrm{Tr}_2(m)$）：</strong>
+            たとえば巨大固有値 $\beta_1 = 50$（RH側なら $x^{0.9}$ のような臨界線外の巨大零点寄与）が空間 1 にあり、同じ $\beta_1 = 50$ が空間 2 にもあると、差をとった瞬間に $50^m - 50^m = 0$ と完全に消滅し、残った小さな固有値 $2^m$ だけが観測されます。母関数で見ても $\frac{50}{1-50T} - \frac{50}{1-50T} = 0$ となり、極 $T = 1/50$ の痕跡は一切残りません。</li>
+          <li><strong>符号統一に成功した場合（単一空間の同符号トレース $\sum_j m_j \beta_j^m,\ m_j \in \mathbb{Z}_{\ge 1}$）：</strong>
+            RH側の正値エルミート形式でも、<em>Weil II</em> 側の $(-1)^{n-1}R_m = \mathrm{Tr}(F^m \mid V^{\otimes n} \oplus K)$ でも、すべての固有値・スペクトル成分の係数 $m_j$ が<strong>厳密に正</strong>です。したがって母関数 $\sum_j \frac{m_j \beta_j}{1 - \beta_j T}$ において、最大絶対値を持つ極 $T = \beta_1^{-1}$ の留数 $-m_1 \le -1$ は決してゼロにならず、級数の収束半径 $|\beta_1|^{-1} \ge B^{-1}$ から即座に $|\beta_1| \le B$ が確定します。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="p2-5">
+      <h2><span class="chap-num">II-5</span>核心的類似性 ④：従来の「重装備のバイパス」と形式化（Lean）への適合性</h2>
+      <p>従来のリーマン予想や <em>Weil II</em> のアプローチでは、高い対称べき $L$ 関数やランキン＝セルバーグ型 $L$ 関数の解析接続・極の位置の特定、アダマール＝ド・ラ・ヴァレ・プーサンの三角不等式（$3 + 4\cos\theta + \cos 2\theta \ge 0$）、あるいは巨大な幾何学的モノドロミー群の計算や層レベルの幾何的フーリエ変換・暴分岐解析といった重厚な代数的・大域的インフラが不可欠でした。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>削ぎ落とされた従来の重装備</th>
+              <th>リーマン予想側での代替手段</th>
+              <th><em>Weil II</em> 側での代替手段</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>高次 $L$ 関数の構成と極解析</strong><br>（ランキン＝セルバーグ法・対称べき $L$ 関数）</td>
+              <td>テータ核 $\theta(y_i, y_{i+1})$ の鎖状積分変換 $\mathcal{T}_\theta$ の反復</td>
+              <td>片側テンソル積 $\mathcal{E}^{\otimes n}$ とパス状超曲面 $Y = \{P=0\}$ 上の点の数え上げ（双対層 $\mathcal{E}^\vee$ 不要）</td>
+            </tr>
+            <tr>
+              <td><strong>三角不等式による正値性技巧</strong><br>（アダマール＝ド・ラ・ヴァレ・プーサン法）</td>
+              <td>単一ヒルベルト空間上の正値エルミート形式（同符号スペクトル和）</td>
+              <td>パーバース弱レフシェッツ定理による高次コホモロジー対消滅（単一空間 $W$ の同符号トレース）</td>
+            </tr>
+            <tr>
+              <td><strong>群論・局所分岐の精密解析</strong><br>（モノドロミー群・レフシェッツ束・層フーリエ変換・暴分岐スワン導手）</td>
+              <td>ヴェイユ表現の $L^2$ ユニタリ性（プランシュレル等式）とコーシー・シュワルツの反復</td>
+              <td>関数レベルの離散フーリエ変換 $FT_\psi$ のパーセバル等式 $\|FT_\psi f\|_2 = Q^{1/2}\|f\|_2$ の反復</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box example">
+        <div class="box-title">📘 理解を助ける具体例 8：なぜ「暴分岐（wild ramification）」さえも導手計算なしに処理できるのか？</div>
+        <p>ローモン（Laumon 1987）による従来の <em>Weil II</em> 証明では、アフィン直線上のアルティン＝シュライヤー層 $\mathcal{L}_{\psi(x^p - x)}$ のように無限遠点 $\infty$ で激しく暴分岐する層を扱う際、層レベルのフーリエ＝ドリーニュ変換の局所停滞位相法とスワン導手（Swan conductor）の公式を精密に計算する必要がありました。</p>
+        <p>ところが Alpöge–Claude の方針では、関数 $t(x) = \iota\,\mathrm{Tr}(F_x, \mathcal{E}_{\bar{x}})$ に対して<strong>「各点での大きさの上界 $\|t\|_\infty \le r_0 q^{mw/2}$」しか使いません</strong>。無限遠点付近で $t(x)$ がどれほど激しく振動しようとも（暴分岐の傾きが $1$ でも $100$ でも）、有限体 $\mathbb{F}_Q$ 上の有限次元空間 $L^2(\mathbb{F}_Q)$ におけるパーセバルの等式</p>
+        $$\|FT_\psi(t)\|_2 = Q^{1/2}\,\|t\|_2 \le Q^{1/2} \cdot Q^{1/2}\|t\|_\infty = Q\,\|t\|_\infty$$
+        <p>は関数の振動の激しさに一切依存せず<strong>無条件の恒等式</strong>として成立します！ 整数環 $\mathbb{Z}$ 側のリーマン予想証明においても同様に、各素数での局所的な保型表現の複雑な分岐構造を個別に分類する代わりに、ヴェイユ表現の $L^2$ ユニタリ性という大域的・無条件の等式を長い鎖として積み上げることで、局所分岐の複雑さをバイパスしているのです。</p>
+      </div>
+
+      <p>Alpöge–Claude の手法は、これら大域的な $L$ 関数やモノドロミーの精密構造を正面から追いかける代わりに、<strong>「二次の積分核（テータ核／指標核）の $L^2$ ユニタリ性を鎖状に長く反復して誤差を圧縮し、単一符号のトレース評価から極限 $k, n \to \infty$ で定数損失を消し去る」</strong>という純粋に調和解析的・構成的な不等式連鎖へ問題を還元しています。まさにこの「大域的・代数的な重装備を削ぎ落とし、$L^2$ ノルム評価と単一符号トレースの収束半径だけで完結させる」という構造的シンプルさこそが、整数環上での Lean による形式証明の達成と、有限体上でのわずか5〜6ページという劇的な短さの <em>Weil II</em> 証明を同時に可能にした共通の原動力です。</p>
+    </section>
+
+    <!-- ==================== PART III ==================== -->
+    <div class="part-banner part3">
+      <div class="part-label">Part III｜Interactive Mathematical Laboratory</div>
+      <h2>第III部：両証明の共通メカニズムを体感するインタラクティブ実験室</h2>
+      <p>スライダーやボタンを操作して、①鎖の長さ $k$（変数数 $n$）による臨界線・重み上界への収束、②鎖状連結と独立ペア分断の決定的な差、③単一符号統一による零点・固有値隠蔽の防止を視覚的に検証できます。</p>
+    </div>
+
+    <!-- Simulator 1 -->
+    <section id="sim-1" class="widget">
+      <div class="widget-header">
+        <span class="widget-title">📈 インタラクティブ体験 1：鎖長 $k$（変数数 $n$）による臨界線 $1/2$ への収束シミュレータ</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>証明の舞台：</label>
+          <div class="btn-group" id="s1-mode-btns">
+            <button type="button" data-mode="rh" class="active">リーマン予想（整数環 Z：1/2 + C/k）</button>
+            <button type="button" data-mode="weil" >Weil II（有限体 F_q：(w+1)/2 + 3/(2n)）</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="s1-k">鎖の長さ $k$（または $n$）：<span id="s1-k-val">8</span></label>
+          <input type="range" id="s1-k" min="2" max="50" step="2" value="8">
+        </div>
+        <div class="control-group">
+          <label for="s1-c">境界定数 $C$（または重み $w$）：<span id="s1-c-val">1.5</span></label>
+          <input type="range" id="s1-c" min="0" max="4" step="0.5" value="1.5">
+        </div>
+      </div>
+      <div class="metric-grid" id="s1-metrics"></div>
+      <div class="svg-container" id="s1-chart"></div>
+    </section>
+
+    <!-- Simulator 2 -->
+    <section id="sim-2" class="widget">
+      <div class="widget-header">
+        <span class="widget-title">🔗 インタラクティブ体験 2：「鎖状（パス状）連結」vs「独立ペア分断」の $L^2$ 損失蓄積比較</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label for="s2-n">変数個数 $n$（偶数）：<span id="s2-n-val">12</span></label>
+          <input type="range" id="s2-n" min="2" max="40" step="2" value="12">
+        </div>
+      </div>
+      <div class="metric-grid" id="s2-metrics"></div>
+      <div class="svg-container" id="s2-chart"></div>
+    </section>
+
+    <!-- Simulator 3 -->
+    <section id="sim-3" class="widget">
+      <div class="widget-header">
+        <span class="widget-title">🎯 インタラクティブ体験 3：「単一符号統一（正値性）」vs「異符号相殺」の零点・固有値検知</span>
+      </div>
+      <div class="controls">
+        <div class="control-group">
+          <label>トレース定式化：</label>
+          <div class="btn-group" id="s3-mode-btns">
+            <button type="button" data-mode="same" class="active">単一空間・同符号トレース（成功）</button>
+            <button type="button" data-mode="diff">異符号トレース差（巨大零点が相殺・破綻）</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="s3-big">臨界線外の巨大項の底 $B_1$：<span id="s3-big-val">9</span></label>
+          <input type="range" id="s3-big" min="3" max="15" value="9">
+        </div>
+        <div class="control-group">
+          <label for="s3-ang">振動位相角 $\gamma$：<span id="s3-ang-val">120°</span></label>
+          <input type="range" id="s3-ang" min="0" max="180" value="120">
+        </div>
+      </div>
+      <div class="metric-grid" id="s3-metrics"></div>
+      <div class="svg-container" id="s3-chart"></div>
+    </section>
+
+    <footer>
+      <p><strong>対象文献・関連資料：</strong> L. Alpöge &amp; Claude, <em>リーマン予想の形式証明およびノート <code>remark.pdf</code>（本丸および脚注3）</em>（2026年11月20日） ／ Dingxin Zhang, <em>On an Elementary Proof of Weil II</em>（<code>arXiv:2611.30749v1</code>, 2026年11月23日） ／ Hexagon v2, <em>A short proof of Deligne's bound for Frobenius eigenvalues, after Alpöge</em>（<code>2611.00789v2</code>, 2026年11月24日）。</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+// Theme toggle
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeBtn.textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+  renderS1();
+  renderS2();
+  renderS3();
+});
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// ========== Simulator 1 ==========
+let s1Mode = 'rh';
+document.querySelectorAll('#s1-mode-btns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#s1-mode-btns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    s1Mode = btn.dataset.mode;
+    renderS1();
+  });
+});
+['s1-k', 's1-c'].forEach(id => document.getElementById(id).addEventListener('input', renderS1));
+
+function renderS1() {
+  const k = parseInt(document.getElementById('s1-k').value, 10);
+  const c = parseFloat(document.getElementById('s1-c').value);
+  document.getElementById('s1-k-val').textContent = k;
+  document.getElementById('s1-c-val').textContent = c.toFixed(1);
+
+  const target = s1Mode === 'rh' ? 0.5 : (c + 1) / 2;
+  const numConst = s1Mode === 'rh' ? (c === 0 ? 1.0 : c) : 1.5;
+  const loss = numConst / k;
+  const cur = target + loss;
+
+  document.getElementById('s1-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">${s1Mode==='rh'?'目標臨界線 Re(ρ)':'目標重み指数 (w+1)/2'}</div><div class="metric-val">${target.toFixed(3)}</div></div>
+    <div class="metric-card"><div class="metric-label">現在の1段あたり指数上界</div><div class="metric-val" style="color:var(--primary);">${cur.toFixed(4)}</div></div>
+    <div class="metric-card"><div class="metric-label">境界由来の残存余剰</div><div class="metric-val">+${loss.toFixed(4)}</div></div>
+    <div class="metric-card"><div class="metric-label">k = 50 時点の残存余剰</div><div class="metric-val">+${(numConst/50).toFixed(4)} → 0</div></div>
+  `;
+
+  const W = 740, H = 220, padL = 55, padR = 24, padT = 22, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const primary = cssVar('--primary'), accent = cssVar('--accent'), muted = cssVar('--text-muted');
+
+  const maxY = target + numConst / 2 + 0.15;
+  const minY = Math.max(0, target - 0.15);
+  const xPos = kv => padL + ((kv - 2) / 48) * plotW;
+  const yPos = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  svg += `<line x1="${padL}" y1="${yPos(target)}" x2="${W-padR}" y2="${yPos(target)}" stroke="${accent}" stroke-width="2" stroke-dasharray="6,4"/>`;
+  svg += `<text x="${W-padR-4}" y="${yPos(target)-6}" text-anchor="end" font-size="11.5" fill="${accent}" font-weight="700">目標値 = ${target.toFixed(2)}</text>`;
+
+  let pts = [];
+  for (let kv = 2; kv <= 50; kv += 2) pts.push(`${xPos(kv)},${yPos(target + numConst / kv)}`);
+  svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${primary}" stroke-width="2.6"/>`;
+  svg += `<circle cx="${xPos(k)}" cy="${yPos(cur)}" r="6" fill="${primary}" stroke="#fff" stroke-width="2"/>`;
+  svg += `<line x1="${xPos(k)}" y1="${yPos(cur)}" x2="${xPos(k)}" y2="${H-padB}" stroke="${primary}" stroke-dasharray="3,3"/>`;
+
+  [2, 10, 20, 30, 40, 50].forEach(kv => {
+    svg += `<text x="${xPos(kv)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">k=${kv}</text>`;
+  });
+  svg += `<text x="${padL-8}" y="${yPos(target + numConst/2)+4}" text-anchor="end" font-size="11" fill="${muted}">${(target+numConst/2).toFixed(2)}</text>`;
+  svg += `<text x="${padL-8}" y="${yPos(target)+4}" text-anchor="end" font-size="11" fill="${muted}">${target.toFixed(2)}</text>`;
+  svg += `</svg>`;
+  document.getElementById('s1-chart').innerHTML = svg;
+}
+
+// ========== Simulator 2 ==========
+document.getElementById('s2-n').addEventListener('input', renderS2);
+function renderS2() {
+  const n = parseInt(document.getElementById('s2-n').value, 10);
+  document.getElementById('s2-n-val').textContent = n;
+
+  const chainGain = (n - 1) / 2;
+  const pairGain = n / 4;
+  const chainLoss = 3 / (2 * n);
+  const pairLoss = 0.25 + 1 / n;
+
+  document.getElementById('s2-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">鎖状連結の結合数（節約指数）</div><div class="metric-val">${n - 1} 本（Q^${chainGain.toFixed(1)}）</div></div>
+    <div class="metric-card"><div class="metric-label">独立ペアの結合数（節約指数）</div><div class="metric-val">${n / 2} 本（Q^${pairGain.toFixed(1)}）</div></div>
+    <div class="metric-card"><div class="metric-label">鎖状連結：n乗根後の余剰</div><div class="metric-val" style="color:var(--accent);">+${chainLoss.toFixed(4)} → 0（成功）</div></div>
+    <div class="metric-card"><div class="metric-label">独立ペア：n乗根後の余剰</div><div class="metric-val" style="color:var(--rose);">+${pairLoss.toFixed(4)} → 0.25（破綻）</div></div>
+  `;
+
+  const W = 740, H = 220, padL = 55, padR = 24, padT = 22, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const accent = cssVar('--accent'), rose = cssVar('--rose'), muted = cssVar('--text-muted'), border = cssVar('--border');
+
+  const maxY = 0.85;
+  const xPos = nv => padL + ((nv - 2) / 38) * plotW;
+  const yPos = v => padT + plotH - (v / maxY) * plotH;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0, 0.25, 0.5, 0.75].forEach(v => {
+    const y = yPos(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">+${v.toFixed(2)}</text>`;
+  });
+  let ptsC = [], ptsP = [];
+  for (let nv = 2; nv <= 40; nv += 2) {
+    ptsC.push(`${xPos(nv)},${yPos(3/(2*nv))}`);
+    ptsP.push(`${xPos(nv)},${yPos(0.25 + 1/nv)}`);
+  }
+  svg += `<polyline points="${ptsC.join(' ')}" fill="none" stroke="${accent}" stroke-width="2.8"/>`;
+  svg += `<polyline points="${ptsP.join(' ')}" fill="none" stroke="${rose}" stroke-width="2.8" stroke-dasharray="6,4"/>`;
+  svg += `<circle cx="${xPos(n)}" cy="${yPos(chainLoss)}" r="5.5" fill="${accent}" stroke="#fff" stroke-width="2"/>`;
+  svg += `<circle cx="${xPos(n)}" cy="${yPos(pairLoss)}" r="5.5" fill="${rose}" stroke="#fff" stroke-width="2"/>`;
+  [2, 10, 20, 30, 40].forEach(nv => {
+    svg += `<text x="${xPos(nv)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">n=${nv}</text>`;
+  });
+  svg += `<text x="${padL+10}" y="${padT+14}" font-size="12" fill="${accent}" font-weight="700">━ 鎖状（パス状）連結の余剰指数 → 0</text>`;
+  svg += `<text x="${padL+10}" y="${padT+32}" font-size="12" fill="${rose}" font-weight="700">-- 独立ペア分断の余剰指数 → +0.25 が永久に残存</text>`;
+  svg += `</svg>`;
+  document.getElementById('s2-chart').innerHTML = svg;
+}
+
+// ========== Simulator 3 ==========
+let s3Mode = 'same';
+document.querySelectorAll('#s3-mode-btns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#s3-mode-btns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    s3Mode = btn.dataset.mode;
+    renderS3();
+  });
+});
+['s3-big', 's3-ang'].forEach(id => document.getElementById(id).addEventListener('input', renderS3));
+
+function renderS3() {
+  const b1 = parseFloat(document.getElementById('s3-big').value);
+  const deg = parseFloat(document.getElementById('s3-ang').value);
+  document.getElementById('s3-big-val').textContent = b1;
+  document.getElementById('s3-ang-val').textContent = deg + '°';
+
+  const rad = deg * Math.PI / 180;
+  const b2 = 2.0;
+  const ms = [1, 2, 3, 4, 5, 6, 7, 8];
+  const rows = ms.map(m => {
+    const big = Math.pow(b1, m);
+    const small = Math.pow(b2, m) * Math.cos(m * rad);
+    const val = s3Mode === 'same' ? (big + small) : small;
+    return { m, absVal: Math.abs(val), growth: Math.pow(Math.abs(val) + 1e-12, 1 / m) };
+  });
+  const last = rows[rows.length - 1];
+
+  document.getElementById('s3-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">真の最大スペクトル底 B₁</div><div class="metric-val">${b1.toFixed(2)}</div></div>
+    <div class="metric-card"><div class="metric-label">観測される成長底</div><div class="metric-val" style="color:${s3Mode==='same'?'var(--accent)':'var(--rose)'};">${(s3Mode==='same'?b1:b2).toFixed(2)} (${s3Mode==='same'?'極が消えず検知':'相殺により隠蔽!'})</div></div>
+    <div class="metric-card"><div class="metric-label">m = 8 での |Tr|</div><div class="metric-val">${last.absVal.toExponential(2)}</div></div>
+    <div class="metric-card"><div class="metric-label">m = 8 での |Tr|^(1/8)</div><div class="metric-val">${last.growth.toFixed(3)}</div></div>
+  `;
+
+  const W = 740, H = 225, padL = 62, padR = 24, padT = 24, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const accent = cssVar('--accent'), rose = cssVar('--rose'), primary = cssVar('--primary'),
+        muted = cssVar('--text-muted'), border = cssVar('--border');
+
+  const maxLog = Math.log10(Math.pow(15, 8)) * 1.05;
+  const xPos = m => padL + ((m - 1) / 7) * plotW;
+  const yPos = v => {
+    const lv = v <= 1 ? 0 : Math.log10(v);
+    return padT + plotH - (lv / maxLog) * plotH;
+  };
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  [0, 2, 4, 6, 8].forEach(p => {
+    const y = padT + plotH - (p / maxLog) * plotH;
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${border}" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${muted}">10^${p}</text>`;
+  });
+
+  const refPts = rows.map(r => `${xPos(r.m)},${yPos(Math.pow(b1, r.m))}`).join(' ');
+  svg += `<polyline points="${refPts}" fill="none" stroke="${primary}" stroke-width="2" stroke-dasharray="5,4"/>`;
+
+  const col = s3Mode === 'same' ? accent : rose;
+  const obsPts = rows.map(r => `${xPos(r.m)},${yPos(r.absVal)}`).join(' ');
+  svg += `<polyline points="${obsPts}" fill="none" stroke="${col}" stroke-width="2.8"/>`;
+  rows.forEach(r => {
+    svg += `<circle cx="${xPos(r.m)}" cy="${yPos(r.absVal)}" r="4.5" fill="${col}"/>`;
+    svg += `<text x="${xPos(r.m)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${muted}">m=${r.m}</text>`;
+  });
+  svg += `<text x="${padL+10}" y="${padT+14}" font-size="12" fill="${primary}" font-weight="600">-- 真の巨大零点・固有値寄与 B₁^m = ${b1}^m</text>`;
+  svg += `<text x="${padL+275}" y="${padT+14}" font-size="12" fill="${col}" font-weight="700">━ 観測される |Tr|（対数スケール）</text>`;
+  svg += `</svg>`;
+  document.getElementById('s3-chart').innerHTML = svg;
+}
+
+renderS1();
+renderS2();
+renderS3();
+</script>
+</body>
+</html>

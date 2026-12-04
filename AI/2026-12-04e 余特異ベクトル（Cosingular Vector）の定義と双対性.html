@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>余特異ベクトル（Cosingular Vector）の定義と双対性</title>
+
+  <!-- Google Fonts: Noto Serif JP / Inter / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS (Auto-render) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-paper: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --accent-primary: #1d4ed8;
+      --accent-primary-soft: #eff6ff;
+      --accent-indigo: #4338ca;
+      --accent-indigo-soft: #eef2ff;
+      --accent-emerald: #047857;
+      --accent-emerald-soft: #ecfdf5;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --accent-rose: #be123c;
+      --accent-rose-soft: #fff1f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 2.5rem 1.25rem 4.5rem;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Serif JP', 'Inter', Georgia, serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .paper-container {
+      max-width: 880px;
+      margin: 0 auto;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 3.25rem 3.5rem;
+    }
+
+    /* Header */
+    .doc-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 1.65rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .doc-subtitle-badge {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-title {
+      font-size: 1.95rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #0f172a;
+      margin: 0 0 0.85rem 0;
+    }
+
+    .doc-lead {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    /* Headings */
+    h2 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2.85rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 1.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 1.15rem;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    /* KaTeX display math overflow protection */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+      margin: 1rem 0;
+    }
+
+    /* Academic Callout Boxes */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      border-left: 4px solid;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .callout-title {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .callout > p:last-child,
+    .callout > ul:last-child,
+    .callout > ol:last-child {
+      margin-bottom: 0;
+    }
+
+    .callout-def {
+      background-color: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+    }
+    .callout-def .callout-title {
+      color: var(--accent-primary);
+    }
+
+    .callout-thm {
+      background-color: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo);
+    }
+    .callout-thm .callout-title {
+      color: var(--accent-indigo);
+    }
+
+    .callout-note {
+      background-color: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+    }
+    .callout-note .callout-title {
+      color: var(--accent-amber);
+    }
+
+    /* Side-by-side comparison cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+      margin: 1.4rem 0 1.75rem;
+    }
+
+    .compare-card {
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+      border: 1px solid var(--border-strong);
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-card.singular {
+      border-top: 4px solid var(--accent-primary);
+      background-color: #fafcff;
+    }
+
+    .compare-card.cosingular {
+      border-top: 4px solid var(--accent-rose);
+      background-color: #fffafa;
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .singular .card-badge {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .cosingular .card-badge {
+      background-color: var(--accent-rose-soft);
+      color: var(--accent-rose);
+    }
+
+    .compare-card h4 {
+      margin: 0 0 0.55rem 0;
+      font-size: 1.04rem;
+      color: #0f172a;
+    }
+
+    .compare-card p {
+      font-size: 0.94rem;
+      margin-bottom: 0.65rem;
+      line-height: 1.7;
+    }
+
+    .compare-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Case cards for Section 3 */
+    .example-block {
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-emerald);
+      background-color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.45rem;
+      margin: 1.25rem 0;
+    }
+
+    .example-block h4 {
+      margin: 0 0 0.55rem 0;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 1rem;
+      color: var(--accent-emerald);
+    }
+
+    /* SVG Diagram Figure */
+    .diagram-figure {
+      margin: 1.85rem 0;
+      padding: 1.25rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+
+    .diagram-figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.85rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    /* Comparison Table */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.5rem 0 0.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+
+    table.academic-table th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Inter', 'Noto Serif JP', sans-serif;
+      font-weight: 700;
+      padding: 0.85rem 1rem;
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    table.academic-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+
+    table.academic-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.academic-table tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    /* Responsive & Print Rules */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem 0.75rem 3rem;
+      }
+      .paper-container {
+        padding: 1.75rem 1.35rem;
+      }
+      .doc-title {
+        font-size: 1.55rem;
+      }
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <article class="paper-container">
+    <!-- Document Header -->
+    <header class="doc-header">
+      <div class="doc-subtitle-badge">表現論・ヴィラソロ代数 補足ノート</div>
+      <h1 class="doc-title">余特異ベクトル（Cosingular Vector）の定義と双対性</h1>
+      <p class="doc-lead">
+        三角分解を持つリー代数およびヴィラソロ代数のウェイト加群における「余特異ベクトル」の厳密な定義、特異ベクトルとの双対関係、Verma加群・Fock空間での具体例、および次特異ベクトルとの違いを解説する。
+      </p>
+    </header>
+
+    <!-- Section 1 -->
+    <section id="sec-1">
+      <h2>1. 厳密な定義</h2>
+      <p>
+        三角分解 $\mathfrak{g} = \mathfrak{n}_- \oplus \mathfrak{h} \oplus \mathfrak{n}_+$ を持つリー代数（ヴィラソロ代数 $\mathfrak{Vir}$ や半単純リー代数など）のウェイト加群 $V = \bigoplus_{\lambda} V_\lambda$ を考える。このとき、非零なウェイトベクトル $v \in V_\lambda \setminus \{0\}$ に対して、<strong>余特異ベクトル（cosingular vector）</strong>は次のように定義される。
+      </p>
+
+      <div class="callout callout-def">
+        <div class="callout-title">定義（余特異ベクトル / Cosingular Vector）</div>
+        <p>
+          非零なウェイトベクトル $v \in V_\lambda \setminus \{0\}$ が <strong>余特異ベクトル</strong> であるとは、下降演算子（負ルート部分代数）によって生成される部分空間に属さないこと、すなわち
+          $$ v \notin \mathfrak{n}_- V $$
+          を満たすことをいう。
+        </p>
+      </div>
+
+      <p>
+        ヴィラソロ代数 $\mathfrak{Vir} = \bigoplus_{n < 0} \mathbb{C} L_n \oplus (\mathbb{C} L_0 \oplus \mathbb{C} C) \oplus \bigoplus_{n > 0} \mathbb{C} L_n$ の場合は、負のモード $\{L_{-n}\}_{n > 0}$ を用いて
+        $$ v \notin \sum_{n > 0} L_{-n} V $$
+        と書ける。言い換えると、商空間 $V / \mathfrak{n}_- V$ へ標準射影したときに $0$ にならないベクトル（すなわち $v + \mathfrak{n}_- V \neq 0$）のことである。
+      </p>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="sec-2">
+      <h2>2. 「特異ベクトル」との双対性（名前の由来）</h2>
+      <p>
+        余特異ベクトルは、最高ウェイト表現論における<strong>特異ベクトル（singular vector）の双対概念</strong>として定義されている。両者の役割は「部分加群を生み出す源」と「加群全体を生成するために外部から供給すべき生成元」という対照的な位置づけにある。
+      </p>
+
+      <div class="compare-grid">
+        <div class="compare-card singular">
+          <span class="card-badge">Source / 部分加群の源</span>
+          <h4>特異ベクトル（Singular Vector）</h4>
+          <p>
+            <strong>定義条件：</strong> $X \cdot v = 0 \quad (\forall X \in \mathfrak{n}_+)$
+          </p>
+          <p>
+            上昇演算子 $\mathfrak{n}_+$ で消えるベクトルである。そこを頂点として下降演算子 $\mathfrak{n}_-$ を作用させることで、下向きに部分加群 $U(\mathfrak{n}_-) v$ を生成する<strong>「部分加群の源（ソース）」</strong>として機能する。
+          </p>
+        </div>
+
+        <div class="compare-card cosingular">
+          <span class="card-badge">Sink / 生成元</span>
+          <h4>余特異ベクトル（Cosingular Vector）</h4>
+          <p>
+            <strong>定義条件：</strong> $v \notin \mathfrak{n}_- V$
+          </p>
+          <p>
+            より高いウェイトのベクトルに下降演算子 $\mathfrak{n}_-$ を作用させても到達できないベクトルである。加群 $V$ 全体を $\mathfrak{g}$-加群として生成するために外から与えなければならない<strong>「生成元（シンク）」</strong>である。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        各ウェイト空間 $V_\lambda$ が有限次元であるとき、制限双対空間 $V^* = \bigoplus_\lambda V_\lambda^*$ に反傾（contragredient）加群の構造を入れると、標準ペアリング $\langle \cdot, \cdot \rangle : V^* \times V \to \mathbb{C}$ について随伴関係
+        $$ \langle \mathfrak{n}_+ f, v \rangle = \langle f, \mathfrak{n}_- v \rangle $$
+        が成り立つ。これにより、双対空間 $V^*$ における特異ベクトルとの間に次の完全な同値関係が得られる。
+      </p>
+
+      <div class="callout callout-thm">
+        <div class="callout-title">命題（特異ベクトルと余特異ベクトルの双対性）</div>
+        <p>
+          各ウェイト空間が有限次元であるウェイト加群 $V$ とその反傾双対 $V^*$ に対し、次が成り立つ：
+          $$ v \in V \text{ が余特異ベクトル} \iff \text{双対空間 } V^* \text{ のある特異ベクトル } f \text{ に対して } \langle f, v \rangle \neq 0 $$
+        </p>
+      </div>
+
+      <!-- SVG Diagram: Duality between V and V* -->
+      <figure class="diagram-figure">
+        <svg viewBox="0 0 840 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="加群 V の余特異ベクトル v と双対空間 V* の特異ベクトル f の双対性図式">
+          <defs>
+            <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c" />
+            </marker>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+            </marker>
+          </defs>
+
+          <!-- Left Box: Module V -->
+          <rect x="25" y="18" width="320" height="270" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="185" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">ウェイト加群 V</text>
+
+          <!-- Higher weight space in V -->
+          <rect x="85" y="68" width="200" height="38" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" />
+          <text x="185" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#334155">上位ウェイト空間（高いレベル）</text>
+
+          <!-- Lowering arrows stopping at n_- V -->
+          <line x1="135" y1="106" x2="135" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+          <text x="108" y="146" text-anchor="end" font-family="Inter, sans-serif" font-weight="600" font-size="11.5" fill="#475569">n₋ の作用</text>
+
+          <!-- Upward arrow from v to higher weights -->
+          <line x1="242" y1="184" x2="242" y2="112" stroke="#be123c" stroke-width="1.8" marker-end="url(#arrow-rose)" />
+          <text x="252" y="146" text-anchor="start" font-family="Inter, sans-serif" font-weight="600" font-size="11.5" fill="#be123c">n₊ で上昇可</text>
+
+          <!-- Weight space V_lambda split into n_- V and cosingular v -->
+          <rect x="52" y="186" width="266" height="78" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <text x="185" y="204" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">ウェイト空間 V_λ</text>
+
+          <rect x="66" y="213" width="122" height="40" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.3" />
+          <text x="127" y="237" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="11.5" fill="#334155">n₋ V (到達可能)</text>
+
+          <rect x="200" y="213" width="106" height="40" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="1.8" />
+          <text x="253" y="232" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#be123c">v ∉ n₋ V</text>
+          <text x="253" y="247" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#be123c">(余特異ベクトル)</text>
+
+          <!-- Center Pairing Bridge -->
+          <line x1="308" y1="233" x2="532" y2="233" stroke="#4338ca" stroke-width="2" stroke-dasharray="5,4" />
+          <rect x="355" y="209" width="130" height="46" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6" />
+          <text x="420" y="229" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#4338ca">⟨ f , v ⟩ ≠ 0</text>
+          <text x="420" y="246" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#4338ca">非退化ペアリング</text>
+
+          <!-- Right Box: Dual Module V* -->
+          <rect x="495" y="18" width="320" height="270" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="655" y="45" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#0f172a">反傾双対空間 V*</text>
+
+          <!-- Higher weight space in V* -->
+          <rect x="555" y="68" width="200" height="38" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4" />
+          <text x="655" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#334155">上位ウェイト空間</text>
+
+          <!-- Blocked n_+ arrow from f -->
+          <line x1="595" y1="210" x2="595" y2="144" stroke="#1d4ed8" stroke-width="1.8" />
+          <line x1="583" y1="144" x2="607" y2="144" stroke="#1d4ed8" stroke-width="2.5" />
+          <text x="585" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#1d4ed8">n₊ · f = 0 (消滅)</text>
+
+          <!-- Downward arrow generating submodule in V* -->
+          <line x1="712" y1="254" x2="712" y2="278" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+          <text x="722" y="272" text-anchor="start" font-family="Inter, sans-serif" font-size="10.5" fill="#1d4ed8">U(n₋)f</text>
+
+          <!-- Dual weight space V*_lambda -->
+          <rect x="522" y="186" width="266" height="78" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <text x="655" y="204" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#64748b">双対ウェイト空間 V*_λ</text>
+
+          <rect x="536" y="213" width="116" height="40" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" />
+          <text x="594" y="232" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1d4ed8">f ∈ (n₋V)⊥</text>
+          <text x="594" y="247" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#1d4ed8">(特異ベクトル)</text>
+
+          <rect x="664" y="213" width="110" height="40" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.3" />
+          <text x="719" y="237" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">補空間</text>
+        </svg>
+        <figcaption class="diagram-caption">
+          <strong>図 1：加群 $V$ における余特異ベクトル $v$ と双対空間 $V^*$ における特異ベクトル $f$ の双対関係。</strong>$V$ において下降演算子 $\mathfrak{n}_-$ の像 $\mathfrak{n}_- V$ に入らない元 $v \notin \mathfrak{n}_- V$ は、随伴性 $\langle \mathfrak{n}_+ f, v \rangle = \langle f, \mathfrak{n}_- v \rangle$ を通じて、$V^*$ 内で $\mathfrak{n}_+ f = 0$ を満たす特異ベクトル $f$ と非退化に対をなす。
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="sec-3">
+      <h2>3. 具体例（Verma加群とFock空間での違い）</h2>
+      <p>
+        ヴィラソロ代数 $\mathfrak{Vir}$ の表現において、Verma 加群と Fock 空間表現（あるいは反傾 Verma 加群）を比較すると、余特異ベクトルの有無が表現の構造を劇的に特徴づけていることがわかる。
+      </p>
+
+      <div class="example-block">
+        <h4>ケース A：Verma 加群 $M(c, h)$ の場合</h4>
+        <p>
+          Verma 加群 $M(c, h) = U(\mathfrak{Vir}_-) v_0$ は、最高ウェイトベクトル $v_0$ ただ $1$ つから下降演算子 $L_{-n}$ ($n > 0$) のみによって自由生成される。そのため、レベル $0$ の最高ウェイトベクトル $v_0$ 以外のすべてのベクトルは $\mathfrak{Vir}_- M(c, h)$ に含まれる。
+        </p>
+        <p style="margin-bottom: 0;">
+          したがって、Verma 加群 $M(c, h)$ の余特異ベクトルは<strong>最高ウェイトベクトル $v_0$（の非零定数倍）のみ</strong>であり、深いレベル（$N > 0$）には決して現れない。
+        </p>
+      </div>
+
+      <div class="example-block">
+        <h4>ケース B：反傾 Verma 加群 $M(c, h)^*$ や Fock 空間 $\mathcal{F}_{\alpha, \beta}$ の場合</h4>
+        <p>
+          Kac 曲線 $h = h_{r,s}(c)$ 上でパラメータが退化すると、ジェネリックな領域では Verma 加群と同型であった Fock 空間 $\mathcal{F}_{\alpha, \beta}$ や反傾 Verma 加群 $M(c, h)^*$ の中に、低いウェイト（深いレベル $N = rs > 0$）に<strong>余特異ベクトル $\psi_N$</strong> が現れる。この $\psi_N$ は次の2つの特徴的な振る舞いを示す：
+        </p>
+        <ol style="margin-bottom: 0;">
+          <li><strong>上昇演算子で上のレベルへ戻れる：</strong> ある $n > 0$ に対して $L_n \psi_N \neq 0$ となり、上昇演算子をかけると上のレベルへ遷移する（したがって $\psi_N$ は特異ベクトルではない）。</li>
+          <li><strong>最高ウェイトベクトルから降りてこられない：</strong> 最高ウェイトベクトルに下降演算子 $L_{-n}$ を何度作用させても決して $\psi_N$ には到達できない（$\psi_N \notin \mathfrak{Vir}_- \mathcal{F}_{\alpha, \beta}$）。</li>
+        </ol>
+      </div>
+
+      <!-- SVG Level Diagram comparing Verma Module vs Fock Space -->
+      <figure class="diagram-figure">
+        <svg viewBox="0 0 840 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verma加群の特異ベクトルとFock空間の余特異ベクトルのレベル構造比較">
+          <defs>
+            <marker id="arr-v-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+            </marker>
+            <marker id="arr-v-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c" />
+            </marker>
+            <marker id="arr-v-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <!-- Level Guide Lines -->
+          <line x1="65" y1="78" x2="800" y2="78" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4,4" />
+          <text x="20" y="82" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv 0</text>
+
+          <line x1="65" y1="210" x2="800" y2="210" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4,4" />
+          <text x="20" y="214" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#475569">Lv N</text>
+
+          <!-- Left Panel: Verma Module M(c, h) -->
+          <rect x="70" y="18" width="340" height="274" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="240" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#1d4ed8">Verma 加群 M(c, h)（Kac 曲線上）</text>
+
+          <!-- v_0 at Level 0 -->
+          <circle cx="240" cy="78" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+          <text x="240" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1d4ed8">v₀</text>
+          <text x="325" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#475569">唯一の余特異ベクトル</text>
+
+          <!-- Downward L_-n arrows from v_0 -->
+          <line x1="228" y1="94" x2="178" y2="188" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-v-slate)" />
+          <line x1="252" y1="94" x2="302" y2="188" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-v-blue)" />
+          <text x="296" y="142" font-family="Inter, sans-serif" font-weight="600" font-size="11" fill="#1d4ed8">L₋ₙ で到達可</text>
+
+          <!-- Level N in M(c,h) -->
+          <rect x="132" y="192" width="84" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" />
+          <text x="174" y="213" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">通常の子孫</text>
+
+          <rect x="246" y="192" width="124" height="34" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+          <text x="308" y="213" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#1d4ed8">v_N (特異ベクトル)</text>
+
+          <!-- Submodule generated downward from v_N -->
+          <line x1="308" y1="226" x2="308" y2="264" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-v-blue)" />
+          <text x="308" y="280" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#1d4ed8">Lₙ v_N = 0（上に戻れない）</text>
+
+          <!-- Right Panel: Fock Space / Contragredient Verma -->
+          <rect x="440" y="18" width="365" height="274" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="622" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#be123c">Fock 空間 ℱ_{α,β} / 反傾加群 M(c, h)*</text>
+
+          <!-- Vacuum |alpha> at Level 0 -->
+          <circle cx="622" cy="78" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+          <text x="622" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#1d4ed8">|α⟩</text>
+
+          <!-- Downward arrow only reaches regular descendants -->
+          <line x1="608" y1="94" x2="554" y2="188" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr-v-slate)" />
+          <text x="536" y="142" font-family="Inter, sans-serif" font-size="11" fill="#475569">L₋ₙ で到達</text>
+
+          <!-- Blocked downward path to psi_N -->
+          <line x1="634" y1="95" x2="674" y2="162" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />
+          <text x="676" y="148" font-family="Inter, sans-serif" font-size="10.5" fill="#64748b">L₋ₙ では到達不可</text>
+
+          <!-- Upward L_n arrow from psi_N back to |alpha> -->
+          <line x1="718" y1="190" x2="642" y2="92" stroke="#be123c" stroke-width="1.9" marker-end="url(#arr-v-rose)" />
+          <text x="735" y="135" font-family="Inter, sans-serif" font-weight="700" font-size="11" fill="#be123c">Lₙ ψ_N ≠ 0</text>
+          <text x="735" y="150" font-family="Inter, sans-serif" font-size="10" fill="#be123c">(上へ戻れる)</text>
+
+          <!-- Level N in Fock space -->
+          <rect x="498" y="192" width="102" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" />
+          <text x="549" y="213" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#334155">Vir₋ ℱ の像</text>
+
+          <rect x="614" y="192" width="166" height="34" rx="6" fill="#fff1f2" stroke="#be123c" stroke-width="2" />
+          <text x="697" y="213" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="11.5" fill="#be123c">ψ_N (余特異ベクトル)</text>
+
+          <text x="622" y="274" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#be123c">ψ_N ∉ Vir₋ ℱ_{α,β}（加群全体を生成するために必要）</text>
+        </svg>
+        <figcaption class="diagram-caption">
+          <strong>図 2：Kac 曲線上における Verma 加群 $M(c,h)$ と Fock 空間 $\mathcal{F}_{\alpha,\beta}$（または $M(c,h)^*$）のレベル $N$ 構造の対比。</strong>Verma 加群ではレベル $N$ に特異ベクトル $v_N$ が現れて下向きの部分加群を作るのに対し、Fock 空間では特異ベクトルが消滅する代償として余特異ベクトル $\psi_N$ が現れ、上昇演算子 $L_n$ によって上位レベルと結びつく。
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="sec-4">
+      <h2>4. 用語の補足（次特異ベクトルとの違い）</h2>
+      <p>
+        表現論の文献では、特異ベクトルや余特異ベクトルと並んで<strong>次特異ベクトル（subsingular vector）</strong>という概念も頻繁に登場する。これら3つのベクトルは定義条件と表現論的な役割が明確に異なる。
+      </p>
+
+      <div class="callout callout-note">
+        <div class="callout-title">用語の区別：次特異ベクトル（Subsingular Vector）とは</div>
+        <p>
+          ある真の部分加群 $N \subset V$ を法として特異になるベクトル、すなわち
+          $$ \mathfrak{n}_+ v \subset N \quad \text{かつ} \quad v \notin N $$
+          を満たすベクトル $v \in V$ を <strong>次特異ベクトル（subsingular vector）</strong> と呼ぶ。
+        </p>
+        <ul>
+          <li><strong>特異ベクトル（Singular vector）：</strong> $\mathfrak{n}_+ v = 0$（そのまま上昇演算子で消えるベクトル）。</li>
+          <li><strong>余特異ベクトル（Cosingular vector）：</strong> $v \notin \mathfrak{n}_- V$（上から下降演算子で降りてこられないベクトル）。</li>
+          <li><strong>次特異ベクトル（Subsingular vector）：</strong> $\mathfrak{n}_+ v \subset N$ かつ $v \notin N$（適切な部分加群 $N$ で商 $V/N$ をとると初めて特異ベクトルになる中間層のベクトル）。</li>
+        </ul>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">ベクトルの種類</th>
+              <th style="width: 26%;">定義条件</th>
+              <th style="width: 26%;">表現論的役割</th>
+              <th style="width: 24%;">典型例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>特異ベクトル</strong><br /><span style="font-size:0.82rem; color:#64748b;">Singular Vector</span></td>
+              <td>$\mathfrak{n}_+ v = 0$<br />（$v \neq 0$）</td>
+              <td>部分加群 $U(\mathfrak{n}_-) v$ を下向きに生成する「源（ソース）」。</td>
+              <td>Kac 曲線上の Verma 加群 $M(c,h)$ におけるヌルベクトル $v_{r,s}$。</td>
+            </tr>
+            <tr>
+              <td><strong>余特異ベクトル</strong><br /><span style="font-size:0.82rem; color:#64748b;">Cosingular Vector</span></td>
+              <td>$v \notin \mathfrak{n}_- V$<br />（$v \neq 0$）</td>
+              <td>上から降りてこられないため、加群 $V$ 全体を生成するために外から必要な「生成元（シンク）」。</td>
+              <td>$M(c,h)$ の最高ウェイトベクトル $v_0$、退化した Fock 空間 $\mathcal{F}_{\alpha,\beta}$ の深いレベルの元 $\psi_N$。</td>
+            </tr>
+            <tr>
+              <td><strong>次特異ベクトル</strong><br /><span style="font-size:0.82rem; color:#64748b;">Subsingular Vector</span></td>
+              <td>$\exists N \subsetneq V$（部分加群）:<br />$\mathfrak{n}_+ v \subset N$ かつ $v \notin N$</td>
+              <td>$V$ 自身の中では特異ではないが、商加群 $V/N$ において特異ベクトルとなる中間階層のベクトル。</td>
+              <td>対数共形場理論（Logarithmic CFT）のスタッガード加群や超リー代数の表現。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>
