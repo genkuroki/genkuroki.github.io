@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>標数が正の場合の方程式の可解性と Galois 群の可解性（具体例充実版）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #93c5fd;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --accent-border: #5eead4;
+      --warn: #9a3412;
+      --warn-light: #fff7ed;
+      --warn-border: #fdba74;
+      --example: #5b21b6;
+      --example-light: #f5f3ff;
+      --example-border: #c4b5fd;
+      --proof-bg: #f8fafc;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* Layout */
+    .layout {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 5rem;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static !important;
+      }
+    }
+
+    /* Header Banner */
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 3.25rem 1.5rem 2.75rem;
+      border-bottom: 4px solid #60a5fa;
+    }
+
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 860px;
+      color: #dbeafe;
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+      line-height: 1.45;
+    }
+
+    .toc-list a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .toc-sub {
+      padding-left: 0.85rem;
+      margin-top: 0.2rem;
+      list-style: none;
+    }
+
+    .toc-sub a {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Content */
+    main.content {
+      min-width: 0;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 600px) {
+      section.card {
+        padding: 1.4rem 1.2rem;
+      }
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 1.1rem;
+      font-size: 1.45rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.45rem;
+      line-height: 1.4;
+    }
+
+    h3 {
+      margin-top: 1.85rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.15rem;
+      color: #0f172a;
+      border-left: 4px solid var(--primary-border);
+      padding-left: 0.65rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1.1rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Math Typography */
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.05em;
+      white-space: nowrap;
+    }
+
+    .math-wrap {
+      font-family: var(--font-serif);
+      font-size: 1.05em;
+    }
+
+    .math-block {
+      font-family: var(--font-serif);
+      font-size: 1.12em;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      padding: 0.85rem 1.25rem;
+      margin: 1.15rem 0;
+      border-radius: 0 6px 6px 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    /* Callout Boxes */
+    .box {
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin: 1.35rem 0;
+      border: 1px solid var(--border);
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 1.02rem;
+    }
+
+    .box-def {
+      background: #f8fafc;
+      border-left: 4px solid #475569;
+    }
+
+    .box-def .box-title {
+      color: #1e293b;
+    }
+
+    .box-thm {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      border-left: 4px solid var(--primary);
+    }
+
+    .box-thm .box-title {
+      color: var(--primary);
+    }
+
+    .box-warn {
+      background: var(--warn-light);
+      border-color: var(--warn-border);
+      border-left: 4px solid #ea580c;
+    }
+
+    .box-warn .box-title {
+      color: var(--warn);
+    }
+
+    .box-accent {
+      background: var(--accent-light);
+      border-color: var(--accent-border);
+      border-left: 4px solid var(--accent);
+    }
+
+    .box-accent .box-title {
+      color: var(--accent);
+    }
+
+    .box-example {
+      background: var(--example-light);
+      border-color: var(--example-border);
+      border-left: 4px solid var(--example);
+    }
+
+    .box-example .box-title {
+      color: var(--example);
+    }
+
+    .ex-tag {
+      display: inline-block;
+      background: var(--example);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.12rem 0.55rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .proof {
+      background: var(--proof-bg);
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 1.1rem 1.35rem;
+      margin: 1rem 0 1.4rem;
+      position: relative;
+    }
+
+    .proof-header {
+      font-weight: 700;
+      font-style: italic;
+      color: #334155;
+      margin-bottom: 0.45rem;
+    }
+
+    .qed {
+      text-align: right;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: #334155;
+      margin-top: 0.35rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: var(--surface);
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    table.ex-table th {
+      background: #5b21b6;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .badge-no {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .badge-cond {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    /* Comparison cards inside examples */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+      margin: 0.9rem 0;
+    }
+
+    .compare-item {
+      background: #ffffff;
+      border: 1px solid var(--example-border);
+      border-radius: 8px;
+      padding: 0.95rem 1.05rem;
+    }
+
+    .compare-item-head {
+      font-weight: 700;
+      color: var(--example);
+      margin-bottom: 0.4rem;
+      font-size: 0.96rem;
+      border-bottom: 1px solid #ede9fe;
+      padding-bottom: 0.3rem;
+    }
+
+    /* Diagrams */
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1.35rem 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Interactive Explorer */
+    .explorer {
+      background: #f8fafc;
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      margin-top: 1.25rem;
+    }
+
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      align-items: center;
+    }
+
+    .explorer-controls label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .explorer-controls select {
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .explorer-output {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+      color: #0f172a;
+    }
+
+    .pill-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill-btn {
+      padding: 0.35rem 0.8rem;
+      border: 1px solid var(--primary-border);
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2.5rem;
+    }
+
+    @media print {
+      .sidebar {
+        display: none;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+      section.card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">代数学・Galois 理論（自己完結解説・具体例充実版）</div>
+    <h1>標数が正の場合の方程式の可解性と Galois 群の可解性</h1>
+    <p>
+      標数 0 における Galois の基本定理は、正標数 <span class="math">char(<i>K</i>) = <i>p</i> &gt; 0</span> の世界ではそのままでは成り立たない。
+      本稿では、基礎定義から出発し、<strong>豊富な具体例・数値計算・反例の比較</strong>を交えながら、
+      なぜ「Galois 群が可解 &rArr; べき根で解ける」が破綻するのか、有限体と関数体で何が違うのか、そして <strong>Artin-Schreier 拡大の導入による理論の完全な修復</strong>までを自己完結的に解説する。
+    </p>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">目次</div>
+    <ul class="toc-list">
+      <li><a href="#sec-overview">0. 全体像：標数 0 と標数 <i>p</i> の比較</a></li>
+      <li>
+        <a href="#sec-prelim">1. 準備と厳密な定義（具体例付き）</a>
+        <ul class="toc-sub">
+          <li><a href="#sec-prelim-1">1.1 標数 <i>p</i> と Frobenius 写像</a></li>
+          <li><a href="#sec-prelim-2">1.2 分離性と最大分離部分拡大</a></li>
+          <li><a href="#sec-prelim-3">1.3 可解群とべき根拡大</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-failure">2. 破綻する方向：可解群 &nRightarrow; べき根</a>
+        <ul class="toc-sub">
+          <li><a href="#sec-failure-1">2.1 反例：Artin-Schreier 方程式</a></li>
+          <li><a href="#sec-failure-2">2.2 べき根で解けないことの完全証明</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-converse">3. 成り立つ方向と非分離性の罠</a>
+        <ul class="toc-sub">
+          <li><a href="#sec-converse-1">3.1 べき根可解 &rArr; Galois 群が可解</a></li>
+          <li><a href="#sec-converse-2">3.2 純非分離方程式 <i>X<sup>p</sup></i> &minus; <i>t</i> = 0 の罠</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-examples">4. 具体例カタログ（全 7 パターン）</a>
+        <ul class="toc-sub">
+          <li><a href="#ex-4-1">例 4.1 標数 2 の 2 次方程式の 3 分類</a></li>
+          <li><a href="#ex-4-2">例 4.2 標数 3 の 3 次方程式とカルダノ</a></li>
+          <li><a href="#ex-4-3">例 4.3 非可換可解群 <i>S</i><sub>3</sub>（標数 2）</a></li>
+          <li><a href="#ex-4-4">例 4.4 4 次巡回拡大と Witt ベクトル</a></li>
+          <li><a href="#ex-4-5">例 4.5 <i>p</i> と互いに素な Kummer 拡大</a></li>
+          <li><a href="#ex-4-6">例 4.6 純非分離拡大の具体的計算</a></li>
+          <li><a href="#ex-4-7">例 4.7 一般 5 次方程式（非可解群 <i>S</i><sub>5</sub>）</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-restoration">5. 理論の修復：Artin-Schreier 理論</a>
+        <ul class="toc-sub">
+          <li><a href="#sec-restoration-1">5.1 Kummer 理論 vs Artin-Schreier 理論</a></li>
+          <li><a href="#sec-restoration-2">5.2 正標数における主定理</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-interactive">6. インタラクティブ実験室</a>
+        <ul class="toc-sub">
+          <li><a href="#sec-interactive-1">6.1 代表方程式 10 選の診断</a></li>
+          <li><a href="#sec-interactive-2">6.2 作用素 &wp;(<i>x</i>) = <i>x<sup>p</sup></i> &minus; <i>x</i> 計算機</a></li>
+        </ul>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <!-- Section 0 -->
+    <section id="sec-overview" class="card">
+      <h2>0. 全体像：標数 0 と標数 <span class="math"><i>p</i> &gt; 0</span> の比較</h2>
+      <p>
+        体 <span class="math"><i>K</i></span> 上の定数でない多項式 <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span> に対し、
+        その最小分解体（splitting field）を <span class="math"><i>L</i></span> とし、<span class="math"><i>K</i></span>-自己同型群
+        <span class="math"><i>G</i> = Aut<sub><i>K</i></sub>(<i>L</i>)</span> を <span class="math"><i>f</i>(<i>X</i>)</span> の <strong>Galois 群</strong>と呼ぶ。
+      </p>
+      <p>
+        標数 <span class="math">0</span> の場合、<span class="math"><i>f</i>(<i>X</i>) = 0</span> が<strong>べき根によって解ける（solvable by radicals）</strong>ことと、
+        Galois 群 <span class="math"><i>G</i></span> が<strong>可解群（solvable group）</strong>であることは完全に同値である（Galois の定理）。
+        しかし、<span class="math">char(<i>K</i>) = <i>p</i> &gt; 0</span>（<span class="math"><i>p</i></span> は素数）のとき、事情は一変する。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>命題・性質</th>
+              <th>標数 <span class="math">0</span></th>
+              <th>標数 <span class="math"><i>p</i> &gt; 0</span>（従来のべき根定義）</th>
+              <th>本質的な理由と代表例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Galois 群が可解 <span class="math">&rArr;</span> べき根で解ける</strong></td>
+              <td><span class="badge-ok">常に成立</span></td>
+              <td><span class="badge-no">不成立（反例あり）</span></td>
+              <td><span class="math"><i>p</i></span> 乗根 <span class="math"><i>X<sup>p</sup></i> &minus; <i>a</i> = 0</span> が分離的な <span class="math"><i>p</i></span> 次巡回拡大を作れない。<br>（代表反例：<span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i> = 0</span> over <span class="math">&#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span>）</td>
+            </tr>
+            <tr>
+              <td><strong>べき根で解ける <span class="math">&rArr;</span> Galois 群が可解</strong></td>
+              <td><span class="badge-ok">常に成立</span></td>
+              <td><span class="badge-ok">成立</span></td>
+              <td><span class="math"><i>p</i></span> と互いに素な次数の Kummer 拡大と円分拡大は可解群を与え、純非分離拡大は自己同型群に影響しない。</td>
+            </tr>
+            <tr>
+              <td><strong>非分離方程式 <span class="math"><i>X<sup>p</sup></i> &minus; <i>t</i> = 0</span> の扱い</strong></td>
+              <td>（該当なし）</td>
+              <td><span class="badge-cond">注意が必要</span></td>
+              <td>定義よりべき根で解けるが、<span class="math">[<i>L</i> : <i>K</i>] = <i>p</i></span> にもかかわらず <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) = {1}</span> となり群が拡大の情報を失う。</td>
+            </tr>
+            <tr>
+              <td><strong>Artin-Schreier 拡大 <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i> = 0</span> を加えた一般化可解性</strong></td>
+              <td>（不要）</td>
+              <td><span class="badge-ok">同値性が完全回復</span></td>
+              <td>乗法群 <span class="math"><i>x</i> &mapsto; <i>x<sup>p</sup></i></span> の代わりに、加法群の作用素 <span class="math"><i>x</i> &mapsto; <i>x<sup>p</sup></i> &minus; <i>x</i></span> を使うことで <span class="math"><i>p</i></span> 次巡回拡大を記述できる。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-box">
+        <svg width="680" height="215" viewBox="0 0 680 215" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+          <defs>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Left box -->
+          <rect x="20" y="35" width="235" height="75" rx="10" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="137" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">f(X) = 0 が</text>
+          <text x="137" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">従来の「べき根」で解ける</text>
+
+          <!-- Right box -->
+          <rect x="425" y="35" width="235" height="75" rx="10" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="542" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">Galois 群 Aut<tspan baseline-shift="sub" font-size="11">K</tspan>(L) が</text>
+          <text x="542" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">可解群である</text>
+
+          <!-- Top arrow (Left to Right: True) -->
+          <line x1="262" y1="56" x2="416" y2="56" stroke="#1e3a8a" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+          <text x="339" y="47" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">常に成立（標数 p でも真）</text>
+
+          <!-- Bottom arrow (Right to Left: False) -->
+          <line x1="416" y1="90" x2="262" y2="90" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-red)"/>
+          <line x1="331" y1="81" x2="347" y2="99" stroke="#dc2626" stroke-width="2.5"/>
+          <line x1="347" y1="81" x2="331" y2="99" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="339" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">一般には不成立！（反例：X<tspan baseline-shift="super" font-size="10">p</tspan> &minus; X &minus; t = 0）</text>
+
+          <!-- Bottom restoration box -->
+          <rect x="130" y="142" width="420" height="58" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+          <text x="340" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">修復の鍵：Artin-Schreier 方程式 X<tspan baseline-shift="super" font-size="10">p</tspan> &minus; X &minus; a = 0 の導入</text>
+          <text x="340" y="187" text-anchor="middle" font-size="12" fill="#134e4a">「べき根 + Artin-Schreier 根で解ける」 &hArr; 「Galois 群が可解」（分離多項式に対して完全同値）</text>
+        </svg>
+        <div class="diagram-caption">図1：正標数における方程式の可解性と Galois 群の可解性の論理関係</div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section id="sec-prelim" class="card">
+      <h2>1. 準備と厳密な定義（具体例付き）</h2>
+      <p>
+        議論に曖昧さが残らないよう、標数 <span class="math"><i>p</i> &gt; 0</span> の体拡大、分離性、べき根拡大、および Galois 群の定義を厳密に定式化し、それぞれ具体的な計算例で挙動を確かめる。
+        以下、常に <span class="math"><i>K</i></span> を標数 <span class="math"><i>p</i> &gt; 0</span>（<span class="math"><i>p</i></span> は素数）の体とする。
+      </p>
+
+      <h3 id="sec-prelim-1">1.1 標数 <span class="math"><i>p</i></span> と Frobenius 自己準同型</h3>
+      <div class="box box-def">
+        <div class="box-title">定義 1.1（Frobenius 自己準同型）</div>
+        <p style="margin-bottom:0;">
+          標数 <span class="math"><i>p</i> &gt; 0</span> の任意の可換環（特に体 <span class="math"><i>K</i></span>）において、写像
+          <span class="math">&phi; : <i>K</i> &rarr; <i>K</i>, &nbsp; <i>x</i> &mapsto; <i>x<sup>p</sup></i></span>
+          は <span class="math">(<i>x</i> + <i>y</i>)<sup><i>p</i></sup> = <i>x<sup>p</sup></i> + <i>y<sup>p</sup></i></span> および <span class="math">(<i>xy</i>)<sup><i>p</i></sup> = <i>x<sup>p</sup>y<sup>p</sup></i></span> を満たす単射環準同型となる。
+          これを <strong>Frobenius 自己準同型</strong>と呼ぶ。また、素体 <span class="math">&#x1D53D;<sub><i>p</i></sub> = &#x2124;/<i>p</i>&#x2124;</span> の元は <span class="math"><i>c<sup>p</sup></i> = <i>c</i></span>（Fermat の小定理）を満たすため、
+          <span class="math"><i>K</i></span> 上の多項式環においても <span class="math">(<i>X</i> + <i>c</i>)<sup><i>p</i></sup> = <i>X<sup>p</sup></i> + <i>c</i></span>（<span class="math"><i>c</i> &isin; &#x1D53D;<sub><i>p</i></sub></span>）が成り立つ。
+        </p>
+      </div>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 1.1</span> Frobenius 写像の単射性と「全射になるか否か」の決定的違い</div>
+        <p>
+          体の準同型なので <span class="math">&phi;(<i>x</i>) = <i>x<sup>p</sup></i></span> は常に単射だが、<strong>有限体では全射（自己同型）になるのに対し、無限体（特に有理関数体）では全射にならない</strong>。この差が純非分離拡大の源泉となる。
+        </p>
+        <div class="compare-grid">
+          <div class="compare-item">
+            <div class="compare-item-head">ケース A：有限体 <span class="math">&#x1D53D;<sub>4</sub> = {0, 1, &omega;, &omega;<sup>2</sup>}</span>（<span class="math">&omega;<sup>2</sup> + &omega; + 1 = 0</span>）</div>
+            <p style="margin:0;font-size:0.93rem;">
+              <span class="math">&phi;(0) = 0</span>, <span class="math">&phi;(1) = 1</span>, <span class="math">&phi;(&omega;) = &omega;<sup>2</sup></span>, <span class="math">&phi;(&omega;<sup>2</sup>) = &omega;<sup>4</sup> = &omega;</span>。
+              すべての元が 2 乗根を持つ（<span class="math">&omega; = (&omega;<sup>2</sup>)<sup>2</sup></span>）。よって <span class="math">&phi;</span> は全単射であり、純非分離拡大は起こらない。
+            </p>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-head">ケース B：有理関数体 <span class="math"><i>K</i> = &#x1D53D;<sub>2</sub>(<i>t</i>)</span>（無限体）</div>
+            <p style="margin:0;font-size:0.93rem;">
+              任意の <span class="math"><i>g</i>(<i>t</i>)/<i>h</i>(<i>t</i>) &isin; &#x1D53D;<sub>2</sub>(<i>t</i>)</span> に対し、<span class="math">&phi;(<i>g</i>(<i>t</i>)/<i>h</i>(<i>t</i>)) = <i>g</i>(<i>t</i><sup>2</sup>)/<i>h</i>(<i>t</i><sup>2</sup>)</span> となり、
+              像は <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i><sup>2</sup>) &subneq; &#x1D53D;<sub>2</sub>(<i>t</i>)</span> である。変数 <span class="math"><i>t</i></span> 自身は <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span> 内に平方根を持たず、<span class="math"><i>X</i><sup>2</sup> &minus; <i>t</i> = 0</span> の根 <span class="math"><i>t</i><sup>1/2</sup></span> は体の外に飛び出す。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="sec-prelim-2">1.2 分離性と分解体の構造</h3>
+      <div class="box box-def">
+        <div class="box-title">定義 1.2（分離多項式・純非分離拡大・最大分離部分拡大）</div>
+        <ul style="margin-bottom:0;">
+          <li>
+            <strong>分離多項式（separable polynomial）：</strong>
+            多項式 <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span> が最小分解体 <span class="math"><i>L</i></span> において重根を持たないとき、
+            <span class="math"><i>f</i>(<i>X</i>)</span> は分離的であるという（既約多項式に対しては <span class="math"><i>f</i>'(<i>X</i>) &ne; 0</span> と同値）。
+          </li>
+          <li>
+            <strong>分離閉包（最大分離部分拡大）：</strong>
+            任意の代数拡大 <span class="math"><i>L</i>/<i>K</i></span> に対し、<span class="math"><i>K</i></span> 上分離的な <span class="math"><i>L</i></span> の元全体
+            <span class="math"><i>L</i><sub>sep</sub> = {&alpha; &isin; <i>L</i> &mid; &alpha; は <i>K</i> 上分離的}</span>
+            は <span class="math"><i>L</i>/<i>K</i></span> の中間体をなす。拡大 <span class="math"><i>L</i>/<i>L</i><sub>sep</sub></span> は<strong>純非分離拡大</strong>（purely inseparable extension）となり、
+            任意の <span class="math">&beta; &isin; <i>L</i></span> に対してある整数 <span class="math"><i>e</i> &ge; 0</span> が存在して <span class="math">&beta;<sup><i>p<sup>e</sup></i></sup> &isin; <i>L</i><sub>sep</sub></span> となる。
+          </li>
+          <li>
+            <strong>多項式の Galois 群：</strong>
+            <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span> の最小分解体を <span class="math"><i>L</i></span> とするとき、<span class="math"><i>G</i> = Aut<sub><i>K</i></sub>(<i>L</i>)</span> を <span class="math"><i>f</i>(<i>X</i>)</span> の Galois 群と定める。
+            <span class="math"><i>f</i></span> が分離的ならば <span class="math"><i>L</i>/<i>K</i></span> は Galois 拡大であり <span class="math">|<i>G</i>| = [<i>L</i> : <i>K</i>]</span> が成り立つ。
+            一般の場合でも、<span class="math"><i>L</i><sub>sep</sub>/<i>K</i></span> は正規かつ分離的なので Galois 拡大であり、制限写像により標準同型
+            <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) &cong; Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span>
+            が成り立つ（純非分離拡大 <span class="math"><i>L</i>/<i>L</i><sub>sep</sub></span> の自己同型は恒等写像のみであるため）。
+          </li>
+        </ul>
+      </div>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 1.2</span> 円分多項式 <span class="math"><i>X<sup>n</sup></i> &minus; 1 = 0</span> の標数による振る舞いの違い</div>
+        <p style="margin-bottom:0.5rem;">
+          べき根拡大で必須となる「1の <span class="math"><i>n</i></span> 乗根の添加（<span class="math"><i>X<sup>n</sup></i> &minus; 1 = 0</span>）」は、<span class="math"><i>n</i></span> が標数 <span class="math"><i>p</i></span> で割り切れるかどうかで劇的に変わる：
+        </p>
+        <ul style="margin-bottom:0;">
+          <li>
+            <strong>標数 <span class="math">3</span> での <span class="math"><i>X</i><sup>3</sup> &minus; 1 = 0</span>：</strong>
+            <span class="math"><i>X</i><sup>3</sup> &minus; 1 = (<i>X</i> &minus; 1)<sup>3</sup></span> となり、根は <span class="math">1</span> のみ（3重根）。新しい体は一切生まれない。
+          </li>
+          <li>
+            <strong>標数 <span class="math">2</span> での <span class="math"><i>X</i><sup>3</sup> &minus; 1 = 0</span>：</strong>
+            次数 <span class="math">3</span> は標数 <span class="math">2</span> と互いに素（<span class="math">gcd(2, 3) = 1</span>）なので、微分は <span class="math">(<i>X</i><sup>3</sup> &minus; 1)' = 3<i>X</i><sup>2</sup> = <i>X</i><sup>2</sup> &ne; 0</span>。
+            <span class="math"><i>X</i><sup>3</sup> &minus; 1 = (<i>X</i> &minus; 1)(<i>X</i><sup>2</sup> + <i>X</i> + 1)</span> と分解し、<span class="math">&#x1D53D;<sub>2</sub></span> 上で 1 の原始 3 乗根 <span class="math">&zeta;<sub>3</sub></span> を添加すると<strong>分離的な 2 次巡回拡大 <span class="math">&#x1D53D;<sub>4</sub> = &#x1D53D;<sub>2</sub>(&zeta;<sub>3</sub>)</span></strong> が得られる！
+          </li>
+          <li>
+            <strong>標数 <span class="math">2</span> での <span class="math"><i>X</i><sup>6</sup> &minus; 1 = 0</span>：</strong>
+            <span class="math"><i>X</i><sup>6</sup> &minus; 1 = (<i>X</i><sup>3</sup> &minus; 1)<sup>2</sup> = (<i>X</i> &minus; 1)<sup>2</sup>(<i>X</i><sup>2</sup> + <i>X</i> + 1)<sup>2</sup></span> となり、重根を持つが最小分解体はやはり <span class="math">&#x1D53D;<sub>4</sub></span> である。
+          </li>
+        </ul>
+      </div>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 1.3</span> 混合拡大の分解：<span class="math"><i>L</i></span> から最大分離部分拡大 <span class="math"><i>L</i><sub>sep</sub></span> を取り出す</div>
+        <p style="margin-bottom:0;">
+          <span class="math"><i>K</i> = &#x1D53D;<sub>2</sub>(<i>t</i>, <i>u</i>)</span>（2変数有理関数体、標数 2）上の 4 次多項式
+          <span class="math"><i>f</i>(<i>X</i>) = (<i>X</i><sup>2</sup> + <i>X</i> + <i>t</i>)(<i>X</i><sup>2</sup> &minus; <i>u</i>)</span>
+          の最小分解体を <span class="math"><i>L</i> = <i>K</i>(&alpha;, &radic;<i>u</i>)</span>（<span class="math">&alpha;<sup>2</sup> + &alpha; = <i>t</i></span>）とする。
+          このとき拡大次数は <span class="math">[<i>L</i> : <i>K</i>] = 4</span> であるが、中間体 <span class="math"><i>L</i><sub>sep</sub> = <i>K</i>(&alpha;)</span> に対して：
+          <br>&bull; <strong>下半分 <span class="math"><i>L</i><sub>sep</sub> / <i>K</i></span>：</strong> 次数 <span class="math">2</span> の分離 Galois 拡大（Galois 群は <span class="math">&#x2124;/2&#x2124;</span>、<span class="math">&alpha; &mapsto; &alpha; + 1</span>）。
+          <br>&bull; <strong>上半分 <span class="math"><i>L</i> / <i>L</i><sub>sep</sub></span>：</strong> 次数 <span class="math">2</span> の純非分離拡大（最小多項式は <span class="math"><i>X</i><sup>2</sup> &minus; <i>u</i> = (<i>X</i> &minus; &radic;<i>u</i>)<sup>2</sup></span>）。
+          <br>結果として <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) &cong; Gal(<i>L</i><sub>sep</sub>/<i>K</i>) &cong; &#x2124;/2&#x2124;</span> となり、自己同型群は上半分の純非分離拡大を完全に「無視」する。
+        </p>
+      </div>
+
+      <h3 id="sec-prelim-3">1.3 可解群とべき根拡大</h3>
+      <div class="box box-def">
+        <div class="box-title">定義 1.3（可解群とべき根による可解性）</div>
+        <ol style="margin-bottom:0;">
+          <li>
+            <strong>可解群（solvable group）：</strong>
+            有限群 <span class="math"><i>G</i></span> が可解であるとは、正規列
+            <span class="math"><i>G</i> = <i>G</i><sub>0</sub> &#x22B3; <i>G</i><sub>1</sub> &#x22B3; &cdots; &#x22B3; <i>G</i><sub><i>r</i></sub> = {1}</span>
+            が存在して、各剰余群 <span class="math"><i>G</i><sub><i>i</i></sub>/<i>G</i><sub><i>i</i>+1</sub></span> がアーベル群（有限群なので各因子が素数位数の巡回群であることと同値）となることをいう。
+          </li>
+          <li>
+            <strong>べき根拡大（radical extension）：</strong>
+            体の拡大塔
+            <span class="math"><i>K</i> = <i>K</i><sub>0</sub> &sub; <i>K</i><sub>1</sub> &sub; &cdots; &sub; <i>K</i><sub><i>m</i></sub></span>
+            において、各ステップが <span class="math"><i>K</i><sub><i>i</i>+1</sub> = <i>K</i><sub><i>i</i></sub>(&alpha;<sub><i>i</i></sub>)</span> かつある正整数 <span class="math"><i>n</i><sub><i>i</i></sub> &ge; 1</span> に対して
+            <span class="math">&alpha;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> &isin; <i>K</i><sub><i>i</i></sub></span>（すなわち <span class="math">&alpha;<sub><i>i</i></sub></span> が <span class="math"><i>X</i><sup><i>n</i><sub><i>i</i></sub></sup> &minus; <i>a</i><sub><i>i</i></sub> = 0</span> の根）を満たすとき、<span class="math"><i>K</i><sub><i>m</i></sub>/<i>K</i></span> を<strong>べき根拡大</strong>という。
+          </li>
+          <li>
+            <strong>べき根による可解性（solvability by radicals）：</strong>
+            多項式 <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span> の最小分解体 <span class="math"><i>L</i></span> を含むような <span class="math"><i>K</i></span> のべき根拡大 <span class="math"><i>K</i><sub><i>m</i></sub>/<i>K</i></span> が存在するとき、
+            <span class="math"><i>f</i>(<i>X</i>) = 0</span> は<strong>べき根によって解ける</strong>という。
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="sec-failure" class="card">
+      <h2>2. 破綻する方向：「Galois 群が可解 <span class="math">&nRightarrow;</span> べき根で解ける」</h2>
+      <p>
+        標数 <span class="math">0</span> では、Galois 群が素数 <span class="math"><i>p</i></span> 位数の巡回群 <span class="math">&#x2124;/<i>p</i>&#x2124;</span> であれば、1の原始 <span class="math"><i>p</i></span> 乗根を添加したのちに
+        Kummer 理論によって <span class="math"><i>p</i></span> 乗根 <span class="math"><i>X<sup>p</sup></i> &minus; <i>a</i> = 0</span> をとることで方程式を解くことができた。
+        ところが標数 <span class="math"><i>p</i> &gt; 0</span> では、<strong>1の原始 <span class="math"><i>p</i></span> 乗根は <span class="math">1</span> 自身に退化しており</strong>（<span class="math"><i>X<sup>p</sup></i> &minus; 1 = (<i>X</i> &minus; 1)<sup><i>p</i></sup></span>）、
+        <span class="math"><i>X<sup>p</sup></i> &minus; <i>a</i> = 0</span> は決して分離的な <span class="math"><i>p</i></span> 次巡回拡大を生み出さない。
+      </p>
+
+      <h3 id="sec-failure-1">2.1 反例：Artin-Schreier 多項式 <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i> = 0</span></h3>
+
+      <div class="box box-warn">
+        <div class="box-title">反例 2.1（可解な Galois 群を持つがべき根で解けない最小次数の分離方程式）</div>
+        <p style="margin-bottom:0;">
+          素数 <span class="math"><i>p</i></span> を任意に固定し、<span class="math"><i>K</i> = &#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span> を有限体 <span class="math">&#x1D53D;<sub><i>p</i></sub></span> 上の 1 変数有理関数体とする。
+          次の <span class="math"><i>p</i></span> 次多項式（<strong>Artin-Schreier 多項式</strong>）を考える：
+        </p>
+        <div class="math-block" style="background:#fff;border-color:#ea580c;">
+          <i>f</i>(<i>X</i>) = <i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i> &isin; &#x1D53D;<sub><i>p</i></sub>(<i>t</i>)[<i>X</i>]
+        </div>
+        <p style="margin-bottom:0;">
+          この方程式は、Galois 群が位数 <span class="math"><i>p</i></span> の巡回群 <span class="math">&#x2124;/<i>p</i>&#x2124;</span>（したがって<strong>可解群</strong>）であるにもかかわらず、
+          <strong>いかなるべき根拡大によっても解くことができない</strong>。
+        </p>
+      </div>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 2.1</span> 重要な比較：なぜ基礎体が有限体 <span class="math">&#x1D53D;<sub><i>p</i></sub></span> ではなく関数体 <span class="math">&#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span> でなければならないのか？</div>
+        <p>
+          同じ Artin-Schreier 型の方程式でも、定数項が <span class="math">1 &isin; &#x1D53D;<sub><i>p</i></sub></span> か超越元 <span class="math"><i>t</i></span> かで結論が正反対になる：
+        </p>
+        <div class="compare-grid">
+          <div class="compare-item">
+            <div class="compare-item-head">基礎体 <span class="math">&#x1D53D;<sub>2</sub></span> 上の <span class="math"><i>X</i><sup>2</sup> + <i>X</i> + 1 = 0</span>（解ける！）</div>
+            <p style="margin:0;font-size:0.93rem;">
+              <span class="math">Gal(&#x1D53D;<sub>4</sub>/&#x1D53D;<sub>2</sub>) &cong; &#x2124;/2&#x2124;</span> だが、
+              <span class="math"><i>X</i><sup>3</sup> &minus; 1 = (<i>X</i> &minus; 1)(<i>X</i><sup>2</sup> + <i>X</i> + 1)</span> なので、この方程式の根は「<span class="math">1</span> の原始 <span class="math">3</span> 乗根 <span class="math">&zeta;<sub>3</sub></span>」に他ならない。
+              つまり <span class="math">&alpha;<sup>3</sup> = 1 &isin; &#x1D53D;<sub>2</sub></span> を満たす<strong>乗法的べき根そのもの</strong>であるため、従来のべき根で解けてしまう！
+            </p>
+          </div>
+          <div class="compare-item">
+            <div class="compare-item-head">基礎体 <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span> 上の <span class="math"><i>X</i><sup>2</sup> + <i>X</i> + <i>t</i> = 0</span>（解けない！）</div>
+            <p style="margin:0;font-size:0.93rem;">
+              定数体を <span class="math"><span style="text-decoration:overline">&#x1D53D;</span><sub>2</sub></span> まで広げてあらゆる 1 の <span class="math"><i>m</i></span> 乗根（<span class="math"><i>m</i></span> 奇数）をすべて追加しても、<span class="math"><i>X</i><sup>2</sup> + <i>X</i> + <i>t</i> = 0</span> は依然として <span class="math"><span style="text-decoration:overline">&#x1D53D;</span><sub>2</sub>(<i>t</i>)</span> 上既約である。
+              定数拡大のトリックが通用しないため、いかなるべき根拡大でも到達できない真の反例となる。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p>まず、<span class="math"><i>f</i>(<i>X</i>) = <i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i></span> の Galois 群が <span class="math">&#x2124;/<i>p</i>&#x2124;</span> であることを確認しよう。</p>
+      <div class="proof">
+        <div class="proof-header">主張 A の証明：<i>f</i>(<i>X</i>) は分離既約であり、Gal(<i>L</i>/<i>K</i>) &cong; &#x2124;/<i>p</i>&#x2124; である</div>
+        <ol style="margin-bottom:0;">
+          <li>
+            <strong>分離性と分解体：</strong>
+            <span class="math"><i>f</i>(<i>X</i>)</span> の1つの根を <span class="math">&alpha;</span> とすると、<span class="math">&alpha;<sup><i>p</i></sup> &minus; &alpha; = <i>t</i></span> である。
+            任意の <span class="math"><i>c</i> &isin; &#x1D53D;<sub><i>p</i></sub></span> に対して <span class="math"><i>c<sup>p</sup></i> = <i>c</i></span> ゆえ、
+            <span class="math">(&alpha; + <i>c</i>)<sup><i>p</i></sup> &minus; (&alpha; + <i>c</i>) &minus; <i>t</i> = (&alpha;<sup><i>p</i></sup> &minus; &alpha; &minus; <i>t</i>) + (<i>c<sup>p</sup></i> &minus; <i>c</i>) = 0</span>
+            が成り立つ。よって <span class="math"><i>f</i>(<i>X</i>)</span> の根は <span class="math">&alpha;, &alpha;+1, &dots;, &alpha;+(<i>p</i>&minus;1)</span> の相異なる <span class="math"><i>p</i></span> 個すべてであり、
+            <span class="math"><i>f</i>(<i>X</i>)</span> は分離多項式、最小分解体は <span class="math"><i>L</i> = <i>K</i>(&alpha;)</span> である。
+          </li>
+          <li>
+            <strong>既約性（したがって <span class="math">[<i>L</i> : <i>K</i>] = <i>p</i></span>）：</strong>
+            <span class="math"><i>K</i> = &#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span> 上の無限遠点における離散付値 <span class="math"><i>v</i><sub>&infin;</sub>(<i>g</i>/<i>h</i>) = deg(<i>h</i>) &minus; deg(<i>g</i>)</span> を考える。
+            <span class="math"><i>v</i><sub>&infin;</sub>(<i>t</i>) = &minus;1</span> であり、<span class="math"><i>v</i><sub>&infin;</sub></span> の <span class="math"><i>L</i></span> への延長を同じく <span class="math"><i>v</i><sub>&infin;</sub></span> と書く。
+            もし <span class="math"><i>v</i><sub>&infin;</sub>(&alpha;) &ge; 0</span> ならば <span class="math"><i>v</i><sub>&infin;</sub>(&alpha;<sup><i>p</i></sup> &minus; &alpha;) &ge; 0 &ne; &minus;1 = <i>v</i><sub>&infin;</sub>(<i>t</i>)</span> となり矛盾。
+            したがって <span class="math"><i>v</i><sub>&infin;</sub>(&alpha;) &lt; 0</span> であり、強三角不等式より
+            <span class="math"><i>p</i> &middot; <i>v</i><sub>&infin;</sub>(&alpha;) = <i>v</i><sub>&infin;</sub>(&alpha;<sup><i>p</i></sup> &minus; &alpha;) = <i>v</i><sub>&infin;</sub>(<i>t</i>) = &minus;1</span>
+            すなわち <span class="math"><i>v</i><sub>&infin;</sub>(&alpha;) = &minus;1/<i>p</i></span> を得る。分岐指数 <span class="math"><i>e</i>(<i>L</i>/<i>K</i>)</span> が <span class="math"><i>p</i></span> の倍数となるため
+            <span class="math">[<i>L</i> : <i>K</i>] &ge; <i>p</i></span> が従い、<span class="math">deg(<i>f</i>) = <i>p</i></span> と合わせて <span class="math"><i>f</i>(<i>X</i>)</span> は <span class="math"><i>K</i></span> 上既約である。
+            （注：この議論は係数体を <span class="math">&#x1D53D;<sub><i>p</i></sub></span> の代数的閉包に広げた <span class="math"><span style="text-decoration:overline">&#x1D53D;</span><sub><i>p</i></sub>(<i>t</i>)</span> 上でもそのまま成り立つ！）
+          </li>
+          <li>
+            <strong>Galois 群の決定：</strong>
+            任意の <span class="math">&sigma; &isin; Gal(<i>L</i>/<i>K</i>)</span> に対して <span class="math">&sigma;(&alpha;) = &alpha; + <i>c</i><sub>&sigma;</sub></span>（<span class="math"><i>c</i><sub>&sigma;</sub> &isin; &#x1D53D;<sub><i>p</i></sub></span>）が一意に定まり、
+            写像 <span class="math">&sigma; &mapsto; <i>c</i><sub>&sigma;</sub></span> は単射群準同型 <span class="math">Gal(<i>L</i>/<i>K</i>) &rarr; &#x1D53D;<sub><i>p</i></sub><sup>+</sup> &cong; &#x2124;/<i>p</i>&#x2124;</span> を与える。
+            <span class="math">|Gal(<i>L</i>/<i>K</i>)| = [<i>L</i> : <i>K</i>] = <i>p</i></span> であるからこれは同型であり、<span class="math">Gal(<i>L</i>/<i>K</i>) &cong; &#x2124;/<i>p</i>&#x2124;</span> は可解群である。
+          </li>
+        </ol>
+        <div class="qed">&#x25A1;</div>
+      </div>
+
+      <h3 id="sec-failure-2">2.2 べき根で解けないことの完全証明</h3>
+      <p>
+        次に、<span class="math"><i>f</i>(<i>X</i>) = <i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i></span> がいかなるべき根拡大にも埋め込めないことを証明する。
+        具体例 2.1 で見たように、<span class="math"><i>p</i> = 2</span> のとき <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span> に <span class="math">&zeta;<sub>3</sub></span> を添加すると次数 <span class="math">2 = <i>p</i></span> の拡大が作れてしまうため、
+        <strong>あらかじめ定数体を代数的閉包 <span class="math"><span style="text-decoration:overline">&#x1D53D;</span><sub><i>p</i></sub></span> まで引き上げる</strong>ことで円分拡大の寄与を完全に吸収する。
+      </p>
+
+      <div class="box box-thm">
+        <div class="box-title">定理 2.2（Artin-Schreier 方程式のべき根非可解性）</div>
+        <p style="margin-bottom:0;">
+          <span class="math"><i>K</i> = &#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span> 上の多項式 <span class="math"><i>f</i>(<i>X</i>) = <i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>t</i></span> は、べき根によって解けない。
+          すなわち、<span class="math"><i>f</i>(<i>X</i>)</span> の分解体 <span class="math"><i>L</i> = <i>K</i>(&alpha;)</span> を含むような <span class="math"><i>K</i></span> のべき根拡大 <span class="math"><i>M</i>/<i>K</i></span> は存在しない。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-header">定理 2.2 の証明</div>
+        <p>
+          背理法による。<span class="math"><i>L</i> &sub; <i>M</i></span> となるべき根拡大の塔
+          <span class="math"><i>K</i> = <i>K</i><sub>0</sub> &sub; <i>K</i><sub>1</sub> &sub; &cdots; &sub; <i>K</i><sub><i>r</i></sub> = <i>M</i></span>
+          （各 <span class="math"><i>K</i><sub><i>i</i>+1</sub> = <i>K</i><sub><i>i</i></sub>(&beta;<sub><i>i</i></sub>)</span>, <span class="math">&beta;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> &isin; <i>K</i><sub><i>i</i></sub></span>）が存在すると仮定する。
+        </p>
+        <p>
+          <strong>ステップ 1（基礎体の定数拡大）：</strong>
+          <span class="math"><i>K</i></span> の固定された代数的閉包 <span class="math"><span style="text-decoration:overline"><i>K</i></span></span> の中で議論する。
+          <span class="math"><i>F</i><sub>0</sub> = <span style="text-decoration:overline">&#x1D53D;</span><sub><i>p</i></sub>(<i>t</i>) &sub; <span style="text-decoration:overline"><i>K</i></span></span> とおき、塔全体を <span class="math"><i>F</i><sub>0</sub></span> と合成して
+          <span class="math"><i>F</i><sub><i>i</i></sub> = <i>K</i><sub><i>i</i></sub> &middot; <i>F</i><sub>0</sub></span>（<span class="math"><i>i</i> = 0, 1, &dots;, <i>r</i></span>）とする。
+          すると <span class="math"><i>F</i><sub><i>i</i>+1</sub> = <i>F</i><sub><i>i</i></sub>(&beta;<sub><i>i</i></sub>)</span> であり、<span class="math">&beta;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> &isin; <i>F</i><sub><i>i</i></sub></span> が成り立つ。
+          また、主張 A のステップ 2 で示した付値 <span class="math"><i>v</i><sub>&infin;</sub></span> の議論は <span class="math"><i>F</i><sub>0</sub> = <span style="text-decoration:overline">&#x1D53D;</span><sub><i>p</i></sub>(<i>t</i>)</span> 上でも全く同じに成立するため、
+          <span class="math">[<i>F</i><sub>0</sub>(&alpha;) : <i>F</i><sub>0</sub>] = <i>p</i></span> であり、<span class="math"><i>F</i><sub>0</sub>(&alpha;)/<i>F</i><sub>0</sub></span> は分離拡大である。
+        </p>
+        <p>
+          <strong>ステップ 2（各ステップの分離部分と純非分離部分の分解）：</strong>
+          各 <span class="math"><i>i</i></span> について、指数 <span class="math"><i>n</i><sub><i>i</i></sub></span> を <span class="math"><i>n</i><sub><i>i</i></sub> = <i>p</i><sup><i>e</i><sub><i>i</i></sub></sup> <i>m</i><sub><i>i</i></sub></span>（<span class="math"><i>e</i><sub><i>i</i></sub> &ge; 0</span>, <span class="math">gcd(<i>p</i>, <i>m</i><sub><i>i</i></sub>) = 1</span>）と分解し、
+          <span class="math">&gamma;<sub><i>i</i></sub> = &beta;<sub><i>i</i></sub><sup><i>p</i><sup><i>e</i><sub><i>i</i></sub></sup></sup></span> とおく。すると次の 2 点が成り立つ：
+        </p>
+        <ul>
+          <li>
+            <span class="math">&gamma;<sub><i>i</i></sub><sup><i>m</i><sub><i>i</i></sub></sup> = &beta;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> =: <i>a</i><sub><i>i</i></sub> &isin; <i>F</i><sub><i>i</i></sub></span> である。
+            <span class="math"><i>F</i><sub>0</sub></span> は代数的閉体 <span class="math"><span style="text-decoration:overline">&#x1D53D;</span><sub><i>p</i></sub></span> を含むため、1 の原始 <span class="math"><i>m</i><sub><i>i</i></sub></span> 乗根をすべて含む。
+            よって Kummer 理論により、<span class="math"><i>F</i><sub><i>i</i></sub>(&gamma;<sub><i>i</i></sub>)/<i>F</i><sub><i>i</i></sub></span> は次数が <span class="math"><i>m</i><sub><i>i</i></sub></span> の約数となる<strong>分離巡回拡大</strong>であり、
+            特に <strong><span class="math">[<i>F</i><sub><i>i</i></sub>(&gamma;<sub><i>i</i></sub>) : <i>F</i><sub><i>i</i></sub>]</span> は <span class="math"><i>p</i></span> と互いに素</strong>である。
+          </li>
+          <li>
+            <span class="math">&beta;<sub><i>i</i></sub><sup><i>p</i><sup><i>e</i><sub><i>i</i></sub></sup></sup> = &gamma;<sub><i>i</i></sub> &isin; <i>F</i><sub><i>i</i></sub>(&gamma;<sub><i>i</i></sub>)</span> であるから、
+            <span class="math"><i>F</i><sub><i>i</i>+1</sub> = <i>F</i><sub><i>i</i></sub>(&gamma;<sub><i>i</i></sub>)(&beta;<sub><i>i</i></sub>)</span> は <span class="math"><i>F</i><sub><i>i</i></sub>(&gamma;<sub><i>i</i></sub>)</span> 上の<strong>純非分離拡大</strong>である。
+          </li>
+        </ul>
+        <p>
+          <strong>ステップ 3（最大分離部分拡大の次数の評価）：</strong>
+          帰納法により、任意の <span class="math"><i>i</i></span> に対して最大分離部分拡大 <span class="math">(<i>F</i><sub><i>i</i></sub>)<sub>sep</sub> / <i>F</i><sub>0</sub></span> の拡大次数が <strong><span class="math"><i>p</i></span> と互いに素</strong>であることを示す。
+          <span class="math"><i>i</i> = 0</span> では <span class="math">[(<i>F</i><sub>0</sub>)<sub>sep</sub> : <i>F</i><sub>0</sub>] = 1</span> で自明。
+          <span class="math"><i>S</i><sub><i>i</i></sub> = (<i>F</i><sub><i>i</i></sub>)<sub>sep</sub></span> とおき、<span class="math">[<i>S</i><sub><i>i</i></sub> : <i>F</i><sub>0</sub>]</span> が <span class="math"><i>p</i></span> と互いに素であると仮定する。
+          <span class="math"><i>F</i><sub><i>i</i></sub>/<i>S</i><sub><i>i</i></sub></span> は純非分離拡大なので、ある <span class="math"><i>p</i></span> べき <span class="math"><i>q</i> = <i>p</i><sup><i>d</i></sup></span> に対して <span class="math"><i>b</i><sub><i>i</i></sub> := <i>a</i><sub><i>i</i></sub><sup><i>q</i></sup> &isin; <i>S</i><sub><i>i</i></sub></span> となる。
+          ここで <span class="math">&delta;<sub><i>i</i></sub> := &gamma;<sub><i>i</i></sub><sup><i>q</i></sup></span> とおくと、<span class="math">&delta;<sub><i>i</i></sub><sup><i>m</i><sub><i>i</i></sub></sup> = <i>b</i><sub><i>i</i></sub> &isin; <i>S</i><sub><i>i</i></sub></span> であるから <span class="math"><i>S</i><sub><i>i</i></sub>(&delta;<sub><i>i</i></sub>)/<i>S</i><sub><i>i</i></sub></span> は分離拡大であり、その次数は <span class="math"><i>m</i><sub><i>i</i></sub></span> を割り切る（ゆえに <span class="math"><i>p</i></span> と互いに素）。
+          一方、<span class="math">&gamma;<sub><i>i</i></sub><sup><i>q</i></sup> = &delta;<sub><i>i</i></sub></span> より <span class="math"><i>F</i><sub><i>i</i>+1</sub> / <i>S</i><sub><i>i</i></sub>(&delta;<sub><i>i</i></sub>)</span> は純非分離拡大の合成ゆえ純非分離拡大である！
+          したがって <span class="math"><i>S</i><sub><i>i</i>+1</sub> = (<i>F</i><sub><i>i</i>+1</sub>)<sub>sep</sub> = <i>S</i><sub><i>i</i></sub>(&delta;<sub><i>i</i></sub>)</span> であり、
+          <span class="math">[<i>S</i><sub><i>i</i>+1</sub> : <i>F</i><sub>0</sub>] = [<i>S</i><sub><i>i</i></sub>(&delta;<sub><i>i</i></sub>) : <i>S</i><sub><i>i</i></sub>] &middot; [<i>S</i><sub><i>i</i></sub> : <i>F</i><sub>0</sub>]</span>
+          は依然として <strong><span class="math"><i>p</i></span> と互いに素</strong>である。
+        </p>
+        <p style="margin-bottom:0;">
+          <strong>結論：</strong>
+          <span class="math">&alpha; &isin; <i>L</i> &sub; <i>F</i><sub><i>r</i></sub></span> かつ <span class="math">&alpha;</span> は <span class="math"><i>F</i><sub>0</sub></span> 上分離的であるから、<span class="math"><i>F</i><sub>0</sub>(&alpha;) &sub; <i>S</i><sub><i>r</i></sub> = (<i>F</i><sub><i>r</i></sub>)<sub>sep</sub></span> となる。
+          したがって <span class="math"><i>p</i> = [<i>F</i><sub>0</sub>(&alpha;) : <i>F</i><sub>0</sub>]</span> が <span class="math">[<i>S</i><sub><i>r</i></sub> : <i>F</i><sub>0</sub>]</span> を割り切らなければならないが、
+          これは <span class="math">gcd(<i>p</i>, [<i>S</i><sub><i>r</i></sub> : <i>F</i><sub>0</sub>]) = 1</span> に矛盾する。
+        </p>
+        <div class="qed">&#x25A1;</div>
+      </div>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 2.2</span> 定理 2.2 の証明の仕組みを具体的なべき根塔で追いかける（<span class="math"><i>p</i> = 2</span>）</div>
+        <p style="margin-bottom:0;">
+          <span class="math"><i>p</i> = 2</span> のとき、例えば次のような複雑なべき根塔 <span class="math"><i>K</i><sub>0</sub> &sub; <i>K</i><sub>1</sub> &sub; <i>K</i><sub>2</sub></span> を作ってみよう：
+          <br>1. <span class="math"><i>K</i><sub>0</sub> = &#x1D53D;<sub>2</sub>(<i>t</i>)</span>
+          <br>2. <span class="math"><i>K</i><sub>1</sub> = <i>K</i><sub>0</sub>(&beta;<sub>0</sub>)</span>（<span class="math">&beta;<sub>0</sub><sup>6</sup> = <i>t</i></span>、すなわち <span class="math"><i>n</i><sub>0</sub> = 6 = 2<sup>1</sup> &times; 3</span>）
+          <br>3. <span class="math"><i>K</i><sub>2</sub> = <i>K</i><sub>1</sub>(&beta;<sub>1</sub>)</span>（<span class="math">&beta;<sub>1</sub><sup>3</sup> = &beta;<sub>0</sub> + 1</span>、すなわち <span class="math"><i>n</i><sub>1</sub> = 3</span>）
+          <br>このとき <span class="math"><i>F</i><sub>0</sub> = <span style="text-decoration:overline">&#x1D53D;</span><sub>2</sub>(<i>t</i>)</span> と合成すると：
+          <br>&bull; 第1段階では <span class="math">&gamma;<sub>0</sub> = &beta;<sub>0</sub><sup>2</sup> = <i>t</i><sup>1/3</sup></span> が分離部分 <span class="math"><i>S</i><sub>1</sub> = <i>F</i><sub>0</sub>(<i>t</i><sup>1/3</sup>)</span>（<strong>次数 3：奇数！</strong>）を作り、<span class="math">&beta;<sub>0</sub> = (<i>t</i><sup>1/3</sup>)<sup>1/2</sup></span> は純非分離拡大になる。
+          <br>&bull; 第2段階では、<span class="math"><i>a</i><sub>1</sub> = &beta;<sub>0</sub> + 1 &notin; <i>S</i><sub>1</sub></span> だが、<span class="math"><i>q</i> = 2</span> 乗すると <span class="math"><i>b</i><sub>1</sub> = (&beta;<sub>0</sub> + 1)<sup>2</sup> = <i>t</i><sup>1/3</sup> + 1 &isin; <i>S</i><sub>1</sub></span> に入る！そこで <span class="math">&delta;<sub>1</sub> = &beta;<sub>1</sub><sup>2</sup></span> とおけば <span class="math">&delta;<sub>1</sub><sup>3</sup> = <i>t</i><sup>1/3</sup> + 1 &isin; <i>S</i><sub>1</sub></span> となり、分離部分 <span class="math"><i>S</i><sub>2</sub> = <i>S</i><sub>1</sub>(&delta;<sub>1</sub>)</span> は<strong>次数 <span class="math">3 &times; 3 = 9</span>（やはり奇数！）</strong>になる。
+          <br>このように、どんなに複雑に <span class="math">2</span> 乗根と奇数乗根を混ぜても、最大分離部分拡大の次数は常に奇数になり、2 次分離拡大 <span class="math"><i>F</i><sub>0</sub>(&alpha;)</span> を決して飲み込めない。
+        </p>
+      </div>
+
+      <div class="diagram-box">
+        <svg width="680" height="250" viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;">
+          <!-- Left tower: F_r -->
+          <rect x="40" y="20" width="230" height="38" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+          <text x="155" y="44" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">F<tspan baseline-shift="sub" font-size="10">r</tspan> = M &middot; F<tspan baseline-shift="sub" font-size="10">0</tspan>（べき根拡大）</text>
+
+          <line x1="155" y1="58" x2="155" y2="92" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <text x="225" y="79" text-anchor="middle" font-size="11" fill="#475569">純非分離（次数 p べき）</text>
+
+          <rect x="40" y="92" width="230" height="38" rx="6" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.8"/>
+          <text x="155" y="116" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">S<tspan baseline-shift="sub" font-size="10">r</tspan> = (F<tspan baseline-shift="sub" font-size="10">r</tspan>)<tspan baseline-shift="sub" font-size="10">sep</tspan>（Kummer 塔）</text>
+
+          <line x1="155" y1="130" x2="155" y2="185" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="235" y="162" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e3a8a">拡大次数は p と互いに素</text>
+
+          <rect x="40" y="185" width="230" height="38" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+          <text x="155" y="209" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">F<tspan baseline-shift="sub" font-size="10">0</tspan> = F<tspan baseline-shift="sub" font-size="10">p</tspan>(t)（定数拡大済）</text>
+
+          <!-- Right tower: F_0(alpha) -->
+          <rect x="410" y="92" width="230" height="38" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+          <text x="525" y="116" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">F<tspan baseline-shift="sub" font-size="10">0</tspan>(&alpha;)（Artin-Schreier 拡大）</text>
+
+          <line x1="525" y1="130" x2="525" y2="185" stroke="#ea580c" stroke-width="2"/>
+          <text x="595" y="162" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#9a3412">分離拡大・次数 = p</text>
+
+          <rect x="410" y="185" width="230" height="38" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+          <text x="525" y="209" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">F<tspan baseline-shift="sub" font-size="10">0</tspan> = F<tspan baseline-shift="sub" font-size="10">p</tspan>(t)</text>
+
+          <!-- Contradiction link -->
+          <line x1="405" y1="111" x2="275" y2="111" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="340" y="103" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">包含不可能（p &#x2224; [S<tspan baseline-shift="sub" font-size="9">r</tspan>:F<tspan baseline-shift="sub" font-size="9">0</tspan>]）</text>
+        </svg>
+        <div class="diagram-caption">図2：定理 2.2 の証明の仕組み（最大分離部分拡大 <span class="math"><i>S<sub>r</sub></i>/<i>F</i><sub>0</sub></span> の次数は <span class="math"><i>p</i></span> で割り切れない）</div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="sec-converse" class="card">
+      <h2>3. 成り立つ方向と非分離性の罠</h2>
+
+      <h3 id="sec-converse-1">3.1 「べき根で解ける <span class="math">&rArr;</span> Galois 群が可解」の成立</h3>
+      <p>
+        逆向きの命題は標数 <span class="math"><i>p</i> &gt; 0</span> であっても無条件に成り立つ。
+      </p>
+
+      <div class="box box-thm">
+        <div class="box-title">定理 3.1（べき根可解な方程式の Galois 群の可解性）</div>
+        <p style="margin-bottom:0;">
+          標数 <span class="math"><i>p</i> &gt; 0</span> の体 <span class="math"><i>K</i></span> 上の任意の多項式 <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span>（分離的とは限らない）がべき根によって解けるならば、
+          その最小分解体 <span class="math"><i>L</i></span> の Galois 群 <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) &cong; Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span> は<strong>可解群</strong>である。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-header">定理 3.1 の証明の概略</div>
+        <ol style="margin-bottom:0;">
+          <li>
+            仮定より、<span class="math"><i>L</i></span> を含むべき根拡大の塔 <span class="math"><i>K</i> = <i>K</i><sub>0</sub> &sub; <i>K</i><sub>1</sub> &sub; &cdots; &sub; <i>K</i><sub><i>r</i></sub> = <i>M</i></span>
+            （<span class="math"><i>K</i><sub><i>i</i>+1</sub> = <i>K</i><sub><i>i</i></sub>(&beta;<sub><i>i</i></sub>)</span>, <span class="math">&beta;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> &isin; <i>K</i><sub><i>i</i></sub></span>）が存在する。
+          </li>
+          <li>
+            定理 2.2 のステップ 3 と同様に、<span class="math"><i>S</i><sub><i>i</i></sub> = (<i>K</i><sub><i>i</i></sub>)<sub>sep</sub></span> を順次たどることで、
+            <span class="math"><i>M</i><sub>sep</sub>/<i>K</i></span> 自身が「各ステップが <span class="math">&delta;<sub><i>i</i></sub><sup><i>m</i><sub><i>i</i></sub></sup> &isin; <i>S</i><sub><i>i</i></sub></span>（<span class="math">gcd(<i>p</i>, <i>m</i><sub><i>i</i></sub>) = 1</span>）を満たす分離べき根拡大の塔」になっていることがわかる。
+          </li>
+          <li>
+            すべての <span class="math"><i>m</i><sub><i>i</i></sub></span> の最小公倍数を <span class="math"><i>m</i></span>（<span class="math">gcd(<i>p</i>, <i>m</i>) = 1</span>）とし、1 の原始 <span class="math"><i>m</i></span> 乗根 <span class="math">&zeta;<sub><i>m</i></sub></span> を添加する。
+            拡大 <span class="math"><i>K</i>(&zeta;<sub><i>m</i></sub>)/<i>K</i></span> の Galois 群は <span class="math">(&#x2124;/<i>m</i>&#x2124;)<sup>&times;</sup></span> の部分群ゆえアーベル群（可解）である。
+          </li>
+          <li>
+            さらに <span class="math"><i>S</i><sub><i>r</i></sub>(&zeta;<sub><i>m</i></sub>)/<i>K</i>(&zeta;<sub><i>m</i></sub>)</span> の Galois 閉包 <span class="math"><span style="text-decoration:tilde"><i>S</i></span>/<i>K</i>(&zeta;<sub><i>m</i></sub>)</span> をとると、
+            共役元の <span class="math"><i>m</i><sub><i>i</i></sub></span> 乗根の添加を繰り返すことで構成でき、各ステップは <span class="math"><i>p</i></span> と互いに素な次数の Kummer 拡大（巡回拡大）となる。
+            したがって <span class="math">Gal(<span style="text-decoration:tilde"><i>S</i></span>/<i>K</i>)</span> は可解群である。
+          </li>
+          <li>
+            <span class="math"><i>L</i><sub>sep</sub> &sub; <i>M</i><sub>sep</sub> = <i>S</i><sub><i>r</i></sub> &sub; <span style="text-decoration:tilde"><i>S</i></span></span> かつ <span class="math"><i>L</i><sub>sep</sub>/<i>K</i></span> は Galois 拡大であるため、
+            Galois 理論の基本定理より <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) &cong; Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span> は可解群 <span class="math">Gal(<span style="text-decoration:tilde"><i>S</i></span>/<i>K</i>)</span> の商群となり、可解群である。
+          </li>
+        </ol>
+        <div class="qed">&#x25A1;</div>
+      </div>
+
+      <h3 id="sec-converse-2">3.2 純非分離方程式 <span class="math"><i>X<sup>p</sup></i> &minus; <i>t</i> = 0</span> における Galois 群の退化</h3>
+      <p>
+        定理 3.1 は成立するものの、非分離多項式に対しては標数 <span class="math">0</span> にはない顕著な現象が生じる。
+      </p>
+      <div class="box box-def">
+        <div class="box-title">命題 3.2（純非分離方程式における「形式的な可解性」と群の退化）</div>
+        <p style="margin-bottom:0;">
+          <span class="math"><i>K</i> = &#x1D53D;<sub><i>p</i></sub>(<i>t</i>)</span> 上の多項式 <span class="math"><i>g</i>(<i>X</i>) = <i>X<sup>p</sup></i> &minus; <i>t</i></span> を考える。
+          1つの根を <span class="math">&pi; = <i>t</i><sup>1/<i>p</i></sup></span> とすると、<span class="math"><i>g</i>(<i>X</i>) = (<i>X</i> &minus; &pi;)<sup><i>p</i></sup></span> と因数分解され、最小分解体は <span class="math"><i>L</i> = <i>K</i>(&pi;)</span>（拡大次数 <span class="math">[<i>L</i> : <i>K</i>] = <i>p</i></span>）である。
+        </p>
+        <ul style="margin-top:0.5rem;margin-bottom:0;">
+          <li>
+            <strong>べき根可解性：</strong> <span class="math">&pi;<sup><i>p</i></sup> = <i>t</i> &isin; <i>K</i></span> であるから、<span class="math"><i>L</i>/<i>K</i></span> は定義そのものから単純べき根拡大であり、<span class="math"><i>g</i>(<i>X</i>) = 0</span> はべき根で解ける。
+          </li>
+          <li>
+            <strong>Galois 群の退化：</strong> 任意の <span class="math">&sigma; &isin; Aut<sub><i>K</i></sub>(<i>L</i>)</span> に対して <span class="math">&sigma;(&pi;)<sup><i>p</i></sup> = &sigma;(<i>t</i>) = <i>t</i> = &pi;<sup><i>p</i></sup></span> ゆえ
+            <span class="math">(&sigma;(&pi;) &minus; &pi;)<sup><i>p</i></sup> = 0</span>、すなわち <span class="math">&sigma;(&pi;) = &pi;</span> となる。
+            したがって <strong><span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) = {1}</span>（自明群）</strong>である。
+          </li>
+        </ul>
+      </div>
+      <p>
+        このように、標数 <span class="math"><i>p</i> &gt; 0</span> では、<strong>「べき根（<span class="math"><i>p</i></span> 乗根）」が純非分離拡大の記述には直接使われる一方で、分離的な <span class="math"><i>p</i></span> 次拡大の記述には全く無力である</strong>という非対称性が生じている。
+      </p>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="sec-examples" class="card">
+      <h2>4. 具体例カタログ（全 7 パターンで完全に理解する）</h2>
+      <p>
+        ここまでの理論を、次数・標数・群構造の異なる 7 つの具体例で徹底的に検証する。
+      </p>
+
+      <h3 id="ex-4-1">例 4.1：標数 2 の 2 次方程式 <span class="math"><i>aX</i><sup>2</sup> + <i>bX</i> + <i>c</i> = 0</span> の 3 つの顔</h3>
+      <p>
+        標数 <span class="math">char(<i>K</i>) &ne; 2</span> では、2 次方程式は <span class="math"><i>X</i> = (&minus;<i>b</i> &pm; &radic;(<i>b</i><sup>2</sup> &minus; 4<i>ac</i>))/(2<i>a</i>)</span> で解けるが、<span class="math">char(<i>K</i>) = 2</span> では <span class="math">2<i>a</i> = 0</span> となり破綻する。
+        モニック化した <span class="math"><i>X</i><sup>2</sup> + <i>bX</i> + <i>c</i> = 0</span> は、係数 <span class="math"><i>b</i></span> と基礎体 <span class="math"><i>K</i></span> に応じて次の <strong>3 つの異なる挙動</strong>を示す：
+      </p>
+      <div class="table-wrap">
+        <table class="ex-table">
+          <thead>
+            <tr>
+              <th>具体的な方程式と基礎体</th>
+              <th>タイプと拡大次数</th>
+              <th>Galois 群</th>
+              <th>従来のべき根で解けるか？</th>
+              <th>解の具体的な表示・メカニズム</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>(A) <span class="math"><i>X</i><sup>2</sup> + <i>t</i> = 0</span></strong><br>over <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span>（<span class="math"><i>b</i> = 0</span>）</td>
+              <td>純非分離拡大<br><span class="math">[<i>L</i> : <i>K</i>] = 2</span></td>
+              <td><span class="math">{1}</span><br>（可解）</td>
+              <td><span class="badge-ok">解ける</span></td>
+              <td>根は <span class="math">&radic;<i>t</i></span>（2重根）。定義通り <span class="math">2</span> 乗根で解ける。</td>
+            </tr>
+            <tr>
+              <td><strong>(B) <span class="math"><i>X</i><sup>2</sup> + <i>X</i> + 1 = 0</span></strong><br>over <span class="math">&#x1D53D;<sub>2</sub></span>（<span class="math"><i>b</i> = 1</span>, 有限体）</td>
+              <td>分離拡大<br><span class="math">[&#x1D53D;<sub>4</sub> : &#x1D53D;<sub>2</sub>] = 2</span></td>
+              <td><span class="math">&#x2124;/2&#x2124;</span><br>（可解）</td>
+              <td><span class="badge-ok">解ける</span></td>
+              <td>根を <span class="math">&omega;</span> とすると他方は <span class="math">&omega; + 1 = &omega;<sup>2</sup></span>。<br><span class="math">&omega;<sup>3</sup> = 1</span> なので<strong>3 乗根（べき根）</strong>で表せる！</td>
+            </tr>
+            <tr>
+              <td><strong>(C) <span class="math"><i>X</i><sup>2</sup> + <i>X</i> + <i>t</i> = 0</span></strong><br>over <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span>（<span class="math"><i>b</i> = 1</span>, 関数体）</td>
+              <td>分離拡大<br><span class="math">[<i>L</i> : <i>K</i>] = 2</span></td>
+              <td><span class="math">&#x2124;/2&#x2124;</span><br>（可解）</td>
+              <td><span class="badge-no">解けない</span></td>
+              <td>根を <span class="math">&alpha;</span> とすると他方は <span class="math">&alpha; + 1</span>。<br>定数拡大で吸収できず、いかなる <span class="math"><i>n</i></span> 乗根でも不可能。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        一般の <span class="math"><i>X</i><sup>2</sup> + <i>bX</i> + <i>c</i> = 0</span>（<span class="math"><i>b</i> &ne; 0</span>）は、変数変換 <span class="math"><i>X</i> = <i>bY</i></span> によって常に Artin-Schreier 標準形
+        <span class="math"><i>Y</i><sup>2</sup> + <i>Y</i> = <i>c</i>/<i>b</i><sup>2</sup></span> に帰着される。
+      </p>
+
+      <h3 id="ex-4-2">例 4.2：標数 3 の 3 次方程式 <span class="math"><i>X</i><sup>3</sup> &minus; <i>X</i> &minus; <i>t</i> = 0</span> over <span class="math">&#x1D53D;<sub>3</sub>(<i>t</i>)</span> とカルダノ公式</h3>
+      <p>
+        標数 <span class="math">0</span> の 3 次方程式 <span class="math"><i>X</i><sup>3</sup> + <i>p</i><sub>1</sub><i>X</i> + <i>q</i><sub>1</sub> = 0</span> に対するカルダノの公式は、判別式 <span class="math">&Delta; = &minus;4<i>p</i><sub>1</sub><sup>3</sup> &minus; 27<i>q</i><sub>1</sub><sup>2</sup></span> の平方根をとったのち、3 乗根をとる手続きである。
+        しかし <span class="math">K = &#x1D53D;<sub>3</sub>(<i>t</i>)</span> 上の <span class="math"><i>X</i><sup>3</sup> &minus; <i>X</i> &minus; <i>t</i> = 0</span> では：
+      </p>
+      <ul>
+        <li>判別式は <span class="math">&Delta; = &minus;4(&minus;1)<sup>3</sup> &minus; 27(&minus;<i>t</i>)<sup>2</sup> = 4 &equiv; 1 (mod 3)</span> となり、すでに <span class="math">&#x1D53D;<sub>3</sub></span> の平方元（これは Galois 群が <span class="math"><i>A</i><sub>3</sub> &cong; &#x2124;/3&#x2124;</span> であることを反映する）。</li>
+        <li>次のステップである「3 乗根をとる操作」が標数 3 では純非分離拡大しか作れないため、公式が完全に停止する。根は <span class="math">&alpha;, &alpha;+1, &alpha;+2</span>（<span class="math">&alpha;<sup>3</sup> &minus; &alpha; = <i>t</i></span>）として Artin-Schreier 拡大でしか記述できない。</li>
+      </ul>
+
+      <h3 id="ex-4-3">例 4.3：非可換可解群 <span class="math"><i>S</i><sub>3</sub></span> を持つ標数 2 の 3 次方程式（ハイブリッド解法！）</h3>
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 4.3</span> <span class="math"><i>f</i>(<i>X</i>) = <i>X</i><sup>3</sup> + <i>tX</i> + <i>t</i> = 0</span> over <span class="math"><i>K</i> = &#x1D53D;<sub>2</sub>(<i>t</i>)</span></div>
+        <p>
+          Galois 群が<strong>非アーベル可解群 <span class="math"><i>S</i><sub>3</sub></span>（位数 6）</strong>となる例を見てみよう。
+          <span class="math"><i>f</i>(<i>X</i>) = <i>X</i><sup>3</sup> + <i>tX</i> + <i>t</i></span> は Eisenstein の判定法（素元 <span class="math"><i>t</i></span>）により <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span> 上既約であり、微分 <span class="math"><i>f</i>'(<i>X</i>) = <i>X</i><sup>2</sup> + <i>t</i> &ne; 0</span> より分離的である。
+        </p>
+        <p>
+          <strong>Galois 群の計算：</strong>
+          標数 2 における 3 次方程式 <span class="math"><i>X</i><sup>3</sup> + <i>aX</i> + <i>b</i> = 0</span> の「2次部分拡大（<span class="math"><i>A</i><sub>3</sub></span> の固定体）」は、根の差積ではなく<strong>Artin-Schreier 判別式</strong>
+          <span class="math"><i>Y</i><sup>2</sup> + <i>Y</i> = <i>a</i><sup>3</sup> / <i>b</i><sup>2</sup></span>
+          によって与えられる！今 <span class="math"><i>a</i> = <i>t</i>, <i>b</i> = <i>t</i></span> なので、中間体 <span class="math"><i>E</i> = <i>K</i>(&alpha;)</span> は
+          <span class="math">&alpha;<sup>2</sup> + &alpha; = <i>t</i><sup>3</sup> / <i>t</i><sup>2</sup> = <i>t</i></span>
+          で定まる次数 2 の Artin-Schreier 拡大である。よって <span class="math">[<i>L</i> : <i>K</i>] = 6</span> であり、<span class="math">Gal(<i>L</i>/<i>K</i>) &cong; <i>S</i><sub>3</sub></span>（組成列 <span class="math"><i>S</i><sub>3</sub> &#x22B3; &#x2124;/3&#x2124; &#x22B3; {1}</span>）となる。
+        </p>
+        <p style="margin-bottom:0;">
+          <strong>解き方の構造（Artin-Schreier 根 + 従来のべき根の協力）：</strong>
+          <br>1. <strong>第1段階（組成因子 <span class="math">&#x2124;/2&#x2124;</span>）：</strong> 標数 <span class="math"><i>p</i> = 2</span> と一致する次数なので、従来の平方根では作れず、<strong>Artin-Schreier 方程式 <span class="math"><i>Y</i><sup>2</sup> + <i>Y</i> + <i>t</i> = 0</span> の根 <span class="math">&alpha;</span></strong> を添加して <span class="math"><i>E</i> = <i>K</i>(&alpha;)</span> を作る。
+          <br>2. <strong>第2段階（組成因子 <span class="math">&#x2124;/3&#x2124;</span>）：</strong> 次数 <span class="math">3</span> は標数 <span class="math">2</span> と互いに素！よって 1 の原始 3 乗根 <span class="math">&zeta;<sub>3</sub></span>（これもべき根）を添加したのち、Kummer 理論により<strong>3 乗根 <span class="math"><i>Z</i><sup>3</sup> &minus; <i>u</i> = 0</span>（従来のべき根）</strong>をとることで最小分解体 <span class="math"><i>L</i></span> に到達する！
+        </p>
+      </div>
+
+      <h3 id="ex-4-4">例 4.4：標数 2 の 4 次巡回拡大 <span class="math">&#x2124;/4&#x2124;</span>（Artin-Schreier 拡大の 2 段重ね）</h3>
+      <p>
+        Galois 群が <span class="math">&#x2124;/4&#x2124;</span>（位数 <span class="math">4 = 2<sup>2</sup></span> の巡回群・可解群）となる拡大は、主定理 5.2 に従い<strong>2 次の Artin-Schreier 拡大を 2 回積み重ねる</strong>ことで構成できる。
+        具体的には、<span class="math"><i>K</i> = &#x1D53D;<sub>2</sub>(<i>t</i>)</span> 上で次の連立方程式（長さ 2 の Witt ベクトル方程式）を考える：
+      </p>
+      <div class="math-block">
+        <i>y</i><sub>0</sub><sup>2</sup> + <i>y</i><sub>0</sub> = <i>t</i>, &nbsp;&nbsp;&nbsp;&nbsp; <i>y</i><sub>1</sub><sup>2</sup> + <i>y</i><sub>1</sub> = <i>t</i> &middot; <i>y</i><sub>0</sub>
+      </div>
+      <p>
+        まず <span class="math"><i>K</i><sub>1</sub> = <i>K</i>(<i>y</i><sub>0</sub>)</span> は <span class="math">Gal(<i>K</i><sub>1</sub>/<i>K</i>) &cong; &#x2124;/2&#x2124;</span>（<span class="math">&sigma;(<i>y</i><sub>0</sub>) = <i>y</i><sub>0</sub> + 1</span>）の拡大を与える。
+        次に <span class="math">&sigma;(<i>t y</i><sub>0</sub>) &minus; <i>t y</i><sub>0</sub> = <i>t</i> = <i>y</i><sub>0</sub><sup>2</sup> + <i>y</i><sub>0</sub> = &#x2118;(<i>y</i><sub>0</sub>)</span> を満たすため、
+        拡大 <span class="math"><i>K</i><sub>2</sub> = <i>K</i><sub>1</sub>(<i>y</i><sub>1</sub>)</span> は <span class="math"><i>K</i></span> 上の Galois 拡大となり、自己同型 <span class="math">&sigma;</span> を
+        <span class="math">&sigma;(<i>y</i><sub>1</sub>) = <i>y</i><sub>1</sub> + <i>y</i><sub>0</sub></span> と延長すると
+        <span class="math">&sigma;<sup>2</sup>(<i>y</i><sub>1</sub>) = <i>y</i><sub>1</sub> + 1</span>, <span class="math">&sigma;<sup>4</sup>(<i>y</i><sub>1</sub>) = <i>y</i><sub>1</sub></span>
+        となって <strong><span class="math">Gal(<i>K</i><sub>2</sub>/<i>K</i>) &cong; &#x2124;/4&#x2124;</span></strong> が実現される。
+        これも従来のべき根（いかなる 4 乗根や平方根）では決して解けず、Artin-Schreier 根の反復によってのみ解ける。
+      </p>
+
+      <h3 id="ex-4-5">例 4.5：標数と互いに素な Kummer 方程式 <span class="math"><i>X</i><sup>3</sup> &minus; <i>t</i> = 0</span> over <span class="math">&#x1D53D;<sub>2</sub>(<i>t</i>)</span></h3>
+      <p>
+        方程式の次数 <span class="math">3</span> が標数 <span class="math"><i>p</i> = 2</span> と互いに素な場合、標数 <span class="math">0</span> の Galois 理論が<strong>完全にそのまま</strong>機能する。
+        <span class="math"><i>f</i>(<i>X</i>) = <i>X</i><sup>3</sup> &minus; <i>t</i> &isin; &#x1D53D;<sub>2</sub>(<i>t</i>)[<i>X</i>]</span> の 3 つの根は、1 の原始 3 乗根 <span class="math">&zeta;<sub>3</sub></span>（<span class="math">&zeta;<sub>3</sub><sup>2</sup> + &zeta;<sub>3</sub> + 1 = 0</span>）と <span class="math">&alpha; = <i>t</i><sup>1/3</sup></span> を用いて
+        <span class="math">&alpha;, &nbsp; &zeta;<sub>3</sub>&alpha;, &nbsp; &zeta;<sub>3</sub><sup>2</sup>&alpha;</span>
+        と表せ、最小分解体は <span class="math"><i>L</i> = &#x1D53D;<sub>2</sub>(<i>t</i>)(&zeta;<sub>3</sub>, &alpha;) = &#x1D53D;<sub>4</sub>(<i>t</i>)(&alpha;)</span>（<span class="math">[<i>L</i> : <i>K</i>] = 6</span>）である。
+        Galois 群は <span class="math"><i>S</i><sub>3</sub></span> であり、中間体 <span class="math">&#x1D53D;<sub>4</sub>(<i>t</i>)</span> を経由して<strong>従来のべき根のみで完璧に解ける</strong>。
+      </p>
+
+      <h3 id="ex-4-6">例 4.6：純非分離方程式 <span class="math"><i>X</i><sup>3</sup> &minus; <i>t</i> = 0</span> over <span class="math">&#x1D53D;<sub>3</sub>(<i>t</i>)</span></h3>
+      <p>
+        例 4.5 と全く同じ見た目の多項式 <span class="math"><i>X</i><sup>3</sup> &minus; <i>t</i> = 0</span> でも、基礎体の標数を <span class="math">2</span> から <span class="math">3</span> に変えると性質が激変する。
+        <span class="math">&#x1D53D;<sub>3</sub>(<i>t</i>)</span> 上では <span class="math"><i>X</i><sup>3</sup> &minus; <i>t</i> = (<i>X</i> &minus; <i>t</i><sup>1/3</sup>)<sup>3</sup></span> となり、
+        最小分解体 <span class="math"><i>L</i> = &#x1D53D;<sub>3</sub>(<i>t</i><sup>1/3</sup>)</span> は拡大次数 <span class="math">3</span> の純非分離拡大である。
+        定義より<strong>べき根で解ける</strong>一方、<span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) = {1}</span>（自明群）となる。
+      </p>
+
+      <h3 id="ex-4-7">例 4.7：標数 <span class="math"><i>p</i></span> 上の一般 5 次方程式（非可解群 <span class="math"><i>S</i><sub>5</sub></span>）</h3>
+      <p>
+        <span class="math">K = &#x1D53D;<sub><i>p</i></sub>(<i>s</i><sub>1</sub>, <i>s</i><sub>2</sub>, <i>s</i><sub>3</sub>, <i>s</i><sub>4</sub>, <i>s</i><sub>5</sub>)</span> 上の一般 5 次方程式
+        <span class="math"><i>X</i><sup>5</sup> &minus; <i>s</i><sub>1</sub><i>X</i><sup>4</sup> + <i>s</i><sub>2</sub><i>X</i><sup>3</sup> &minus; <i>s</i><sub>3</sub><i>X</i><sup>2</sup> + <i>s</i><sub>4</sub><i>X</i> &minus; <i>s</i><sub>5</sub> = 0</span>
+        の Galois 群は 5 次対称群 <span class="math"><i>S</i><sub>5</sub></span> である。交代群 <span class="math"><i>A</i><sub>5</sub></span> が単純非アーベル群であることは標数に依存しないため、<span class="math"><i>S</i><sub>5</sub></span> は非可解群である。
+        したがって主定理 5.2 により、従来のべき根はもちろん、<strong>Artin-Schreier 拡大を何度重ねても解くことはできない</strong>（Abel-Ruffini の定理は標数 <span class="math"><i>p</i> &gt; 0</span> でも成立する）。
+      </p>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="sec-restoration" class="card">
+      <h2>5. 理論の修復：Kummer 理論と Artin-Schreier 理論の統合</h2>
+      <p>
+        なぜ「Galois 群が可解 <span class="math">&rArr;</span> べき根で解ける」が破綻したのかを再確認すると、原因はただ一点、
+        <strong>「素数位数 <span class="math"><i>p</i></span> の巡回拡大（<span class="math">&#x2124;/<i>p</i>&#x2124;</span>-拡大）を記述する標準方程式が欠けていたこと」</strong>にある。
+      </p>
+
+      <h3 id="sec-restoration-1">5.1 Kummer 理論（乗法的）と Artin-Schreier 理論（加法的）の双対性</h3>
+      <p>
+        体 <span class="math"><i>L</i></span> の乗法群 <span class="math"><i>L</i><sup>&times;</sup></span> の自己準同型 <span class="math"><i>x</i> &mapsto; <i>x<sup>n</sup></i></span>（核は 1 の <span class="math"><i>n</i></span> 乗根群 <span class="math">&mu;<sub><i>n</i></sub></span>）を
+        <span class="math"><i>n</i> = <i>p</i></span> に適用すると、標数 <span class="math"><i>p</i></span> では <span class="math">&mu;<sub><i>p</i></sub> = {1}</span> に潰れてしまう。
+        その代わりに、体 <span class="math"><i>L</i></span> の<strong>加法群 <span class="math"><i>L</i><sup>+</sup></span></strong> 上の <span class="math">&#x1D53D;<sub><i>p</i></sub></span>-線形作用素（<strong>Artin-Schreier 作用素</strong>）
+      </p>
+      <div class="math-block">
+        &#x2118; : <i>L</i> &rarr; <i>L</i>, &nbsp;&nbsp; &#x2118;(<i>x</i>) = <i>x<sup>p</sup></i> &minus; <i>x</i>
+      </div>
+      <p>
+        を考えると、その核は <span class="math">ker(&#x2118;) = {<i>x</i> &isin; <i>L</i> &mid; <i>x<sup>p</sup></i> = <i>x</i>} = &#x1D53D;<sub><i>p</i></sub></span>（位数 <span class="math"><i>p</i></span> の巡回群）となり、
+        標数 <span class="math"><i>p</i></span> における <span class="math">&#x2124;/<i>p</i>&#x2124;</span>-拡大を完全に統制する！
+      </p>
+
+      <div class="box box-example">
+        <div class="box-title"><span class="ex-tag">具体例 5.1</span> <span class="math">&#x1D53D;<sub>4</sub></span> 上で作用素 <span class="math">&#x2118;(<i>x</i>) = <i>x</i><sup>2</sup> + <i>x</i></span> を手計算して <span class="math">&#x1D53D;<sub>8</sub></span> を作る</div>
+        <p style="margin-bottom:0.5rem;">
+          <span class="math"><i>K</i> = &#x1D53D;<sub>4</sub> = {0, 1, &omega;, &omega;<sup>2</sup>}</span>（<span class="math">&omega;<sup>2</sup> + &omega; + 1 = 0</span>, 標数 2）上で <span class="math">&#x2118;(<i>x</i>) = <i>x</i><sup>2</sup> + <i>x</i></span> の値をすべて計算すると：
+        </p>
+        <ul style="margin-bottom:0.5rem;">
+          <li><span class="math">&#x2118;(0) = 0<sup>2</sup> + 0 = 0</span>, &nbsp; <span class="math">&#x2118;(1) = 1<sup>2</sup> + 1 = 0</span> &nbsp; &rArr; &nbsp; 核 <span class="math">ker(&#x2118;) = {0, 1} = &#x1D53D;<sub>2</sub></span></li>
+          <li><span class="math">&#x2118;(&omega;) = &omega;<sup>2</sup> + &omega; = 1</span>, &nbsp; <span class="math">&#x2118;(&omega;<sup>2</sup>) = &omega;<sup>4</sup> + &omega;<sup>2</sup> = &omega; + &omega;<sup>2</sup> = 1</span> &nbsp; &rArr; &nbsp; 像 <span class="math">&#x2118;(&#x1D53D;<sub>4</sub>) = {0, 1}</span></li>
+        </ul>
+        <p style="margin-bottom:0;">
+          よって剰余群 <span class="math">&#x1D53D;<sub>4</sub> / &#x2118;(&#x1D53D;<sub>4</sub>) = {[0], [&omega;]} &cong; &#x2124;/2&#x2124;</span> となる。
+          像に入っていない元 <span class="math"><i>a</i> = &omega;</span> を選んで方程式 <span class="math"><i>X</i><sup>2</sup> + <i>X</i> + &omega; = 0</span> を立てると、<span class="math">&#x1D53D;<sub>4</sub></span> 上既約となり、
+          その分解体は 2 次巡回拡大 <span class="math">&#x1D53D;<sub>8</sub></span> を与える。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>Kummer 理論（次数 <span class="math"><i>n</i></span>, <span class="math">gcd(<i>p</i>, <i>n</i>) = 1</span>）</th>
+              <th>Artin-Schreier 理論（次数 <span class="math"><i>p</i></span>）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>基礎となる代数群</strong></td>
+              <td>乗法群 <span class="math">&#x1D53E;<sub><i>m</i></sub>(<i>L</i>) = <i>L</i><sup>&times;</sup></span></td>
+              <td>加法群 <span class="math">&#x1D53E;<sub><i>a</i></sub>(<i>L</i>) = <i>L</i><sup>+</sup></span></td>
+            </tr>
+            <tr>
+              <td><strong>準同型写像と完全列</strong></td>
+              <td><span class="math">1 &rarr; &mu;<sub><i>n</i></sub> &rarr; <span style="text-decoration:overline"><i>K</i></span><sup>&times;</sup> &rarr; <span style="text-decoration:overline"><i>K</i></span><sup>&times;</sup> &rarr; 1</span>（<span class="math"><i>x</i> &mapsto; <i>x<sup>n</sup></i></span>）</td>
+              <td><span class="math">0 &rarr; &#x1D53D;<sub><i>p</i></sub> &rarr; <span style="text-decoration:overline"><i>K</i></span><sup>+</sup> &rarr; <span style="text-decoration:overline"><i>K</i></span><sup>+</sup> &rarr; 0</span>（<span class="math">&#x2118;(<i>x</i>) = <i>x<sup>p</sup></i> &minus; <i>x</i></span>）</td>
+            </tr>
+            <tr>
+              <td><strong>基礎体に必要な準備</strong></td>
+              <td>1 の原始 <span class="math"><i>n</i></span> 乗根 <span class="math">&zeta;<sub><i>n</i></sub> &isin; <i>K</i></span>（事前添加が必要）</td>
+              <td>素体 <span class="math">&#x1D53D;<sub><i>p</i></sub> &sub; <i>K</i></span>（<strong>常に自動的に含まれる</strong>）</td>
+            </tr>
+            <tr>
+              <td><strong>標準方程式（べき根の一般化）</strong></td>
+              <td><span class="math"><i>X<sup>n</sup></i> &minus; <i>a</i> = 0</span>（<span class="math"><i>a</i> &isin; <i>K</i><sup>&times;</sup></span>）</td>
+              <td><span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i> = 0</span>（<span class="math"><i>a</i> &isin; <i>K</i></span>）</td>
+            </tr>
+            <tr>
+              <td><strong>Galois 群の作用（生成元 <span class="math">&sigma;</span>）</strong></td>
+              <td><span class="math">&sigma;(&alpha;) = &zeta;<sub><i>n</i></sub> &alpha;</span></td>
+              <td><span class="math">&sigma;(&alpha;) = &alpha; + 1</span></td>
+            </tr>
+            <tr>
+              <td><strong>巡回拡大の分類定理</strong></td>
+              <td><span class="math"><i>K</i><sup>&times;</sup>/(<i>K</i><sup>&times;</sup>)<sup><i>n</i></sup></span> の位数 <span class="math"><i>n</i></span> の部分群と 1 対 1 対応</td>
+              <td><span class="math"><i>K</i><sup>+</sup>/&#x2118;(<i>K</i>)</span> の位数 <span class="math"><i>p</i></span> の部分群と 1 対 1 対応</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-restoration-2">5.2 正標数における Galois の主定理（完全な修復）</h3>
+      <div class="box box-def">
+        <div class="box-title">定義 5.1（一般化されたべき根拡大 / Artin-Schreier 拡大を含む可解性）</div>
+        <p style="margin-bottom:0;">
+          標数 <span class="math"><i>p</i> &gt; 0</span> の体 <span class="math"><i>K</i></span> の拡大塔 <span class="math"><i>K</i> = <i>K</i><sub>0</sub> &sub; <i>K</i><sub>1</sub> &sub; &cdots; &sub; <i>K</i><sub><i>m</i></sub></span> において、
+          各ステップ <span class="math"><i>K</i><sub><i>i</i>+1</sub> = <i>K</i><sub><i>i</i></sub>(&alpha;<sub><i>i</i></sub>)</span> が次のいずれかの型の根であるとき、これを<strong>一般化されたべき根拡大</strong>と呼ぶ：
+        </p>
+        <ol style="margin-top:0.45rem;margin-bottom:0;">
+          <li><strong>乗法的べき根：</strong> <span class="math">&alpha;<sub><i>i</i></sub><sup><i>n</i><sub><i>i</i></sub></sup> = <i>a</i><sub><i>i</i></sub> &isin; <i>K</i><sub><i>i</i></sub></span>（<span class="math"><i>n</i><sub><i>i</i></sub> &ge; 1</span>；特に <span class="math">gcd(<i>p</i>, <i>n</i><sub><i>i</i></sub>) = 1</span> のとき分離拡大、<span class="math"><i>n</i><sub><i>i</i></sub> = <i>p</i><sup><i>e</i></sup></span> のとき純非分離拡大）。</li>
+          <li><strong>加法的（Artin-Schreier）根：</strong> <span class="math">&alpha;<sub><i>i</i></sub><sup><i>p</i></sup> &minus; &alpha;<sub><i>i</i></sub> = <i>a</i><sub><i>i</i></sub> &isin; <i>K</i><sub><i>i</i></sub></span>（次数 <span class="math"><i>p</i></span> の分離巡回拡大または自明拡大）。</li>
+        </ol>
+      </div>
+
+      <div class="box box-accent">
+        <div class="box-title">主定理 5.2（正標数における方程式の可解性と Galois 群の可解性の同値性）</div>
+        <p>
+          標数 <span class="math"><i>p</i> &gt; 0</span> の体 <span class="math"><i>K</i></span> 上の任意の多項式 <span class="math"><i>f</i>(<i>X</i>) &isin; <i>K</i>[<i>X</i>]</span> とその最小分解体 <span class="math"><i>L</i></span> に対し、次の 2 条件は<strong>同値</strong>である：
+        </p>
+        <ol style="margin-bottom:0.5rem;">
+          <li><span class="math"><i>f</i>(<i>X</i>)</span> の Galois 群 <span class="math">Aut<sub><i>K</i></sub>(<i>L</i>) &cong; Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span> は<strong>可解群</strong>である。</li>
+          <li><span class="math"><i>f</i>(<i>X</i>) = 0</span> は<strong>一般化されたべき根拡大によって解ける</strong>（すなわち <span class="math"><i>L</i></span> を含む一般化されたべき根拡大が存在する）。</li>
+        </ol>
+        <p style="margin-bottom:0;">
+          <strong>特に <span class="math"><i>f</i>(<i>X</i>)</span> が分離多項式の場合：</strong>
+          <span class="math">Gal(<i>L</i>/<i>K</i>)</span> が可解群であることは、<span class="math"><i>L</i></span> が「<span class="math"><i>p</i></span> と互いに素な次数のべき根 <span class="math"><i>X<sup>m</sup></i> &minus; <i>a</i> = 0</span>」および「Artin-Schreier 方程式 <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i> = 0</span>」の根のみを順次添加する拡大塔に含まれることと必要十分である。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-header">主定理 5.2 の証明の骨子</div>
+        <p>
+          <strong>(2) &rArr; (1)：</strong>
+          一般化されたべき根拡大の塔に現れる <span class="math"><i>p</i></span> と互いに素な次数の円分拡大・Kummer 拡大はすべて可解な Galois 群を与え、
+          新たに許可された Artin-Schreier 拡大 <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i><sub><i>i</i></sub> = 0</span> の Galois 閉包も <span class="math">(&#x2124;/<i>p</i>&#x2124;)<sup><i>k</i></sup></span>（基本アーベル <span class="math"><i>p</i></span>-群、したがって可解群）を Galois 群に持つ。
+          純非分離拡大は最大分離部分拡大を変えないため、<span class="math">Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span> は可解群の商群として可解である。
+        </p>
+        <p style="margin-bottom:0;">
+          <strong>(1) &rArr; (2)：</strong>
+          <span class="math"><i>G</i> = Gal(<i>L</i><sub>sep</sub>/<i>K</i>)</span> が可解群ならば、その組成列の商群はすべて素数位数 <span class="math"><i>q</i></span> の巡回群 <span class="math">&#x2124;/<i>q</i>&#x2124;</span> である。
+          <span class="math"><i>G</i></span> の位数の <span class="math"><i>p</i></span> と互いに素な最大約数を <span class="math"><i>M</i></span> とし、まず 1 の原始 <span class="math"><i>M</i></span> 乗根 <span class="math">&zeta;<sub><i>M</i></sub></span> を <span class="math"><i>K</i></span> に添加して <span class="math"><i>K</i>' = <i>K</i>(&zeta;<sub><i>M</i></sub>)</span> を作る（これは <span class="math"><i>X<sup>M</sup></i> &minus; 1 = 0</span> の根の添加なのでべき根拡大）。
+          すると <span class="math"><i>L</i><sub>sep</sub>(&zeta;<sub><i>M</i></sub>)/<i>K</i>'</span> の Galois 群も可解群であり、組成因子 <span class="math">&#x2124;/<i>q</i>&#x2124;</span> ごとに中間体をたどると：
+          <br>&bull; <span class="math"><i>q</i> &ne; <i>p</i></span> のステップでは、<span class="math"><i>K</i>'</span> がすでに <span class="math">&zeta;<sub><i>q</i></sub></span> を含むため Kummer 理論により <span class="math"><i>X<sup>q</sup></i> &minus; <i>a</i> = 0</span> の根で生成される。
+          <br>&bull; <span class="math"><i>q</i> = <i>p</i></span> のステップでは、Artin-Schreier 理論により <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i> = 0</span> の根で生成される。
+          <br>最後に、純非分離拡大 <span class="math"><i>L</i>/<i>L</i><sub>sep</sub></span> は有限次純非分離拡大ゆえ、<span class="math"><i>L</i></span> の有限個の生成元 <span class="math">&theta;<sub>1</sub>, &dots;, &theta;<sub><i>s</i></sub></span> に対して <span class="math">&theta;<sub><i>j</i></sub><sup><i>p</i><sup><i>e</i><sub><i>j</i></sub></sup></sup> &isin; <i>L</i><sub>sep</sub></span> となるため、<span class="math"><i>p</i></span> べき乗根の添加（乗法的べき根拡大）を有限回繰り返すことで <span class="math"><i>L</i></span> に到達する。
+        </p>
+        <div class="qed">&#x25A1;</div>
+      </div>
+    </section>
+
+    <!-- Section 6: Interactive Lab -->
+    <section id="sec-interactive" class="card">
+      <h2>6. インタラクティブ実験室（代表例診断 &amp; 作用素計算機）</h2>
+
+      <h3 id="sec-interactive-1">6.1 代表方程式 10 選の可解性診断</h3>
+      <p>
+        代表的な 10 パターンの方程式から選択すると、分離性・拡大次数・Galois 群・従来のべき根での可解性・Artin-Schreier 拡大を含めた可解性の判定と詳細解説が表示されます。
+      </p>
+
+      <div class="explorer">
+        <div class="explorer-controls">
+          <label for="poly-select">診断する方程式を選択：</label>
+          <select id="poly-select" aria-label="診断する方程式を選択">
+            <option value="as_p">1. X^p − X − t = 0 over F_p(t)（標準 Artin-Schreier 方程式）</option>
+            <option value="char2_quad_func">2. X^2 + X + t = 0 over F_2(t)（標数 2・関数体上の 2 次方程式）</option>
+            <option value="char2_quad_fin">3. X^2 + X + 1 = 0 over F_2（標数 2・有限体上の 2 次方程式）</option>
+            <option value="char2_insep">4. X^2 + t = 0 over F_2(t)（標数 2・純非分離 2 次方程式）</option>
+            <option value="char3_cubic">5. X^3 − X − t = 0 over F_3(t)（標数 3・カルダノ公式が破綻する 3 次）</option>
+            <option value="char2_s3">6. X^3 + tX + t = 0 over F_2(t)（標数 2・非アーベル可解群 S_3）</option>
+            <option value="char2_z4">7. y_0^2 + y_0 = t, y_1^2 + y_1 = t y_0 over F_2(t)（標数 2・巡回群 Z/4Z）</option>
+            <option value="kummer_coprime">8. X^3 − t = 0 over F_2(t)（標数と互いに素な Kummer 方程式）</option>
+            <option value="mixed_insep_sep">9. (X^2 + X + t)(X^2 − u) = 0 over F_2(t, u)（分離・非分離の混合型）</option>
+            <option value="general_5">10. 一般 5 次方程式 over F_p(s_1,...,s_5)（非可解群 S_5）</option>
+          </select>
+        </div>
+
+        <div id="explorer-output" class="explorer-output"></div>
+      </div>
+
+      <h3 id="sec-interactive-2">6.2 有限体 <span class="math">&#x1D53D;<sub><i>p</i></sub></span> 上の Artin-Schreier 作用素 <span class="math">&#x2118;(<i>x</i>) = <i>x<sup>p</sup></i> &minus; <i>x</i></span> ライブ計算機</h3>
+      <p>
+        素数 <span class="math"><i>p</i></span> を選ぶと、<span class="math">&#x1D53D;<sub><i>p</i></sub></span> のすべての元に対する <span class="math">&#x2118;(<i>x</i>) = <i>x<sup>p</sup></i> &minus; <i>x</i> mod <i>p</i></span> の値（常に <span class="math">0</span> に潰れること＝Fermat の小定理）と、
+        多項式 <span class="math"><i>X<sup>p</sup></i> &minus; <i>X</i> &minus; <i>a</i> = 0</span>（<span class="math"><i>a</i> &ne; 0</span>）が <span class="math">&#x1D53D;<sub><i>p</i></sub></span> 上既約となり <span class="math">&#x1D53D;<sub><i>p<sup>p</sup></i></sub></span> を生成する様子を確認できます。
+      </p>
+
+      <div class="explorer">
+        <div class="explorer-controls">
+          <label>素数 <span class="math"><i>p</i></span> を選択：</label>
+          <div class="pill-btns" id="prime-btns">
+            <button type="button" class="pill-btn active" data-p="2">p = 2</button>
+            <button type="button" class="pill-btn" data-p="3">p = 3</button>
+            <button type="button" class="pill-btn" data-p="5">p = 5</button>
+            <button type="button" class="pill-btn" data-p="7">p = 7</button>
+          </div>
+        </div>
+        <div id="as-calc-output" class="explorer-output"></div>
+      </div>
+    </section>
+
+    <footer>
+      標数が正の場合の方程式の可解性と Galois 群の可解性の関係 — Self-Contained Mathematical Exposition (v2)
+    </footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const cases = {
+      as_p: {
+        title: "1. X^p − X − t = 0  （基礎体 K = F_p(t), 標数 p > 0）",
+        sep: "分離的（根は α, α+1, ..., α+p−1）",
+        deg: "[L : K] = p",
+        gal: "Z/pZ（位数 p の巡回群・可解）",
+        radClassic: "不可（いかなるべき根拡大にも含まれない）",
+        radClassicClass: "badge-no",
+        radGen: "可能（Artin-Schreier 拡大 1 ステップで到達）",
+        radGenClass: "badge-ok",
+        detail: "Galois 群がアーベル群（可解群）でありながら従来のべき根で解けない最も基本的な反例です。p 乗根をとる操作は純非分離拡大しか生まず、定数体を代数的閉包 F̄_p まで広げても Kummer 拡大の次数は常に p と互いに素であるため、次数 p の分離拡大を作ることができません。"
+      },
+      char2_quad_func: {
+        title: "2. X^2 + X + t = 0  （基礎体 K = F_2(t), 標数 p = 2）",
+        sep: "分離的（根は α と α + 1）",
+        deg: "[L : K] = 2",
+        gal: "Z/2Z（位数 2 の巡回群・可解）",
+        radClassic: "不可（平方根や n 乗根では解けない）",
+        radClassicClass: "badge-no",
+        radGen: "可能（標数 2 の Artin-Schreier 方程式）",
+        radGenClass: "badge-ok",
+        detail: "標数 2 における関数体上の 2 次方程式です。高校数学の解の公式は分母 2a = 0 のため破綻します。F_2(t) に 1 の原始 3 乗根 ζ_3 を添加すると次数 2 の定数体拡大 F_4(t)/F_2(t) が作れますが、L = F_2(t)(α) は定数体が F_2 のままの正則拡大であるため、依然としてどのべき根拡大にも埋め込めません。"
+      },
+      char2_quad_fin: {
+        title: "3. X^2 + X + 1 = 0  （基礎体 K = F_2, 標数 p = 2）",
+        sep: "分離的（根は ω と ω + 1 = ω^2）",
+        deg: "[F_4 : F_2] = 2",
+        gal: "Z/2Z（位数 2 の巡回群・可解）",
+        radClassic: "可能（1 の原始 3 乗根 ζ_3 の添加で解ける！）",
+        radClassicClass: "badge-ok",
+        radGen: "可能（乗法的べき根と Artin-Schreier 根の両方で可）",
+        radGenClass: "badge-ok",
+        detail: "【重要な対比】基礎体が有限体 F_2 の場合は、X^3 − 1 = (X − 1)(X^2 + X + 1) が成り立つため、この方程式の根は 1 の原始 3 乗根 ζ_3（すなわち X^3 − 1 = 0 という乗法的べき根方程式の根）に一致します！したがって有限体上の拡大 F_4/F_2 は従来のべき根でも解けます。反例を作るには超越元 t を含む F_2(t) が不可欠です。"
+      },
+      char2_insep: {
+        title: "4. X^2 + t = 0  （基礎体 K = F_2(t), 標数 p = 2）",
+        sep: "純非分離的（(X − √t)^2 = 0）",
+        deg: "[L : K] = 2",
+        gal: "{1}（自明群・可解）",
+        radClassic: "可能（定義より 2 乗根 √t で解ける）",
+        radClassicClass: "badge-ok",
+        radGen: "可能（乗法的べき根拡大）",
+        radGenClass: "badge-ok",
+        detail: "標数 2 の 2 次方程式 aX^2 + bX + c = 0 において 1 次の項が消えている（b = 0）ケースです。平方根 √t の添加によって定義そのものからべき根で解けますが、重根しか持たないため K-自己同型群は自明群 {1} に退化します。"
+      },
+      char3_cubic: {
+        title: "5. X^3 − X − t = 0  （基礎体 K = F_3(t), 標数 p = 3）",
+        sep: "分離的（根は α, α+1, α+2）",
+        deg: "[L : K] = 3",
+        gal: "Z/3Z（位数 3 の巡回群・可解）",
+        radClassic: "不可（カルダノの公式は破綻し、べき根では解けない）",
+        radClassicClass: "badge-no",
+        radGen: "可能（標数 3 の Artin-Schreier 方程式）",
+        radGenClass: "badge-ok",
+        detail: "判別式は Δ = −4(−1)^3 − 27(−t)^2 = 4 ≡ 1 (mod 3) で F_3 の平方元であるため、Galois 群は交代群 A_3 ≅ Z/3Z です。標数 0 ならこの後に 3 乗根をとって解けますが、標数 3 では 3 乗根が純非分離拡大しか作らないため解けません。"
+      },
+      char2_s3: {
+        title: "6. X^3 + tX + t = 0  （基礎体 K = F_2(t), 標数 p = 2）",
+        sep: "分離的（f'(X) = X^2 + t ≠ 0）",
+        deg: "[L : K] = 6",
+        gal: "S_3（3 次対称群・非アーベル可解群）",
+        radClassic: "不可（指数 2 の組成因子を作る部分に障害がある）",
+        radClassicClass: "badge-no",
+        radGen: "可能（Artin-Schreier 根 + 3 乗根のハイブリッド）",
+        radGenClass: "badge-ok",
+        detail: "Galois 群が非アーベル可解群 S_3（組成列 S_3 ▷ Z/3Z ▷ {1}）となる美しい例です。まず指数 2 の部分（A_3 の固定体）を Artin-Schreier 方程式 Y^2 + Y + t = 0 で作り、次に残りの 3 次巡回拡大（gcd(2,3)=1）を 1 の原始 3 乗根 ζ_3 と 3 乗根（従来のべき根）で作ることで最小分解体に到達します。"
+      },
+      char2_z4: {
+        title: "7. y_0^2 + y_0 = t,  y_1^2 + y_1 = t y_0  （基礎体 K = F_2(t), 標数 p = 2）",
+        sep: "分離的（位数 4 の巡回拡大）",
+        deg: "[L : K] = 4",
+        gal: "Z/4Z（位数 4 の巡回群・可解）",
+        radClassic: "不可（いかなるべき根拡大でも不可能）",
+        radClassicClass: "badge-no",
+        radGen: "可能（Artin-Schreier 拡大の 2 段重ね）",
+        radGenClass: "badge-ok",
+        detail: "位数 p^2 = 4 の巡回拡大を実現する Witt ベクトル（長さ 2）の具体例です。1 段目の Artin-Schreier 拡大で Z/2Z を作り、その根 y_0 を右辺に使った 2 段目の Artin-Schreier 拡大を重ねることで、全体として Z/4Z-拡大が構成されます。"
+      },
+      kummer_coprime: {
+        title: "8. X^3 − t = 0  （基礎体 K = F_2(t), 標数 p = 2, 次数 3 は 2 と互いに素）",
+        sep: "分離的（gcd(2, 3) = 1）",
+        deg: "[L : K] = 6",
+        gal: "S_3（3 次対称群・可解群）",
+        radClassic: "可能（ζ_3 と t^{1/3} の添加で完全に解ける）",
+        radClassicClass: "badge-ok",
+        radGen: "可能（従来のべき根のみで十分）",
+        radGenClass: "badge-ok",
+        detail: "方程式の次数 3 が標数 p = 2 と互いに素であるため、標数 0 と全く同じ Kummer 理論が機能します。まず X^3 − 1 = 0 の根 ζ_3 を添加して F_4(t)（2 次巡回拡大）を作り、続いて t^{1/3} を添加して 3 次巡回拡大を作ることで最小分解体 L に到達します。"
+      },
+      mixed_insep_sep: {
+        title: "9. (X^2 + X + t)(X^2 − u) = 0  （基礎体 K = F_2(t, u), 標数 p = 2）",
+        sep: "非分離（L_sep = K(α), [L : L_sep] = 2）",
+        deg: "[L : K] = 4",
+        gal: "Z/2Z（Aut_K(L) ≅ Gal(L_sep/K)）",
+        radClassic: "不可（分離部分 X^2 + X + t = 0 がべき根で解けない）",
+        radClassicClass: "badge-no",
+        radGen: "可能（Artin-Schreier 根 α と 2 乗根 √u の添加）",
+        radGenClass: "badge-ok",
+        detail: "右の因子 X^2 − u = 0 は 2 乗根 √u（乗法的べき根）で解けますが、左の因子 X^2 + X + t = 0 は Artin-Schreier 根 α を必要とします。純非分離拡大 L/L_sep は Galois 群の同型類に影響を与えません。"
+      },
+      general_5: {
+        title: "10. X^5 − s_1 X^4 + ... − s_5 = 0  （基礎体 K = F_p(s_1,...,s_5), 標数 p > 0）",
+        sep: "分離的",
+        deg: "[L : K] = 120",
+        gal: "S_5（5 次対称群・非可解群）",
+        radClassic: "不可（Galois 群が非可解）",
+        radClassicClass: "badge-no",
+        radGen: "不可（Artin-Schreier 拡大を許しても解けない）",
+        radGenClass: "badge-no",
+        detail: "5 次交代群 A_5 が単純非アーベル群であることは標数に依存しない純粋な群論の事実です。したがって主定理 5.2 より、従来のべき根はもちろん、Artin-Schreier 拡大を何度重ねてもこの 5 次方程式を解くことは不可能です。"
+      }
+    };
+
+    const selectEl = document.getElementById("poly-select");
+    const outputEl = document.getElementById("explorer-output");
+
+    function renderCase(key) {
+      const c = cases[key];
+      outputEl.innerHTML = `
+        <div style="font-weight:700;font-size:1.08rem;color:#1e3a8a;margin-bottom:0.85rem;">${c.title}</div>
+        <div class="explorer-grid">
+          <div class="stat-card">
+            <div class="stat-label">分離性・拡大次数</div>
+            <div class="stat-val">${c.sep} / ${c.deg}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Galois 群 Aut<sub>K</sub>(L)</div>
+            <div class="stat-val">${c.gal}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">従来の「べき根」での可解性</div>
+            <div class="stat-val"><span class="${c.radClassicClass}">${c.radClassic}</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Artin-Schreier 拡大を含む可解性</div>
+            <div class="stat-val"><span class="${c.radGenClass}">${c.radGen}</span></div>
+          </div>
+        </div>
+        <p style="margin:0;color:#334155;font-size:0.95rem;"><strong>詳細解説：</strong>${c.detail}</p>
+      `;
+    }
+
+    selectEl.addEventListener("change", (e) => renderCase(e.target.value));
+    renderCase("as_p");
+
+    // Part 6.2: Artin-Schreier operator calculator over F_p
+    const calcOut = document.getElementById("as-calc-output");
+    const primeBtns = document.querySelectorAll("#prime-btns .pill-btn");
+
+    function modPow(base, exp, mod) {
+      let res = 1;
+      let b = ((base % mod) + mod) % mod;
+      let e = exp;
+      while (e > 0) {
+        if (e & 1) res = (res * b) % mod;
+        b = (b * b) % mod;
+        e >>= 1;
+      }
+      return res;
+    }
+
+    function renderPrimeCalc(p) {
+      let headers = "<th>元 <i>x</i> &isin; &#x1D53D;<sub>" + p + "</sub></th>";
+      let rowXp = "<td><i>x</i><sup>" + p + "</sup> mod " + p + "</td>";
+      let rowWp = "<td><strong>&#x2118;(<i>x</i>) = <i>x</i><sup>" + p + "</sup> &minus; <i>x</i> mod " + p + "</strong></td>";
+      let rowEq1 = "<td><i>x</i><sup>" + p + "</sup> &minus; <i>x</i> &minus; 1 mod " + p + "</td>";
+
+      for (let x = 0; x < p; x++) {
+        const xp = modPow(x, p, p);
+        const wp = (((xp - x) % p) + p) % p;
+        const eq1 = (((wp - 1) % p) + p) % p;
+        headers += `<th>${x}</th>`;
+        rowXp += `<td>${xp}</td>`;
+        rowWp += `<td style="color:#0f766e;font-weight:700;">${wp}</td>`;
+        rowEq1 += `<td style="color:#9a3412;">${eq1}</td>`;
+      }
+
+      calcOut.innerHTML = `
+        <div style="font-weight:700;color:#1e3a8a;margin-bottom:0.65rem;">
+          素体 &#x1D53D;<sub>${p}</sub> 上の作用素 &#x2118;(x) = x<sup>${p}</sup> &minus; x の値表
+        </div>
+        <div class="table-wrap" style="margin:0.6rem 0;">
+          <table>
+            <thead><tr>${headers}</tr></thead>
+            <tbody>
+              <tr>${rowXp}</tr>
+              <tr>${rowWp}</tr>
+              <tr>${rowEq1}</tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0.6rem 0 0;font-size:0.94rem;color:#334155;">
+          <strong>観察ポイント：</strong>
+          Fermat の小定理より、すべての <span class="math"><i>x</i> &isin; &#x1D53D;<sub>${p}</sub></span> に対して <span class="math">&#x2118;(<i>x</i>) = 0</span>（すなわち <span class="math">ker(&#x2118;) = &#x1D53D;<sub>${p}</sub></span>）となります。
+          そのため、一番下の行 <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>${p}</sup> &minus; <i>x</i> &minus; 1</span> は <span class="math">&#x1D53D;<sub>${p}</sub></span> 上に根を 1 つも持ちません（すべて <span class="math">${p - 1} &ne; 0</span>）。
+          その根 <span class="math">&alpha;</span> を 1 つ添加すると、すべての根が <span class="math">&alpha;, &alpha;+1, ..., &alpha;+${p - 1}</span> として現れ、Galois 群が <span class="math">&#x2124;/${p}&#x2124;</span> の分離拡大が生まれます。
+        </p>
+      `;
+    }
+
+    primeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        primeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPrimeCalc(parseInt(btn.getAttribute("data-p"), 10));
+      });
+    });
+    renderPrimeCalc(2);
+  })();
+</script>
+
+</body>
+</html>

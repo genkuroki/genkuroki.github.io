@@ -1,0 +1,740 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, main]{japanese}
+\babelfont{rm}{Noto Sans CJK JP}
+\babelfont{sf}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={正標数における方程式の可解性とガロア群の可解性},
+  pdfauthor={体論・ガロア理論解説}
+}
+
+\definecolor{defcol}{RGB}{15, 118, 110}
+\definecolor{thmcol}{RGB}{29, 78, 216}
+\definecolor{excol}{RGB}{180, 83, 9}
+\definecolor{warncol}{RGB}{190, 18, 60}
+\definecolor{unicol}{RGB}{109, 40, 217}
+\definecolor{remcol}{RGB}{71, 85, 105}
+\definecolor{hdrbg}{RGB}{241, 245, 249}
+
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Char}{char}
+\DeclareMathOperator{\AGL}{AGL}
+
+\newtheoremstyle{jpstyle}{8pt}{8pt}{\normalfont}{}{\bfseries}{：}{0.5em}{}
+\theoremstyle{jpstyle}
+\newtheorem{definition}{\textcolor{defcol}{定義}}[section]
+\newtheorem{theorem}[definition]{\textcolor{thmcol}{定理}}
+\newtheorem{lemma}[definition]{\textcolor{thmcol}{補題}}
+\newtheorem{proposition}[definition]{\textcolor{thmcol}{命題}}
+\newtheorem{corollary}[definition]{\textcolor{thmcol}{系}}
+\newtheorem{example}[definition]{\textcolor{excol}{具体例}}
+\newtheorem{remark}[definition]{\textcolor{remcol}{注意}}
+
+\newenvironment{jpproof}[1][証明]{%
+  \par\smallskip\noindent\textbf{\textcolor{remcol}{#1：}}%
+}{%
+  \hfill$\square$\par\medskip%
+}
+
+\title{\textbf{正標数における方程式の可解性とガロア群の可解性}\\
+\large Kummer 理論と Artin--Schreier 理論の統合的構造と豊富な具体例による徹底解説}
+\author{対象：体論・ガロア理論（自己完結型解説）}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{導入：標数 $0$ との決定的な違い}
+
+標数 $0$ の体 $K$ 上の多項式 $f(x) \in K[x]$ に対しては、古典的なガロアの可解性定理が成り立つ：
+\[
+f(x) = 0 \text{ が冪根によって解ける} \iff f \text{ のガロア群が可解群である。}
+\]
+ところが、体 $K$ の標数が素数 $p > 0$ である場合、この同値性は\textbf{そのままの形では成り立たない}。具体的には、次の非対称性が生じる：
+\begin{itemize}
+  \item \textbf{「冪根で解ける $\implies$ ガロア群が可解群」}は、標数 $p > 0$ でも依然として\textbf{成り立つ}。
+  \item \textbf{「ガロア群が可解群 $\implies$ 冪根で解ける」}は、標数 $p > 0$ では一般に\textbf{成り立たない}。
+\end{itemize}
+
+この破綻の根源は、標数 $p$ において\textbf{次数 $p$ の巡回ガロア拡大が冪根 $x^p - a = 0$ では記述できない}ことにある。標数 $p$ では二項展開により $(x - y)^p = x^p - y^p$ が成り立つため、
+\[
+x^p - 1 = (x - 1)^p
+\]
+となって非自明な $1$ の $p$ 乗根が存在せず、さらに $a \in K \setminus K^p$ に対して $x^p - a = (x - \alpha)^p$ は重根しか持たない（純非分離拡大）。その代わり、次数 $p$ の巡回ガロア拡大は \textbf{Artin--Schreier 多項式} $x^p - x - a = 0$ の根によって記述される。
+
+本稿では、まず Hilbert の定理 90 から Kummer 理論と Artin--Schreier 理論を導いたうえで、\textbf{「なぜこの 2 つの理論が表裏一体の兄弟であるのか（ガロアコホモロジー・分解式・極限変形・拡大塔のハイブリッド構成の 4 つの視点からの統合）」}を詳しく解説し、さらに低次から高次までの豊富な具体例を通して理論の挙動を徹底的に解剖する。
+
+\section{基本概念と準備}
+
+以下、特に断らない限り $K$ は標数 $\Char(K) = p > 0$ の体とする。標数 $p$ では Frobenius 写像 $\varphi \colon K \to K,\; x \mapsto x^p$ が単射な体準同型となる。
+
+\begin{definition}[分離拡大・純非分離拡大・ガロア群]
+\begin{enumerate}
+  \item 既約多項式 $g(x) \in K[x]$ が\textbf{分離的}であるとは、代数閉包内で重根を持たないこと（すなわち $g'(x) \neq 0$）をいう。標数 $p$ では $g'(x) = 0 \iff g(x) \in K[x^p]$ である。
+  \item 代数拡大 $L/K$ の元 $\alpha \in L$ が $K$ 上\textbf{分離的}（resp.\ \textbf{純非分離的}）であるとは、$\alpha$ の最小多項式が分離的であること（resp.\ ある整数 $e \ge 0$ に対して $\alpha^{p^e} \in K$ となること）をいう。
+  \item 任意の有限拡大 $L/K$ に対し、$L$ の元で $K$ 上分離的なもの全体は中間体 $L_s$（$L$ の\textbf{最大分離部分体}）をなし、$L_s/K$ は分離拡大、$L/L_s$ は純非分離拡大である。
+  \item 多項式 $f(x) \in K[x]$ の最小分解体を $L$ とするとき、$f$ の\textbf{ガロア群}を $K$-自己同型群 $\Aut_K(L)$ として定義する。
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[非分離多項式のガロア群と最大分離部分体]
+$f(x) \in K[x]$ の最小分解体 $L$ は $K$ 上の正規拡大である。もし $f$ が非分離的なら $L/K$ はガロア拡大（正規かつ分離）にはならないが、$L_s/K$ は正規かつ分離、すなわちガロア拡大となる。また、$L/L_s$ は純非分離拡大なので、任意の $\alpha \in L$ に対し $\alpha^{p^e} \in L_s$ となる $e \ge 0$ が存在する。任意の $\sigma \in \Aut_{L_s}(L)$ に対し $(\sigma(\alpha) - \alpha)^{p^e} = \sigma(\alpha^{p^e}) - \alpha^{p^e} = 0$ となるため $\sigma(\alpha) = \alpha$、すなわち $\Aut_{L_s}(L) = \{1\}$ である。さらに、正規拡大の同型の延長定理により制限写像 $\Aut_K(L) \to \Gal(L_s/K)$ は全射であるため、自然な同型
+\[
+\Aut_K(L) \xrightarrow{\;\sim\;} \Gal(L_s/K)
+\]
+が成り立つ。
+\end{remark}
+
+\begin{example}[最大分離部分体 $L_s$ の分解]
+$p = 2$ とし、$2$ 変数有理関数体 $K = \mathbb{F}_2(s, t)$ 上の多項式
+\[
+f(x) = (x^2 + s)(x^2 + x + t) \in K[x]
+\]
+を考える。最小分解体は $L = K(\sqrt{s}, \alpha)$（ただし $\alpha^2 + \alpha = t$）であり、拡大次数は $[L:K] = 4$ である。
+\begin{itemize}
+  \item $\alpha$ の最小多項式 $x^2 + x + t$ は微分が $1 \neq 0$ なので分離的。したがって $L_s = K(\alpha)$ であり、$L_s/K$ は次数 $2$ のガロア拡大（$\Gal(L_s/K) \cong \mathbb{Z}/2\mathbb{Z}$）。
+  \item $\sqrt{s}$ の最小多項式 $x^2 + s$ は $(x + \sqrt{s})^2$ と重根を持つため純非分離的。$L/L_s = K(\alpha, \sqrt{s})/K(\alpha)$ は次数 $2$ の純非分離拡大で、$\Aut_{L_s}(L) = \{1\}$。
+  \item 結果として $\Aut_K(L) \cong \Gal(L_s/K) \cong \mathbb{Z}/2\mathbb{Z}$ である。
+\end{itemize}
+\end{example}
+
+\begin{definition}[可解群・冪根拡大・一般化冪根拡大]
+\begin{enumerate}
+  \item 有限群 $G$ が\textbf{可解群}であるとは、部分群の正規列
+  \[
+  \{1\} = G_r \triangleleft G_{r-1} \triangleleft \cdots \triangleleft G_1 \triangleleft G_0 = G
+  \]
+  が存在して、各商群 $G_i / G_{i+1}$ がアーベル群となることをいう。有限群に対しては、各商群 $G_i / G_{i+1}$ が素数位数の巡回群となるように細分できる。
+  \item 有限拡大 $E/K$ が\textbf{冪根拡大}（radical extension）であるとは、体の塔
+  \[
+  K = K_0 \subset K_1 \subset \cdots \subset K_m = E
+  \]
+  が存在し、各 $i$ について $K_{i+1} = K_i(\alpha_i)$ かつある正整数 $n_i$ に対して $\alpha_i^{n_i} \in K_i$ となることをいう。
+  \item 多項式 $f(x) \in K[x]$（最小分解体 $L$）が\textbf{冪根で可解}であるとは、ある冪根拡大 $E/K$ が存在して $L \subset E$ となることをいう。
+  \item 体の塔 $K = K_0 \subset K_1 \subset \cdots \subset K_m = E$ の各ステップ $K_{i+1} = K_i(\alpha_i)$ が
+  \begin{itemize}
+    \item $\alpha_i^{n_i} \in K_i$（ある正整数 $n_i \ge 1$）、または
+    \item $\alpha_i^p - \alpha_i \in K_i$（Artin--Schreier 方程式の根）
+  \end{itemize}
+  のいずれかを満たすとき、$E/K$ を\textbf{一般化冪根拡大}といい、$L \subset E$ となるとき $f(x) = 0$ は\textbf{冪根および Artin--Schreier 根によって可解}であるという。
+\end{enumerate}
+\end{definition}
+
+\section{Hilbert の定理 90（乗法版・加法版）}
+
+巡回拡大を方程式で記述するための共通の道具が、乗法版および加法版の Hilbert の定理 90 である。これらは Dedekind の補題から直ちに導かれる。
+
+\begin{lemma}[Dedekind の指標の線形独立性]
+$L, F$ を体とし、$\sigma_1, \dots, \sigma_n \colon L \to F$ を相異なる体準同型とする。このとき $\sigma_1, \dots, \sigma_n$ は $F$ 上線形独立である。すなわち、$c_1, \dots, c_n \in F$ がすべての $x \in L$ に対し $\sum_{i=1}^n c_i \sigma_i(x) = 0$ を満たすならば $c_1 = \cdots = c_n = 0$ である。
+\end{lemma}
+
+\begin{jpproof}
+非自明な線形関係があると仮定し、非零係数の個数 $k$ が最小のものを選ぶ（番号を付け替えて $\sum_{i=1}^k c_i \sigma_i(x) = 0$、$c_i \neq 0$ とする）。$k=1$ なら $x=1$ を代入して $c_1 = 0$ で矛盾。よって $k \ge 2$。$\sigma_1 \neq \sigma_k$ より $\sigma_1(a) \neq \sigma_k(a)$ なる $a \in L$ が存在する。任意の $x \in L$ に対し、$x$ を $ax$ で置き換えた式 $\sum_{i=1}^k c_i \sigma_i(a) \sigma_i(x) = 0$ から、元の式に $\sigma_k(a)$ を掛けた式を引くと
+\[
+\sum_{i=1}^{k-1} c_i \bigl(\sigma_i(a) - \sigma_k(a)\bigr) \sigma_i(x) = 0
+\]
+を得る。$i=1$ の係数は非零であり、項数が $k-1$ 以下となって最小性に反する。
+\end{jpproof}
+
+\begin{theorem}[Hilbert の定理 90：乗法版および加法版]
+$L/K$ を次数 $n$ の巡回ガロア拡大とし、$\Gal(L/K) = \langle \sigma \rangle$ とする。ノルム $N_{L/K}(x) = \prod_{i=0}^{n-1} \sigma^i(x)$ およびトレース $\Tr_{L/K}(x) = \sum_{i=0}^{n-1} \sigma^i(x)$ に対して以下が成り立つ。
+\begin{enumerate}
+  \item \textbf{（乗法版）} $\beta \in L^\times$ が $N_{L/K}(\beta) = 1$ を満たすならば、ある $\alpha \in L^\times$ が存在して $\beta = \alpha / \sigma(\alpha)$ となる。
+  \item \textbf{（加法版）} $\beta \in L$ が $\Tr_{L/K}(\beta) = 0$ を満たすならば、ある $\alpha \in L$ が存在して $\beta = \alpha - \sigma(\alpha)$ となる。
+\end{enumerate}
+\end{theorem}
+
+\begin{jpproof}
+\textbf{(1) 乗法版：} $b_0 = 1$、$b_i = \beta \sigma(\beta) \cdots \sigma^{i-1}(\beta)$（$1 \le i \le n-1$）とおく。補題 3.1 より、写像 $x \mapsto \sum_{i=0}^{n-1} b_i \sigma^i(x)$ は恒等的には $0$ でない。よってある $c \in L$ に対し $\alpha := \sum_{i=0}^{n-1} b_i \sigma^i(c) \neq 0$ となる。このとき
+\[
+\beta \sigma(\alpha) = \sum_{i=0}^{n-1} \beta \sigma(b_i) \sigma^{i+1}(c) = \sum_{i=0}^{n-2} b_{i+1} \sigma^{i+1}(c) + \underbrace{\beta \sigma(b_{n-1})}_{N_{L/K}(\beta) = 1} \sigma^n(c) = \alpha
+\]
+となるから、$\beta = \alpha / \sigma(\alpha)$ を得る。
+
+\textbf{(2) 加法版：} 補題 3.1 より、$\Tr_{L/K}(c) \neq 0$ となる $c \in L$ が存在する。$c$ を $c / \Tr_{L/K}(c)$ で置き換えることにより $\Tr_{L/K}(c) = 1$ としてよい。ここで
+\[
+\alpha := \sum_{i=1}^{n-1} \left(\sum_{j=0}^{i-1} \sigma^j(\beta)\right) \sigma^i(c)
+\]
+とおく。$\sigma$ を作用させ、添字を $k = i+1$ とずらすと、
+\[
+\sigma(\alpha) = \sum_{k=2}^{n} \left(\sum_{j=1}^{k-1} \sigma^j(\beta)\right) \sigma^{k}(c)
+\]
+となる。$k = n$ の項は $\sum_{j=1}^{n-1} \sigma^j(\beta) = \Tr_{L/K}(\beta) - \beta = -\beta$ かつ $\sigma^n(c) = c$ より $-\beta c$ である。したがって、各 $\sigma^i(c)$ の係数を比較して差をとると、
+\[
+\alpha - \sigma(\alpha) = \beta \sigma(c) + \sum_{i=2}^{n-1} \beta \sigma^i(c) - (-\beta c) = \beta \sum_{i=0}^{n-1} \sigma^i(c) = \beta \Tr_{L/K}(c) = \beta
+\]
+を得る。
+\end{jpproof}
+
+\section{巡回拡大の記述：Kummer 理論と Artin--Schreier 理論}
+
+標数 $p > 0$ において、素数次数の巡回ガロア拡大は「次数 $q \neq p$」か「次数 $p$」かによって、まったく異なる方程式によって支配される。
+
+\begin{theorem}[Kummer 理論：$p \nmid n$ の巡回拡大]
+$n \ge 1$ を $p \nmid n$ なる整数とし、体 $K$ は $1$ の原始 $n$ 乗根 $\zeta$ を含むと仮定する。
+\begin{enumerate}
+  \item 任意の $a \in K^\times$ に対し、$x^n - a$ の最小分解体 $L = K(\alpha)$（$\alpha^n = a$）は $K$ 上の巡回ガロア拡大であり、次数 $[L:K]$ は $n$ を割り切る。
+  \item 逆に、$L/K$ が次数 $n$ の巡回ガロア拡大ならば、ある $a \in K^\times$ と $\alpha \in L$ が存在して $\alpha^n = a$ かつ $L = K(\alpha)$ となる。
+  \item \textbf{（同型類の分類）} $K$ 上の次数 $n$ の巡回ガロア拡大（の同型類）は、商群 $K^\times / (K^\times)^n$ の位数 $n$ の巡回部分群と $1$ 対 $1$ に対応する（$\langle \bar{a} \rangle \leftrightarrow K(\sqrt[n]{a})$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{jpproof}
+\textbf{(1)} $g(x) = x^n - a$ の微分は $g'(x) = n x^{n-1}$ であり、$p \nmid n$ かつ $a \neq 0$ より $g(x)$ は分離的である。根の $1$ つを $\alpha$ とすると、他の根は $\zeta^k \alpha$（$0 \le k < n$）であり、すべて $K(\alpha)$ に属するため $L = K(\alpha)$ はガロア拡大である。任意の $\sigma \in \Gal(L/K)$ に対し $\sigma(\alpha) / \alpha \in \langle \zeta \rangle$ であり、写像 $\sigma \mapsto \sigma(\alpha)/\alpha$ は $\Gal(L/K) \to \langle \zeta \rangle$ の単射群準同型を与える。巡回群 $\langle \zeta \rangle$ の部分群は巡回群であり、その位数は $n$ を割り切る。
+
+\textbf{(2)} $\Gal(L/K) = \langle \sigma \rangle$ とする。$\zeta \in K$ より $N_{L/K}(\zeta^{-1}) = (\zeta^{-1})^n = 1$ である。定理 3.2 (1)（乗法版 Hilbert 90）より、ある $\alpha \in L^\times$ が存在して $\zeta^{-1} = \alpha / \sigma(\alpha)$、すなわち $\sigma(\alpha) = \zeta \alpha$ となる。すると $\sigma(\alpha^n) = (\zeta \alpha)^n = \alpha^n$ より $a := \alpha^n \in L^{\Gal(L/K)} = K^\times$ である。また $0 \le k < n$ に対し $\sigma^k(\alpha) = \zeta^k \alpha$ は互いに相異なるため、$\alpha$ の $K$ 上の共役元は少なくとも $n$ 個あり、$[K(\alpha):K] \ge n = [L:K]$ より $L = K(\alpha)$ を得る。
+
+\textbf{(3)} $\alpha^n = a, \beta^n = b$ で $K(\alpha) = K(\beta)$ とする。$\sigma(\alpha) = \zeta \alpha$ とすると $\sigma(\beta) = \zeta^r \beta$（$\gcd(r,n)=1$）と書け、$\sigma(\beta / \alpha^r) = \beta / \alpha^r$ より $\beta / \alpha^r = c \in K^\times$、すなわち $b = c^n a^r$ となるから $\langle \bar{a} \rangle = \langle \bar{b} \rangle \subset K^\times / (K^\times)^n$ が従う。逆も同様に確かめられる。
+\end{jpproof}
+
+\begin{theorem}[Artin--Schreier 理論：次数 $p$ の巡回拡大]
+$\Char(K) = p > 0$ とし、Artin--Schreier 作用素を $\wp(x) := x^p - x$ と書く。
+\begin{enumerate}
+  \item 任意の $a \in K$ に対し、多項式 $g(x) = x^p - x - a \in K[x]$ は分離的であり、$a \notin \wp(K)$ なら $K$ 上既約、$a \in \wp(K)$ なら $K$ 内で相異なる一次式の積に分解する。既約なとき、根 $\alpha$ を添加した体 $L = K(\alpha)$ は次数 $p$ の巡回ガロア拡大であり、$\sigma(\alpha) = \alpha + 1$ が $\Gal(L/K)$ を生成する。
+  \item 逆に、$L/K$ が次数 $p$ の巡回ガロア拡大ならば、ある $a \in K \setminus \wp(K)$ と $\alpha \in L$ が存在して $\alpha^p - \alpha = a$ かつ $L = K(\alpha)$ となる。
+  \item \textbf{（同型類の分類）} $K$ 上の次数 $p$ の巡回ガロア拡大（の同型類）は、$\mathbb{F}_p$-ベクトル空間 $K / \wp(K)$ の $1$ 次元部分空間（すなわち非自明な巡回部分群）と $1$ 対 $1$ に対応する（$\mathbb{F}_p \bar{a} \leftrightarrow K(\wp^{-1}(a))$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{jpproof}
+\textbf{(1)} $g'(x) = p x^{p-1} - 1 = -1 \neq 0$ より $g(x)$ は分離的である。$\alpha$ を $g(x) = 0$ の $1$ つの根とすると、任意の $k \in \mathbb{F}_p$ に対して
+\[
+(\alpha + k)^p - (\alpha + k) - a = \alpha^p + k^p - \alpha - k - a = (\alpha^p - \alpha - a) + (k - k) = 0
+\]
+（フェルマーの小定理 $k^p = k$ を用いた）。よって $g(x)$ の $p$ 個の根はすべて $\alpha + k$（$k \in \mathbb{F}_p$）であり、$L = K(\alpha)$ は最小分解体（ガロア拡大）である。$a \in \wp(K)$ なら $K$ 内に根を $1$ つ持つので全根が $K$ に属する。$a \notin \wp(K)$（すなわち $\alpha \notin K$）と仮定すると、$g(x)$ の $K$ 上の既約因子 $h(x)$（次数 $d = [K(\alpha):K]$）の根は $\{\alpha + k\}$ の部分集合だから、$h(x)$ の $x^{d-1}$ の係数は $-d \alpha - c$（$c \in \mathbb{F}_p$）の形をしている。これが $K$ に属し $\alpha \notin K$ なので、$d \equiv 0 \pmod{p}$ でなければならず、$1 \le d \le p$ より $d = p$、すなわち $g(x)$ は既約である。このとき各 $k \in \mathbb{F}_p$ に対し $\alpha \mapsto \alpha + k$ は $K$-自己同型を定め、$\Gal(L/K) \cong \mathbb{Z}/p\mathbb{Z}$ を得る。
+
+\textbf{(2)} $\Gal(L/K) = \langle \sigma \rangle$ とする。$\Tr_{L/K}(-1) = -p \cdot 1 = 0$ であるから、定理 3.2 (2)（加法版 Hilbert 90）により、ある $\alpha \in L$ が存在して $-1 = \alpha - \sigma(\alpha)$、すなわち $\sigma(\alpha) = \alpha + 1$ となる。このとき
+\[
+\sigma(\alpha^p - \alpha) = (\alpha + 1)^p - (\alpha + 1) = \alpha^p + 1 - \alpha - 1 = \alpha^p - \alpha
+\]
+であるから、$a := \alpha^p - \alpha \in L^{\Gal(L/K)} = K$ である。$\sigma(\alpha) = \alpha + 1 \neq \alpha$ より $\alpha \notin K$ であり、$[L:K] = p$ が素数なので $L = K(\alpha)$ を得る。
+
+\textbf{(3)} $\wp(\alpha) = a, \wp(\beta) = b$ で $K(\alpha) = K(\beta)$ とする。$\sigma(\alpha) = \alpha + 1$ に対し $\sigma(\beta) = \beta + r$（$r \in \mathbb{F}_p^\times$）と書け、$\sigma(\beta - r\alpha) = \beta - r\alpha$ より $c := \beta - r\alpha \in K$。よって $b = \wp(\beta) = \wp(r\alpha + c) = r a + \wp(c)$ となり、$\mathbb{F}_p \bar{a} = \mathbb{F}_p \bar{b} \subset K / \wp(K)$ が成り立つ。
+\end{jpproof}
+
+\begin{example}[有限体 $\mathbb{F}_2$ と $\mathbb{F}_4$ における Kummer 拡大と Artin--Schreier 拡大]
+\begin{enumerate}
+  \item \textbf{Artin--Schreier 拡大 $\mathbb{F}_4 / \mathbb{F}_2$（$q = p = 2$）：}
+  $K = \mathbb{F}_2$ 上で $\wp(x) = x^2 + x$ を計算すると、$\wp(0) = 0, \wp(1) = 0$ より $\wp(\mathbb{F}_2) = \{0\}$ である。したがって $\mathbb{F}_2 / \wp(\mathbb{F}_2) \cong \mathbb{F}_2$ であり、$a = 1 \notin \wp(\mathbb{F}_2)$ に対応する唯一の方程式
+  \[
+  x^2 + x + 1 = 0 \quad (\text{すなわち } x^2 - x - 1 = 0)
+  \]
+  の根 $\omega$ を添加して $\mathbb{F}_4 = \mathbb{F}_2(\omega)$ を得る。ガロア群の生成元は Frobenius 自己同型 $\sigma(\omega) = \omega^2 = \omega + 1$ である。
+  \item \textbf{Kummer 拡大 $\mathbb{F}_{64} / \mathbb{F}_4$（$q = 3 \neq 2$）：}
+  上で得た体 $K_1 = \mathbb{F}_4 = \{0, 1, \omega, \omega^2\}$ は、すでに $1$ の原始 $3$ 乗根 $\zeta_3 = \omega$ を含んでいる。ここで $3$ 乗写像 $x \mapsto x^3$ は $\mathbb{F}_4^\times = \{1, \omega, \omega^2\}$ をすべて $1$ に写すため、
+  \[
+  \mathbb{F}_4^\times / (\mathbb{F}_4^\times)^3 = \mathbb{F}_4^\times / \{1\} = \{1, \omega, \omega^2\} \cong \mathbb{Z}/3\mathbb{Z}
+  \]
+  である。よって $a = \omega$ をとれば、Kummer 多項式
+  \[
+  x^3 - \omega = 0 \in \mathbb{F}_4[x]
+  \]
+  は既約であり、根 $\alpha$（$\alpha^3 = \omega$）を添加すると次数 $3$ の巡回拡大 $\mathbb{F}_{64} = \mathbb{F}_4(\alpha)$ が得られる。ガロア群の生成元は $\tau(\alpha) = \alpha^4 = \alpha^3 \cdot \alpha = \omega \alpha$ である。
+\end{enumerate}
+\end{example}
+
+\section{【核心】Kummer 理論と Artin--Schreier 理論の統合}
+
+一見すると、Kummer 理論（$x^q - a = 0$）と Artin--Schreier 理論（$x^p - x - a = 0$）はまったく別々の現象に見える。しかし、現代代数学の視点に立つと、\textbf{両者は「素数位数 $q$ の巡回拡大を分類する単一の原理」の乗法的表現と加法的表現にすぎない}ことがわかる。ここでは、4 つの異なる角度から両理論の完全な統合を明らかにする。
+
+\subsection{視点 1：ガロアコホモロジーと完全列による統一}
+
+体 $K$ の分離閉包を $K^{\mathrm{sep}}$、絶対ガロア群を $G_K := \Gal(K^{\mathrm{sep}}/K)$ とする。任意の素数 $q$（$q \neq p$ でも $q = p$ でもよい）に対し、$K$ 上の次数 $q$（または $1$）の巡回ガロア拡大は、連続準同型
+\[
+\chi \colon G_K \longrightarrow \mathbb{Z}/q\mathbb{Z}
+\]
+の核 $\ker(\chi)$ に対応する固定体 $(K^{\mathrm{sep}})^{\ker(\chi)}$ として統一的に記述される。すなわち、すべての素数 $q$ に対して巡回拡大の分類空間は同じ $1$ 次ガロアコホモロジー群
+\[
+H^1(G_K, \mathbb{Z}/q\mathbb{Z}) = \Hom_{\mathrm{cont}}(G_K, \mathbb{Z}/q\mathbb{Z})
+\]
+である。この抽象群を体 $K$ の元の言葉に翻訳するには、$\mathbb{Z}/q\mathbb{Z}$ を $K^{\mathrm{sep}}$ の自然な群構造の中に埋め込めばよい：
+
+\begin{itemize}
+  \item \textbf{$q \neq p$ のとき（乗法群 $(K^{\mathrm{sep}})^\times$ への埋め込み）：}
+  $x \mapsto x^q$ は $(K^{\mathrm{sep}})^\times$ の全射自己準同型であり、核は $1$ の $q$ 乗根の群 $\mu_q$ である。$K$ が $\zeta_q$ を含めば $\mu_q \cong \mathbb{Z}/q\mathbb{Z}$（自明な $G_K$-加群）となり、短完全列
+  \[
+  1 \longrightarrow \mathbb{Z}/q\mathbb{Z} \longrightarrow (K^{\mathrm{sep}})^\times \xrightarrow{\;x \mapsto x^q\;} (K^{\mathrm{sep}})^\times \longrightarrow 1
+  \]
+  のコホモロジー長完全列と\textbf{乗法版 Hilbert の定理 90}（$H^1(G_K, (K^{\mathrm{sep}})^\times) = 1$）から
+  \[
+  H^1(G_K, \mathbb{Z}/q\mathbb{Z}) \cong K^\times / (K^\times)^q
+  \]
+  が直ちに得られる。
+  \item \textbf{$q = p$ のとき（加法群 $(K^{\mathrm{sep}})^+$ への埋め込み）：}
+  標数 $p$ では $x \mapsto x^p$ の核が $(K^{\mathrm{sep}})^\times$ 上で自明になるため、乗法群では $\mathbb{Z}/p\mathbb{Z}$ を捉えられない。そこで舞台を\textbf{加法群} $(K^{\mathrm{sep}})^+$ に移すと、Artin--Schreier 作用素 $\wp(x) = x^p - x$ が全射加法準同型を与え、その核はちょうど素体 $\mathbb{F}_p \cong \mathbb{Z}/p\mathbb{Z}$ になる。しかも $\mathbb{F}_p$ は無条件に $K$ に含まれるため、短完全列
+  \[
+  0 \longrightarrow \mathbb{F}_p \longrightarrow (K^{\mathrm{sep}})^+ \xrightarrow{\;\wp(x) = x^p - x\;} (K^{\mathrm{sep}})^+ \longrightarrow 0
+  \]
+  のコホモロジー長完全列と\textbf{加法版 Hilbert の定理 90}（$H^1(G_K, (K^{\mathrm{sep}})^+) = 0$）から
+  \[
+  H^1(G_K, \mathbb{F}_p) \cong K / \wp(K)
+  \]
+  が同じ仕組みで導かれる。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Kummer 理論と Artin--Schreier 理論の完全な双対性}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} X X}
+\toprule
+\rowcolor{hdrbg}
+構成要素 & \textbf{Kummer 理論（素数 $q \neq p$）} & \textbf{Artin--Schreier 理論（素数 $q = p$）} \\
+\midrule
+基礎となる群構造 & 乗法群 $(L^\times, \cdot)$ & 加法群 $(L^+, +)$ \\
+\midrule
+核が $\mathbb{Z}/q\mathbb{Z}$ になる準同型 & 冪乗写像 $\psi_q(x) = x^q$（核 $\mu_q$） & Artin--Schreier 写像 $\wp(x) = x^p - x$（核 $\mathbb{F}_p$） \\
+\midrule
+基礎体 $K$ への前提条件 & $\mu_q \subset K$（すなわち $\zeta_q \in K$）が必要 & $\mathbb{F}_p \subset K$（標数 $p$ なら\textbf{常に自動成立}） \\
+\midrule
+Hilbert 90 の不変量 & ノルム $N_{L/K}(\zeta_q^{-1}) = 1$ & トレース $\Tr_{L/K}(-1) = 0$ \\
+\midrule
+生成元 $\alpha$ へのガロア作用 & $\sigma(\alpha) = \zeta_q \cdot \alpha$（乗法的平行移動） & $\sigma(\alpha) = \alpha + 1$（加法的平行移動） \\
+\midrule
+他の根（共役元）全体 & $\{\zeta_q^k \alpha \mid k \in \mathbb{Z}/q\mathbb{Z}\}$ & $\{\alpha + k \mid k \in \mathbb{F}_p\}$ \\
+\midrule
+定義多項式 & $x^q - a = 0 \quad (a \in K^\times \setminus (K^\times)^q)$ & $x^p - x - a = 0 \quad (a \in K \setminus \wp(K))$ \\
+\midrule
+拡大の分類空間 & $K^\times / (K^\times)^q$ の $1$ 次元部分群 & $K / \wp(K)$ の $1$ 次元 $\mathbb{F}_p$-部分空間 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{視点 2：明示的分解式（Lagrange 分解式 vs 加法的分解式）の対応}
+
+実際の計算で「抽象的な巡回ガロア拡大 $L/K$ から、具体的な Kummer 生成元や Artin--Schreier 生成元 $\alpha$ を構成する公式」を並べると、両者の構造的類似はさらに鮮明になる。
+
+\begin{proposition}[生成元の明示的構成公式の双対性]
+$L/K$ を次数 $q$ の巡回ガロア拡大とし、$\Gal(L/K) = \langle \sigma \rangle$ とする。
+\begin{enumerate}
+  \item \textbf{（$q \neq p$, $\zeta_q \in K$：Lagrange 分解式）}
+  任意の $u \in L$ に対し、\textbf{Lagrange 分解式}を
+  \[
+  \alpha := \sum_{i=0}^{q-1} \zeta_q^{-i} \sigma^i(u)
+  \]
+  と定義すると、$\sigma(\alpha) = \zeta_q \alpha$ が成り立つ。$\alpha \neq 0$ となる $u$ を選べば（補題 3.1 より必ず存在する）、$a := \alpha^q \in K^\times$ であり $L = K(\alpha)$ となる。
+  \item \textbf{（$q = p$：加法的分解式）}
+  $\Tr_{L/K}(c) = 1$ を満たす $c \in L$ を選び、\textbf{加法的分解式}を
+  \[
+  \alpha := -\sum_{i=1}^{p-1} i\, \sigma^i(c)
+  \]
+  と定義すると、$\sigma(\alpha) = \alpha + 1$ が成り立ち、$a := \alpha^p - \alpha \in K$ であり $L = K(\alpha)$ となる。
+\end{enumerate}
+\end{proposition}
+
+\begin{jpproof}
+\textbf{(1)} $\sigma(\alpha) = \sum_{i=0}^{q-1} \zeta_q^{-i} \sigma^{i+1}(u) = \zeta_q \sum_{k=1}^{q} \zeta_q^{-k} \sigma^k(u) = \zeta_q \alpha$（$\zeta_q^{-q}=1, \sigma^q(u)=u$）。
+
+\textbf{(2)} $\sigma(\alpha) = -\sum_{i=1}^{p-1} i\, \sigma^{i+1}(c) = -\sum_{k=2}^{p-1} (k-1)\sigma^k(c) - (p-1)\sigma^p(c)$ である。標数 $p$ では $-(p-1) = 1$ であり、$\sigma^p(c) = c$ なので、
+\[
+\sigma(\alpha) - \alpha = c + \sigma(c) + \sum_{k=2}^{p-1} \bigl(-(k-1) + k\bigr)\sigma^k(c) = \sum_{k=0}^{p-1} \sigma^k(c) = \Tr_{L/K}(c) = 1
+\]
+を得る。
+\end{jpproof}
+
+\subsection{視点 3：パラメータ変形による連続的統一（Kummer $\to$ Artin--Schreier の極限）}
+
+さらに驚くべきことに、Artin--Schreier 方程式 $x^p - x - a = 0$ は、Kummer 方程式 $y^p - b = 0$ に適切な変数変換を施して「標数 $p$ への極限」をとることで\textbf{連続的に導出}できる（Waterhouse--Weisfeiler, Sekiguchi--Oort--Suwa の理論の初等的側面）。
+
+\begin{theorem}[Kummer 多項式の退化としての Artin--Schreier 多項式]
+素数 $p$ に対し、パラメータ $\lambda \neq 0$ を用いて一次変換 $y = 1 + \lambda x$ を行い、Kummer 方程式 $y^p = 1 + \lambda^p a$ を $x$ の方程式に書き換えると、
+\[
+P_\lambda(x) := \frac{(1 + \lambda x)^p - 1}{\lambda^p} - a = x^p + \sum_{k=1}^{p-1} \frac{\binom{p}{k}}{\lambda^{p-k}} x^k - a = 0
+\]
+となる。また、$1$ の原始 $p$ 乗根 $\zeta_p = 1 + \lambda$ が存在する状況（たとえば $p$ 進円分整数環 $R = \mathbb{Z}_p[\zeta_p]$ において $\lambda := \zeta_p - 1$ とおく場合）では、
+\begin{enumerate}
+  \item $\lambda^{p-1} = -p u$（$u \in R^\times$ かつ $u \equiv 1 \pmod{\lambda}$）が成り立つため、$k = 1$ の係数は $\frac{p}{\lambda^{p-1}} = -u^{-1} \equiv -1 \pmod{\lambda}$ となり、$2 \le k \le p-1$ の係数は $\frac{\binom{p}{k}}{\lambda^{p-k}} \in \lambda^{k-1} R \equiv 0 \pmod{\lambda}$ となる。
+  \item したがって、剰余体 $R/(\lambda) \cong \mathbb{F}_p$ へ法 $\lambda$ で還元すると、Kummer 多項式 $P_\lambda(x)$ は\textbf{そのまま Artin--Schreier 多項式}
+  \[
+  \overline{P_\lambda}(x) = x^p - x - \bar{a}
+  \]
+  へと退化する。
+  \item さらに、Kummer 拡大のガロア作用 $y \mapsto \zeta_p y = (1 + \lambda)(1 + \lambda x) = 1 + \lambda(x + 1 + \lambda x)$ は、変数 $x$ では $x \mapsto x + 1 + \lambda x$ と書かれ、法 $\lambda$ の極限で \textbf{Artin--Schreier のガロア作用 $x \mapsto x + 1$ に一致}する。
+\end{enumerate}
+\end{theorem}
+
+つまり、Artin--Schreier 理論は標数 $p$ で突如現れた異物ではなく、\textbf{$1$ の $p$ 乗根 $\zeta_p$ が $1$ に潰れる（$\lambda = \zeta_p - 1 \to 0$）ときに、Kummer 理論が $1$ 次導関数を生き残らせて変形した姿}なのである。
+
+\subsection{視点 4：可解群の組成列に対する「ハイブリッド拡大塔」の統一アルゴリズム}
+
+以上の統一により、標数 $p > 0$ における任意の可解ガロア拡大 $L_s/K$ を構成する手順は、$1$ つの統一されたアルゴリズムにまとめられる。$G = \Gal(L_s/K)$ を可解群とするとき：
+\[
+K \;\xrightarrow[\text{円分拡大}]{\text{Step 1: }\zeta_q\ (q \neq p)}\; K_1 \;\xrightarrow[\text{Kummer 理論}]{\text{Step 2a: }x^q - a = 0\ (q \neq p)}\; F_j \;\xrightarrow[\text{Artin--Schreier 理論}]{\text{Step 2b: }x^p - x - a = 0\ (q = p)}\; L_1 \supset L_s
+\]
+\begin{enumerate}
+  \item \textbf{準備（円分ステップ）：} $|G|$ を割り切る $p$ 以外のすべての素数 $q$ について、$1$ の原始 $q$ 乗根 $\zeta_q$ を $K$ に添加し $K_1$ を作る（これは $x^q - 1 = 0$ の根なので冪根ステップ）。
+  \item \textbf{組成列の分解（ハイブリッドステップ）：} $\Gal(L_s K_1 / K_1)$ の組成列をとり、素数次数 $q_j$ の巡回ガロア拡大の塔に分解する。
+  \begin{itemize}
+    \item \textbf{$q_j \neq p$ の層：} すでに $\zeta_{q_j} \in K_1$ があるので、\textbf{Kummer 理論}により $x^{q_j} - a_j = 0$ で昇る。
+    \item \textbf{$q_j = p$ の層：} $\zeta_p$ は存在しないが $\mathbb{F}_p \subset K_1$ があるので、\textbf{Artin--Schreier 理論}により $x^p - x - a_j = 0$ で昇る。
+  \end{itemize}
+  \item \textbf{非分離部分の処理（$f$ が非分離の場合のみ）：} $L/L_s$ は有限回の純非分離ステップ $x^p - b_k = 0$ で覆う。
+\end{enumerate}
+
+このように、標数 $0$ ではすべての素数 $q$ を Kummer 理論（乗法）だけで処理できたのに対し、標数 $p$ では「素数 $p$ の担当」を Artin--Schreier 理論（加法）に引き継がせることで、任意の可解群の組成列が過不足なく方程式の塔へ翻訳されるのである。
+
+\section{「冪根可解 $\implies$ ガロア群が可解」の証明}
+
+正標数でも、方程式が冪根で解けるならばそのガロア群は必ず可解群である。標数 $0$ の場合と異なり、冪根塔の途中に純非分離ステップ（$p$ 乗根の添加）が混ざるため、拡大全体が分離的とは限らない点に注意して厳密に証明する。ここで用いる「正規冪根塔」の構成法は、次節の反例証明にもそのまま活躍する。
+
+\begin{lemma}[正規冪根塔への埋め込み]
+$E/K$ を冪根拡大とする。このとき、ある拡大体 $M \supset E$ と中間体の塔
+\[
+K = M_0 \subset M_1 \subset M_2 \subset \cdots \subset M_r = M
+\]
+が存在して以下を満たす：
+\begin{enumerate}
+  \item すべての $i$ に対して $M_i / K$ は正規拡大である。
+  \item $M_1 / K$ は有限個の $1$ の冪根（$p$ と互いに素な位数のもの）を添加した円分拡大であり、ガロア拡大かつアーベル拡大である。
+  \item 各 $i \ge 2$ に対し、ある素数 $q_i$ が存在して：
+  \begin{itemize}
+    \item $q_i = p$ のとき、$M_i / M_{i-1}$ は純非分離拡大（よって $\Aut_{M_{i-1}}(M_i) = \{1\}$）である。
+    \item $q_i \neq p$ のとき、$M_1$ は $1$ の原始 $q_i$ 乗根を含み、$M_i / M_{i-1}$ は複数の次数 $1$ または $q_i$ の Kummer 拡大の合成体である（よって $\Gal(M_i / M_{i-1})$ は基本アーベル $q_i$-群、すなわち $(\mathbb{Z}/q_i\mathbb{Z})^{d_i}$ 型である）。
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{jpproof}
+$E/K$ の冪根塔を $K = K_0 \subset K_1 \subset \cdots \subset K_m = E$（$K_j = K_{j-1}(\alpha_j)$、$\alpha_j^{n_j} \in K_{j-1}$）とする。各 $n_j$ を素因数分解し、$n_j = q^{(1)} \cdots q^{(s)}$ ならば $\alpha_j^{n_j / q^{(1)}}, \dots, \alpha_j$ と順に添加することで、最初からすべての $n_j$ が素数 $q_j$ であるとしてよい。
+
+まず、現れる素数 $q_j$ のうち $q_j \neq p$ であるすべてに対し、$1$ の原始 $q_j$ 乗根 $\zeta_{q_j}$ を $K$ に添加した体を $M_1 := K(\{\zeta_{q_j}\}_{q_j \neq p})$ とおく。$x^{q_j} - 1$ は $q_j \neq p$ より分離多項式なので、$M_1 / K$ はガロア拡大であり、そのガロア群は $\prod_{q_j \neq p} (\mathbb{Z}/q_j\mathbb{Z})^\times$ の部分群に埋め込まれるためアーベル群である。
+
+以下、帰納的に $M_j \supset K_{j-1} M_1$ を $K$ 上正規拡大となるように構成する（$j=1$ では $M_1 \supset K_0 M_1$ が成り立つ）。$M_j$ が構成されたとし、$a_j := \alpha_j^{q_j} \in K_{j-1} \subset M_j$ の $K$ 上の最小多項式を $h_j(x) \in K[x]$ とする。$M_j / K$ は正規拡大なので、$h_j(x)$ は $M_j$ 上で一次式の積 $h_j(x) = \prod_{k=1}^{d} (x - a_{j,k})$（$a_{j,k} \in M_j$）に分解する。そこで $M_{j+1}$ を、多項式 $h_j(x^{q_j}) = \prod_{k=1}^{d} (x^{q_j} - a_{j,k}) \in K[x]$ の $M_j$ 上の最小分解体と定義する。
+\begin{itemize}
+  \item $M_j$ はある多項式 $F_j(x) \in K[x]$ の最小分解体なので、$M_{j+1}$ は $F_j(x) h_j(x^{q_j}) \in K[x]$ の最小分解体であり、$M_{j+1}/K$ は正規拡大である。また $a_j$ は $a_{j,k}$ の $1$ つなので $K_j = K_{j-1}(\alpha_j) \subset M_{j+1}$ が従う。
+  \item $q_j = p$ のとき、$x^p - a_{j,k}$ の根はすべて $M_j$ 上純非分離的であるから、$M_{j+1} / M_j$ は純非分離拡大であり、注意 2.2 と同様に $\Aut_{M_j}(M_{j+1}) = \{1\}$ である。
+  \item $q_j \neq p$ のとき、$M_j \supset M_1$ は $1$ の原始 $q_j$ 乗根を含む。定理 4.1 (1) より、各 $x^{q_j} - a_{j,k}$ の $M_j$ 上の最小分解体 $N_k / M_j$ は次数 $1$ または $q_j$ の巡回ガロア拡大である。$M_{j+1} = N_1 \cdots N_d$ はそれらの合成体なので、$\Gal(M_{j+1}/M_j) \hookrightarrow \prod_{k=1}^d \Gal(N_k/M_j)$ は基本アーベル $q_j$-群となる。
+\end{itemize}
+これを $j = 1, \dots, m$ まで繰り返せば、$M := M_{m+1} \supset E$ が求める正規冪根塔を与える。
+\end{jpproof}
+
+\begin{theorem}[冪根可解 $\implies$ ガロア群は可解]
+$\Char(K) = p > 0$ とする。多項式 $f(x) \in K[x]$ が冪根で可解ならば、そのガロア群 $\Aut_K(L)$（$\cong \Gal(L_s/K)$）は可解群である。
+\end{theorem}
+
+\begin{jpproof}
+$L$ を $f$ の最小分解体とし、$L \subset E$ なる冪根拡大 $E/K$ をとる。補題 6.1 により正規冪根塔 $K = M_0 \subset M_1 \subset \cdots \subset M_r = M$（$L \subset E \subset M$）を構成する。$L/K$ と $M/K$ はともに正規拡大なので、同型の延長定理により制限写像 $\Aut_K(M) \to \Aut_K(L)$ は全射である。よって $\Aut_K(M)$ が可解群であることを示せば十分である。
+
+各 $i$ について $M_i / K$ は正規拡大なので、制限写像 $\rho_i \colon \Aut_K(M) \to \Aut_K(M_i)$ が定義され、やはり同型の延長定理により全射である。$G_i := \ker(\rho_i) = \Aut_{M_i}(M)$ とおくと、正規部分群の列
+\[
+\{1\} = G_r \triangleleft G_{r-1} \triangleleft \cdots \triangleleft G_1 \triangleleft G_0 = \Aut_K(M)
+\]
+が得られる。ここで任意の $i \ge 1$ に対し、制限写像 $G_{i-1} = \Aut_{M_{i-1}}(M) \to \Aut_{M_{i-1}}(M_i)$ の核はちょうど $G_i = \Aut_{M_i}(M)$ であるから、単射準同型
+\[
+G_{i-1} / G_i \hookrightarrow \Aut_{M_{i-1}}(M_i)
+\]
+を得る。補題 6.1 より $\Aut_{M_{i-1}}(M_i)$ はすべての $i$ についてアーベル群（$q_i = p$ のときは自明群）であるから、その部分群 $G_{i-1}/G_i$ もすべてアーベル群である。ゆえに $\Aut_K(M)$ は可解群であり、その商群 $\Aut_K(L)$ も可解群である。
+\end{jpproof}
+
+\section{逆の不成立と決定的な反例 $x^p - x - t = 0$}
+
+次に、標数 $p > 0$ では「ガロア群が可解群 $\implies$ 冪根で可解」が\textbf{偽}であることを、最も簡潔かつ本質的な反例によって証明する。
+
+\begin{theorem}[可解ガロア群を持つが冪根で解けない方程式]
+$K = \mathbb{F}_p(t)$（有限体 $\mathbb{F}_p$ 上の $1$ 変数有理関数体）とし、多項式
+\[
+f(x) = x^p - x - t \in \mathbb{F}_p(t)[x]
+\]
+を考える。このとき：
+\begin{enumerate}
+  \item $f(x)$ の最小分解体 $L$ は $K$ 上の次数 $p$ の巡回ガロア拡大であり、$\Gal(L/K) \cong \mathbb{Z}/p\mathbb{Z}$ はアーベル群（よって可解群）である。
+  \item それにもかかわらず、$f(x) = 0$ は\textbf{冪根によっては解けない}（$L$ は $K$ 上のいかなる冪根拡大にも含まれない）。
+\end{enumerate}
+\end{theorem}
+
+\begin{jpproof}
+\textbf{手順 1（係数拡大しても既約であること）：}
+$\overline{\mathbb{F}}_p$ を $\mathbb{F}_p$ の代数閉包とし、$K' := \overline{\mathbb{F}}_p(t)$ とおく。まず、$f(x) = x^p - x - t$ が $K'$ 上で根を持たないことを示す。もし $u(t), v(t) \in \overline{\mathbb{F}}_p[t]$（$\gcd(u, v) = 1$、$v \neq 0$）に対して $r = u/v$ が $r^p - r = t$ を満たすとすると、
+\[
+u(t)^p - u(t) v(t)^{p-1} = t\, v(t)^p
+\]
+となる。もし $\deg v \ge 1$ ならば $v$ の既約因子が $u^p$ を割り切り、$\gcd(u, v) = 1$ に反する。よって $v \in \overline{\mathbb{F}}_p^\times$ であり、$r \in \overline{\mathbb{F}}_p[t]$ となる。しかし $r(t)^p - r(t) = t$ の両辺の次数を比較すると、$\deg r \ge 1$ なら左辺の次数は $p \deg r \ge 2 > 1 = \deg t$ となり矛盾、$\deg r \le 0$ なら左辺は定数となり矛盾する。したがって $f(x)$ は $K'$ 上（特に $K$ 上）に根を持たない。定理 4.2 (1) より、$f(x)$ は $K$ 上でも $K'$ 上でも既約であり、最小分解体 $L = K(\alpha)$ および $L' = K'(\alpha)$ はそれぞれ
+\[
+\Gal(L/K) \cong \mathbb{Z}/p\mathbb{Z}, \qquad \Gal(L'/K') \cong \mathbb{Z}/p\mathbb{Z}
+\]
+を満たす。これで (1) が示された。
+
+\textbf{手順 2（背理法による非冪根可解性の証明）：}
+$f(x) = 0$ が $K$ 上で冪根で可解であると仮定する。すなわち $L \subset E$ となる $K$ 上の冪根拡大 $E/K$ が存在するとする。$E$ と $K'$ の合成体 $E' := E \cdot K'$ をとると、$E'/K'$ は $K'$ 上の冪根拡大であり、$L' = L \cdot K' \subset E'$ を満たす。
+
+ここで、$E'/K'$ に対して補題 6.1 を適用し、$K'$ 上の正規冪根塔
+\[
+K' = M_0 \subset M_1 \subset M_2 \subset \cdots \subset M_r = M \quad (L' \subset E' \subset M)
+\]
+を構成する。重要なことに、\textbf{$K' = \overline{\mathbb{F}}_p(t)$ はすでに $p$ と互いに素なすべての $n$ に対する $1$ の原始 $n$ 乗根を含んでいる}（なぜなら、$x^n - 1 \in \mathbb{F}_p[x]$ の根はすべて $\overline{\mathbb{F}}_p \subset K'$ に属するためである）。したがって、補題 6.1 の最初の円分拡大ステップは自明であり、$M_1 = K'$ である。
+
+定理 6.2 の証明で構成した正規列 $\{1\} = G_r \triangleleft \cdots \triangleleft G_1 = \Aut_{K'}(M)$ を考えると、各 $i \ge 2$ に対して
+\[
+G_{i-1} / G_i \hookrightarrow \Aut_{M_{i-1}}(M_i)
+\]
+であり、補題 6.1 (3) より：
+\begin{itemize}
+  \item $q_i = p$ のとき $|\Aut_{M_{i-1}}(M_i)| = 1$、
+  \item $q_i \neq p$ のとき $|\Aut_{M_{i-1}}(M_i)| = q_i^{d_i}$（$p$ と互いに素）。
+\end{itemize}
+ゆえに群の位数 $|\Aut_{K'}(M)| = \prod_{i=2}^r |G_{i-1}/G_i|$ は \textbf{$p$ で割り切れない}。
+
+ところが一方で、$L' \subset M$ であり $L'/K'$ と $M/K'$ はともに正規拡大なので、制限写像
+\[
+\Aut_{K'}(M) \twoheadrightarrow \Gal(L'/K') \cong \mathbb{Z}/p\mathbb{Z}
+\]
+は全射である。したがって $p = |\Gal(L'/K')|$ が $|\Aut_{K'}(M)|$ を割り切らねばならず、\textbf{矛盾}である。
+\end{jpproof}
+
+\begin{remark}[証明の核心（直観的理解）]
+なぜ $K' = \overline{\mathbb{F}}_p(t)$ に係数拡大したのか？ 元の体 $K$ 上では、「$1$ の冪根を添加する円分拡大ステップ $M_1/K$」のガロア群 $\Gal(M_1/K) \hookrightarrow (\mathbb{Z}/q\mathbb{Z})^\times$ の位数が $p$ で割り切れる可能性がある（たとえば $q \equiv 1 \pmod{p}$ のとき）。しかし、$1$ の冪根はすべて $\overline{\mathbb{F}}_p$ の中に収まってしまう定数であるため、係数体を $\overline{\mathbb{F}}_p$ まで広げても超越元 $t$ を含む $x^p - x - t = 0$ の非自明性は一切消えず、円分拡大の寄与を完全に無力化できるのである。
+\end{remark}
+
+\section{正標数における一般化ガロアの可解性定理}
+
+前節の障害は、次数 $p$ の巡回拡大を作る手段（Artin--Schreier 根）が「冪根」に含まれていないことだけであった。したがって、Artin--Schreier 根の添加を許可した「一般化冪根拡大」（定義 2.4 (4)）を用いれば、標数 $0$ と同等の完全な同値定理が回復する。
+
+\begin{theorem}[正標数におけるガロアの可解性定理]
+$\Char(K) = p > 0$ とし、$f(x) \in K[x]$ の最小分解体を $L$ とする。以下の $2$ 条件は同値である：
+\begin{enumerate}
+  \item $f$ のガロア群 $\Aut_K(L)$（$\cong \Gal(L_s/K)$）が可解群である。
+  \item $f(x) = 0$ が冪根および Artin--Schreier 根によって可解である（すなわち $L$ が $K$ 上の一般化冪根拡大に含まれる）。
+\end{enumerate}
+さらに、$f(x)$ が分離多項式であれば、(2) において純非分離な $p$ 乗根の添加は不要であり、$p \nmid n$ の冪根と Artin--Schreier 根のみで $L$ を覆うことができる。
+\end{theorem}
+
+\begin{jpproof}
+\textbf{(1) $\implies$ (2)：} $L$ の最大分離部分体を $L_s$ とする。$L/L_s$ は有限次純非分離拡大なので、$L = L_s(\beta_1, \dots, \beta_k)$ と書け、各 $\beta_j$ に対し $\beta_j^{p^{e_j}} \in L_s$ となる。よって $L/L_s$ は有限回の $p$ 乗根の添加で得られるため、$L_s$ が一般化冪根拡大に含まれることを示せば十分である。
+
+仮定より $G = \Gal(L_s/K)$ は有限可解群である。$G$ の位数を割り切る素数のうち $p$ と異なるものすべてに対し、$1$ の原始 $q$ 乗根 $\zeta_q$ を $K$ に添加した体を $K_1 := K(\{\zeta_q\}_{q \mid |G|,\, q \neq p})$ とおく（これは冪根の添加である）。$L_1 := L_s \cdot K_1$ とおくと、制限写像により $\Gal(L_1 / K_1)$ は $G$ の部分群と同型になるため、再び有限可解群である。
+
+よって $\Gal(L_1 / K_1)$ の組成列
+\[
+\{1\} = H_s \triangleleft H_{s-1} \triangleleft \cdots \triangleleft H_1 \triangleleft H_0 = \Gal(L_1 / K_1)
+\]
+で、各商群 $H_{j-1}/H_j$ が素数位数 $q_j$（$q_j \mid |G|$）の巡回群となるものが存在する。ガロア対応により、中間体の塔 $K_1 = F_0 \subset F_1 \subset \cdots \subset F_s = L_1$（$F_j = L_1^{H_j}$）が得られ、各ステップ $F_j / F_{j-1}$ は次数 $q_j$ の巡回ガロア拡大である。
+\begin{itemize}
+  \item $q_j \neq p$ のとき：$F_{j-1} \supset K_1$ は $1$ の原始 $q_j$ 乗根を含むので、\textbf{定理 4.1 (2)（Kummer 理論）}より $F_j = F_{j-1}(\alpha_j)$（$\alpha_j^{q_j} \in F_{j-1}$）と表せる。
+  \item $q_j = p$ のとき：\textbf{定理 4.2 (2)（Artin--Schreier 理論）}より $F_j = F_{j-1}(\alpha_j)$（$\alpha_j^p - \alpha_j \in F_{j-1}$）と表せる。
+\end{itemize}
+以上より $L_s \subset L_1$ は（$p \nmid n$ の）冪根と Artin--Schreier 根のみからなる拡大に含まれ、(2) が成り立つ。
+
+\textbf{(2) $\implies$ (1)：} 補題 6.1 および定理 6.2 の証明をそのまま拡張する。一般化冪根塔の各ステップ $K_j = K_{j-1}(\alpha_j)$ が Artin--Schreier ステップ $\alpha_j^p - \alpha_j = a_j \in K_{j-1} \subset M_j$ である場合、$a_j$ の $K$ 上の最小多項式 $h_j(x) = \prod_{k=1}^d (x - a_{j,k}) \in K[x]$ に対し、$M_{j+1}$ を
+\[
+h_j(x^p - x) = \prod_{k=1}^d (x^p - x - a_{j,k}) \in K[x]
+\]
+の $M_j$ 上の最小分解体と定義する。すると $M_{j+1} / K$ は再び正規拡大であり、定理 4.2 (1) より各 $x^p - x - a_{j,k}$ の $M_j$ 上の最小分解体は次数 $1$ または $p$ の巡回ガロア拡大となるため、その合成体 $M_{j+1}/M_j$ は基本アーベル $p$-群をガロア群にもつアーベル拡大である。他のステップ（円分拡大・純非分離拡大・Kummer 拡大）もすべて $\Aut_{M_j}(M_{j+1})$ がアーベル群となるため、定理 6.2 と全く同じ議論により $\Aut_K(M)$、したがってその商群 $\Aut_K(L)$ は可解群である。
+\end{jpproof}
+
+\section{純粋な冪根可解性の必要十分条件と判定法}
+
+定理 7.1 の証明をよく振り返ると、Artin--Schreier 根を使わずに「純粋な冪根のみ」で解けるための正確な必要十分条件が見えてくる。
+
+\begin{theorem}[純粋な冪根可解性の特徴づけ]
+$\Char(K) = p > 0$ とし、$K^{\mathrm{cyc}}$ を $K$ に（$p$ と互いに素なすべての正整数 $n$ に対する）$1$ の $n$ 乗根をすべて添加した体とする。多項式 $f(x) \in K[x]$（最小分解体 $L$、最大分離部分体 $L_s$）について、以下の $2$ 条件は同値である：
+\begin{enumerate}
+  \item $f(x) = 0$ が（Artin--Schreier 根を使わず）\textbf{冪根のみで可解}である。
+  \item $\Gal(L_s \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}})$ が可解群であり、かつその位数が \textbf{$p$ で割り切れない}。
+\end{enumerate}
+\end{theorem}
+
+\begin{jpproof}
+\textbf{(1) $\implies$ (2)：} $L \subset E$ なる冪根拡大 $E/K$ があれば、$E' := E \cdot K^{\mathrm{cyc}}$ は $K^{\mathrm{cyc}}$ 上の冪根拡大であり $L_s \cdot K^{\mathrm{cyc}} \subset E'$ である。$K^{\mathrm{cyc}}$ はすでに $p$ と互いに素なすべての $1$ の冪根を含むため、補題 6.1 を $E' / K^{\mathrm{cyc}}$ に適用すると $M_1 = K^{\mathrm{cyc}}$ となり、定理 7.1 の証明と全く同様に $\Aut_{K^{\mathrm{cyc}}}(M)$ は位数が $p$ と互いに素な可解群となる。よってその商群 $\Gal(L_s \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}})$ も位数が $p$ と互いに素な可解群である。
+
+\textbf{(2) $\implies$ (1)：} $G' := \Gal(L_s \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}})$ が位数が $p$ と互いに素な可解群であるとする。$L_s / K$ は有限次拡大なので、$L_s \cap K^{\mathrm{cyc}}$ は有限個の $1$ の冪根を添加した体 $K_1 \subset K^{\mathrm{cyc}}$ に含まれる。さらに $K_1$ に $|G'|$ を割り切るすべての素数 $q$（仮定より $q \neq p$）に対する $1$ の原始 $q$ 乗根を添加した体を $K_2$ とおけば、$K_2 / K$ は円分拡大（冪根拡大）であり、$\Gal(L_s K_2 / K_2)$ は $G'$ の部分群と同型なため、組成因子がすべて $p$ と異なる素数 $q$ の巡回群となる可解群である。よって定理 8.1 の証明と同じく、Kummer 理論（冪根のみ）で $L_s K_2 / K_2$ が構成でき、さらに $L / L_s$ は $p$ 乗根の添加で得られるため、$L \subset L K_2$ は $K$ 上の冪根拡大に含まれる。
+\end{jpproof}
+
+\begin{corollary}[標数 $p$ が十分大きい場合と有限体の場合]
+\begin{enumerate}
+  \item \textbf{標数 $p$ が十分大きい場合：} $p \nmid |\Aut_K(L)|$ であるとき（たとえば $f$ が分離的で $p > \deg f$ のとき、$|\Gal(L/K)| \mid (\deg f)!$ より自動的に成り立つ）、$\Gal(L_s \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}})$ の位数も $p$ で割り切れない。したがって、$p > \deg f$ なる分離多項式に対しては、標数 $0$ とまったく同様に
+  \[
+  f(x) = 0 \text{ が冪根で可解} \iff \Gal(L/K) \text{ が可解群}
+  \]
+  が成り立つ。
+  \item \textbf{有限体上の任意の方程式：} 有限体 $K = \mathbb{F}_q$（$q = p^r$）上では、すべての分離拡大が円分拡大に含まれ $\mathbb{F}_q^{\mathrm{cyc}} = \overline{\mathbb{F}}_q$ となるため、$\Gal(L_s \cdot \mathbb{F}_q^{\mathrm{cyc}} / \mathbb{F}_q^{\mathrm{cyc}}) = \{1\}$ である。したがって、\textbf{有限体上のあらゆる多項式は（Artin--Schreier 根を使わず）純粋な冪根のみで可解}である。
+\end{enumerate}
+\end{corollary}
+
+\section{理解を深める具体例・計算演習集}
+
+ここでは、これまでに証明したすべての定理の働きを具体的な方程式・拡大体上で手を動かして確認する。
+
+\begin{example}[有限体上の Artin--Schreier 方程式の純粋な冪根による解法]
+$K = \mathbb{F}_p$ 上の Artin--Schreier 方程式 $x^p - x - 1 = 0$ を考える。定理 7.1 の $x^p - x - t = 0$（$K = \mathbb{F}_p(t)$）と異なり、定数体 $\mathbb{F}_p$ 上ではこの方程式は\textbf{純粋な冪根のみで解ける}。
+\begin{itemize}
+  \item $x^p - x - 1$ の最小分解体は $\mathbb{F}_{p^p}$ である。
+  \item 乗法群 $\mathbb{F}_{p^p}^\times$ は位数 $N = p^p - 1$ の巡回群であり、$\gcd(p^p - 1, p) = 1$ である。
+  \item したがって $\mathbb{F}_{p^p} = \mathbb{F}_p(\zeta_{p^p - 1})$ となり、単一の冪根方程式 $x^{p^p - 1} - 1 = 0$ の根によって解ける。
+  \item たとえば $p = 2$ のとき、$x^2 + x + 1 = 0$ の根 $\omega \in \mathbb{F}_4$ は $x^3 - 1 = 0$ の根（$1$ の原始 $3$ 乗根）にほかならない。$p = 3$ のとき、$x^3 - x - 1 = 0$ の最小分解体 $\mathbb{F}_{27}$ は $x^{26} - 1 = 0$ の根 $\zeta_{26}$ で生成される（具体的には $\alpha = \zeta_{26} + \zeta_{26}^3 + \zeta_{26}^9$ と冪根の四則演算で書ける）。
+\end{itemize}
+\end{example}
+
+\begin{example}[加法的分解式による Artin--Schreier 生成元の具体的復元]
+命題 5.2 (2) の「加法的分解式」が実際にどのように機能するかを $p = 3$, $K = \mathbb{F}_3(t)$ 上で計算してみよう。$L = K(y)$（$y^3 - y = t$、$\sigma(y) = y + 1$）において、わざと $y$ を忘れて別の元 $u = -y^2 \in L$ から出発する。
+\begin{enumerate}
+  \item \textbf{トレースの計算：} 標数 $3$ で共役元を足し合わせると、
+  \begin{align*}
+    u &= -y^2, \\
+    \sigma(u) &= -(y + 1)^2 = -y^2 - 2y - 1 = -y^2 + y - 1, \\
+    \sigma^2(u) &= -(y + 2)^2 = -y^2 - 4y - 4 = -y^2 - y - 1
+  \end{align*}
+  より、$\Tr_{L/K}(u) = -3y^2 + (1 - 1)y - 2 = -2 \equiv 1 \pmod{3}$ であるから、$c := u$ がすでに $\Tr_{L/K}(c) = 1$ を満たしている。
+  \item \textbf{加法的分解式への代入：} 命題 5.2 (2) の公式 $\alpha := -\sum_{i=1}^{2} i\, \sigma^i(c) = -\sigma(c) - 2\sigma^2(c) = -\sigma(c) + \sigma^2(c)$ に代入すると、
+  \[
+  \alpha = -(-y^2 + y - 1) + (-y^2 - y - 1) = -2y = y
+  \]
+  となり、見事に元の Artin--Schreier 生成元 $y$ が復元される。
+\end{enumerate}
+\end{example}
+
+\begin{example}[標数 $2$ の $2$ 次方程式の完全分類：$3$ つの典型例]
+$\Char(K) = 2$ 上の $2$ 次方程式 $a x^2 + b x + c = 0$（$a \neq 0$）では、解の公式 $\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ は分母 $2a = 0$ のため使えない。$K = \mathbb{F}_2(t)$ 上の $3$ つの具体例で挙動を比較する：
+\begin{enumerate}
+  \item \textbf{$x^2 + t = 0$（$b = 0$ の場合）：}
+  重根 $\sqrt{t}$ を持つ純非分離拡大 $L = \mathbb{F}_2(\sqrt{t})$ を定め、$\Aut_K(L) = \{1\}$。これは定義より\textbf{冪根（平方根）で可解}である。
+  \item \textbf{$x^2 + x + (t^2 + t) = 0$（可約な Artin--Schreier の場合）：}
+  定数項 $t^2 + t = \wp(t) \in \wp(K)$ なので $(x + t)(x + t + 1) = 0$ と $K$ 内で分解する。ガロア群は $\{1\}$ であり、\textbf{$K$ 内で可解}。
+  \item \textbf{$x^2 + x + t = 0$（既約な Artin--Schreier の場合）：}
+  $t \notin \wp(\mathbb{F}_2(t))$ なので既約であり、ガロア群は $\mathbb{Z}/2\mathbb{Z}$（可解群）。しかし定理 7.1 より\textbf{冪根では解けず}、Artin--Schreier 根が本質的に必要となる。
+\end{enumerate}
+\end{example}
+
+\begin{example}[ガロア群 $S_3$ の $6$ 次方程式：標数 $3$ と標数 $2$ で逆転するタワーの順序]
+可解群 $S_3$（位数 $6 = 2 \cdot 3$）をガロア群にもつ方程式を、標数 $3$ と標数 $2$ の両方で具体的に構成すると、Kummer 理論と Artin--Schreier 理論の役割交代が手に取るようにわかる。
+
+\textbf{(A) 標数 $3$（$K = \mathbb{F}_3(t)$）：Kummer（$2$ 次） $\longrightarrow$ Artin--Schreier（$3$ 次）}
+\begin{itemize}
+  \item $q = 2 \neq 3$ なので、$2$ 次拡大は \textbf{Kummer 理論}で作る：$K_1 = K(u)$（$u^2 = t$、$\tau(u) = -u$）。
+  \item $q = 3 = p$ なので、$3$ 次拡大は \textbf{Artin--Schreier 理論}で作る：$L = K_1(\alpha)$（$\alpha^3 - \alpha = u$、$\sigma(\alpha) = \alpha + 1$）。
+  \item $\tau$ を作用させると $(-\alpha)^3 - (-\alpha) = -u = \tau(u)$ なので、$\tau(\alpha) = -\alpha$ として $L/K$ に延長でき、$\tau \sigma \tau^{-1}(\alpha) = \alpha - 1 = \sigma^{-1}(\alpha)$ より $\Gal(L/K) \cong S_3$。
+  \item $\alpha$ の $K$ 上の最小多項式は $(\alpha^3 - \alpha)^2 = t$、すなわち
+  \[
+  f_A(x) = x^6 + x^4 + x^2 - t = 0 \in \mathbb{F}_3(t)[x]
+  \]
+  である。$L \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}}$ のガロア群は $S_3$（位数 $6$ は $3$ の倍数）なので、定理 9.1 より $f_A(x) = 0$ は\textbf{純粋な冪根では解けない}が、上記の「Kummer $\to$ Artin--Schreier」の塔によって解ける。
+\end{itemize}
+
+\textbf{(B) 標数 $2$（$K = \mathbb{F}_2(t)$）：円分・Artin--Schreier（$2$ 次） $\longrightarrow$ Kummer（$3$ 次）}
+\begin{itemize}
+  \item まず $q = 3 \neq 2$ に備え、$1$ の原始 $3$ 乗根 $\omega$（$\omega^2 + \omega + 1 = 0$）を添加し $K_1 = \mathbb{F}_4(t)$ を作る。
+  \item 次に $q = 2 = p$ なので、$2$ 次拡大は \textbf{Artin--Schreier 理論}で作る：$K_2 = K_1(\beta)$（$\beta^2 + \beta = t$、$\tau(\beta) = \beta + 1$）。
+  \item 最後に $q = 3 \neq 2$ なので、$3$ 次拡大は \textbf{Kummer 理論}で作る：$L = K_2(\gamma)$（$\gamma^3 = \frac{\beta}{\beta + 1}$、$\sigma(\gamma) = \omega \gamma$）。
+  \item $\tau\bigl(\frac{\beta}{\beta+1}\bigr) = \frac{\beta+1}{\beta} = \bigl(\frac{\beta}{\beta+1}\bigr)^{-1}$ なので $\tau(\gamma) = \gamma^{-1}$ として延長でき、$\Gal(L/K_1) \cong S_3$（$\Gal(L/K) \cong S_3 \times \mathbb{Z}/2\mathbb{Z}$）となる。
+  \item $\beta = \frac{\gamma^3}{1 + \gamma^3}$ を $\beta(\beta+1) = t$ に代入すると、$\gamma$ の $K$ 上の最小多項式
+  \[
+  f_B(x) = x^6 + t^{-1} x^3 + 1 = 0 \in \mathbb{F}_2(t)[x]
+  \]
+  を得る。実際、$z = t x^3$ とおけば $z^2 + z = t^2 \iff (z+t)^2 + (z+t) = t$（Artin--Schreier）で $z$ が求まり、次に $x = \sqrt[3]{t^{-1} z}$（Kummer）で $x$ が求まる。
+\end{itemize}
+\end{example}
+
+\begin{example}[標数 $2$ の巡回 $\mathbb{Z}/4\mathbb{Z}$ 拡大：Artin--Schreier 拡大の $2$ 段積み重ね]
+$p = 2$, $K = \mathbb{F}_2(t)$ 上で次数 $4 = 2^2$ の巡回ガロア拡大（ガロア群 $\mathbb{Z}/4\mathbb{Z}$）を明示的に構成する：
+\begin{enumerate}
+  \item \textbf{第 $1$ 段（Artin--Schreier）：} $y_1^2 + y_1 = t$ の根 $y_1$ を添加する（$\sigma(y_1) = y_1 + 1$）。
+  \item \textbf{第 $2$ 段（Artin--Schreier）：} $y_2^2 + y_2 = t y_1$ の根 $y_2$ を添加する。$K_1 = \mathbb{F}_2(y_1)$ 上で $t y_1 = y_1^3 + y_1^2$ は次数 $3$（奇数）なので $u^2 + u$ の形に書けず、既約である。
+  \item \textbf{ガロア群の計算：} 標数 $2$ で
+  \[
+  (y_2 + y_1)^2 + (y_2 + y_1) = (y_2^2 + y_2) + (y_1^2 + y_1) = t y_1 + t = t(y_1 + 1) = \sigma(t y_1)
+  \]
+  が成り立つため、$\sigma$ は $\sigma(y_2) = y_2 + y_1$ によって $L = K(y_1, y_2)$ に延長される。さらに
+  \[
+  \sigma^2(y_2) = (y_2 + y_1) + (y_1 + 1) = y_2 + 1 \neq y_2, \qquad \sigma^4(y_2) = y_2
+  \]
+  となるから、$\Gal(L/K) = \langle \sigma \rangle \cong \mathbb{Z}/4\mathbb{Z}$ である。
+  \item \textbf{定義 $4$ 次方程式：} $y_1 = t^{-1}(y_2^2 + y_2)$ を $y_1^2 + y_1 = t$ に代入して分母を払うと、
+  \[
+  x^4 + (1 + t) x^2 + t x + t^3 = 0 \in \mathbb{F}_2(t)[x]
+  \]
+  を得る。これは Witt ベクトル環 $W_2(\mathbb{F}_2(t))$ における方程式 $F(x_1, x_2) - (x_1, x_2) = (t, 0)$ の成分表示そのものである。
+\end{enumerate}
+\end{example}
+
+\begin{example}[定理 9.1 の重要な落とし穴：$p \mid |\Gal(L/K)|$ でも純粋な冪根で解ける例]
+定理 9.1 の条件は「$p \nmid |\Gal(L/K)|$」ではなく、「\textbf{$p \nmid |\Gal(L_s \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}})|$}」であることに注意しよう。たとえば $p = 2$, $K = \mathbb{F}_2(t)$ 上の Kummer 方程式
+\[
+f(x) = x^3 - t = 0 \in \mathbb{F}_2(t)[x]
+\]
+を考える。
+\begin{itemize}
+  \item 最小分解体は $L = \mathbb{F}_2(t)(\omega, \sqrt[3]{t})$（$\omega^2 + \omega + 1 = 0$）であり、$\Gal(L/K) \cong S_3$ である。
+  \item ガロア群の位数 $|\Gal(L/K)| = 6$ は \textbf{$p = 2$ で割り切れる}。
+  \item それにもかかわらず、$f(x) = x^3 - t = 0$ は明らかに\textbf{純粋な冪根のみで可解}である（$\omega^3 = 1$ と $(\sqrt[3]{t})^3 = t$ のみで解ける）。
+  \item \textbf{理由（定理 9.1 との整合性）：} $|\Gal(L/K)| = 6$ に含まれる素因数 $2$ は、定数円分拡大 $\mathbb{F}_2(\omega)/\mathbb{F}_2$ に由来している。円分拡大体 $K^{\mathrm{cyc}} \supset \overline{\mathbb{F}}_2(t)$ に係数拡大すると $\omega \in K^{\mathrm{cyc}}$ が吸収され、
+  \[
+  \Gal(L \cdot K^{\mathrm{cyc}} / K^{\mathrm{cyc}}) \cong \mathbb{Z}/3\mathbb{Z}
+  \]
+  となって位数は $3$（$p = 2$ と互いに素）になるからである。
+\end{itemize}
+\end{example}
+
+\begin{example}[全 $4$ 種類のステップを同時に含む混合方程式と $5$ 次方程式]
+\begin{itemize}
+  \item \textbf{全 $4$ ステップの混合例（$p = 2$, $K = \mathbb{F}_2(s, t)$）：}
+  \[
+  f(x) = (x^2 + s)(x^2 + x + t)(x^3 + t) = 0
+  \]
+  の最小分解体 $L = K(\sqrt{s}, \alpha, \omega, \sqrt[3]{t})$ は、(1) 円分ステップ $\omega$（$\omega^3=1$）、(2) Kummer ステップ $\sqrt[3]{t}$、(3) Artin--Schreier ステップ $\alpha$（$\alpha^2+\alpha=t$）、(4) 純非分離ステップ $\sqrt{s}$（$(\sqrt{s})^2=s$）の $4$ 種類すべてを使って構成され、$\Aut_K(L) \cong S_3 \times \mathbb{Z}/2\mathbb{Z}$（可解群）である。
+  \item \textbf{$5$ 次方程式の $3$ パターン：}
+  \begin{enumerate}
+    \item $K = \mathbb{F}_5(t)$ 上の $x^5 - x - t = 0$：ガロア群 $\mathbb{Z}/5\mathbb{Z}$（可解）。Artin--Schreier 根で解けるが、純粋な冪根では解けない。
+    \item $K = \mathbb{F}_2(t)$ 上の $x^5 - t = 0$：ガロア群 $\AGL_1(\mathbb{F}_5) \cong \mathbb{Z}/5\mathbb{Z} \rtimes \mathbb{Z}/4\mathbb{Z}$（位数 $20$、可解）。$p = 2 \nmid 5$ なので純粋な冪根のみで解ける（$\zeta_5$ と $\sqrt[5]{t}$ の添加）。
+    \item $K = \mathbb{F}_p(s_1, \dots, s_5)$ 上の一般 $5$ 次方程式 $x^5 - s_1 x^4 + \cdots - s_5 = 0$：ガロア群 $S_5$（非可解）。定理 8.1 より、冪根に加えて Artin--Schreier 根を許しても解くことができない。
+  \end{enumerate}
+\end{itemize}
+\end{example}
+
+\section{標数 $0$ と標数 $p > 0$ の総括対照表}
+
+\begin{table}[htbp]
+\centering
+\caption{標数 $0$ と標数 $p > 0$ における可解性の比較総括}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm} X X}
+\toprule
+\rowcolor{hdrbg}
+項目 & \textbf{標数 $0$} & \textbf{標数 $p > 0$} \\
+\midrule
+分離性 & 既約多項式はすべて分離的。最小分解体は常にガロア拡大。 & 非分離多項式（例：$x^p - a$）が存在。$\Aut_K(L) \cong \Gal(L_s/K)$。 \\
+\midrule
+$1$ の $n$ 乗根 & 任意の $n \ge 1$ に対し $n$ 個の相異なる根が存在。 & $p \nmid n$ なら $n$ 個存在。$n = p$ では $x^p - 1 = (x-1)^p$ で自明な根 $1$ のみ。 \\
+\midrule
+素数 $q$ 次の巡回ガロア拡大 & すべての素数 $q$ で Kummer 理論：$x^q - a = 0$（$\zeta_q$ 添加後）。 & $q \neq p$ は Kummer 理論：$x^q - a = 0$。\newline $q = p$ は Artin--Schreier 理論：$x^p - x - a = 0$。 \\
+\midrule
+分解式（Resolvent） & Lagrange 分解式 $\sum_{i=0}^{q-1} \zeta_q^{-i} \sigma^i(u)$。 & $q \neq p$：Lagrange 分解式。\newline $q = p$：加法的分解式 $-\sum_{i=1}^{p-1} i\, \sigma^i(c)$。 \\
+\midrule
+冪根可解 $\implies$ ガロア群可解 & 成り立つ。 & 成り立つ（定理 6.2）。 \\
+\midrule
+ガロア群可解 $\implies$ 冪根可解 & 成り立つ。 & \textbf{一般には不成立}（反例：$\mathbb{F}_p(t)$ 上の $x^p - x - t = 0$）。 \\
+\midrule
+ガロア群可解と同値な可解性 & 冪根による可解性。 & 冪根 ＋ Artin--Schreier 根による可解性（定理 8.1）。 \\
+\midrule
+純粋な冪根可解性の条件 & $\Gal(L/K)$ が可解群。 & $\Gal(L_s K^{\mathrm{cyc}} / K^{\mathrm{cyc}})$ が位数 $p$ と互いに素な可解群（定理 9.1）。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[発展ノート：Artin--Schreier--Witt 理論]
+具体例 10.5 では、次数 $4 = 2^2$ の巡回ガロア拡大を次数 $2$ の Artin--Schreier 拡大を $2$ 段積み重ねることで構成した。より一般に、長さ $m$ の \textbf{Witt ベクトル環} $W_m(K)$ と Frobenius 準同型 $F \colon W_m(K) \to W_m(K)$ を用いると、次数 $p^m$ の巡回ガロア拡大は単一のベクトル方程式
+\[
+F(\mathbf{x}) - \mathbf{x} = \mathbf{a} \qquad (\mathbf{a} \in W_m(K))
+\]
+の根として一括して記述できる（Artin--Schreier--Witt 理論、1937 年）。これは標数 $p$ における $p$ 冪次巡回拡大に対する Kummer 理論の完全な対応物となっている。
+\end{remark}
+
+\end{document}

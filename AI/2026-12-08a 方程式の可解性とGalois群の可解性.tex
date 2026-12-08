@@ -1,0 +1,763 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans CJK JP}
+\babelfont{sf}{Noto Sans CJK JP}
+\babelfont[english]{rm}{Noto Sans}
+\babelfont[english]{sf}{Noto Sans}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+
+\setlist[itemize]{label=-}
+
+\definecolor{accent}{RGB}{27, 73, 101}
+\definecolor{defcol}{RGB}{58, 107, 53}
+\definecolor{excol}{RGB}{154, 103, 0}
+\definecolor{subbg}{RGB}{243, 247, 250}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={方程式の可解性と Galois 群の可解性},
+  pdfauthor={}
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{lemma}[definition]{補題}
+\newtheorem{corollary}[definition]{系}
+\newtheorem{example}[definition]{例}
+\newtheorem{remark}[definition]{注意}
+
+\renewcommand{\proofname}{証明}
+
+\title{\textbf{\color{accent}方程式の可解性と Galois 群の可解性}\\
+\large Galois 理論の基本定理からべき根による可解性の必要十分条件、および $5$ 次方程式の非可解性までの完全な自己完結的解説}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{序論と記号の約束}
+
+本稿の目標は、標数 $0$ の体 $K$ 上の $1$ 変数多項式 $f(X) \in K[X]$ に対して、「方程式 $f(X) = 0$ が四則演算とべき根の抽出の有限回の組み合わせで解けること（べき根による可解性）」と、「$f(X)$ の $K$ 上の最小分解体 $L$ の Galois 群 $\mathrm{Gal}(L/K)$ が可解群であること」が同値であるという Galois の主定理を、一切の論理的飛躍なく完全に証明することである。さらにその帰結として、具体的な有理係数 $5$ 次方程式 $X^5 - 4X + 2 = 0$ がべき根により解けないことを完全に証明し、また $3$ 次方程式に対する Cardano の公式、$4$ 次方程式に対する Ferrari の分解 $3$ 次方程式、および可解な $5$ 次方程式が Galois 理論の一般論からどのように導かれるかを確認する。
+
+読者には、集合と写像、群・環・体の初歩（部分群、正規部分群、剰余群、準同型定理、多項式環、イデアル、ベクトル空間の次元）のみを仮定する。それ以降の Galois 理論の基本定理、有限群の Cauchy の定理、可解群の性質、Kummer の定理、Eisenstein の既約判定法に至るまで、本稿の中で完全に証明し、各節の末尾に理論の動作を具体的に検証する計算例を配置する。
+
+\begin{remark}[記号の約束]
+\begin{itemize}
+  \item 整数環、有理数体、実数体、複素数体をそれぞれ $\mathbb{Z}, \mathbb{Q}, \mathbb{R}, \mathbb{C}$ で表す。
+  \item 集合 $A, B$ に対し、$A \subset B$ は $A$ が $B$ の部分集合であること（等号を含む）を表す。集合の差を $A \smallsetminus B$、空集合を $\varnothing$ で表す。
+  \item 群 $G$ の単位元を $1$ または $e$ で表す。$H \subset G$ が部分群であることを $H \le G$、正規部分群であることを $H \triangleleft G$ と書く。有限集合 $X$ の濃度を $|X|$ で表す。
+  \item 置換群 $S_n$ における積 $\sigma \tau$ は写像の合成 $\sigma \circ \tau$（右から左への作用）とする。
+  \item 体 $K$ に対し、その乗法群 $K \smallsetminus \{0\}$ を $K^\times$ で表す。
+\end{itemize}
+\end{remark}
+
+\section{体の拡大と Galois 理論の基本定理}
+
+\begin{definition}[体の拡大と拡大次数]
+体 $K$ が体 $L$ の部分体であるとき、対 $L/K$ を\textbf{体の拡大} (field extension) と呼び、$L$ を $K$ の\textbf{拡大体} (extension field) と呼ぶ。このとき $L$ は自然に $K$ 上のベクトル空間となる。その次元 $\dim_K L$ を $L/K$ の\textbf{拡大次数} (degree of extension) と呼び、$[L : K]$ で表す。$[L : K] < \infty$ のとき $L/K$ は\textbf{有限次拡大} (finite extension) であるという。
+
+元 $\alpha \in L$ に対し、$f(\alpha) = 0$ を満たす $0$ でない多項式 $f(X) \in K[X]$ が存在するとき、$\alpha$ は $K$ 上\textbf{代数的} (algebraic) であるという。このとき、イデアル $\{g(X) \in K[X] \mid g(\alpha) = 0\}$ を生成する唯一のモニック（最高次係数が $1$ の）多項式 $m_{\alpha, K}(X) \in K[X]$ を $\alpha$ の $K$ 上の\textbf{最小多項式} (minimal polynomial) と呼ぶ。$K[X]$ の単項イデアル整域性より、$m_{\alpha, K}(X)$ は $K[X]$ で既約であり、評価準同型 $K[X] \to L$ ($g \mapsto g(\alpha)$) は体の同型 $K[X]/(m_{\alpha, K}(X)) \xrightarrow{\sim} K(\alpha)$ を誘導する。ここで $K(\alpha)$ は $K$ と $\alpha$ を含む最小の $L$ の部分体である。特に $[K(\alpha) : K] = \deg m_{\alpha, K}$ である。
+\end{definition}
+
+\begin{proposition}[拡大次数の乗法性]
+体の拡大の列 $K \subset M \subset L$ に対し、$L/K$ が有限次拡大であることと、$L/M$ および $M/K$ がともに有限次拡大であることは同値であり、そのとき
+\[
+[L : K] = [L : M][M : K]
+\]
+が成り立つ。
+\end{proposition}
+
+\begin{proof}
+まず $L/K$ が有限次拡大であるとする。$M$ は $L$ の $K$ 部分ベクトル空間であるから $[M : K] \le [L : K] < \infty$ である。また、$L$ の $K$ 上の有限個の生成元は $M$ 上でも $L$ を生成するから $[L : M] \le [L : K] < \infty$ である。
+
+逆に $[M : K] = m < \infty$ かつ $[L : M] = n < \infty$ とする。$M$ の $K$ 上の基底を $\{u_1, \dots, u_m\}$ とし、$L$ の $M$ 上の基底を $\{v_1, \dots, v_n\}$ とする。族 $\{u_i v_j \mid 1 \le i \le m,\ 1 \le j \le n\}$ が $L$ の $K$ 上の基底であることを示す。
+
+任意の $x \in L$ は $x = \sum_{j=1}^n b_j v_j$ ($b_j \in M$) と表され、各 $b_j$ は $b_j = \sum_{i=1}^m a_{ij} u_i$ ($a_{ij} \in K$) と表されるから、$x = \sum_{i=1}^m \sum_{j=1}^n a_{ij} u_i v_j$ となり、この族は $L$ を $K$ 上生成する。
+
+次に、$\sum_{i=1}^m \sum_{j=1}^n c_{ij} u_i v_j = 0$ ($c_{ij} \in K$) とすると、$\sum_{j=1}^n \left(\sum_{i=1}^m c_{ij} u_i\right) v_j = 0$ となる。$\{v_j\}$ の $M$ 上の線形独立性より、すべての $j$ に対して $\sum_{i=1}^m c_{ij} u_i = 0$ である。さらに $\{u_i\}$ の $K$ 上の線形独立性より、すべての $i, j$ に対して $c_{ij} = 0$ を得る。ゆえに $\{u_i v_j\}$ は $L$ の $K$ 上の基底であり、$[L : K] = mn = [L : M][M : K]$ である。
+\end{proof}
+
+\begin{definition}[最小分解体、正規拡大、分離拡大、Galois 拡大]
+体 $K$ 上の定数でない多項式 $f(X) \in K[X]$ に対し、拡大体 $L/K$ が $f(X)$ の $K$ 上の\textbf{最小分解体} (splitting field) であるとは、以下の $2$ 条件を満たすことをいう。
+\begin{enumerate}
+  \item $L[X]$ において $f(X) = c (X - \alpha_1)(X - \alpha_2) \cdots (X - \alpha_n)$ ($c \in K^\times$, $\alpha_1, \dots, \alpha_n \in L$) と $1$ 次式の積に分解する。
+  \item $L = K(\alpha_1, \dots, \alpha_n)$ が成り立つ。
+\end{enumerate}
+
+多項式 $f(X) \in K[X]$ が\textbf{分離的} (separable) であるとは、その最小分解体において $f(X)$ が重根をもたないことをいう。特に $K$ の標数が $0$ のとき、任意の既約多項式 $p(X) \in K[X]$ に対して形式的微分 $p'(X)$ は $0$ でなく $\deg p' < \deg p$ であるから、$K[X]$ において $\gcd(p, p') = 1$ となり、$p(X)$ は重根をもたない（すなわち分離的である）。
+
+有限次拡大 $L/K$ が\textbf{正規拡大} (normal extension) であるとは、ある定数でない多項式 $f(X) \in K[X]$ の最小分解体となっていることをいう。また、$L$ の任意の元の $K$ 上の最小多項式が分離的であるとき $L/K$ は\textbf{分離拡大} (separable extension) であるという。正規拡大かつ分離拡大であるような有限次拡大 $L/K$ を\textbf{有限次 Galois 拡大} (finite Galois extension) と呼ぶ。
+
+体の拡大 $L/K$ に対し、$K$ の各元を固定する $L$ の体自己同型全体のなす群
+\[
+\mathrm{Gal}(L/K) := \{\sigma \in \mathrm{Aut}(L) \mid \text{すべての } a \in K \text{ に対し } \sigma(a) = a\}
+\]
+を $L/K$ の \textbf{Galois 群} (Galois group) と呼ぶ（一般の拡大では $\mathrm{Aut}_K(L)$ と書く流儀もあるが、本稿では主に Galois 拡大に対して $\mathrm{Gal}(L/K)$ を用いる）。部分群 $H \le \mathrm{Aut}(L)$ に対し、
+\[
+L^H := \{x \in L \mid \text{すべての } \sigma \in H \text{ に対し } \sigma(x) = x\}
+\]
+を $H$ の\textbf{固定体} (fixed field) と呼ぶ。$L^H$ が $L$ の部分体であることは直ちに確かめられる。
+\end{definition}
+
+\begin{lemma}[最小分解体の存在・一意性と準同型の延長]
+\begin{enumerate}
+  \item 任意の体 $K$ と定数でない多項式 $f(X) \in K[X]$ に対し、$f(X)$ の $K$ 上の最小分解体 $L$ が存在する。
+  \item 体の同型 $\sigma : K \xrightarrow{\sim} K'$ が与えられたとする。$f(X) \in K[X]$ に対し、係数に $\sigma$ を施して得られる多項式を $\sigma(f)(X) \in K'[X]$ とする。$L$ を $f(X)$ の $K$ 上の最小分解体、$L'$ を $\sigma(f)(X)$ の $K'$ 上の最小分解体とするとき、$\sigma$ を延長する体の同型 $\tilde{\sigma} : L \xrightarrow{\sim} L'$ が存在する。
+  \item 上の状況で、延長の個数は $[L : K]$ 以下である。さらに $f(X)$ が分離的多項式である（特に $\mathrm{char}(K) = 0$ で $f(X)$ が既約多項式の積で重因子をもたない）ならば、延長の個数はちょうど $[L : K]$ に等しい。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $\deg f = n$ に関する帰納法で示す。$n = 1$ のとき $L = K$ が最小分解体である。$n \ge 2$ とし、次数 $n$ 未満の任意の多項式に対して最小分解体が存在すると仮定する。$f(X)$ の $K[X]$ における既約因子 $p(X)$ を $1$ つとり、商環 $K_1 = K[X]/(p(X))$ を考える。$p(X)$ は既約なので $K_1$ は体であり、標準的な単射 $K \hookrightarrow K_1$ によって $K$ の拡大体とみなせる。$\alpha_1 = X + (p(X)) \in K_1$ とおくと $p(\alpha_1) = 0$ ゆえ $f(\alpha_1) = 0$ であり、$K_1[X]$ において $f(X) = (X - \alpha_1) g(X)$（$\deg g = n - 1$）と分解する。帰納法の仮定より $g(X)$ の $K_1$ 上の最小分解体 $L$ が存在する。$g(X)$ の根を $\alpha_2, \dots, \alpha_n \in L$ とすると $L = K_1(\alpha_2, \dots, \alpha_n) = K(\alpha_1, \alpha_2, \dots, \alpha_n)$ であるから、$L$ は $f(X)$ の $K$ 上の最小分解体である。
+
+(2) および (3) を $[L : K]$ に関する帰納法で同時に示す。$[L : K] = 1$ のとき $L = K$ であり、$f(X)$ は $K[X]$ で $1$ 次式の積に分解するから $\sigma(f)(X)$ も $K'[X]$ で $1$ 次式の積に分解し、$L' = K'$ となる。このとき $\tilde{\sigma} = \sigma$ が唯一の延長であり、個数は $1 = [L : K]$ である。
+
+$[L : K] > 1$ とし、拡大次数が $[L : K]$ 未満の場合に主張が成り立つと仮定する。$f(X)$ は $K[X]$ で $1$ 次式の積に分解しないから、次数 $d \ge 2$ の既約因子 $p(X) \in K[X]$ をもつ。$L$ における $p(X)$ の根を $\alpha \in L$ とする。$\sigma(p)(X) \in K'[X]$ は $K'[X]$ で次数 $d$ の既約多項式であり、$\sigma(f)(X)$ の因子であるから、$L'$ の中に根をもつ。
+
+任意の $\beta \in L'$ であって $\sigma(p)(\beta) = 0$ を満たすものを固定する。多項式環の同型 $K[X] \xrightarrow{\sim} K'[X]$（係数に $\sigma$ を施す写像）はイデアル $(p(X))$ を $(\sigma(p)(X))$ に写すから、体の同型
+\[
+\tau_\beta : K(\alpha) \cong K[X]/(p(X)) \xrightarrow{\sim} K'[X]/(\sigma(p)(X)) \cong K'(\beta)
+\]
+であって $\tau_\beta|_K = \sigma$ かつ $\tau_\beta(\alpha) = \beta$ を満たすものが一意に定まる。逆に、$\sigma$ の任意の延長 $\tilde{\sigma} : L \xrightarrow{\sim} L'$ に対して $\tilde{\sigma}(\alpha)$ は $\sigma(p)(X)$ の $L'$ における根でなければならないから、$\tilde{\sigma}|_{K(\alpha)} = \tau_\beta$（ただし $\beta = \tilde{\sigma}(\alpha)$）となる。
+
+ここで $L$ は $f(X)$ の $K(\alpha)$ 上の最小分解体であり、$L'$ は $\sigma(f)(X) = \tau_\beta(f)(X)$ の $K'(\beta)$ 上の最小分解体である。また命題 2.2 より $[L : K(\alpha)] = [L : K] / d < [L : K]$ である。帰納法の仮定より、各 $\beta$ に対して $\tau_\beta$ を延長する体の同型 $\tilde{\sigma} : L \xrightarrow{\sim} L'$ が少なくとも $1$ つ存在し、その個数は $[L : K(\alpha)]$ 以下である。さらに $f(X)$ が分離的であれば $\sigma(f)(X)$ も重根をもたず、したがって $\sigma(p)(X)$ は $L'$ にちょうど $d$ 個の相異なる根 $\beta$ をもち、かつ各 $\tau_\beta$ に対する延長の個数はちょうど $[L : K(\alpha)]$ である。
+
+以上より、$\sigma$ の延長 $\tilde{\sigma} : L \xrightarrow{\sim} L'$ は常に存在し、その個数は最大で $d \cdot [L : K(\alpha)] = [L : K]$ 個であり、$f(X)$ が分離的ならばちょうど $d \cdot [L : K(\alpha)] = [L : K]$ 個である。
+\end{proof}
+
+\begin{remark}[Galois 拡大と共役根への推移的作用]
+補題 2.4(3) において $K' = K$, $\sigma = \mathrm{id}_K$ とすれば、分離多項式 $f(X) \in K[X]$ の最小分解体 $L$（すなわち有限次 Galois 拡大 $L/K$）に対して $|\mathrm{Gal}(L/K)| = [L : K]$ が直ちに得られる。また、$L/K$ が有限次 Galois 拡大であり $p(X) \in K[X]$ が $L$ に根 $\alpha$ をもつ既約多項式であるとき、$p(X)$ の任意の $2$ 根 $\alpha, \beta \in L$ に対し $\tau_\beta : K(\alpha) \xrightarrow{\sim} K(\beta)$ は $L$ の自己同型 $\tilde{\sigma} \in \mathrm{Gal}(L/K)$ に延長される。すなわち $\mathrm{Gal}(L/K)$ は $p(X)$ の根の集合に推移的に作用する。
+\end{remark}
+
+\begin{lemma}[Dedekind の補題]
+体 $L, L'$ に対し、相異なる体の準同型 $\sigma_1, \dots, \sigma_n : L \to L'$ は $L'$ 上線形独立である。すなわち、$c_1, \dots, c_n \in L'$ がすべての $x \in L$ に対して $\sum_{i=1}^n c_i \sigma_i(x) = 0$ を満たすならば、$c_1 = \dots = c_n = 0$ である。
+\end{lemma}
+
+\begin{proof}
+背理法による。非自明な線形関係式が存在すると仮定し、そのうち $0$ でない係数の個数 $r$ が最小である関係式を選ぶ。添字を付け替えて、
+\[
+\sum_{i=1}^r c_i \sigma_i(x) = 0 \quad (\forall x \in L), \qquad c_1, \dots, c_r \in (L')^\times
+\]
+とする。もし $r = 1$ ならば $x = 1$ を代入して $c_1 \sigma_1(1) = c_1 = 0$ となり矛盾する。ゆえに $r \ge 2$ である。
+
+$\sigma_1 \neq \sigma_r$ より、ある $a \in L$ が存在して $\sigma_1(a) \neq \sigma_r(a)$ となる。上の関係式において $x$ を $ax$ で置き換えると、すべての $x \in L$ に対し
+\[
+\sum_{i=1}^r c_i \sigma_i(a) \sigma_i(x) = 0
+\]
+が成り立つ。一方、元の関係式に $\sigma_r(a)$ を掛けると $\sum_{i=1}^r c_i \sigma_r(a) \sigma_i(x) = 0$ である。この $2$ 式の差をとると、
+\[
+\sum_{i=1}^{r-1} c_i (\sigma_i(a) - \sigma_r(a)) \sigma_i(x) = 0 \quad (\forall x \in L)
+\]
+を得る。$i = 1$ の係数 $c_1(\sigma_1(a) - \sigma_r(a))$ は $0$ ではないから、これは非零係数の個数が $r - 1$ 以下の非自明な線形関係式であり、$r$ の最小性に矛盾する。
+\end{proof}
+
+\begin{theorem}[Artin の定理]
+$L$ を体とし、$G \le \mathrm{Aut}(L)$ を有限部分群、$K = L^G$ をその固定体とする。このとき $L/K$ は有限次 Galois 拡大であり、$[L : K] = |G|$ かつ $\mathrm{Gal}(L/K) = G$ が成り立つ。
+\end{theorem}
+
+\begin{proof}
+$G = \{\sigma_1, \dots, \sigma_n\}$（$n = |G|$、$\sigma_1 = \mathrm{id}_L$）とおく。まず $[L : K] \le n$ を示す。$n + 1$ 個の元 $x_1, \dots, x_{n+1} \in L$ が任意に与えられたとする。連立斉次 $1$ 次方程式
+\[
+\sum_{j=1}^{n+1} \sigma_i(x_j) Y_j = 0 \quad (i = 1, \dots, n)
+\]
+は変数の個数 $n + 1$ が方程式の個数 $n$ より真に大きいから、$L^{n+1}$ 内に非自明解をもつ。非自明解のうち、$0$ でない成分の個数 $r$ が最小となる解 $(a_1, \dots, a_{n+1}) \in L^{n+1}$ を選ぶ。添字を付け替えて $a_1, \dots, a_r \neq 0$、$a_{r+1} = \dots = a_{n+1} = 0$ とし、全体に $a_1^{-1}$ を掛けて $a_1 = 1$ としてよい。
+
+すべての $a_j$ が $K = L^G$ に属することを示そう。もしある $j$ とある $\tau \in G$ に対して $\tau(a_j) \neq a_j$ であると仮定する。任意の $i \in \{1, \dots, n\}$ に対し、$\sum_{k=1}^r \sigma_i(x_k) a_k = 0$ の両辺に $\tau$ を施すと、$\sum_{k=1}^r (\tau \sigma_i)(x_k) \tau(a_k) = 0$ となる。$G$ は群なので $\tau \sigma_1, \dots, \tau \sigma_n$ は $\sigma_1, \dots, \sigma_n$ の並び替えに過ぎない。よって $(\tau(a_1), \dots, \tau(a_r), 0, \dots, 0)$ も元の連立方程式の解である。これと $(a_1, \dots, a_r, 0, \dots, 0)$ の差をとれば、第 $1$ 成分が $\tau(1) - 1 = 0$ かつ第 $j$ 成分が $\tau(a_j) - a_j \neq 0$ であるような解が得られ、非零成分の個数が $r - 1$ 以下となって $r$ の最小性に矛盾する。
+
+ゆえに $a_1, \dots, a_r \in K$ である。$i = 1$（$\sigma_1 = \mathrm{id}_L$）の方程式より $\sum_{j=1}^r a_j x_j = 0$ となり、$x_1, \dots, x_{n+1}$ は $K$ 上線形従属である。したがって $[L : K] \le n = |G|$ である。
+
+次に $L/K$ が Galois 拡大であることを示す。任意の $\alpha \in L$ に対し、軌道 $G \cdot \alpha = \{\alpha_1, \dots, \alpha_d\}$（$\alpha_1 = \alpha$、相異なる元）を考える。多項式
+\[
+p_\alpha(X) := \prod_{k=1}^d (X - \alpha_k) \in L[X]
+\]
+は任意の $\sigma \in G$ の係数への作用で不変であるから $p_\alpha(X) \in K[X]$ である。$\alpha_1, \dots, \alpha_d$ は相異なるので $p_\alpha(X)$ は分離的であり、$\alpha$ の $K$ 上の最小多項式は $p_\alpha(X)$ を割り切るから分離的である。さらに $L$ の $K$ 上の基底を $\{u_1, \dots, u_m\}$ とし、$f(X) = \prod_{k=1}^m p_{u_k}(X) \in K[X]$ とおくと、$f(X)$ は $L[X]$ で $1$ 次式の積に分解し、その根全体は $u_1, \dots, u_m$ を含むので $L$ は $f(X)$ の $K$ 上の最小分解体である。ゆえに $L/K$ は有限次 Galois 拡大である。
+
+最後に、$G \le \mathrm{Gal}(L/K)$ であり、注意 2.5 より $|\mathrm{Gal}(L/K)| = [L : K]$ であるから、$|G| \le |\mathrm{Gal}(L/K)| = [L : K] \le |G|$ を得る。よって $[L : K] = |G|$ かつ $\mathrm{Gal}(L/K) = G$ である。
+\end{proof}
+
+\begin{theorem}[Galois 理論の基本定理]
+$L/K$ を有限次 Galois 拡大とし、$G = \mathrm{Gal}(L/K)$ とおく。中間体全体の集合 $\mathcal{F} = \{M \mid K \subset M \subset L\}$ と部分群全体の集合 $\mathcal{G} = \{H \mid H \le G\}$ の間に、互いに逆写像をなす包含逆転全単射
+\[
+\Phi : \mathcal{F} \to \mathcal{G}, \quad M \mapsto \mathrm{Gal}(L/M), \qquad \Psi : \mathcal{G} \to \mathcal{F}, \quad H \mapsto L^H
+\]
+が存在する。さらに、対応する $M \in \mathcal{F}$ と $H = \mathrm{Gal}(L/M) \in \mathcal{G}$ に対して以下が成り立つ。
+\begin{enumerate}
+  \item $[L : M] = |H|$ および $[M : K] = [G : H]$。
+  \item $M/K$ が正規拡大（すなわち有限次 Galois 拡大）であることと、$H \triangleleft G$ であることは同値である。
+  \item $H \triangleleft G$ であるとき、制限写像 $\mathrm{res} : G \to \mathrm{Gal}(M/K)$（$\sigma \mapsto \sigma|_M$）は全射群準同型で核が $H$ となり、同型 $\mathrm{Gal}(M/K) \cong G/H$ を誘導する。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+まず $H \in \mathcal{G}$ に対して $\Phi(\Psi(H)) = \mathrm{Gal}(L/L^H) = H$ であることは定理 2.7 そのものである。
+
+次に $M \in \mathcal{F}$ に対して $\Psi(\Phi(M)) = M$ を示す。$L$ はある分離多項式 $f(X) \in K[X]$ の最小分解体であるから、$f(X) \in M[X]$ の $M$ 上の最小分解体でもあり、$L/M$ は有限次 Galois 拡大である。したがって注意 2.5 より $|\mathrm{Gal}(L/M)| = [L : M]$ である。一方 $H = \mathrm{Gal}(L/M)$ とおくと明らかに $M \subset L^H \subset L$ であり、定理 2.7 より $[L : L^H] = |H| = [L : M]$ である。命題 2.2 より $[L^H : M] = 1$ すなわち $L^H = M$ を得る。よって $\Phi$ と $\Psi$ は互いに逆写像であり、包含関係を逆転させることは定義から直ちにわかる。
+
+(1) 既に $[L : M] = |H|$ および $[L : K] = |G|$ を示した。命題 2.2 より $[M : K] = [L : K]/[L : M] = |G|/|H| = [G : H]$ である。
+
+(2) および (3) を示す。任意の $\sigma \in G$ に対し、$\mathrm{Gal}(L/\sigma(M)) = \sigma H \sigma^{-1}$ が成り立つ（実際、$\tau \in \mathrm{Gal}(L/\sigma(M)) \iff \forall x \in M,\ \tau(\sigma(x)) = \sigma(x) \iff \sigma^{-1}\tau\sigma \in H \iff \tau \in \sigma H \sigma^{-1}$）。したがって、$\Phi$ の単射性より、$H \triangleleft G \iff \forall \sigma \in G,\ \sigma(M) = M$ である。
+
+まず $M/K$ が正規拡大であると仮定する。すなわち $M$ はある多項式 $g(X) \in K[X]$ の $K$ 上の最小分解体である。任意の $\sigma \in G$ は $g(X)$ の根の集合をそれ自身に写すから、根によって $K$ 上生成される体 $M$ をそれ自身に写す。よって $\sigma(M) = M$ であり、$H \triangleleft G$ である。
+
+逆に $H \triangleleft G$ であると仮定する。するとすべての $\sigma \in G$ に対して $\sigma(M) = M$ であるから、制限写像 $\mathrm{res} : G \to \mathrm{Gal}(M/K)$（$\sigma \mapsto \sigma|_M$）は well-defined な群準同型であり、その核は $\{\sigma \in G \mid \sigma|_M = \mathrm{id}_M\} = \mathrm{Gal}(L/M) = H$ である。準同型定理より $G/H$ は $\mathrm{Gal}(M/K)$ のある部分群 $Q = \mathrm{Im}(\mathrm{res})$ と同型である。
+
+ここで $M^Q$ を考える。$x \in M$ が $M^Q$ に属することは、すべての $\sigma \in G$ に対して $\sigma(x) = x$ であることと同値であるから、$M^Q = M \cap L^G = M \cap K = K$ である。定理 2.7 を有限群 $Q \le \mathrm{Aut}(M)$ に適用すれば、$M/K$ は有限次 Galois 拡大（特に正規拡大）であり、$\mathrm{Gal}(M/K) = Q$ すなわち $\mathrm{res}$ は全射である。よって $\mathrm{Gal}(M/K) \cong G/H$ が成り立つ。
+\end{proof}
+
+\begin{proposition}[翻訳定理]
+共通の拡大体 $\Omega$ の中で、$L/K$ を有限次 Galois 拡大、$F/K$ を任意の拡大とする。$L$ と $F$ を含む $\Omega$ の最小の部分体（合成体）を $LF$ と表す。このとき $LF/F$ は有限次 Galois 拡大であり、制限写像
+\[
+\mathrm{res} : \mathrm{Gal}(LF/F) \to \mathrm{Gal}(L/K), \quad \sigma \mapsto \sigma|_L
+\]
+は単射群準同型であって、その像は $\mathrm{Gal}(L/(L \cap F))$ に一致する。特に $\mathrm{Gal}(LF/F) \cong \mathrm{Gal}(L/(L \cap F))$ である。
+\end{proposition}
+
+\begin{proof}
+$L$ はある分離多項式 $f(X) \in K[X]$ の $K$ 上の最小分解体である。$f(X)$ の根を $\alpha_1, \dots, \alpha_n \in L$ とすると $L = K(\alpha_1, \dots, \alpha_n)$ であるから、$LF = F(\alpha_1, \dots, \alpha_n)$ であり、$LF$ は分離多項式 $f(X) \in F[X]$ の $F$ 上の最小分解体である。ゆえに $LF/F$ は有限次 Galois 拡大である。
+
+任意の $\sigma \in \mathrm{Gal}(LF/F)$ は $f(X)$ の根を根に写すから $\sigma(L) = L$ であり、$\sigma|_K = \mathrm{id}_K$ より $\sigma|_L \in \mathrm{Gal}(L/K)$ となる。したがって制限写像 $\mathrm{res} : \mathrm{Gal}(LF/F) \to \mathrm{Gal}(L/K)$ は well-defined な群準同型である。もし $\sigma|_L = \mathrm{id}_L$ ならば、$\sigma$ は $L$ と $F$ のすべての元を固定するので $LF$ のすべての元を固定し $\sigma = \mathrm{id}_{LF}$ である。ゆえに $\mathrm{res}$ は単射である。
+
+像 $H = \mathrm{Im}(\mathrm{res}) \le \mathrm{Gal}(L/K)$ の固定体 $L^H$ を決定しよう。任意の $x \in L \cap F$ はすべての $\sigma \in \mathrm{Gal}(LF/F)$ で固定されるから $L \cap F \subset L^H$ である。逆に $x \in L^H$ とすると、$x \in L$ かつすべての $\sigma \in \mathrm{Gal}(LF/F)$ に対して $\sigma(x) = x$ である。$LF/F$ は Galois 拡大なので定理 2.8 より $(LF)^{\mathrm{Gal}(LF/F)} = F$ であり、したがって $x \in F$ である。よって $L^H = L \cap F$ を得る。再び定理 2.8 を $L/K$ に適用すれば $H = \mathrm{Gal}(L/L^H) = \mathrm{Gal}(L/(L \cap F))$ である。
+\end{proof}
+
+\begin{example}[双 $2$ 次拡大 $\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q}$ における Galois 対応の完全な決定]
+$f(X) = (X^2 - 2)(X^2 - 3) \in \mathbb{Q}[X]$ の $\mathbb{C}$ 内における最小分解体 $L = \mathbb{Q}(\sqrt{2}, \sqrt{3})$ を考える。$\sqrt{3} \notin \mathbb{Q}(\sqrt{2})$ であることを確かめよう。もし $\sqrt{3} = a + b\sqrt{2}$（$a, b \in \mathbb{Q}$）と表せたとすると、両辺を $2$ 乗して $3 = (a^2 + 2b^2) + 2ab\sqrt{2}$ となる。$\sqrt{2} \notin \mathbb{Q}$ より $2ab = 0$ かつ $a^2 + 2b^2 = 3$ であるが、$a = 0$ なら $b^2 = 3/2$、$b = 0$ なら $a^2 = 3$ となり、いずれも有理数解をもたない。よって $[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}(\sqrt{2})] = 2$ であり、命題 2.2 より $[L : \mathbb{Q}] = 2 \cdot 2 = 4$ であって、$\{1, \sqrt{2}, \sqrt{3}, \sqrt{6}\}$ は $L$ の $\mathbb{Q}$ 上の基底をなす。
+
+$L$ は分離多項式 $(X^2 - 2)(X^2 - 3)$ の最小分解体であるから $L/\mathbb{Q}$ は有限次 Galois 拡大であり、$|\mathrm{Gal}(L/\mathbb{Q})| = [L : \mathbb{Q}] = 4$ である。任意の $\sigma \in \mathrm{Gal}(L/\mathbb{Q})$ は $\sigma(\sqrt{2}) \in \{\pm \sqrt{2}\}$ と $\sigma(\sqrt{3}) \in \{\pm \sqrt{3}\}$ によって一意に定まるから、$\mathrm{Gal}(L/\mathbb{Q})$ は次の $4$ つの元からなる：
+\begin{align*}
+  e &: \sqrt{2} \mapsto \sqrt{2},\ \sqrt{3} \mapsto \sqrt{3}, &
+  \sigma &: \sqrt{2} \mapsto -\sqrt{2},\ \sqrt{3} \mapsto \sqrt{3}, \\
+  \tau &: \sqrt{2} \mapsto \sqrt{2},\ \sqrt{3} \mapsto -\sqrt{3}, &
+  \sigma\tau &: \sqrt{2} \mapsto -\sqrt{2},\ \sqrt{3} \mapsto -\sqrt{3}.
+\end{align*}
+$\sigma^2 = \tau^2 = (\sigma\tau)^2 = e$ かつ $\sigma\tau = \tau\sigma$ であるから、$G = \mathrm{Gal}(L/\mathbb{Q}) \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$（Klein の四元群）である。$G$ は可換群であるから、そのすべての部分群は $G$ の正規部分群である。一般の元 $x = a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6} \in L$（$a, b, c, d \in \mathbb{Q}$）に対する各元の作用を比較することで、定理 2.8 の全単射対応は次のように完全に決定される。
+
+\begin{center}
+\begin{tabular}{ccccl}
+\toprule
+\rowcolor{subbg} $G$ の部分群 $H$ & $|H|$ & $[G : H]$ & 対応する中間体 $M = L^H$ & 正規拡大か？ \\
+\midrule
+$G = \{e, \sigma, \tau, \sigma\tau\}$ & $4$ & $1$ & $\mathbb{Q}$ & はい（$H \triangleleft G$） \\
+$\langle \tau \rangle = \{e, \tau\}$ & $2$ & $2$ & $\mathbb{Q}(\sqrt{2})$ & はい（$H \triangleleft G$） \\
+$\langle \sigma \rangle = \{e, \sigma\}$ & $2$ & $2$ & $\mathbb{Q}(\sqrt{3})$ & はい（$H \triangleleft G$） \\
+$\langle \sigma\tau \rangle = \{e, \sigma\tau\}$ & $2$ & $2$ & $\mathbb{Q}(\sqrt{6})$ & はい（$H \triangleleft G$） \\
+$\{e\}$ & $1$ & $4$ & $L = \mathbb{Q}(\sqrt{2}, \sqrt{3})$ & はい（$H \triangleleft G$） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+たとえば $H = \langle \sigma\tau \rangle$ の場合、$(\sigma\tau)(a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}) = a - b\sqrt{2} - c\sqrt{3} + d\sqrt{6}$ であるから、$(\sigma\tau)(x) = x \iff b = c = 0 \iff x \in \mathbb{Q}(\sqrt{6})$ となり、確かに $L^{\langle \sigma\tau \rangle} = \mathbb{Q}(\sqrt{6})$ が成り立つ。
+\end{example}
+
+\begin{example}[非正規拡大 $\mathbb{Q}({\sqrt[3]{2}})/\mathbb{Q}$ と正規拡大 $\mathbb{Q}({\sqrt[3]{2}}, \omega)/\mathbb{Q}$ の対比]
+既約多項式 $f(X) = X^3 - 2 \in \mathbb{Q}[X]$ の $\mathbb{C}$ における $3$ つの根は $\alpha_1 = \sqrt[3]{2} \in \mathbb{R}$、$\alpha_2 = \omega \sqrt[3]{2}$、$\alpha_3 = \omega^2 \sqrt[3]{2}$ である（ただし $\omega = e^{2\pi i / 3} = \frac{-1 + \sqrt{-3}}{2}$ は $1$ の原始 $3$ 乗根）。
+
+まず $M = \mathbb{Q}(\sqrt[3]{2})$ を考える。$[M : \mathbb{Q}] = 3$ であるが、$M \subset \mathbb{R}$ であるのに対し $\alpha_2, \alpha_3 \notin \mathbb{R}$ であるから、$f(X)$ は $M[X]$ において $1$ 次式の積に分解しない。任意の $\sigma \in \mathrm{Aut}_{\mathbb{Q}}(M)$ に対して $\sigma(\sqrt[3]{2})$ は $X^3 - 2 = 0$ の $M$ における根でなければならないから $\sigma(\sqrt[3]{2}) = \sqrt[3]{2}$ となり、$\mathrm{Aut}_{\mathbb{Q}}(M) = \{\mathrm{id}_M\}$ である。このように、正規でない拡大に対しては $|\mathrm{Aut}_{\mathbb{Q}}(M)| = 1 < 3 = [M : \mathbb{Q}]$ となり、Galois 理論の基本定理は成り立たない。
+
+次に $f(X) = X^3 - 2$ の最小分解体 $L = \mathbb{Q}(\sqrt[3]{2}, \omega)$ をとる。$\omega \notin \mathbb{R}$ かつ $M \subset \mathbb{R}$ より $\omega \notin M$ であり、$\omega$ は $M$ 上の既約多項式 $X^2 + X + 1$ の根ゆえ $[L : M] = 2$、したがって命題 2.2 より $[L : \mathbb{Q}] = 3 \cdot 2 = 6$ である。$L/\mathbb{Q}$ は有限次 Galois 拡大であり、$G = \mathrm{Gal}(L/\mathbb{Q})$ は $3$ 根 $\{\alpha_1, \alpha_2, \alpha_3\}$ の置換群 $S_3$ に忠実に埋め込まれる。$|G| = 6 = |S_3|$ であるから $G \cong S_3$ である。具体的には、次の $2$ 元が $G$ を生成する：
+\[
+\sigma : \sqrt[3]{2} \mapsto \omega \sqrt[3]{2},\ \omega \mapsto \omega \quad (\text{巡回置換 } (1\ 2\ 3)), \qquad \tau : \sqrt[3]{2} \mapsto \sqrt[3]{2},\ \omega \mapsto \omega^2 \quad (\text{互換 } (2\ 3)).
+\]
+このとき中間体 $M = \mathbb{Q}(\sqrt[3]{2})$ に対応する部分群は $H = \mathrm{Gal}(L/M) = \{e, \tau\} = \langle \tau \rangle$ である。$S_3$ において $\sigma \tau \sigma^{-1} = (1\ 2\ 3)(2\ 3)(1\ 3\ 2) = (1\ 3) \notin H$ であるから、$H$ は $G$ の正規部分群ではない。定理 2.8(2) が述べる通り、これは $M/\mathbb{Q}$ が正規拡大でないことと正確に対応している。一方、$3$ 次巡回部分群 $A_3 = \{e, \sigma, \sigma^2\} \triangleleft G$ に対応する中間体は $L^{A_3} = \mathbb{Q}(\omega)$ であり、$A_3 \triangleleft G$ に対応して $\mathbb{Q}(\omega)/\mathbb{Q}$ は正規拡大（Galois 群は $G/A_3 \cong \mathbb{Z}/2\mathbb{Z}$）となっている。
+\end{example}
+
+\section{可解群の理論と対称群 \texorpdfstring{$S_n$}{Sn}}
+
+\begin{definition}[可解群]
+群 $G$ が\textbf{可解群} (solvable group) であるとは、部分群の列
+\[
+G = G_0 \triangleright G_1 \triangleright \dots \triangleright G_r = \{1\}
+\]
+であって、各 $i = 1, \dots, r$ に対して $G_i$ が $G_{i-1}$ の正規部分群であり、かつ商群 $G_{i-1}/G_i$ が可換群（Abel 群）となるものが存在することをいう。このような列を $G$ の\textbf{可解列} (solvable series) と呼ぶ。
+\end{definition}
+
+\begin{proposition}[可解群の遺伝性]
+群 $G$ について以下が成り立つ。
+\begin{enumerate}
+  \item $G$ が可解群であり $H \le G$ ならば、$H$ も可解群である。
+  \item $G$ が可解群であり $\varphi : G \to \overline{G}$ が全射群準同型ならば、$\overline{G}$ も可解群である（特に $G$ の任意の商群は可解である）。
+  \item $N \triangleleft G$ に対し、$N$ と $G/N$ がともに可解群ならば、$G$ も可解群である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $G = G_0 \triangleright G_1 \triangleright \dots \triangleright G_r = \{1\}$ を $G$ の可解列とする。$H_i = H \cap G_i$ とおくと、$H = H_0 \ge H_1 \ge \dots \ge H_r = \{1\}$ である。各 $i$ に対し、包含写像と標準射影の合成 $H_{i-1} \hookrightarrow G_{i-1} \twoheadrightarrow G_{i-1}/G_i$ の核は $H_{i-1} \cap G_i = H_i$ であるから、$H_i \triangleleft H_{i-1}$ であり、$H_{i-1}/H_i$ は可換群 $G_{i-1}/G_i$ の部分群と同型なので可換群である。ゆえに $H$ は可解群である。
+
+(2) $G = G_0 \triangleright G_1 \triangleright \dots \triangleright G_r = \{1\}$ を $G$ の可解列とし、$\overline{G}_i = \varphi(G_i)$ とおく。$\varphi$ の全射性より $\overline{G} = \overline{G}_0 \ge \overline{G}_1 \ge \dots \ge \overline{G}_r = \{1\}$ であり、各 $i$ で $\overline{G}_i \triangleleft \overline{G}_{i-1}$ である。合成写像 $G_{i-1} \xrightarrow{\varphi} \overline{G}_{i-1} \twoheadrightarrow \overline{G}_{i-1}/\overline{G}_i$ は全射準同型で核に $G_i$ を含むから、全射準同型 $G_{i-1}/G_i \twoheadrightarrow \overline{G}_{i-1}/\overline{G}_i$ が誘導される。可換群の準同型像は可換群であるから $\overline{G}_{i-1}/\overline{G}_i$ は可換群であり、$\overline{G}$ は可解群である。
+
+(3) 標準射影を $\pi : G \to G/N$ とする。$G/N$ の可解列 $G/N = Q_0 \triangleright Q_1 \triangleright \dots \triangleright Q_s = \{1\}$ と、$N$ の可解列 $N = N_0 \triangleright N_1 \triangleright \dots \triangleright N_t = \{1\}$ をとる。$G_i = \pi^{-1}(Q_i)$ ($0 \le i \le s$) とおくと、$G = G_0 \triangleright G_1 \triangleright \dots \triangleright G_s = N$ であり、第三同型定理より $G_{i-1}/G_i \cong Q_{i-1}/Q_i$ は可換群である。これに $N$ の可解列を繋いだ列
+\[
+G = G_0 \triangleright \dots \triangleright G_s = N_0 \triangleright N_1 \triangleright \dots \triangleright N_t = \{1\}
+\]
+は $G$ の可解列であるから、$G$ は可解群である。
+\end{proof}
+
+次に、有限可解群の構造と第 6 節での $S_5$ の解析の両方で用いる有限群論の基本定理（Cauchy の定理）を、McKay による極めて簡潔かつ自己完結的な方法で証明する。
+
+\begin{lemma}[Cauchy の定理]
+有限群 $G$ の位数 $|G|$ が素数 $p$ で割り切れるならば、$G$ は位数 $p$ の元をもつ。
+\end{lemma}
+
+\begin{proof}
+$G$ の元の $p$ 個組からなる集合
+\[
+X := \{(g_1, g_2, \dots, g_p) \in G^p \mid g_1 g_2 \cdots g_p = 1\}
+\]
+を考える。最初の $p - 1$ 個の成分 $g_1, \dots, g_{p-1} \in G$ を任意に選ぶと、最後の成分は $g_p = (g_1 \cdots g_{p-1})^{-1}$ と一意に定まるから、$|X| = |G|^{p-1}$ である。仮定より $p \mid |G|$ かつ $p - 1 \ge 1$ であるから、$|X| \equiv 0 \pmod{p}$ である。
+
+次に、$X$ 上の写像 $\theta : X \to X$ を巡回シフト $\theta(g_1, g_2, \dots, g_p) := (g_2, \dots, g_p, g_1)$ で定義する。$g_1 g_2 \cdots g_p = 1$ の左から $g_1^{-1}$、右から $g_1$ を掛ければ $g_2 \cdots g_p g_1 = 1$ となるから $\theta$ は well-defined であり、$\theta^p = \mathrm{id}_X$ を満たす。よって $\theta$ は巡回群 $\mathbb{Z}/p\mathbb{Z}$ の $X$ への作用を定める。
+
+この作用による各軌道の要素数は $p$ の約数なので、$1$ または $p$ である。要素数が $1$ の軌道（すなわち固定点）全体の集合を $X_0 = \{x \in X \mid \theta(x) = x\}$ とおくと、$X$ は軌道の非交和に分解されるから $|X| \equiv |X_0| \pmod{p}$ が成り立つ。ゆえに $|X_0| \equiv 0 \pmod{p}$ である。
+
+ここで $(g_1, \dots, g_p) \in X_0$ であることは $g_1 = g_2 = \dots = g_p$ かつ $g_1^p = 1$ と同値である。明らかに $(1, 1, \dots, 1) \in X_0$ なので $|X_0| \ge 1$ であり、$|X_0|$ は $p$ の倍数ゆえ $|X_0| \ge p \ge 2$ である。したがって $g \neq 1$ かつ $g^p = 1$ を満たす元 $g \in G$ が存在する。$p$ は素数なので、$g$ の位数は $p$ である。
+\end{proof}
+
+\begin{proposition}[有限可解群の素数次巡回商による特徴付け]
+有限群 $G$ が可解群であることと、正規列
+\[
+G = H_0 \triangleright H_1 \triangleright \dots \triangleright H_m = \{1\}
+\]
+であって各商群 $H_{i-1}/H_i$ が素数位数の巡回群となるものが存在することは同値である。
+\end{proposition}
+
+\begin{proof}
+巡回群は可換群であるから、十分性 ($\Longleftarrow$) は定義より明らかである。
+
+必要性 ($\implies$) を示す。まず、任意の有限可換群 $A$ に対して、各商群が素数位数の巡回群となる正規列が存在することを $|A|$ に関する帰納法で示す。$|A| = 1$ のときは自明である。$|A| > 1$ とし、$|A|$ を割り切る素数 $p$ を $1$ つとる。補題 3.3 より $A$ は位数 $p$ の元 $a$ をもち、$N = \langle a \rangle$ は $A$ の正規部分群（$A$ は可換）かつ $N \cong \mathbb{Z}/p\mathbb{Z}$ である。$|A/N| = |A|/p < |A|$ であるから、帰納法の仮定より $A/N$ は各商群が素数位数の巡回群となる正規列をもつ。その逆像を $A$ に引き戻し、末尾に $N \triangleright \{1\}$ を繋げば、$A$ に対する所望の正規列が得られる。
+
+一般の有限可解群 $G$ の可解列 $G = G_0 \triangleright G_1 \triangleright \dots \triangleright G_r = \{1\}$ が与えられたとき、各 $i$ について有限可換群 $G_{i-1}/G_i$ の素数次巡回商からなる正規列をとり、標準射影 $G_{i-1} \to G_{i-1}/G_i$ で引き戻して $G_{i-1}$ と $G_i$ の間に挿入すれば、$G$ に対する所望の正規列が得られる。
+\end{proof}
+
+\begin{proposition}[対称群 $S_n$ の可解性]
+\begin{enumerate}
+  \item $n \le 4$ のとき、対称群 $S_n$ は可解群である。
+  \item $n \ge 5$ のとき、交代群 $A_n$ および対称群 $S_n$ は可解群ではない。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $n = 1, 2$ のとき $S_n$ は可換群ゆえ可解である。$n = 3$ のときは $S_3 \triangleright A_3 \triangleright \{1\}$ が可解列（商群はそれぞれ $\mathbb{Z}/2\mathbb{Z}$ と $\mathbb{Z}/3\mathbb{Z}$）を与える。$n = 4$ のときは Klein の四元群 $V_4 = \{1, (1\ 2)(3\ 4), (1\ 3)(2\ 4), (1\ 4)(2\ 3)\}$ が $S_4$ の正規部分群（共役は巡回置換型を保つため）であり、列
+\[
+S_4 \triangleright A_4 \triangleright V_4 \triangleright \{1\}
+\]
+において商群の位数はそれぞれ $2, 3, 4$ である。位数 $2, 3$ の群は巡回群ゆえ可換であり、$V_4 \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ も可換であるから、$S_4$ は可解群である。
+
+(2) 命題 3.2(1) より、$n \ge 5$ に対し $A_n$ が可解でないことを示せば $S_n$ も可解でないことが従う。$A_n$ が可解列 $A_n = G_0 \triangleright G_1 \triangleright \dots \triangleright G_r = \{1\}$ をもつと仮定して矛盾を導く。
+
+まず、任意の $3$-巡回置換 $(a\ b\ c) \in A_n$ に対し、$n \ge 5$ であるから $\{a, b, c\}$ と異なる $2$ 元 $d, e \in \{1, \dots, n\}$ を選べる。ここで $\sigma = (a\ b\ d) \in A_n$、$\tau = (a\ c\ e) \in A_n$ とおき、交換子 $[\sigma, \tau] = \sigma \tau \sigma^{-1} \tau^{-1}$ の各元への作用を計算する。
+\begin{itemize}
+  \item $a \xrightarrow{\tau^{-1}} e \xrightarrow{\sigma^{-1}} e \xrightarrow{\tau} a \xrightarrow{\sigma} b$
+  \item $b \xrightarrow{\tau^{-1}} b \xrightarrow{\sigma^{-1}} a \xrightarrow{\tau} c \xrightarrow{\sigma} c$
+  \item $c \xrightarrow{\tau^{-1}} a \xrightarrow{\sigma^{-1}} d \xrightarrow{\tau} d \xrightarrow{\sigma} a$
+  \item $d \xrightarrow{\tau^{-1}} d \xrightarrow{\sigma^{-1}} b \xrightarrow{\tau} b \xrightarrow{\sigma} d$
+  \item $e \xrightarrow{\tau^{-1}} c \xrightarrow{\sigma^{-1}} c \xrightarrow{\tau} e \xrightarrow{\sigma} e$
+\end{itemize}
+その他の元はすべて固定されるから、$\sigma \tau \sigma^{-1} \tau^{-1} = (a\ b\ c)$ が成り立つ。
+
+いま、ある $i \ge 0$ に対して $A_n$ のすべての $3$-巡回置換が $G_i$ に属すると仮定する。任意の $3$-巡回置換 $(a\ b\ c)$ は $G_i$ の $2$ 元の交換子 $\sigma \tau \sigma^{-1} \tau^{-1}$ として表される。商群 $G_i / G_{i+1}$ は可換であるから、標準射影 $\pi : G_i \to G_i / G_{i+1}$ による像は $\pi(\sigma)\pi(\tau)\pi(\sigma)^{-1}\pi(\tau)^{-1} = 1$ となり、$(a\ b\ c) \in \ker \pi = G_{i+1}$ を得る。
+
+$i = 0$ のとき $G_0 = A_n$ はすべての $3$-巡回置換を含むから、帰納法によりすべての $3$-巡回置換は $G_r = \{1\}$ に属することになる。これは $(1\ 2\ 3) \neq 1$ に矛盾する。よって $A_n$ および $S_n$ は可解群ではない。
+\end{proof}
+
+\begin{example}[有限群の可解性・非可解性の具体例]
+\begin{enumerate}
+  \item \textbf{$2$ 面体群 $D_n$（位数 $2n$）：} 正 $n$ 角形の対称群 $D_n = \langle r, s \mid r^n = s^2 = 1,\ s r s^{-1} = r^{-1} \rangle$（$n \ge 3$）は非可換群であるが、回転のなす部分群 $R = \langle r \rangle$ は指数 $2$ の部分群ゆえ $R \triangleleft D_n$ であり、$D_n / R \cong \mathbb{Z}/2\mathbb{Z}$ および $R \cong \mathbb{Z}/n\mathbb{Z}$ はともに可換群である。したがって列 $D_n \triangleright R \triangleright \{1\}$ は可解列をなし、すべての $2$ 面体群 $D_n$ は可解群である。
+  \item \textbf{四元数群 $Q_8$（位数 $8$）：} $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$（$i^2 = j^2 = k^2 = ijk = -1$）は非可換群であるが、正規列
+  \[
+  Q_8 \triangleright \langle i \rangle \triangleright \langle -1 \rangle \triangleright \{1\}
+  \]
+  において各隣接項の指数はすべて $2$ であるから各商群は位数 $2$ の巡回群 $\mathbb{Z}/2\mathbb{Z}$ となり、$Q_8$ は可解群である。
+  \item \textbf{交代群 $A_5$（位数 $60$）：} 命題 3.5(2) の証明は、$n \ge 5$ で初めて「互いに素な $2$ 文字 $d, e$ を追加で選べる」という現象が起きるために $3$-巡回置換が交換子として書けることを示している。実際、$A_5$ においては $(1\ 2\ 3) = [(1\ 2\ 4), (1\ 3\ 5)]$ が成り立つ。これに対し $n = 4$ では $4$ 文字しかないため $2$ つの $3$-巡回置換の交換子は必ず Klein の四元群 $V_4$ に入り（たとえば $[(1\ 2\ 3), (1\ 2\ 4)] = (1\ 3)(2\ 4) \in V_4$）、交換子操作が $V_4$ で停止して可解列が完結する。
+\end{enumerate}
+\end{example}
+
+\section{\texorpdfstring{$1$}{1} の冪根と巡回拡大（Kummer の定理と Lagrange 分解式）}
+
+\begin{lemma}[体の乗法群の有限部分群]
+任意の体 $F$ に対し、乗法群 $F^\times$ の任意の有限部分群 $U$ は巡回群である。
+\end{lemma}
+
+\begin{proof}
+$U$ は有限可換群である。一般に、有限可換群 $U$ の $2$ 元 $x, y$ の位数を $a, b$ とすると、位数 $\mathrm{lcm}(a, b)$ の元が $U$ に存在することを示そう。$a, b$ の素因数分解を $a = \prod_{i=1}^k p_i^{e_i}$、$b = \prod_{i=1}^k p_i^{f_i}$（$e_i, f_i \ge 0$）とする。各 $i$ について $e_i \ge f_i$ なら $a' = \prod_{e_i \ge f_i} p_i^{e_i}$ の因子とし、$e_i < f_i$ なら $b' = \prod_{e_i < f_i} p_i^{f_i}$ の因子とすれば、$a' \mid a$、$b' \mid b$、$\gcd(a', b') = 1$ かつ $a' b' = \mathrm{lcm}(a, b)$ となる。このとき $x' = x^{a/a'}$ の位数は $a'$、$y' = y^{b/b'}$ の位数は $b'$ であり、$x' y' = y' x'$ かつ $\gcd(a', b') = 1$ より $x' y'$ の位数は $a' b' = \mathrm{lcm}(a, b)$ である。
+
+この事実を繰り返し用いれば、$U$ の元の位数の最大値 $m$ は、$U$ のすべての元の位数を割り切る。したがって、任意の $u \in U$ は $u^m = 1$ を満たす。すなわち $U$ のすべての元は多項式 $X^m - 1 \in F[X]$ の根である。体上の $m$ 次多項式は高々 $m$ 個の根しかもたないから $|U| \le m$ である。一方 $m$ はある元 $u_0 \in U$ の位数であるから $m \le |U|$ である。よって $|U| = m$ であり、$U = \langle u_0 \rangle$ は巡回群である。
+\end{proof}
+
+\begin{proposition}[円分拡大の Galois 群]
+標数 $0$ の体 $K$ と正の整数 $n$ に対し、多項式 $X^n - 1 \in K[X]$ の $K$ 上の最小分解体を $L$ とする。このとき以下が成り立つ。
+\begin{enumerate}
+  \item $L$ における $X^n - 1$ の根全体の集合 $\mu_n = \{\zeta \in L \mid \zeta^n = 1\}$ は位数 $n$ の巡回群である。その生成元 $\zeta_n$ を $1$ の\textbf{原始 $n$ 乗根} (primitive $n$-th root of unity) と呼び、$L = K(\zeta_n)$ である。
+  \item $K(\zeta_n)/K$ は有限次 Galois 拡大であり、$\mathrm{Gal}(K(\zeta_n)/K)$ は既約剰余類群 $(\mathbb{Z}/n\mathbb{Z})^\times$ のある部分群と同型である。特に $\mathrm{Gal}(K(\zeta_n)/K)$ は可換群である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\mathrm{char}(K) = 0$ より $X^n - 1$ の微分 $n X^{n-1}$ の根は $0$ のみであり、$0$ は $X^n - 1$ の根ではないから、$X^n - 1$ は分離的多項式である。したがって $\mu_n$ はちょうど $n$ 個の元をもつ。明らかに $\mu_n$ は $L^\times$ の有限部分群であるから、補題 4.1 より $\mu_n$ は位数 $n$ の巡回群であり、生成元 $\zeta_n$ が存在する。$\mu_n = \{1, \zeta_n, \dots, \zeta_n^{n-1}\} \subset K(\zeta_n)$ であるから $L = K(\zeta_n)$ である。
+
+(2) $L$ は分離多項式 $X^n - 1$ の最小分解体ゆえ $L/K$ は有限次 Galois 拡大である。任意の $\sigma \in \mathrm{Gal}(L/K)$ に対して $\sigma(\zeta_n)^n = \sigma(\zeta_n^n) = 1$ であるから $\sigma(\zeta_n) \in \mu_n$ であり、$\sigma(\zeta_n) = \zeta_n^{k(\sigma)}$ となる $k(\sigma) \bmod n \in \mathbb{Z}/n\mathbb{Z}$ が一意に定まる。さらに $\sigma$ は $\mu_n$ の自己同型を誘導するから $\zeta_n^{k(\sigma)}$ も位数 $n$ をもち、すなわち $k(\sigma) \bmod n \in (\mathbb{Z}/n\mathbb{Z})^\times$ である。
+
+写像 $\psi : \mathrm{Gal}(L/K) \to (\mathbb{Z}/n\mathbb{Z})^\times$ を $\psi(\sigma) = k(\sigma) \bmod n$ で定義する。任意の $\sigma, \tau \in \mathrm{Gal}(L/K)$ に対し、
+\[
+(\sigma \tau)(\zeta_n) = \sigma(\zeta_n^{k(\tau)}) = (\sigma(\zeta_n))^{k(\tau)} = \zeta_n^{k(\sigma) k(\tau)}
+\]
+であるから $\psi$ は群準同型である。また $\psi(\sigma) = 1 \bmod n$ ならば $\sigma(\zeta_n) = \zeta_n$ となり、$L = K(\zeta_n)$ より $\sigma = \mathrm{id}_L$ である。ゆえに $\psi$ は単射であり、$\mathrm{Gal}(L/K)$ は可換群 $(\mathbb{Z}/n\mathbb{Z})^\times$ の部分群と同型、したがって可換群である。
+\end{proof}
+
+\begin{theorem}[単純べき根拡大の Galois 群]
+標数 $0$ の体 $K$ が $1$ の原始 $n$ 乗根 $\zeta_n$ を含むとする。$a \in K^\times$ とし、多項式 $X^n - a \in K[X]$ の $1$ つの根を $\alpha$ とする。このとき $K(\alpha)/K$ は有限次 Galois 拡大であり、$\mathrm{Gal}(K(\alpha)/K)$ は位数 $n$ の約数の巡回群である。
+\end{theorem}
+
+\begin{proof}
+$\zeta_n \in K$ より、$n$ 個の元 $\alpha, \zeta_n \alpha, \zeta_n^2 \alpha, \dots, \zeta_n^{n-1} \alpha$ はすべて $K(\alpha)$ に属し、$\alpha \neq 0$ ゆえ互いに相異なる。また $(\zeta_n^k \alpha)^n = \alpha^n = a$ であるから、$K(\alpha)[X]$ において
+\[
+X^n - a = \prod_{k=0}^{n-1} (X - \zeta_n^k \alpha)
+\]
+と相異なる $1$ 次式の積に分解する。ゆえに $K(\alpha)$ は分離多項式 $X^n - a$ の $K$ 上の最小分解体であり、$K(\alpha)/K$ は有限次 Galois 拡大である。
+
+任意の $\sigma \in \mathrm{Gal}(K(\alpha)/K)$ に対し、$\sigma(\alpha)$ は $X^n - a$ の根であるから、ある $\omega(\sigma) \in \mu_n = \langle \zeta_n \rangle$ が一意に存在して $\sigma(\alpha) = \omega(\sigma) \alpha$ となる。写像 $\omega : \mathrm{Gal}(K(\alpha)/K) \to \mu_n$ を考えると、$\mu_n \subset K$ より任意の $\sigma, \tau \in \mathrm{Gal}(K(\alpha)/K)$ に対して
+\[
+(\sigma \tau)(\alpha) = \sigma(\omega(\tau) \alpha) = \omega(\tau) \sigma(\alpha) = \omega(\tau) \omega(\sigma) \alpha = \omega(\sigma) \omega(\tau) \alpha
+\]
+となるから $\omega$ は群準同型である。また $\omega(\sigma) = 1$ ならば $\sigma(\alpha) = \alpha$ ゆえ $\sigma = \mathrm{id}_{K(\alpha)}$ であるから $\omega$ は単射である。よって $\mathrm{Gal}(K(\alpha)/K)$ は位数 $n$ の巡回群 $\mu_n$ の部分群と同型であり、したがって位数 $n$ の約数の巡回群である。
+\end{proof}
+
+\begin{theorem}[Kummer の定理：巡回拡大のべき根表示]
+標数 $0$ の体 $K$ が $1$ の原始 $n$ 乗根 $\zeta_n$ を含むとする。$L/K$ が次数 $n$ の巡回 Galois 拡大（すなわち $\mathrm{Gal}(L/K)$ が位数 $n$ の巡回群）であるとき、ある元 $\alpha \in L^\times$ が存在して $L = K(\alpha)$ かつ $\alpha^n \in K$ が成り立つ。
+\end{theorem}
+
+\begin{proof}
+$\mathrm{Gal}(L/K) = \langle \sigma \rangle$ とおく。$\sigma$ の位数は $n$ である。任意の $x \in L$ に対し、\textbf{Lagrange 分解式} (Lagrange resolvent) を
+\[
+\alpha(x) := \sum_{j=0}^{n-1} \zeta_n^j \sigma^j(x) \in L
+\]
+で定義する。$\sigma^0 = \mathrm{id}_L, \sigma^1, \dots, \sigma^{n-1}$ は相異なる $L$ の自己同型であるから、補題 2.6（Dedekind の補題）より $L$ 上線形独立である。係数 $\zeta_n^j$ はすべて $0$ ではないから、ある $x_0 \in L$ が存在して $\alpha := \alpha(x_0) \neq 0$ となる。
+
+この $\alpha \in L^\times$ に $\sigma$ を作用させる。$\zeta_n \in K$ より $\sigma(\zeta_n) = \zeta_n$ であり、また $\sigma^n = \mathrm{id}_L$ かつ $\zeta_n^n = 1$ であるから、
+\[
+\sigma(\alpha) = \sum_{j=0}^{n-1} \zeta_n^j \sigma^{j+1}(x_0) = \zeta_n^{-1} \sum_{j=0}^{n-1} \zeta_n^{j+1} \sigma^{j+1}(x_0) = \zeta_n^{-1} \sum_{k=0}^{n-1} \zeta_n^k \sigma^k(x_0) = \zeta_n^{-1} \alpha
+\]
+が成り立つ。
+
+第一に、$\sigma(\alpha^n) = (\sigma(\alpha))^n = (\zeta_n^{-1} \alpha)^n = \zeta_n^{-n} \alpha^n = \alpha^n$ である。$\mathrm{Gal}(L/K) = \langle \sigma \rangle$ であるから $\alpha^n$ は $\mathrm{Gal}(L/K)$ のすべての元で固定され、定理 2.8 より $\alpha^n \in L^{\mathrm{Gal}(L/K)} = K$ である。
+
+第二に、任意の $r \in \{0, 1, \dots, n - 1\}$ に対して $\sigma^r(\alpha) = \zeta_n^{-r} \alpha$ である。$\alpha \neq 0$ かつ $\zeta_n$ の位数は $n$ であるから、$\sigma^r(\alpha) = \alpha \iff \zeta_n^{-r} = 1 \iff r = 0$ である。よって $\mathrm{Gal}(L/K(\alpha)) = \{\mathrm{id}_L\}$ であり、定理 2.8 より $K(\alpha) = L^{\{\mathrm{id}_L\}} = L$ を得る。
+\end{proof}
+
+\begin{example}[円分拡大 $\mathbb{Q}(\zeta_5)/\mathbb{Q}$ と $\mathbb{Q}(\zeta_8)/\mathbb{Q}$ の Galois 群]
+\begin{enumerate}
+  \item \textbf{$n = 5$ の場合：} $X^5 - 1 = (X - 1)(X^4 + X^3 + X^2 + X + 1)$ の既約因子 $\Phi_5(X) = X^4 + X^3 + X^2 + X + 1$ に変数変換 $X = Y + 1$ を施すと、
+  \[
+  \Phi_5(Y + 1) = \frac{(Y + 1)^5 - 1}{Y} = Y^4 + 5Y^3 + 10Y^2 + 10Y + 5
+  \]
+  となる。これは素数 $p = 5$ について Eisenstein の既約判定法（補題 6.1(2)）の条件を満たすから $\mathbb{Q}[Y]$ で既約、したがって $\Phi_5(X)$ は $\mathbb{Q}[X]$ で既約である。よって $[\mathbb{Q}(\zeta_5) : \mathbb{Q}] = 4$ であり、命題 4.2 の単射準同型 $\psi : \mathrm{Gal}(\mathbb{Q}(\zeta_5)/\mathbb{Q}) \hookrightarrow (\mathbb{Z}/5\mathbb{Z})^\times$ は位数 $4$ の群の間の単射なので同型である。$(\mathbb{Z}/5\mathbb{Z})^\times = \{1, 2, 3, 4\}$ は $2 \bmod 5$ を生成元とする位数 $4$ の巡回群 $\mathbb{Z}/4\mathbb{Z}$ であるから、$\mathrm{Gal}(\mathbb{Q}(\zeta_5)/\mathbb{Q})$ は $\sigma(\zeta_5) = \zeta_5^2$ で生成される位数 $4$ の巡回群である。
+  \item \textbf{$n = 8$ の場合：} $X^8 - 1 = (X^4 - 1)(X^4 + 1)$ の因子 $\Phi_8(X) = X^4 + 1$ に $X = Y + 1$ を代入すると $\Phi_8(Y + 1) = Y^4 + 4Y^3 + 6Y^2 + 4Y + 2$ となり、素数 $p = 2$ について Eisenstein の判定法より $\mathbb{Q}[X]$ で既約である。ゆえに $[\mathbb{Q}(\zeta_8) : \mathbb{Q}] = 4$ であり、$\mathrm{Gal}(\mathbb{Q}(\zeta_8)/\mathbb{Q}) \cong (\mathbb{Z}/8\mathbb{Z})^\times = \{1, 3, 5, 7\}$ である。$3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod{8}$ であるから、この Galois 群は巡回群ではなく Klein の四元群 $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ に同型である。
+\end{enumerate}
+\end{example}
+
+\begin{example}[Kummer の定理における Lagrange 分解式の具体的計算]
+$\zeta_7 = e^{2\pi i / 7}$ とし、実数 $\theta_1 = \zeta_7 + \zeta_7^{-1} = 2\cos(2\pi/7)$、$\theta_2 = \zeta_7^2 + \zeta_7^{-2}$、$\theta_3 = \zeta_7^3 + \zeta_7^{-3}$ を考える。$\zeta_7^6 + \zeta_7^5 + \zeta_7^4 + \zeta_7^3 + \zeta_7^2 + \zeta_7 + 1 = 0$ を用いると、
+\[
+\theta_1 + \theta_2 + \theta_3 = -1, \qquad \theta_1 \theta_2 + \theta_2 \theta_3 + \theta_3 \theta_1 = -2, \qquad \theta_1 \theta_2 \theta_3 = 1
+\]
+となるから、$\theta_1, \theta_2, \theta_3$ は $3$ 次方程式 $f(X) = X^3 + X^2 - 2X - 1 = 0$ の $3$ 根である。$f(X)$ は有理根 $\pm 1$ をもたないので $\mathbb{Q}$ 上既約であり、また $\theta_2 = \theta_1^2 - 2 \in \mathbb{Q}(\theta_1)$、$\theta_3 = \theta_1^3 - 3\theta_1 \in \mathbb{Q}(\theta_1)$ であるから、$L = \mathbb{Q}(\theta_1) \subset \mathbb{R}$ 自身が $f(X)$ の最小分解体であって、$\mathrm{Gal}(L/\mathbb{Q}) = \langle \sigma \rangle \cong \mathbb{Z}/3\mathbb{Z}$（$\sigma : \theta_1 \mapsto \theta_2 \mapsto \theta_3 \mapsto \theta_1$）である。
+
+$L$ は実数体 $\mathbb{R}$ に含まれるにもかかわらず、Kummer の定理（定理 4.4）を適用するために $1$ の原始 $3$ 乗根 $\omega = e^{2\pi i / 3}$ を基礎体と拡大体の両方に添加し、$K' = \mathbb{Q}(\omega)$、$L' = L(\omega)$ とおく。$\sigma$ を $\sigma(\omega) = \omega$ により $L'$ の自己同型に延長すると $\mathrm{Gal}(L'/K') = \langle \sigma \rangle \cong \mathbb{Z}/3\mathbb{Z}$ である。定理 4.4 の Lagrange 分解式を $\theta_1$ に適用して
+\[
+\alpha := \theta_1 + \omega \theta_2 + \omega^2 \theta_3, \qquad \beta := \theta_1 + \omega^2 \theta_2 + \omega \theta_3
+\]
+とおくと、$\sigma(\alpha) = \omega^{-1}\alpha$、$\sigma(\beta) = \omega\beta$ であるから $\alpha^3, \beta^3 \in K' = \mathbb{Q}(\omega)$ である。実際に $\zeta_7^7 = 1$ と $\omega^2 + \omega + 1 = 0$ を用いて直接展開すると、
+\[
+\alpha \beta = (\theta_1^2 + \theta_2^2 + \theta_3^2) - (\theta_1 \theta_2 + \theta_2 \theta_3 + \theta_3 \theta_1) = (\theta_1 + \theta_2 + \theta_3)^2 - 3(\theta_1 \theta_2 + \theta_2 \theta_3 + \theta_3 \theta_1) = 1 - 3(-2) = 7
+\]
+であり、さらに $\alpha^3$ と $\beta^3$ を計算すると
+\[
+\alpha^3 = 21\omega + 14 = 7(3\omega + 2) \in \mathbb{Q}(\omega), \qquad \beta^3 = -21\omega - 7 = 7(-3\omega - 1) \in \mathbb{Q}(\omega)
+\]
+を得る（実際 $\alpha^3 + \beta^3 = 7$ かつ $\alpha^3 \beta^3 = 7^3 = 343$ なので、$\alpha^3, \beta^3$ は $2$ 次方程式 $T^2 - 7T + 343 = 0$ の $2$ 根である）。こうして $L' = \mathbb{Q}(\omega)(\sqrt[3]{21\omega + 14})$ とべき根拡大の形で表され、$\theta_1 + \theta_2 + \theta_3 = -1$ と連立することで実数根 $\theta_1 = 2\cos(2\pi/7)$ が複素数の立方根を用いて
+\[
+2\cos\frac{2\pi}{7} = \frac{-1 + \alpha + \beta}{3} = \frac{1}{3}\left(-1 + \sqrt[3]{21\omega + 14} + \frac{7}{\sqrt[3]{21\omega + 14}}\right)
+\]
+と書き表される（いわゆる casus irreducibilis の典型例である）。
+\end{example}
+
+\section{べき根拡大と Galois の主定理}
+
+\begin{definition}[べき根拡大と方程式のべき根による可解性]
+体の拡大 $E/K$ が\textbf{べき根拡大} (radical extension) であるとは、中間体の有限列
+\[
+K = E_0 \subset E_1 \subset \dots \subset E_r = E
+\]
+が存在し、各 $i = 1, \dots, r$ に対してある正の整数 $n_i$ と元 $\alpha_i \in E_i$ が存在して $E_i = E_{i-1}(\alpha_i)$ かつ $\alpha_i^{n_i} \in E_{i-1}$ となることをいう。この列を $E/K$ の\textbf{べき根塔} (radical tower) と呼ぶ。
+
+定数でない多項式 $f(X) \in K[X]$ が $K$ 上\textbf{べき根により可解} (solvable by radicals) であるとは、$f(X)$ の $K$ 上の最小分解体 $L$ を含むような $K$ 上のべき根拡大 $E/K$（すなわち $K \subset L \subset E$）が存在することをいう。
+\end{definition}
+
+\begin{remark}[定義の直観的意味]
+方程式 $f(X) = 0$ の根が係数体 $K$ の元から出発して四則演算とべき根の抽出（$a \mapsto \sqrt[n]{a}$）を有限回施して表せるということは、ちょうど $K$ から順次 $n_i$ 乗根 $\alpha_i$ を添加して得られるべき根拡大 $E$ の中に $f(X)$ のすべての根が含まれること、すなわち $K \subset L \subset E$ となるべき根拡大 $E/K$ が存在することに他ならない。なお、$L$ 自身が $K$ 上のべき根拡大であることは要求せず、$L$ を含むより大きなべき根拡大 $E$ の存在を要求する点に注意せよ（例 4.6 で見たように、実根を $3$ つもつ既約 $3$ 次方程式の最小分解体 $L \subset \mathbb{R}$ は、複素数体の中で $1$ の原始 $3$ 乗根や虚数の立方根を添加して初めてべき根拡大に含まれる）。
+\end{remark}
+
+\begin{lemma}[べき根拡大の合成体と正規閉包]
+標数 $0$ の体 $K$ を考える。
+\begin{enumerate}
+  \item 共通の拡大体の中で、$F/K$ および $B/K$ がともにべき根拡大ならば、合成体 $FB/K$ もべき根拡大である。
+  \item $E/K$ がべき根拡大ならば、$E$ を含む $K$ 上の有限次 Galois 拡大 $M/K$ であって、$M/K$ 自身がべき根拡大となるものが存在する。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $F/K$ のべき根塔を $K = F_0 \subset F_1 \subset \dots \subset F_s = F$ とし、$B/K$ のべき根塔を $K = B_0 \subset B_1 \subset \dots \subset B_r = B$（$B_i = B_{i-1}(\beta_i)$、$\beta_i^{n_i} \in B_{i-1}$）とする。このとき体の拡大の列
+\[
+K = F_0 \subset F_1 \subset \dots \subset F_s = F = F B_0 \subset F B_1 \subset \dots \subset F B_r = F B
+\]
+において、各 $i = 1, \dots, r$ に対し $F B_i = (F B_{i-1})(\beta_i)$ かつ $\beta_i^{n_i} \in B_{i-1} \subset F B_{i-1}$ が成り立つ。したがって $FB/K$ はべき根拡大である。
+
+(2) $E/K$ のべき根塔を $K = E_0 \subset E_1 \subset \dots \subset E_r = E$（$E_i = E_{i-1}(\alpha_i)$、$\alpha_i^{n_i} \in E_{i-1}$）とする。各 $E_i / E_{i-1}$ は有限次拡大であるから命題 2.2 より $E/K$ は有限次拡大であり、特に各 $\alpha_i$ は $K$ 上代数的である。$\alpha_i$ の $K$ 上の最小多項式を $m_i(X) \in K[X]$ とし、$g(X) = \prod_{i=1}^r m_i(X) \in K[X]$ の $E$ を含む最小分解体を $M$ とする（補題 2.4(1) より $g(X)$ の $E$ 上の最小分解体をとれば、それは $K$ 上の最小分解体にもなる）。$\mathrm{char}(K) = 0$ ゆえ $M/K$ は有限次 Galois 拡大である。
+
+$\mathrm{Gal}(M/K) = \{\tau_1, \dots, \tau_d\}$ とおく。各 $\tau \in \mathrm{Gal}(M/K)$ に対し、列
+\[
+K = \tau(E_0) \subset \tau(E_1) \subset \dots \subset \tau(E_r) = \tau(E)
+\]
+は $\tau(E_i) = \tau(E_{i-1})(\tau(\alpha_i))$ かつ $\tau(\alpha_i)^{n_i} = \tau(\alpha_i^{n_i}) \in \tau(E_{i-1})$ を満たすから、$\tau(E)/K$ はべき根拡大である。
+
+ここで合成体 $M' = \tau_1(E) \tau_2(E) \cdots \tau_d(E) \subset M$ を考える。(1) を帰納的に適用すれば $M'/K$ はべき根拡大である。一方、任意の $i \in \{1, \dots, r\}$ に対して、$m_i(X)$ の $M$ における任意の根 $\beta$ に対し、注意 2.5 よりある $\tau \in \mathrm{Gal}(M/K)$ が存在して $\beta = \tau(\alpha_i) \in \tau(E) \subset M'$ となる。ゆえに $g(X)$ のすべての根は $M'$ に含まれ、$M$ の最小性より $M' = M$ である。したがって $M/K$ はべき根拡大である。
+\end{proof}
+
+以上の準備のもとで、本稿の主定理を完全に証明する。
+
+\begin{theorem}[Galois の主定理]
+標数 $0$ の体 $K$ 上の定数でない多項式 $f(X) \in K[X]$ と、その $K$ 上の最小分解体 $L$ を考える。$f(X)$ が $K$ 上べき根により可解であることと、Galois 群 $\mathrm{Gal}(L/K)$ が可解群であることは同値である。
+\end{theorem}
+
+\begin{proof}
+\textbf{($\implies$) べき根による可解性から Galois 群の可解性へ：}
+
+$f(X)$ が $K$ 上べき根により可解であると仮定する。定義より $K \subset L \subset E$ を満たすべき根拡大 $E/K$ が存在する。補題 5.3(2) より、$E \subset M$ となる $K$ 上の有限次 Galois 拡大 $M/K$ であって、$M/K$ 自身がべき根拡大であるものが存在する。そのべき根塔を
+\[
+K = M_0 \subset M_1 \subset \dots \subset M_r = M, \qquad M_i = M_{i-1}(\alpha_i),\ \alpha_i^{n_i} \in M_{i-1}
+\]
+とする。$N = \prod_{i=1}^r n_i$ とおき、$X^N - 1 \in M[X]$ の $M$ 上の最小分解体を $\widetilde{M}$ とする。命題 4.2 より $\widetilde{M} = M(\zeta)$（$\zeta$ は $1$ の原始 $N$ 乗根）である。$M$ はある多項式 $g(X) \in K[X]$ の最小分解体であるから、$\widetilde{M}$ は $g(X)(X^N - 1) \in K[X]$ の $K$ 上の最小分解体であり、$\mathrm{char}(K) = 0$ より $\widetilde{M}/K$ は有限次 Galois 拡大である。
+
+ここで $\widetilde{M}/K$ の中間体の列
+\[
+K \subset K(\zeta) = M_0(\zeta) \subset M_1(\zeta) \subset \dots \subset M_r(\zeta) = \widetilde{M}
+\]
+を考える。第一に、命題 4.2 より $K(\zeta)/K$ は Galois 拡大であり、$\mathrm{Gal}(K(\zeta)/K)$ は可換群である。第二に、各 $i = 1, \dots, r$ に対して $M_i(\zeta) = M_{i-1}(\zeta)(\alpha_i)$ であり、$\alpha_i^{n_i} \in M_{i-1} \subset M_{i-1}(\zeta)$ である。$n_i \mid N$ より $M_{i-1}(\zeta)$ は $1$ の原始 $n_i$ 乗根 $\zeta^{N/n_i}$ を含む。もし $\alpha_i = 0$ ならば $M_i(\zeta) = M_{i-1}(\zeta)$ であり Galois 群は自明群 $\{1\}$（可換群）である。もし $\alpha_i \neq 0$ ならば定理 4.3 より $M_i(\zeta)/M_{i-1}(\zeta)$ は Galois 拡大であり、$\mathrm{Gal}(M_i(\zeta)/M_{i-1}(\zeta))$ は巡回群（特に可換群）である。
+
+いま $G = \mathrm{Gal}(\widetilde{M}/K)$ とおき、$H_i = \mathrm{Gal}(\widetilde{M}/M_i(\zeta))$ ($i = 0, 1, \dots, r$) と定義すると、部分群の列
+\[
+G \supset H_0 \supset H_1 \supset \dots \supset H_r = \{1\}
+\]
+が得られる。定理 2.8（Galois 理論の基本定理）をそれぞれ拡大 $\widetilde{M}/K$ と中間体 $K(\zeta)$、および拡大 $\widetilde{M}/M_{i-1}(\zeta)$ と中間体 $M_i(\zeta)$ に適用すれば、$H_0 \triangleleft G$ かつ $G/H_0 \cong \mathrm{Gal}(K(\zeta)/K)$ であり、各 $i = 1, \dots, r$ に対して $H_i \triangleleft H_{i-1}$ かつ $H_{i-1}/H_i \cong \mathrm{Gal}(M_i(\zeta)/M_{i-1}(\zeta))$ である。商群がすべて可換群であるから、$G = \mathrm{Gal}(\widetilde{M}/K)$ は可解群である。
+
+最後に、$K \subset L \subset \widetilde{M}$ かつ $L/K$ は正規拡大であるから、再び定理 2.8 より $\mathrm{Gal}(L/K) \cong \mathrm{Gal}(\widetilde{M}/K) / \mathrm{Gal}(\widetilde{M}/L)$ が成り立つ。命題 3.2(2) より可解群の商群は可解であるから、$\mathrm{Gal}(L/K)$ は可解群である。
+
+\vspace{0.5em}
+\noindent\textbf{($\Longleftarrow$) Galois 群の可解性からべき根による可解性へ：}
+
+$G = \mathrm{Gal}(L/K)$ が可解群であると仮定する。$n = |G| = [L : K]$ とおき、$X^n - 1 \in L[X]$ の $L$ 上の最小分解体を $L' = L(\zeta)$（$\zeta$ は $1$ の原始 $n$ 乗根）とする。また $K' = K(\zeta) \subset L'$ とおく。
+
+$L' = L K'$ であるから、命題 2.9（翻訳定理）より $L'/K'$ は有限次 Galois 拡大であり、$G' := \mathrm{Gal}(L'/K')$ は $G$ のある部分群と同型である。命題 3.2(1) より $G'$ は可解群であり、かつ $|G'|$ は $|G| = n$ の約数である。
+
+命題 3.4 より、有限可解群 $G'$ は正規列
+\[
+G' = G'_0 \triangleright G'_1 \triangleright \dots \triangleright G'_m = \{1\}
+\]
+であって、各 $i = 1, \dots, m$ に対して商群 $G'_{i-1}/G'_i$ が素数位数 $p_i$ の巡回群となるものをもつ。各 $p_i$ は $|G'|$ を割り切り、したがって $n$ を割り切るから、$K' = K(\zeta)$ は $1$ の原始 $p_i$ 乗根 $\zeta^{n/p_i}$ をすべて含む。
+
+対応する固定体を $E_i = (L')^{G'_i}$ ($i = 0, 1, \dots, m$) とおくと、定理 2.8 より中間体の列
+\[
+K' = E_0 \subset E_1 \subset \dots \subset E_m = L'
+\]
+が得られ、各 $i = 1, \dots, m$ に対して $E_i/E_{i-1}$ は Galois 群 $\mathrm{Gal}(E_i/E_{i-1}) \cong G'_{i-1}/G'_i \cong \mathbb{Z}/p_i\mathbb{Z}$ をもつ次数 $p_i$ の巡回 Galois 拡大である。$E_{i-1}$ は $K'$ を含むので $1$ の原始 $p_i$ 乗根を含む。よって定理 4.4（Kummer の定理）を適用すれば、各 $i$ に対してある元 $\alpha_i \in E_i^\times$ が存在して $E_i = E_{i-1}(\alpha_i)$ かつ $\alpha_i^{p_i} \in E_{i-1}$ が成り立つ。
+
+先頭に $K \subset K(\zeta) = E_0$（$\zeta^n = 1 \in K$）を付け加えれば、列
+\[
+K \subset E_0 \subset E_1 \subset \dots \subset E_m = L'
+\]
+は $L'/K$ がべき根拡大であることを示している。$K \subset L \subset L'$ であるから、$f(X)$ は $K$ 上べき根により可解である。
+\end{proof}
+
+\begin{corollary}[$4$ 次以下の方程式の可解性]
+標数 $0$ の体 $K$ 上の次数 $4$ 以下の任意の多項式 $f(X) \in K[X]$ は $K$ 上べき根により可解である。
+\end{corollary}
+
+\begin{proof}
+$f(X)$ の最小分解体 $L$ における相異なる根の個数を $d$ とすると $d \le \deg f \le 4$ である。$\mathrm{Gal}(L/K)$ はこの $d$ 個の根の集合に忠実に作用するから、$\mathrm{Gal}(L/K)$ は $S_d$ の部分群と同型である。命題 3.5(1) より $S_d$ は可解群であり、命題 3.2(1) よりその部分群 $\mathrm{Gal}(L/K)$ も可解群である。よって定理 5.4 より $f(X)$ は $K$ 上べき根により可解である。
+\end{proof}
+
+\begin{example}[べき根塔と正規閉包の具体例：$\mathbb{Q}(\sqrt{1 + \sqrt{2}})/\mathbb{Q}$]
+実数 $\alpha_2 = \sqrt{1 + \sqrt{2}} \in \mathbb{R}$ を考える。$E_0 = \mathbb{Q}$、$E_1 = \mathbb{Q}(\sqrt{2})$、$E_2 = E_1(\alpha_2) = \mathbb{Q}(\sqrt{1 + \sqrt{2}})$ とおくと、$\alpha_1 = \sqrt{2}$ は $\alpha_1^2 = 2 \in E_0$ を満たし、$\alpha_2^2 = 1 + \sqrt{2} \in E_1$ を満たすから、
+\[
+\mathbb{Q} = E_0 \subset E_1 \subset E_2 = E
+\]
+は長さ $2$ のべき根塔であり、$E/\mathbb{Q}$ はべき根拡大である。$\alpha_2$ の $\mathbb{Q}$ 上の最小多項式は $m(X) = X^4 - 2X^2 - 1$ であり、$[E : \mathbb{Q}] = 4$ である。しかし $m(X)$ の $4$ つの根は $\pm \sqrt{1 + \sqrt{2}} \in \mathbb{R}$ および $\pm \sqrt{1 - \sqrt{2}} = \pm i \sqrt{\sqrt{2} - 1} \notin \mathbb{R}$ であるから、$E \subset \mathbb{R}$ は $m(X)$ の最小分解体ではなく、$E/\mathbb{Q}$ 自身は Galois 拡大ではない。
+
+補題 5.3(2) の証明にある正規閉包 $M$ を具体的に構成しよう。$\beta_2 = i\sqrt{\sqrt{2} - 1}$ とおくと、$\alpha_2 \beta_2 = i\sqrt{(1 + \sqrt{2})(\sqrt{2} - 1)} = i$ であるから、$m(X)$ の最小分解体は
+\[
+M = E(\beta_2) = \mathbb{Q}(\sqrt{2}, i, \sqrt{1 + \sqrt{2}})
+\]
+である。$i \notin \mathbb{R}$ かつ $E \subset \mathbb{R}$ より $[M : E] = 2$、ゆえに $[M : \mathbb{Q}] = 4 \cdot 2 = 8$ である。補題 5.3(2) の通り、共役写像 $\tau : \sqrt{2} \mapsto -\sqrt{2},\ \alpha_2 \mapsto \beta_2$ によって移されたべき根塔 $\mathbb{Q} \subset \mathbb{Q}(\sqrt{2}) \subset \mathbb{Q}(\beta_2)$ と元のべき根塔を合成した
+\[
+\mathbb{Q} \subset \mathbb{Q}(\sqrt{2}) \subset \mathbb{Q}(\sqrt{2}, i) \subset \mathbb{Q}(\sqrt{2}, i, \sqrt{1 + \sqrt{2}}) = M
+\]
+は $M/\mathbb{Q}$ 自身のべき根塔を与えており、Galois 群 $\mathrm{Gal}(M/\mathbb{Q})$ は位数 $8$ の $2$ 面体群 $D_4$（例 3.6(1) より可解群）に同型である。
+\end{example}
+
+\section{具体例と応用：非可解な \texorpdfstring{$5$}{5} 次方程式と \texorpdfstring{$3$}{3} 次・\texorpdfstring{$4$}{4} 次方程式の解法}
+
+本節では、定理 5.4 を具体的な方程式に適用する。まず、有理係数 $5$ 次方程式の非可解性を完全に証明するために必要な $2$ つの補題（Eisenstein の既約判定法と $S_p$ の生成系）を完全に証明する。
+
+\begin{lemma}[Gauss の補題と Eisenstein の既約判定法]
+\begin{enumerate}
+  \item （Gauss の補題）原始多項式（係数の最大公約数が $1$ の整数係数多項式）の積は原始多項式である。したがって、$f(X) \in \mathbb{Z}[X]$ が $\mathbb{Q}[X]$ において定数でない $2$ つの多項式の積に分解するならば、$\mathbb{Z}[X]$ においても同じ次数の $2$ つの多項式の積に分解する。
+  \item （Eisenstein の既約判定法）$f(X) = a_n X^n + a_{n-1} X^{n-1} + \dots + a_0 \in \mathbb{Z}[X]$（$n \ge 1$）に対して素数 $p$ が存在し、$p \nmid a_n$、すべての $i = 0, 1, \dots, n - 1$ に対して $p \mid a_i$、かつ $p^2 \nmid a_0$ を満たすならば、$f(X)$ は $\mathbb{Q}[X]$ で既約である。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $g(X) = \sum_{i=0}^r b_i X^i$ と $h(X) = \sum_{j=0}^s c_j X^j$ を原始多項式とし、積 $g(X) h(X)$ が原始的でないと仮定する。するとある素数 $p$ が存在して $g(X) h(X)$ のすべての係数を割り切る。$g, h$ は原始的であるから、$p \nmid b_i$ なる最小の $i$ と $p \nmid c_j$ なる最小の $j$ をとれる。このとき $g(X) h(X)$ の $X^{i+j}$ の係数
+\[
+\sum_{u+v=i+j} b_u c_v = b_i c_j + \sum_{u < i} b_u c_{i+j-u} + \sum_{v < j} b_{i+j-v} c_v
+\]
+において、後ろの $2$ つの和の各項は $p$ の倍数であるが $b_i c_j$ は $p$ で割り切れないから、全体は $p$ で割り切れず矛盾する。ゆえに $g(X) h(X)$ は原始的である。
+
+後半を示す。$f(X) = \tilde{g}(X) \tilde{h}(X)$（$\tilde{g}, \tilde{h} \in \mathbb{Q}[X]$）とする。分母を払って係数の最大公約数を括り出すことで、$\tilde{g} = r_1 g$、$\tilde{h} = r_2 h$（$r_1, r_2 \in \mathbb{Q}^\times$、$g, h \in \mathbb{Z}[X]$ は原始的）と書ける。また $f = c f_0$（$c \in \mathbb{Z} \smallsetminus \{0\}$、$f_0 \in \mathbb{Z}[X]$ は原始的）と書く。すると $c f_0 = (r_1 r_2) g h$ となる。$r_1 r_2 = u/v$（$u, v \in \mathbb{Z}$、$\gcd(u, v) = 1$、$v > 0$）とおくと $v c f_0 = u g h$ である。$f_0$ と $gh$ はともに原始的であるから、両辺の係数の最大公約数を比べて $|vc| = |u|$ を得る。$\gcd(u, v) = 1$ より $v = 1$ ゆえ $r_1 r_2 = u \in \mathbb{Z}$ であり、$f = (u g) h$ は $\mathbb{Z}[X]$ における分解を与える。
+
+(2) $f(X)$ が $\mathbb{Q}[X]$ で可約であると仮定すると、(1) より $f(X) = g(X) h(X)$（$g, h \in \mathbb{Z}[X]$、$r = \deg g \ge 1$、$s = \deg h \ge 1$）と分解する。$g(X) = \sum_{i=0}^r b_i X^i$、$h(X) = \sum_{j=0}^s c_j X^j$ とおく。$a_0 = b_0 c_0$ は $p$ で割り切れるが $p^2$ では割り切れないから、$b_0, c_0$ のうちちょうど一方のみが $p$ で割り切れる。対称性より $p \mid b_0$ かつ $p \nmid c_0$ とする。
+
+一方 $a_n = b_r c_s$ は $p$ で割り切れないから $p \nmid b_r$ である。よって $p \nmid b_k$ となる最小の $k$（$1 \le k \le r < n$）が存在する。このとき $a_k = b_k c_0 + b_{k-1} c_1 + \dots + b_0 c_k$ において、$k < n$ より $p \mid a_k$ かつ $b_0, \dots, b_{k-1}$ はすべて $p$ の倍数であるから $p \mid b_k c_0$ となる。しかし $p \nmid b_k$ かつ $p \nmid c_0$ であるから矛盾する。ゆえに $f(X)$ は $\mathbb{Q}[X]$ で既約である。
+\end{proof}
+
+\begin{lemma}[素数次対称群 $S_p$ の生成]
+$p$ を素数とする。$S_p$ の部分群 $G$ が $p$-巡回置換 $\sigma$ と互換 $\tau$ を含むならば、$G = S_p$ である。
+\end{lemma}
+
+\begin{proof}
+$\tau = (a\ b)$ とする。$\sigma$ は $p$-巡回置換であるから、ある $k \in \{1, \dots, p - 1\}$ に対して $\sigma^k(a) = b$ となる。$p$ は素数なので $\gcd(k, p) = 1$ であり、$\sigma' = \sigma^k \in G$ もまた $p$-巡回置換であって $\sigma'(a) = b$ を満たす。文字 $\{1, \dots, p\}$ の番号を $a = 1, b = 2, \sigma'(b) = 3, \dots$ と付け替えることにより、最初から $\tau = (1\ 2)$、$\sigma' = (1\ 2\ \dots\ p)$ が $G$ に属するとして一般性を失わない。
+
+任意の $j \in \{1, \dots, p - 1\}$ に対して、共役をとることにより
+\[
+(\sigma')^{j-1} (1\ 2) (\sigma')^{-(j-1)} = (j\ j+1) \in G
+\]
+を得る。すなわちすべての隣接互換 $(1\ 2), (2\ 3), \dots, (p-1\ p)$ が $G$ に属する。さらに $1 \le i < j \le p$ に対して帰納的に
+\[
+(i\ j) = (j-1\ j)(i\ j-1)(j-1\ j) \in G
+\]
+となるから、$G$ はすべての互換を含む。$S_p$ の任意の元は互換の積で表されるから、$G = S_p$ である。
+\end{proof}
+
+\begin{example}[べき根により可解でない $5$ 次方程式：$X^5 - 4X + 2 = 0$]
+有理係数 $5$ 次多項式
+\[
+f(X) = X^5 - 4X + 2 \in \mathbb{Q}[X]
+\]
+は $\mathbb{Q}$ 上べき根により可解ではない。
+\end{example}
+
+\begin{proof}
+\textbf{第 1 段階（既約性）：} 素数 $p = 2$ に対して、$f(X) = X^5 - 4X + 2$ は $2 \nmid 1$、$2 \mid 0, 0, 0, -4, 2$、$2^2 \nmid 2$ を満たすから、補題 6.1(2)（Eisenstein の既約判定法）より $f(X)$ は $\mathbb{Q}[X]$ で既約である。
+
+\textbf{第 2 段階（実根の個数）：} $f$ を実関数 $f : \mathbb{R} \to \mathbb{R}$ とみなす。値を計算すると
+\[
+f(-2) = -22 < 0, \quad f(-1) = 5 > 0, \quad f(1) = -1 < 0, \quad f(2) = 26 > 0
+\]
+である。中間値の定理より、$f(X) = 0$ は区間 $(-2, -1)$, $(-1, 1)$, $(1, 2)$ にそれぞれ少なくとも $1$ つずつ、合計少なくとも $3$ 個の実根をもつ。一方、導関数 $f'(X) = 5X^4 - 4$ の実根は $X = \pm (4/5)^{1/4}$ のちょうど $2$ 個のみである。もし $f(X) = 0$ が $4$ 個以上の実根をもつならば、Rolle の定理により隣り合う実根の間に $f'(X) = 0$ の実根が少なくとも $3$ 個存在することになり矛盾する。また $f$ は $\mathbb{Q}$ 上既約ゆえ重根をもたない。したがって、$\mathbb{C}$ における $f(X)$ の $5$ 個の根は、ちょうど $3$ 個の実根と、互いに複素共役な $1$ 組の非実複素根からなる。
+
+\textbf{第 3 段階（Galois 群の決定）：} $f(X)$ の $\mathbb{C}$ 内における $\mathbb{Q}$ 上の最小分解体を $L \subset \mathbb{C}$ とし、$G = \mathrm{Gal}(L/\mathbb{Q})$ とおく。$G$ は $5$ 個の根の集合に忠実に作用するから、$G$ を $S_5$ の部分群とみなす。
+
+$f(X)$ の $1$ つの根 $\alpha \in L$ をとると、$f$ は $\mathbb{Q}$ 上既約であるから $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 5$ である。命題 2.2 より $|G| = [L : \mathbb{Q}] = [L : \mathbb{Q}(\alpha)][\mathbb{Q}(\alpha) : \mathbb{Q}]$ は $5$ で割り切れる。補題 3.3（Cauchy の定理）より、$G$ は位数 $5$ の元 $\sigma$ をもつ。$S_5$ の元を互いに素な巡回置換の積に分解したとき、その位数は各巡回置換の長さの最小公倍数であるから、位数 $5$ の元は $5$-巡回置換に限られる。よって $G$ は $5$-巡回置換を含む。
+
+次に、複素共役写像 $\kappa : \mathbb{C} \to \mathbb{C}$（$z \mapsto \bar{z}$）を考える。$f(X) \in \mathbb{Q}[X]$ の係数は実数なので $\kappa$ は $f(X)$ の根を根に写し、したがって $\kappa(L) = L$ であり、制限 $\tau = \kappa|_L$ は $G = \mathrm{Gal}(L/\mathbb{Q})$ の元である。$\tau$ は $3$ 個の実根をすべて固定し、$2$ 個の非実複素根を入れ替えるから、$S_5$ において互換である。
+
+以上より、$G \le S_5$ は $5$-巡回置換 $\sigma$ と互換 $\tau$ を含むから、補題 6.2 より $G = S_5$ である。命題 3.5(2) より $S_5$ は可解群ではないから、定理 5.4（Galois の主定理）により $f(X) = X^5 - 4X + 2$ は $\mathbb{Q}$ 上べき根により可解ではない。
+\end{proof}
+
+\begin{example}[$3$ 次方程式の解法と定理 5.4 の証明アルゴリズムの対応：Cardano の公式]
+標数 $0$ の体 $K$ 上の既約 $3$ 次方程式 $f(X) = X^3 + pX + q = 0$（一般の $3$ 次方程式は変数変換により $X^2$ の項を消去できる）の最小分解体 $L$ と $3$ 根 $\alpha_1, \alpha_2, \alpha_3 \in L$ を考える。定理 5.4 の十分性の証明に沿って、Cardano の公式が自然に導かれることを確認しよう。
+
+$\mathrm{Gal}(L/K) \le S_3$ は $3$ 根に推移的に作用するので $S_3$ または $A_3$ である。ここでは一般の場合 $\mathrm{Gal}(L/K) = S_3$ を考える。$1$ の原始 $3$ 乗根 $\omega$（$\omega^2 + \omega + 1 = 0$）を添加し、$K' = K(\omega)$、$L' = L(\omega)$ とおく。$K' \cap L = K$ とすると命題 2.9 より $\mathrm{Gal}(L'/K') \cong S_3$ である。$S_3$ の素数次巡回商による正規列 $S_3 \triangleright A_3 \triangleright \{1\}$ に対応する中間体の塔は
+\[
+K \subset K(\omega) \subset (L')^{A_3} \subset L'
+\]
+である。
+
+\textbf{第 1 ステップ（$2$ 次拡大 $(L')^{A_3} / K(\omega)$）：} 差積 $\delta = (\alpha_1 - \alpha_2)(\alpha_2 - \alpha_3)(\alpha_3 - \alpha_1) \in L'$ は任意の偶置換で不変であり、任意の奇置換で符号が反転するから、$(L')^{A_3} = K(\omega, \delta)$ であり、判別式 $D := \delta^2 \in K$ は根と係数の関係（$\alpha_1 + \alpha_2 + \alpha_3 = 0$, $\alpha_1 \alpha_2 + \alpha_2 \alpha_3 + \alpha_3 \alpha_1 = p$, $\alpha_1 \alpha_2 \alpha_3 = -q$）より
+\[
+D = \delta^2 = -4p^3 - 27q^2 \in K
+\]
+と計算される。すなわち最初のべき根の添加は $\delta = \sqrt{-4p^3 - 27q^2}$ の添加に対応する。
+
+\textbf{第 2 ステップ（$3$ 次巡回拡大 $L' / K(\omega, \delta)$）：} $A_3 = \langle \sigma \rangle$（$\sigma = (1\ 2\ 3)$：$\alpha_1 \mapsto \alpha_2 \mapsto \alpha_3 \mapsto \alpha_1$）に対し、定理 4.4 の Lagrange 分解式を $\alpha_1$ に適用すると
+\[
+u := \alpha_1 + \omega \alpha_2 + \omega^2 \alpha_3, \qquad v := \alpha_1 + \omega^2 \alpha_2 + \omega \alpha_3
+\]
+を得る。$\sigma(u) = \omega^{-1} u$ および $\sigma(v) = \omega v$ であるから、$u^3, v^3$ は $A_3$ で不変、すなわち $K(\omega, \delta)$ に属する。実際、直接展開して根と係数の関係を用いると、
+\[
+u v = -3p, \qquad u^3 + v^3 = -27q, \qquad u^3 - v^3 = -3(\omega - \omega^2)\delta
+\]
+が成り立つ。ここで $(\omega - \omega^2)^2 = \omega^2 - 2 + \omega = -3$ より $(u^3 - v^3)^2 = -27 D = 27(4p^3 + 27q^2)$ であり、$u^3, v^3$ は $2$ 次方程式 $T^2 + 27q T - 27p^3 = 0$ の $2$ 根となる。平方根の符号を適切に選べば
+\[
+u^3 = -\frac{27}{2} q + \frac{3}{2} \sqrt{3(4p^3 + 27q^2)} = 27\left(-\frac{q}{2} + \sqrt{\frac{q^2}{4} + \frac{p^3}{27}}\right)
+\]
+が得られ、$v = -3p/u$ とともに立方根 $u = \sqrt[3]{u^3}$ をとることで、$\alpha_1 + \alpha_2 + \alpha_3 = 0$ と連立して
+\[
+\alpha_1 = \frac{u + v}{3}, \qquad \alpha_2 = \frac{\omega^2 u + \omega v}{3}, \qquad \alpha_3 = \frac{\omega u + \omega^2 v}{3}
+\]
+という Cardano の公式が復元される。
+\end{example}
+
+\begin{example}[$4$ 次方程式の解法と可解列 $S_4 \triangleright A_4 \triangleright V_4 \triangleright \{1\}$ の対応]
+標数 $0$ の体 $K$ 上の一般の $4$ 次方程式（変数変換により $X^3$ の項を消去したもの）
+\[
+f(X) = X^4 + pX^2 + qX + r = (X - \alpha_1)(X - \alpha_2)(X - \alpha_3)(X - \alpha_4) = 0
+\]
+とその最小分解体 $L = K(\alpha_1, \alpha_2, \alpha_3, \alpha_4)$ を考える。$\mathrm{Gal}(L/K) = S_4$ の場合、可解列 $S_4 \triangleright A_4 \triangleright V_4 \triangleright \{1\}$ に対応する中間体の列は
+\[
+K \subset L^{A_4} \subset L^{V_4} \subset L
+\]
+である。
+
+\textbf{第 1 ステップ（分解 $3$ 次方程式による $L^{V_4}/K$ の決定）：} $4$ 根のペアの和の積で定義される $3$ つの元
+\[
+y_1 := (\alpha_1 + \alpha_2)(\alpha_3 + \alpha_4), \qquad y_2 := (\alpha_1 + \alpha_3)(\alpha_2 + \alpha_4), \qquad y_3 := (\alpha_1 + \alpha_4)(\alpha_2 + \alpha_3)
+\]
+を考える。$S_4$ の任意の元は $\{y_1, y_2, y_3\}$ の置換を引き起こし、しかも $y_1, y_2, y_3$ のすべてを固定する $S_4$ の元はちょうど Klein の四元群 $V_4 = \{1, (1\ 2)(3\ 4), (1\ 3)(2\ 4), (1\ 4)(2\ 3)\}$ である（実際、$y_1 - y_2 = -(\alpha_1 - \alpha_4)(\alpha_2 - \alpha_3) \neq 0$ 等より $y_1, y_2, y_3$ は相異なり、$S_4 \to S_3$ の全射準同型の核は位数 $24/6 = 4$ の正規部分群 $V_4$ となる）。したがって定理 2.8 より $L^{V_4} = K(y_1, y_2, y_3)$ であり、$\mathrm{Gal}(L^{V_4}/K) \cong S_4/V_4 \cong S_3$ である。
+
+$\alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 0$ を用いて基本対称式を書き換えると、$y_1, y_2, y_3$ は次の $3$ 次方程式（Ferrari--Lagrange の\textbf{分解 $3$ 次方程式} (resolvent cubic)）の $3$ 根である：
+\[
+(Y - y_1)(Y - y_2)(Y - y_3) = Y^3 - 2pY^2 + (p^2 - 4r)Y + q^2 = 0.
+\]
+この $3$ 次方程式は例 6.4 の方法（平方根 $1$ 回と立方根 $1$ 回）によって解かれ、中間体 $L^{V_4} = K(y_1, y_2, y_3)$ に到達する（途中の $2$ 次拡大 $L^{A_4}/K$ が差積の添加に対応する）。
+
+\textbf{第 2 ステップ（$V_4 \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ に対応する $2$ 回の平方根抽出）：} $\alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 0$ より $\alpha_3 + \alpha_4 = -(\alpha_1 + \alpha_2)$ であるから、$(\alpha_1 + \alpha_2)^2 = -y_1 \in L^{V_4}$ が成り立つ。同様に $(\alpha_1 + \alpha_3)^2 = -y_2 \in L^{V_4}$、$(\alpha_1 + \alpha_4)^2 = -y_3 \in L^{V_4}$ である。したがって、$L^{V_4}$ から高々 $2$ つの平方根 $\sqrt{-y_1}, \sqrt{-y_2}$ を添加すれば（なお $(\alpha_1 + \alpha_2)(\alpha_1 + \alpha_3)(\alpha_1 + \alpha_4) = -q \in K$ ゆえ第 $3$ の平方根は自動的に定まる）、
+\[
+\alpha_1 + \alpha_2 = \sqrt{-y_1}, \qquad \alpha_1 + \alpha_3 = \sqrt{-y_2}, \qquad \alpha_1 + \alpha_4 = \frac{-q}{\sqrt{-y_1}\sqrt{-y_2}}
+\]
+および $\alpha_1 + \alpha_2 + \alpha_3 + \alpha_4 = 0$ を線形に解くことで $4$ 根 $\alpha_1, \alpha_2, \alpha_3, \alpha_4$ がすべて得られる。これは $\mathrm{Gal}(L/L^{V_4}) = V_4 \cong \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ に対応する $2$ つの $2$ 次拡大の合成に他ならない。
+\end{example}
+
+\begin{example}[べき根により可解な $5$ 次方程式の例]
+例 6.3 とは対照的に、$5$ 次方程式であっても Galois 群が可解群であればべき根により可解である。代表的な $2$ つの型を挙げる。
+\begin{enumerate}
+  \item \textbf{純粋 $5$ 次方程式 $f(X) = X^5 - 2 \in \mathbb{Q}[X]$：} 補題 6.1(2)（$p = 2$）より $f(X)$ は $\mathbb{Q}$ 上既約である。その最小分解体は $L = \mathbb{Q}(\sqrt[5]{2}, \zeta_5)$ であり、$[\mathbb{Q}(\sqrt[5]{2}) : \mathbb{Q}] = 5$ と $[\mathbb{Q}(\zeta_5) : \mathbb{Q}] = 4$（例 4.5(1)）が互いに素であるから $[L : \mathbb{Q}] = 20$ である。$G = \mathrm{Gal}(L/\mathbb{Q})$ において、正規部分群 $N = \mathrm{Gal}(L/\mathbb{Q}(\zeta_5))$ は位数 $5$ の巡回群 $\mathbb{Z}/5\mathbb{Z}$ であり、商群 $G/N \cong \mathrm{Gal}(\mathbb{Q}(\zeta_5)/\mathbb{Q})$ は位数 $4$ の巡回群 $\mathbb{Z}/4\mathbb{Z}$ である（$G$ 自身は位数 $20$ の非可換群、いわゆる Frobenius 群 $F_{20} \cong \mathbb{Z}/5\mathbb{Z} \rtimes (\mathbb{Z}/5\mathbb{Z})^\times$ である）。$N$ と $G/N$ がともに可換群であるから $G \triangleright N \triangleright \{1\}$ は可解列であり、$G$ は可解群である。
+  \item \textbf{円分実 $5$ 次方程式 $g(X) = X^5 + X^4 - 4X^3 - 3X^2 + 3X + 1 \in \mathbb{Q}[X]$：} $\zeta_{11} = e^{2\pi i / 11}$ とし、$5$ 個の実数 $\eta_k = \zeta_{11}^k + \zeta_{11}^{-k} = 2\cos(2\pi k / 11)$ ($k = 1, 2, 3, 4, 5$) を考えると、$\prod_{k=1}^5 (X - \eta_k) = g(X)$ が成り立つ。$g(X)$ は有理根 $\pm 1$ をもたず、また $\mathbb{Q}[X]$ で $2$ 次因子をもたないことが係数比較により確かめられるため $\mathbb{Q}$ 上既約である（あるいは $\Phi_{11}(X)$ の既約性より $[\mathbb{Q}(\zeta_{11}) : \mathbb{Q}] = 10$ かつ $[\mathbb{Q}(\zeta_{11}) : \mathbb{Q}(\eta_1)] = 2$ からも直ちに $[\mathbb{Q}(\eta_1) : \mathbb{Q}] = 5$ が従う）。各 $\eta_k$ は $\eta_1$ の多項式として $\mathbb{Q}(\eta_1)$ に属するから、$L = \mathbb{Q}(\eta_1)$ 自身が $g(X)$ の最小分解体であり、$\mathrm{Gal}(L/\mathbb{Q}) \cong \mathbb{Z}/5\mathbb{Z}$ は可換群ゆえ可解群である。したがって $g(X) = 0$ はべき根により可解である。
+\end{enumerate}
+\end{example}
+
+\end{document}
