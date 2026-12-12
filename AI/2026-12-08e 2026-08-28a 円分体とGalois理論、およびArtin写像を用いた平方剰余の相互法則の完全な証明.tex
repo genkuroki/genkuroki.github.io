@@ -1,0 +1,668 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\setlist[itemize]{label=-}
+
+\definecolor{accent}{RGB}{31, 45, 61}
+\definecolor{subaccent}{RGB}{41, 128, 185}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=subaccent,
+    urlcolor=subaccent
+}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}[section]
+\newtheorem{example}{例}[section]
+\newtheorem{remark}{注意}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}{命題}[section]
+\newtheorem{lemma}{補題}[section]
+
+\title{\textbf{円分体とGalois理論、およびArtin写像を用いた\\平方剰余の相互法則の完全な証明}}
+\author{}
+\date{}
+
+\begin{document}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+本稿では、奇素数 $p$ によって生成される円分体 $\mathbb{Q}(\zeta_p)$ が含む $2$ 次体が唯一 $\mathbb{Q}(\sqrt{p^*})$ であることを完全に証明し、その事実を用いて平方剰余の相互法則の $2$ 通りの証明を与える。第 $1$ の証明はGauss和と環 $\mathbb{Z}[\zeta_p]$ における合同式による初等代数的アプローチであり、第 $2$ の証明はArtin記号（Frobenius自己同型）と剰余体の構造を用いる代数的整数論・類体論的アプローチである。
+
+本稿のすべての論証は、初等群論・初等環論および体のGalois理論の基本定理を除き、self-contained（自己完結的）となるように構成した。有限体 $\mathbb{F}_p$ の乗法群の巡回性、Eulerの規準、円分多項式 $\Phi_p(X)$ の既約性、および $\mathbb{Z}[\zeta_p]$ におけるFrobenius自己同型の存在と一意性も省略せず完全な証明を与え、理解を助ける豊富な具体例を各所に配置した。
+\end{abstract}
+
+\vspace{0.5em}
+\tableofcontents
+\vspace{1em}
+\hrule
+\vspace{1.2em}
+
+\section{準備：Legendre記号、乗法群の巡回性、および円分体}
+
+\begin{definition}[Legendre記号]
+$p$ を奇素数とし、 $a \in \mathbb{Z}$ とする。 $a$ が $p$ で割り切れないとき、合同式 $x^2 \equiv a \pmod{p}$ が整数解 $x \in \mathbb{Z}$ を持つならば、 $a$ は $p$ を法とする\textbf{平方剰余} (quadratic residue) であるといい、解を持たないならば\textbf{平方非剰余} (quadratic non-residue) であるという。
+
+\textbf{Legendre記号} (Legendre symbol) $\left(\frac{a}{p}\right) \in \{1, -1, 0\}$ を次のように定義する。
+\[
+\left(\frac{a}{p}\right) = \begin{cases} 1 & \text{（ $a$ が $p$ を法とする平方剰余のとき）} \\ -1 & \text{（ $a$ が $p$ を法とする平方非剰余のとき）} \\ 0 & \text{（ $p \mid a$ のとき）} \end{cases}
+\]
+\end{definition}
+
+定義より、 $a \equiv b \pmod{p}$ ならば $\left(\frac{a}{p}\right) = \left(\frac{b}{p}\right)$ である。したがって $\left(\frac{a}{p}\right)$ は剰余類 $a + p\mathbb{Z} \in \mathbb{Z}/p\mathbb{Z}$ のみに依存して well-defined である。
+
+\begin{example}[$p = 5$ および $p = 7$ における平方剰余とLegendre記号]
+法 $p = 5$ のとき、 $0$ でない各剰余類 $x \in \{1, 2, 3, 4\}$ の平方は $1^2 \equiv 1$ 、 $2^2 \equiv 4$ 、 $3^2 \equiv 4$ 、 $4^2 \equiv 1 \pmod{5}$ である。したがって平方剰余の集合は $\{1, 4\}$ 、平方非剰余の集合は $\{2, 3\}$ である。
+
+法 $p = 7$ のとき、 $1^2 \equiv 6^2 \equiv 1$ 、 $2^2 \equiv 5^2 \equiv 4$ 、 $3^2 \equiv 4^2 \equiv 2 \pmod{7}$ であるから、平方剰余は $\{1, 2, 4\}$ 、平方非剰余は $\{3, 5, 6\}$ である。表にまとめると次のようになる。
+
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+$a \bmod 7$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+\midrule
+$a^2 \bmod 7$ & $1$ & $4$ & $2$ & $2$ & $4$ & $1$ \\
+$\left(\frac{a}{7}\right)$ & $1$ & $1$ & $-1$ & $1$ & $-1$ & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+いずれの場合も、 $1$ から $p - 1$ までの整数のうち平方剰余と平方非剰余はちょうど $\frac{p - 1}{2}$ 個ずつ存在している。このことは一般の奇素数 $p$ に対しても成り立つ（系 \ref{cor:legendre_props} (3) で証明する）。
+\end{example}
+
+次に、有限体 $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ の乗法群 $\mathbb{F}_p^\times = (\mathbb{Z}/p\mathbb{Z})^\times$ が巡回群であることを証明する。これはEulerの規準および円分体のGalois群の構造解析の双方において本質的な役割を果たす。
+
+\begin{lemma}[$\mathbb{F}_p^\times$ の巡回性]\label{lem:fp_cyclic}
+任意の素数 $p$ に対して、乗法群 $(\mathbb{Z}/p\mathbb{Z})^\times$ は位数 $p - 1$ の巡回群である。
+\end{lemma}
+
+\begin{proof}
+$G = (\mathbb{Z}/p\mathbb{Z})^\times$ とおき、 $n = |G| = p - 1$ とする。任意の正の約数 $d \mid n$ に対し、 $G$ における位数 $d$ の元の個数を $\psi(d)$ とおく。 $G$ の各元はLagrangeの定理より $n$ のある正の約数 $d$ を位数として持つから、
+\[
+\sum_{d \mid n} \psi(d) = n
+\]
+が成り立つ。
+
+ここで、正の約数 $d \mid n$ に対して $\psi(d) \le \varphi(d)$ であることを示す。ただし $\varphi$ はEulerのtotient関数である。もし $\psi(d) = 0$ ならば $\psi(d) \le \varphi(d)$ は明らかである。 $\psi(d) > 0$ とし、位数 $d$ の元 $a \in G$ を $1$ つ固定する。すると巡回部分群 $\langle a \rangle = \{1, a, a^2, \dots, a^{d-1}\}$ のすべての元は多項式 $X^d - 1 \in \mathbb{F}_p[X]$ の根である。
+
+$\mathbb{F}_p$ は体であるから、 $\mathbb{F}_p[X]$ における $d$ 次多項式 $X^d - 1$ は $\mathbb{F}_p$ 内に高々 $d$ 個の根しか持たない。一方で $|\langle a \rangle| = d$ であるから、 $X^d - 1$ の $\mathbb{F}_p$ における根の集合はちょうど $\langle a \rangle$ に一致する。とくに、 $G$ において位数 $d$ を持つ元はすべて $x^d = 1$ を満たすため $\langle a \rangle$ に属する。位数 $d$ の巡回群 $\langle a \rangle$ において、位数 $d$ の元は $a^k$ （ $1 \le k \le d$ かつ $\gcd(k, d) = 1$ ）に限られるから、その個数はちょうど $\varphi(d)$ である。ゆえに $\psi(d) = \varphi(d)$ であり、いずれの場合も $\psi(d) \le \varphi(d)$ が成立する。
+
+次に、恒等式 $\sum_{d \mid n} \varphi(d) = n$ を確認する。集合 $\{1, 2, \dots, n\}$ の各元 $k$ に対し $g = \gcd(k, n)$ を対応させると、 $g$ は $n$ の正の約数であり、 $d = n/g$ とおくと $\gcd(k, n) = n/d$ となる $k \in \{1, \dots, n\}$ は $k = (n/d) m$ （ $1 \le m \le d$ かつ $\gcd(m, d) = 1$ ）と一意に表される。そのような $m$ の個数は $\varphi(d)$ であるから、集合 $\{1, \dots, n\}$ の類別により $\sum_{d \mid n} \varphi(d) = n$ を得る。
+
+以上より、
+\[
+\sum_{d \mid n} \bigl(\varphi(d) - \psi(d)\bigr) = \sum_{d \mid n} \varphi(d) - \sum_{d \mid n} \psi(d) = n - n = 0
+\]
+である。各項 $\varphi(d) - \psi(d)$ は非負であるから、すべての正の約数 $d \mid n$ に対して $\psi(d) = \varphi(d)$ が成り立つ。とくに $d = n = p - 1$ とすれば $\psi(p - 1) = \varphi(p - 1) \ge 1$ であり、位数 $p - 1$ の元（すなわち $p$ を法とする\textbf{原始根} (primitive root) ）が存在する。したがって $(\mathbb{Z}/p\mathbb{Z})^\times$ は位数 $p - 1$ の巡回群である。
+\end{proof}
+
+\begin{example}[$(\mathbb{Z}/7\mathbb{Z})^\times$ の巡回構造と元の位数]
+$p = 7$ のとき $n = p - 1 = 6$ である。 $3 \bmod 7$ のべき乗を計算すると、
+\[
+3^1 \equiv 3, \quad 3^2 \equiv 2, \quad 3^3 \equiv 6, \quad 3^4 \equiv 4, \quad 3^5 \equiv 5, \quad 3^6 \equiv 1 \pmod{7}
+\]
+となり、 $3 \bmod 7$ は $(\mathbb{Z}/7\mathbb{Z})^\times$ を生成する原始根である。各約数 $d \mid 6$ に対する位数 $d$ の元の集合は次の通りであり、個数はすべて $\varphi(d)$ に一致している。
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+約数 $d$ & 位数 $d$ の元（ $\bmod\ 7$ ） & $\psi(d) = \varphi(d)$ \\
+\midrule
+$1$ & $\{1\}$ & $1$ \\
+$2$ & $\{6\}$ & $1$ \\
+$3$ & $\{2, 4\}$ & $2$ \\
+$6$ & $\{3, 5\}$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{example}
+
+\begin{proposition}[Eulerの規準]\label{prop:euler_criterion}
+$p$ を奇素数、 $a \in \mathbb{Z}$ とする。このとき、以下の合同式（\textbf{Eulerの規準} (Euler's criterion) ）が成り立つ。
+\[
+a^{\frac{p-1}{2}} \equiv \left(\frac{a}{p}\right) \pmod{p}
+\]
+\end{proposition}
+
+\begin{proof}
+$p \mid a$ のとき、両辺はともに $p$ を法として $0$ に合同であるから主張は成り立つ。
+
+以下、 $p \nmid a$ とし、 $\bar{a} = a + p\mathbb{Z} \in (\mathbb{Z}/p\mathbb{Z})^\times$ とおく。補題 \ref{lem:fp_cyclic} より $(\mathbb{Z}/p\mathbb{Z})^\times$ は位数 $p - 1$ の巡回群であるから、生成元（原始根） $\bar{r} \in (\mathbb{Z}/p\mathbb{Z})^\times$ を $1$ つ固定する。するとある整数 $k$ （ $0 \le k \le p - 2$ ）が存在して $\bar{a} = \bar{r}^k$ と表される。
+
+まず、 $\bar{a}$ が $(\mathbb{Z}/p\mathbb{Z})^\times$ の平方元であることと $k$ が偶数であることの同値性を示す。 $k = 2m$ が偶数ならば $\bar{a} = (\bar{r}^m)^2$ であるから $\bar{a}$ は平方元である。逆に $\bar{a} = \bar{x}^2$ （ $\bar{x} \in (\mathbb{Z}/p\mathbb{Z})^\times$ ）と書けるとすると、 $\bar{x} = \bar{r}^m$ なる整数 $m$ が存在し、 $\bar{r}^k = \bar{r}^{2m}$ を得る。 $\bar{r}$ の位数は $p - 1$ であるから $k \equiv 2m \pmod{p - 1}$ である。 $p - 1$ は偶数ゆえ $k$ も偶数である。
+
+次に $\bar{r}^{\frac{p-1}{2}}$ の値を決定する。 $b = \bar{r}^{\frac{p-1}{2}} \in \mathbb{F}_p^\times$ とおくと、 $b^2 = \bar{r}^{p-1} = \bar{1}$ であるから $(b - \bar{1})(b + \bar{1}) = \bar{0}$ となる。 $\mathbb{F}_p$ は整域（体）ゆえ $b = \bar{1}$ または $b = -\bar{1}$ である。しかし $\bar{r}$ の位数は $p - 1$ であるから $\bar{r}^{\frac{p-1}{2}} \neq \bar{1}$ であり、したがって $\bar{r}^{\frac{p-1}{2}} = -\bar{1}$ を得る。
+
+以上より、
+\[
+\bar{a}^{\frac{p-1}{2}} = \left(\bar{r}^k\right)^{\frac{p-1}{2}} = \left(\bar{r}^{\frac{p-1}{2}}\right)^k = (-\bar{1})^k = \begin{cases} \bar{1} & \text{（ $k$ が偶数、すなわち $\left(\frac{a}{p}\right) = 1$ のとき）} \\ -\bar{1} & \text{（ $k$ が奇数、すなわち $\left(\frac{a}{p}\right) = -1$ のとき）} \end{cases}
+\]
+となり、 $a^{\frac{p-1}{2}} \equiv \left(\frac{a}{p}\right) \pmod{p}$ が示された。
+\end{proof}
+
+\begin{proposition}[Legendre記号の完全乗法性と第 $1$ 補充法則]\label{cor:legendre_props}
+$p$ を奇素数とし、 $a, b \in \mathbb{Z}$ とする。このとき次が成り立つ。
+\begin{enumerate}
+    \item \textbf{完全乗法性} (complete multiplicativity)： $\left(\frac{ab}{p}\right) = \left(\frac{a}{p}\right) \left(\frac{b}{p}\right)$ 。
+    \item \textbf{第 $1$ 補充法則} (first supplementary law)： $\left(\frac{-1}{p}\right) = (-1)^{\frac{p-1}{2}}$ 。
+    \item \textbf{和の消滅}： $\sum_{a=1}^{p-1} \left(\frac{a}{p}\right) = 0$ 。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $p \mid a$ または $p \mid b$ ならば $p \mid ab$ であり、両辺はともに $0$ となる。 $p \nmid a$ かつ $p \nmid b$ のとき、命題 \ref{prop:euler_criterion} より
+\[
+\left(\frac{ab}{p}\right) \equiv (ab)^{\frac{p-1}{2}} = a^{\frac{p-1}{2}} b^{\frac{p-1}{2}} \equiv \left(\frac{a}{p}\right)\left(\frac{b}{p}\right) \pmod{p}
+\]
+が成り立つ。両辺はともに $\{1, -1\}$ の元であるから、その差は $0, 2, -2$ のいずれかである。 $p$ は奇素数（ $p \ge 3$ ）であるから、差が $p$ の倍数となるのは差が $0$ の場合に限る。ゆえに等号が成り立つ。
+
+(2) 命題 \ref{prop:euler_criterion} に $a = -1$ を代入すると $\left(\frac{-1}{p}\right) \equiv (-1)^{\frac{p-1}{2}} \pmod{p}$ を得る。両辺は $\{1, -1\}$ の元であり $p \ge 3$ だから、やはり厳密な等式 $\left(\frac{-1}{p}\right) = (-1)^{\frac{p-1}{2}}$ が従う。
+
+(3) 命題 \ref{prop:euler_criterion} の証明で見たように、原始根 $\bar{r} \in (\mathbb{Z}/p\mathbb{Z})^\times$ に対して $\bar{r}^k$ （ $k = 0, 1, \dots, p - 2$ ）が $(\mathbb{Z}/p\mathbb{Z})^\times$ のすべての元をちょうど $1$ 回ずつ動き、 $\left(\frac{r^k}{p}\right) = (-1)^k$ である。 $p - 1$ は偶数であるから、
+\[
+\sum_{a=1}^{p-1} \left(\frac{a}{p}\right) = \sum_{k=0}^{p-2} (-1)^k = \frac{1 - (-1)^{p-1}}{1 - (-1)} = 0
+\]
+が成り立つ。（これは、 $1$ から $p - 1$ の中に平方剰余と平方非剰余がちょうど $\frac{p-1}{2}$ 個ずつ存在することの言い換えでもある。）
+\end{proof}
+
+\begin{example}[Eulerの規準と第 $1$ 補充法則の具体例]
+(1) $p = 7$ のとき $\frac{p-1}{2} = 3$ である。 $a = 2$ に対して $2^3 = 8 \equiv 1 \pmod{7}$ ゆえ $\left(\frac{2}{7}\right) = 1$ （実際 $3^2 = 9 \equiv 2 \pmod{7}$ ）。 $a = 3$ に対して $3^3 = 27 \equiv -1 \pmod{7}$ ゆえ $\left(\frac{3}{7}\right) = -1$ 。また $-1$ については $\left(\frac{-1}{7}\right) = (-1)^3 = -1$ であり、 $x^2 \equiv -1 \pmod{7}$ は解を持たない。
+
+(2) $p = 13$ のとき $\frac{p-1}{2} = 6$ である。第 $1$ 補充法則より $\left(\frac{-1}{13}\right) = (-1)^6 = 1$ である。実際、 $5^2 = 25 \equiv -1 \pmod{13}$ であり解が存在する。また完全乗法性より $\left(\frac{-3}{13}\right) = \left(\frac{-1}{13}\right)\left(\frac{3}{13}\right) = 1 \cdot \left(\frac{3}{13}\right)$ であり、 $4^2 = 16 \equiv 3 \pmod{13}$ だから $\left(\frac{-3}{13}\right) = 1$ である（実際 $6^2 = 36 \equiv -3 \pmod{13}$ ）。
+\end{example}
+
+続いて、円分体とそのGalois群の基本性質を定義し、完全に証明する。
+
+\begin{definition}[円分体と円分多項式]
+$p$ を奇素数とし、 $\zeta_p = \exp(2\pi i / p) \in \mathbb{C}$ を $1$ の原始 $p$ 乗根とする。有理数体 $\mathbb{Q}$ に $\zeta_p$ を添加して得られる $\mathbb{C}$ の部分体 $L = \mathbb{Q}(\zeta_p)$ を $p$ 次\textbf{円分体} (cyclotomic field) と呼ぶ。また、多項式
+\[
+\Phi_p(X) = \frac{X^p - 1}{X - 1} = X^{p-1} + X^{p-2} + \dots + X + 1 \in \mathbb{Z}[X]
+\]
+を $p$ 次\textbf{円分多項式} (cyclotomic polynomial) と呼ぶ。
+\end{definition}
+
+\begin{proposition}[$\Phi_p(X)$ の既約性と $\mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q})$ の決定]\label{prop:cyclotomic_galois}
+奇素数 $p$ に対して、以下が成り立つ。
+\begin{enumerate}
+    \item 円分多項式 $\Phi_p(X)$ は $\mathbb{Q}[X]$ 上既約であり、したがって $\zeta_p$ の $\mathbb{Q}$ 上の最小多項式である。とくに $[\mathbb{Q}(\zeta_p) : \mathbb{Q}] = p - 1$ である。
+    \item 拡大 $\mathbb{Q}(\zeta_p) / \mathbb{Q}$ は有限次Galois拡大である。
+    \item 各 $a \in (\mathbb{Z}/p\mathbb{Z})^\times$ に対し、 $\sigma_a(\zeta_p) = \zeta_p^a$ によって定まる $\mathbb{Q}$ 上の体自己同型 $\sigma_a \in \mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q})$ が一意に存在し、写像
+    \[
+    \psi \colon (\mathbb{Z}/p\mathbb{Z})^\times \longrightarrow \mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q}), \qquad a \longmapsto \sigma_a
+    \]
+    は群同型である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) まず $\Phi_p(X)$ が $\mathbb{Z}[X]$ 上既約であることを示す。不定元の置換 $X = Y + 1$ を行うと、二項定理より
+\[
+\Phi_p(Y + 1) = \frac{(Y + 1)^p - 1}{Y} = \sum_{k=1}^{p} \binom{p}{k} Y^{k-1} = Y^{p-1} + \binom{p}{p-1} Y^{p-2} + \dots + \binom{p}{2} Y + p
+\]
+を得る。 $1 \le k \le p - 1$ に対して二項係数 $\binom{p}{k} = \frac{p!}{k!(p-k)!}$ は分子に素数 $p$ を含み、分母は $p$ と互いに素であるから、 $p \mid \binom{p}{k}$ が成り立つ。また、最高次係数（ $Y^{p-1}$ の係数）は $1$ であり $p$ で割り切れず、定数項は $p$ であり $p^2$ で割り切れない。
+
+よってEisensteinの既約判定法により、 $\Phi_p(Y + 1)$ は $\mathbb{Z}[Y]$ において既約である。もし $\Phi_p(X) = f(X)g(X)$ が $\mathbb{Z}[X]$ における非自明な分解ならば $\Phi_p(Y+1) = f(Y+1)g(Y+1)$ も非自明な分解となり矛盾するから、 $\Phi_p(X)$ は $\mathbb{Z}[X]$ で既約である。さらに $\Phi_p(X)$ はモニック多項式ゆえ原始的であり、Gaussの補題によって $\mathbb{Q}[X]$ でも既約である。 $\zeta_p^p = 1$ かつ $\zeta_p \neq 1$ より $\Phi_p(\zeta_p) = 0$ であるから、 $\Phi_p(X)$ は $\zeta_p$ の $\mathbb{Q}$ 上の最小多項式であり、 $[\mathbb{Q}(\zeta_p):\mathbb{Q}] = \deg \Phi_p = p - 1$ を得る。
+
+(2) $\mathbb{C}$ における $\Phi_p(X)$ の根は $\zeta_p, \zeta_p^2, \dots, \zeta_p^{p-1}$ の相異なる $p - 1$ 個であり、これらはすべて $\mathbb{Q}(\zeta_p)$ に属する。したがって $\mathbb{Q}(\zeta_p)$ は $\mathbb{Q}$ 上の分離多項式 $\Phi_p(X)$ の最小分解体であり、有限次Galois拡大である。
+
+(3) 任意の $\sigma \in \mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q})$ は $\Phi_p(X)$ の根を根に写すから、ある $a \in \{1, 2, \dots, p - 1\}$ が一意に存在して $\sigma(\zeta_p) = \zeta_p^a$ となる。このとき $\sigma$ は $\mathbb{Q}(\zeta_p)$ の生成元 $\zeta_p$ の像によって一意に定まる。
+
+逆に、任意の $a \in \{1, \dots, p - 1\}$ に対して $\zeta_p^a$ は $\zeta_p$ と同じ最小多項式 $\Phi_p(X)$ の根であるから、体の同型写像 $\sigma_a \colon \mathbb{Q}(\zeta_p) \to \mathbb{Q}(\zeta_p)$ であって $\sigma_a|_{\mathbb{Q}} = \mathrm{id}_{\mathbb{Q}}$ かつ $\sigma_a(\zeta_p) = \zeta_p^a$ を満たすものが一意に存在する。 $\zeta_p^p = 1$ より $\zeta_p^a$ は $a \bmod p$ のみに依存するため、写像 $\psi \colon (\mathbb{Z}/p\mathbb{Z})^\times \to \mathrm{Gal}(\mathbb{Q}(\zeta_p)/\mathbb{Q})$ は well-defined な全単射である。
+
+さらに任意の $a, b \in (\mathbb{Z}/p\mathbb{Z})^\times$ に対し、
+\[
+(\sigma_a \circ \sigma_b)(\zeta_p) = \sigma_a(\zeta_p^b) = \bigl(\sigma_a(\zeta_p)\bigr)^b = (\zeta_p^a)^b = \zeta_p^{ab} = \sigma_{ab}(\zeta_p)
+\]
+であるから $\sigma_a \circ \sigma_b = \sigma_{ab}$ が成り立ち、 $\psi$ は群同型である。
+\end{proof}
+
+\begin{example}[$p = 5$ における円分多項式とGalois群の具体例]
+$p = 5$ のとき、 $\Phi_5(X) = X^4 + X^3 + X^2 + X + 1$ である。 $X = Y + 1$ と置換すると
+\[
+\Phi_5(Y + 1) = Y^4 + 5Y^3 + 10Y^2 + 10Y + 5
+\]
+となり、定数項 $5$ は $5$ で割り切れ $5^2 = 25$ で割り切れず、 $Y^3, Y^2, Y$ の係数 $5, 10, 10$ はすべて $5$ の倍数、最高次係数は $1$ であるため、Eisensteinの既約判定法が直接適用できる。
+
+Galois群 $\mathrm{Gal}(\mathbb{Q}(\zeta_5)/\mathbb{Q}) = \{\sigma_1, \sigma_2, \sigma_3, \sigma_4\}$ は位数 $4$ の巡回群であり、 $2 \bmod 5$ が原始根ゆえ $\sigma_2$ で生成される。 $\sigma_2$ のべき乗の作用は次の通りである。
+\[
+\sigma_2^1(\zeta_5) = \zeta_5^2, \quad \sigma_2^2(\zeta_5) = \zeta_5^4 = \zeta_5^{-1}, \quad \sigma_2^3(\zeta_5) = \zeta_5^3, \quad \sigma_2^4(\zeta_5) = \zeta_5
+\]
+とくに $\sigma_4 = \sigma_2^2$ は $\zeta_5 \mapsto \zeta_5^{-1} = \overline{\zeta_5}$ であり、複素共役写像の $\mathbb{Q}(\zeta_5)$ への制限に一致する。
+\end{example}
+
+\section{円分体が含む唯一の \texorpdfstring{$2$}{2} 次体が \texorpdfstring{$\mathbb{Q}(\sqrt{p^*})$}{Q(sqrt(p*))} であることの証明}
+
+円分体 $L = \mathbb{Q}(\zeta_p)$ は一般に複数の中間体を含むが、その中で $\mathbb{Q}$ 上の拡大次数が $2$ である体（すなわち $2$ 次体）はただ $1$ つ存在し、具体的に $\mathbb{Q}(\sqrt{p^*})$ と書けることを証明する。
+
+\begin{theorem}[円分体に含まれる唯一の $2$ 次体]\label{thm:unique_quadratic}
+奇素数 $p$ に対して、 $p^* = (-1)^{\frac{p-1}{2}} p$ とおく。このとき、円分体 $L = \mathbb{Q}(\zeta_p)$ に含まれる $2$ 次体は唯一 $\mathbb{Q}(\sqrt{p^*})$ のみである。
+\end{theorem}
+
+\begin{proof}
+\textbf{【第 $1$ 段階： $2$ 次体の存在と一意性】}
+
+命題 \ref{prop:cyclotomic_galois} および補題 \ref{lem:fp_cyclic} より、 $G = \mathrm{Gal}(L/\mathbb{Q}) \cong (\mathbb{Z}/p\mathbb{Z})^\times$ は位数 $p - 1$ の巡回群である。 $p$ は奇素数であるから $p - 1 = 2m$ （ $m = \frac{p-1}{2} \ge 1$ ）は偶数である。 $G$ の生成元を $\tau$ とする。
+
+Galois理論の基本定理により、 $L/\mathbb{Q}$ の中間体 $K$ と $G$ の部分群 $H$ は包含関係を逆転して一対一に対応し、 $[K : \mathbb{Q}] = [G : H]$ が成り立つ。したがって $K$ が $2$ 次体であることは $[G : H] = 2$ と同値である。
+
+部分群 $H_0 = \langle \tau^2 \rangle = \{x^2 \mid x \in G\}$ を考えると、 $\tau^2$ の位数は $m$ であるから $|H_0| = m$ 、すなわち $[G : H_0] = 2m / m = 2$ である。逆に $H \subset G$ を指数 $2$ の任意の部分群とすると、商群 $G/H$ は位数 $2$ の群であるから、任意の $x \in G$ に対して $(xH)^2 = H$ すなわち $x^2 \in H$ が成り立つ。よって $H_0 \subset H$ であるが、 $|H_0| = m = |H|$ より $H = H_0$ である。以上から $G$ の指数 $2$ の部分群は $H_0$ に限られ、ゆえに $L$ に含まれる $2$ 次体は唯一存在する。
+
+\medskip
+\noindent
+\textbf{【第 $2$ 段階：Gauss和による具体的な構成】}
+
+Legendre記号を用いて、円分体 $L$ の元 $g$ （\textbf{Gauss和} (Gauss sum) と呼ぶ）を次で定義する。
+\[
+g = \sum_{a \in (\mathbb{Z}/p\mathbb{Z})^\times} \left(\frac{a}{p}\right) \zeta_p^a = \sum_{a=1}^{p-1} \left(\frac{a}{p}\right) \zeta_p^a \in \mathbb{Z}[\zeta_p] \subset L
+\]
+ここで、 $\zeta_p^a$ および $\left(\frac{a}{p}\right)$ は $a \bmod p$ のみに依存するため、和の添字を $(\mathbb{Z}/p\mathbb{Z})^\times$ 上でとることは well-defined である。
+
+$g^2$ を展開して計算する。
+\[
+g^2 = \sum_{a \in (\mathbb{Z}/p\mathbb{Z})^\times} \sum_{b \in (\mathbb{Z}/p\mathbb{Z})^\times} \left(\frac{a}{p}\right)\left(\frac{b}{p}\right) \zeta_p^{a+b}
+\]
+各 $a \in (\mathbb{Z}/p\mathbb{Z})^\times$ を固定するごとに、写像 $(\mathbb{Z}/p\mathbb{Z})^\times \to (\mathbb{Z}/p\mathbb{Z})^\times$ 、 $c \mapsto ac$ は全単射である。よって内側の和において $b = ac$ と変数変換できる。系 \ref{cor:legendre_props} (1)（完全乗法性）により、
+\[
+\left(\frac{a}{p}\right)\left(\frac{ac}{p}\right) = \left(\frac{a^2 c}{p}\right) = \left(\frac{a}{p}\right)^2 \left(\frac{c}{p}\right) = \left(\frac{c}{p}\right)
+\]
+であるから、和の順序を交換して次を得る。
+\[
+g^2 = \sum_{a \in (\mathbb{Z}/p\mathbb{Z})^\times} \sum_{c \in (\mathbb{Z}/p\mathbb{Z})^\times} \left(\frac{c}{p}\right) \zeta_p^{a(1+c)} = \sum_{c \in (\mathbb{Z}/p\mathbb{Z})^\times} \left(\frac{c}{p}\right) \sum_{a=1}^{p-1} \zeta_p^{a(1+c)}
+\]
+
+内側の和 $S(c) = \sum_{a=1}^{p-1} \zeta_p^{a(1+c)}$ を $c \bmod p$ の値によって評価する。
+\begin{itemize}
+    \item $c \equiv -1 \pmod{p}$ のとき、 $1 + c \equiv 0 \pmod{p}$ より $\zeta_p^{a(1+c)} = 1$ であるから、 $S(-1) = p - 1$ である。
+    \item $c \not\equiv -1 \pmod{p}$ のとき、 $\eta = \zeta_p^{1+c}$ は $1$ と異なる $1$ の $p$ 乗根である。よって $\Phi_p(\eta) = 1 + \eta + \eta^2 + \dots + \eta^{p-1} = 0$ より、 $S(c) = \sum_{a=1}^{p-1} \eta^a = -1$ である。
+\end{itemize}
+これらを代入すると、
+\[
+g^2 = \left(\frac{-1}{p}\right) (p - 1) - \sum_{\substack{c \in (\mathbb{Z}/p\mathbb{Z})^\times \\ c \neq -1}} \left(\frac{c}{p}\right)
+\]
+を得る。系 \ref{cor:legendre_props} (3) より $\sum_{c \in (\mathbb{Z}/p\mathbb{Z})^\times} \left(\frac{c}{p}\right) = 0$ であるから、上式の第 $2$ 項の和は $-\left(\frac{-1}{p}\right)$ に等しい。したがって、系 \ref{cor:legendre_props} (2)（第 $1$ 補充法則）を用いて、
+\[
+g^2 = \left(\frac{-1}{p}\right) (p - 1) - \left(-\left(\frac{-1}{p}\right)\right) = \left(\frac{-1}{p}\right) p = (-1)^{\frac{p-1}{2}} p = p^*
+\]
+が導かれる。
+
+\medskip
+\noindent
+\textbf{【第 $3$ 段階： $\mathbb{Q}(\sqrt{p^*})$ が $2$ 次体であることの確認】}
+
+もし $\sqrt{p^*} \in \mathbb{Q}$ であると仮定すると、既約分数 $u/v$ （ $u, v \in \mathbb{Z}$ 、 $v \neq 0$ 、 $\gcd(u, v) = 1$ ）により $p^* v^2 = u^2$ と書ける。しかし素数 $p$ の素因数分解における指数を比較すると、左辺 $p^* v^2 = \pm p v^2$ における $p$ の指数は奇数であるのに対し、右辺 $u^2$ における $p$ の指数は偶数であり矛盾する。ゆえに $\sqrt{p^*} \notin \mathbb{Q}$ である。
+
+$g^2 = p^*$ より $g = \pm \sqrt{p^*}$ であるから、 $\mathbb{Q}(g) = \mathbb{Q}(\sqrt{p^*})$ は $L = \mathbb{Q}(\zeta_p)$ に含まれる $2$ 次体である。第 $1$ 段階で示した一意性により、 $L$ が含む $2$ 次体は $\mathbb{Q}(\sqrt{p^*})$ のみであることが完全に証明された。
+\end{proof}
+
+\begin{example}[$p = 3$ における唯一の $2$ 次体とGauss和]
+$p = 3$ のとき $p^* = (-1)^{\frac{3-1}{2}} \cdot 3 = -3$ であり、 $[\mathbb{Q}(\zeta_3) : \mathbb{Q}] = 2$ であるから円分体自身が $2$ 次体となる。実際、 $\zeta_3 = \frac{-1 + \sqrt{-3}}{2}$ であり、 $\left(\frac{1}{3}\right) = 1$ 、 $\left(\frac{2}{3}\right) = -1$ よりGauss和は
+\[
+g = \zeta_3 - \zeta_3^2 = \frac{-1 + \sqrt{-3}}{2} - \frac{-1 - \sqrt{-3}}{2} = \sqrt{-3}
+\]
+となる。直接 $g^2$ を計算しても、 $\zeta_3^2 + \zeta_3 + 1 = 0$ を用いて
+\[
+g^2 = (\zeta_3 - \zeta_3^2)^2 = \zeta_3^2 - 2\zeta_3^3 + \zeta_3^4 = \zeta_3^2 - 2 + \zeta_3 = (\zeta_3^2 + \zeta_3 + 1) - 3 = -3 = 3^*
+\]
+が確認できる。
+\end{example}
+
+\begin{example}[$p = 5$ における唯一の $2$ 次体とGauss和]
+$p = 5$ のとき $p^* = (-1)^{\frac{5-1}{2}} \cdot 5 = 5$ である。 $G = \mathrm{Gal}(\mathbb{Q}(\zeta_5)/\mathbb{Q}) = \{\sigma_1, \sigma_2, \sigma_3, \sigma_4\}$ の唯一の指数 $2$ の部分群は $H_0 = \{\sigma_1, \sigma_4\}$ である（ $\sigma_4$ は複素共役）。
+
+平方剰余は $\{1, 4\}$ 、平方非剰余は $\{2, 3\}$ であるから、Gauss和は
+\[
+g = \zeta_5 - \zeta_5^2 - \zeta_5^3 + \zeta_5^4 = (\zeta_5 + \zeta_5^{-1}) - (\zeta_5^2 + \zeta_5^{-2})
+\]
+である。 $\sigma_4(\zeta_5) = \zeta_5^{-1}$ より明らかに $\sigma_4(g) = g$ であり、 $g$ は $H_0$ による不変体（実 $2$ 次体）に属する。実際、 $g^2$ を直接展開して $\zeta_5^5 = 1$ および $\zeta_5^4 + \zeta_5^3 + \zeta_5^2 + \zeta_5 + 1 = 0$ を用いると、
+\begin{align*}
+g^2 &= (\zeta_5 + \zeta_5^4)^2 - 2(\zeta_5 + \zeta_5^4)(\zeta_5^2 + \zeta_5^3) + (\zeta_5^2 + \zeta_5^3)^2 \\
+    &= (\zeta_5^2 + 2 + \zeta_5^3) - 2(\zeta_5^3 + \zeta_5^4 + \zeta_5 + \zeta_5^2) + (\zeta_5^4 + 2 + \zeta_5) \\
+    &= 4 - (\zeta_5 + \zeta_5^2 + \zeta_5^3 + \zeta_5^4) = 4 - (-1) = 5 = 5^*
+\end{align*}
+となる。さらに $\zeta_5 + \zeta_5^{-1} = 2 \cos(2\pi/5) > 0 > 2\cos(4\pi/5) = \zeta_5^2 + \zeta_5^{-2}$ より $g > 0$ であるから、この場合はちょうど $g = +\sqrt{5}$ である。
+\end{example}
+
+\begin{example}[$p = 7$ における部分体格子とGauss和]
+$p = 7$ のとき $p^* = (-1)^{\frac{7-1}{2}} \cdot 7 = -7$ である。 $G = \mathrm{Gal}(\mathbb{Q}(\zeta_7)/\mathbb{Q}) \cong (\mathbb{Z}/7\mathbb{Z})^\times \cong \mathbb{Z}/6\mathbb{Z}$ は、非自明な真部分群をちょうど $2$ つ持つ。
+\begin{itemize}
+    \item 指数 $3$ の部分群 $H_3 = \{\sigma_1, \sigma_6\}$ （複素共役で生成される位数 $2$ の部分群）。その不変体は $3$ 次実部分体 $\mathbb{Q}(\zeta_7 + \zeta_7^{-1})$ である。
+    \item 指数 $2$ の部分群 $H_2 = \{\sigma_1, \sigma_2, \sigma_4\}$ （平方剰余に対応する位数 $3$ の部分群）。その不変体が唯一の $2$ 次体 $\mathbb{Q}(\sqrt{-7})$ である。
+\end{itemize}
+Gauss和は
+\[
+g = (\zeta_7 + \zeta_7^2 + \zeta_7^4) - (\zeta_7^3 + \zeta_7^5 + \zeta_7^6)
+\]
+である。 $\sigma_2$ は $\{\zeta_7, \zeta_7^2, \zeta_7^4\}$ と $\{\zeta_7^3, \zeta_7^5, \zeta_7^6\}$ をそれぞれ巡回置換するから $\sigma_2(g) = g$ であり、一方 $\sigma_6$ は両者の集合を入れ替えるから $\sigma_6(g) = -g$ である。また直接展開すると、 $\alpha = \zeta_7 + \zeta_7^2 + \zeta_7^4$ 、 $\beta = \zeta_7^3 + \zeta_7^5 + \zeta_7^6$ とおけば $\alpha + \beta = -1$ かつ $\alpha \beta = 3 + (\zeta_7 + \dots + \zeta_7^6) = 2$ ゆえ $g^2 = (\alpha - \beta)^2 = (\alpha + \beta)^2 - 4\alpha\beta = 1 - 8 = -7 = 7^*$ が確かめられる。
+\end{example}
+
+\section{平方剰余の相互法則の証明（Gauss和によるアプローチ）}
+
+前節で構成したGauss和 $g \in \mathbb{Z}[\zeta_p]$ と関係式 $g^2 = p^*$ を用いて、平方剰余の相互法則を証明する。まず、環 $\mathbb{Z}[\zeta_p]$ における基本補題を $2$ つ用意して論理的ギャップを完全に排除する。
+
+\begin{lemma}[{$\mathbb{Z}[\zeta_p]$ の自由 $\mathbb{Z}$ 加群構造と $q\mathbb{Z}[\zeta_p] \cap \mathbb{Z} = q\mathbb{Z}$}]\label{lem:z_zeta_basis}
+$p$ を奇素数とし、 $R = \mathbb{Z}[\zeta_p] \subset \mathbb{Q}(\zeta_p)$ とおく。このとき、
+\begin{enumerate}
+    \item 集合 $\{1, \zeta_p, \zeta_p^2, \dots, \zeta_p^{p-2}\}$ は $R$ の自由 $\mathbb{Z}$ 加群としての基底である。
+    \item 任意の正の整数 $q$ に対して、 $qR \cap \mathbb{Z} = q\mathbb{Z}$ が成り立つ。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) 命題 \ref{prop:cyclotomic_galois} (1) より $\Phi_p(X)$ は $\zeta_p$ の $\mathbb{Q}$ 上の最小多項式であり次数は $p - 1$ であるから、 $\{1, \zeta_p, \dots, \zeta_p^{p-2}\}$ は $\mathbb{Q}(\zeta_p)$ の $\mathbb{Q}$ 上の基底であり、とくに $\mathbb{Z}$ 上線形独立である。
+
+一方、 $R = \mathbb{Z}[\zeta_p]$ の任意の元は整数係数多項式 $f(X) \in \mathbb{Z}[X]$ による値 $f(\zeta_p)$ として表される。 $\Phi_p(X) \in \mathbb{Z}[X]$ はモニック多項式であるから、 $\mathbb{Z}[X]$ における除法の原理により $f(X) = h(X)\Phi_p(X) + r(X)$ （ $h, r \in \mathbb{Z}[X]$ 、 $\deg r < p - 1$ ）と表せる。 $X = \zeta_p$ を代入すれば $f(\zeta_p) = r(\zeta_p)$ であり、これは $1, \zeta_p, \dots, \zeta_p^{p-2}$ の $\mathbb{Z}$ 線形結合である。したがって $\{1, \zeta_p, \dots, \zeta_p^{p-2}\}$ は $R$ の自由 $\mathbb{Z}$ 加群基底である。
+
+(2) $q\mathbb{Z} \subset qR \cap \mathbb{Z}$ は明らかである。逆に $m \in qR \cap \mathbb{Z}$ とする。ある $x \in R$ が存在して $m = qx$ と書ける。(1) より $x = \sum_{k=0}^{p-2} c_k \zeta_p^k$ （ $c_k \in \mathbb{Z}$ ）と一意に表されるから、
+\[
+m \cdot 1 = (q c_0) \cdot 1 + \sum_{k=1}^{p-2} (q c_k) \zeta_p^k
+\]
+を得る。基底の一意性より $m = q c_0 \in q\mathbb{Z}$ である。ゆえに $qR \cap \mathbb{Z} = q\mathbb{Z}$ が成り立つ。
+\end{proof}
+
+\begin{lemma}[可換環における素数 $q$ 乗の合同式]\label{lem:char_q_power}
+$R$ を任意の可換環（単位元を持つもの）、 $q$ を素数とする。このとき、任意の $n \ge 1$ と任意の $x_1, \dots, x_n \in R$ に対して、
+\[
+(x_1 + x_2 + \dots + x_n)^q \equiv x_1^q + x_2^q + \dots + x_n^q \pmod{qR}
+\]
+が成り立つ。
+\end{lemma}
+
+\begin{proof}
+まず $n = 2$ の場合を示す。二項定理より $(x_1 + x_2)^q = x_1^q + x_2^q + \sum_{k=1}^{q-1} \binom{q}{k} x_1^{q-k} x_2^k$ である。 $1 \le k \le q - 1$ に対して素数 $q$ は二項係数 $\binom{q}{k}$ を割り切るから、中間の和はすべてイデアル $qR$ に属する。よって $(x_1 + x_2)^q \equiv x_1^q + x_2^q \pmod{qR}$ である。
+
+一般の $n \ge 1$ については、 $n = 1$ は自明であり、 $n - 1$ で成立すると仮定すれば $(x_1 + \dots + x_{n-1} + x_n)^q \equiv (x_1 + \dots + x_{n-1})^q + x_n^q \equiv x_1^q + \dots + x_{n-1}^q + x_n^q \pmod{qR}$ となるため、数学的帰納法によって証明される。
+\end{proof}
+
+\begin{theorem}[平方剰余の相互法則]\label{thm:reciprocity}
+$p, q$ を相異なる奇素数とする。このとき、以下の関係式が成り立つ。
+\[
+\left(\frac{p}{q}\right) \left(\frac{q}{p}\right) = (-1)^{\frac{p-1}{2} \frac{q-1}{2}}
+\]
+\end{theorem}
+
+\begin{proof}
+可換環 $R = \mathbb{Z}[\zeta_p]$ において、イデアル $qR = q\mathbb{Z}[\zeta_p]$ を法とする合同関係を考え、Gauss和 $g = \sum_{a=1}^{p-1} \left(\frac{a}{p}\right) \zeta_p^a \in R$ の $q$ 乗 $g^q$ を $2$ 通りの方法で計算して比較する。
+
+\medskip
+\noindent
+\textbf{【計算方法 $1$ ： $q$ 乗の直接展開】}
+
+補題 \ref{lem:char_q_power} を $g$ に適用すると、
+\[
+g^q = \left( \sum_{a=1}^{p-1} \left(\frac{a}{p}\right) \zeta_p^a \right)^q \equiv \sum_{a=1}^{p-1} \left(\frac{a}{p}\right)^q \zeta_p^{aq} \pmod{qR}
+\]
+を得る。各 $a \in \{1, \dots, p - 1\}$ に対して $\left(\frac{a}{p}\right) \in \{1, -1\}$ であり、 $q$ は奇数であるから $\left(\frac{a}{p}\right)^q = \left(\frac{a}{p}\right)$ である。さらに $p \neq q$ より $\left(\frac{q}{p}\right)^2 = 1$ であるから、完全乗法性（系 \ref{cor:legendre_props} (1)）を用いて $\left(\frac{a}{p}\right) = \left(\frac{a}{p}\right) \left(\frac{q}{p}\right)^2 = \left(\frac{aq}{p}\right)\left(\frac{q}{p}\right)$ と変形できる。これを代入すると、
+\[
+g^q \equiv \left(\frac{q}{p}\right) \sum_{a=1}^{p-1} \left(\frac{aq}{p}\right) \zeta_p^{aq} \pmod{qR}
+\]
+となる。 $q \not\equiv 0 \pmod{p}$ より写像 $(\mathbb{Z}/p\mathbb{Z})^\times \to (\mathbb{Z}/p\mathbb{Z})^\times$ 、 $a \mapsto aq$ は全単射であるから、右辺の和は $b = aq$ と変数変換することで $g$ に一致する。よって、
+\[
+g^q \equiv \left(\frac{q}{p}\right) g \pmod{qR}
+\]
+を得る。
+
+\medskip
+\noindent
+\textbf{【計算方法 $2$ ： $g^2 = p^*$ とEulerの規準の利用】}
+
+定理 \ref{thm:unique_quadratic} の証明で示した $g^2 = p^*$ （ただし $p^* = (-1)^{\frac{p-1}{2}} p \in \mathbb{Z}$ ）と $q$ が奇数であることを用いると、
+\[
+g^q = g \cdot (g^2)^{\frac{q-1}{2}} = (p^*)^{\frac{q-1}{2}} g
+\]
+である。命題 \ref{prop:euler_criterion}（Eulerの規準）より $\mathbb{Z}$ において $(p^*)^{\frac{q-1}{2}} \equiv \left(\frac{p^*}{q}\right) \pmod{q}$ が成り立つ。すなわち $(p^*)^{\frac{q-1}{2}} - \left(\frac{p^*}{q}\right) \in q\mathbb{Z} \subset qR$ であるから、両辺に $g \in R$ を掛けて
+\[
+g^q \equiv \left(\frac{p^*}{q}\right) g \pmod{qR}
+\]
+を得る。
+
+\medskip
+\noindent
+\textbf{【比較と結論の導出】}
+
+以上の $2$ つの合同式を比較し、両辺に $g \in R$ を掛けて $g^2 = p^*$ を用いると、
+\[
+\left(\frac{q}{p}\right) p^* \equiv \left(\frac{p^*}{q}\right) p^* \pmod{qR}
+\]
+となる。すなわち有理整数 $\left(\left(\frac{q}{p}\right) - \left(\frac{p^*}{q}\right)\right) p^* \in \mathbb{Z}$ はイデアル $qR$ に属する。補題 \ref{lem:z_zeta_basis} (2)（ $qR \cap \mathbb{Z} = q\mathbb{Z}$ ）により、これは $\mathbb{Z}$ における合同式
+\[
+\left(\frac{q}{p}\right) p^* \equiv \left(\frac{p^*}{q}\right) p^* \pmod{q}
+\]
+を意味する。 $p$ と $q$ は相異なる素数ゆえ $\gcd(p^*, q) = 1$ であるから、両辺を $p^*$ で割って
+\[
+\left(\frac{q}{p}\right) \equiv \left(\frac{p^*}{q}\right) \pmod{q}
+\]
+を得る。両辺はともに $\{1, -1\}$ の元であり $q \ge 3$ であるから、
+\[
+\left(\frac{q}{p}\right) = \left(\frac{p^*}{q}\right)
+\]
+が厳密に成立する。
+
+最後に、系 \ref{cor:legendre_props}（完全乗法性と第 $1$ 補充法則）を用いて右辺を展開する。
+\[
+\left(\frac{p^*}{q}\right) = \left(\frac{(-1)^{\frac{p-1}{2}} p}{q}\right) = \left(\frac{-1}{q}\right)^{\frac{p-1}{2}} \left(\frac{p}{q}\right) = \left((-1)^{\frac{q-1}{2}}\right)^{\frac{p-1}{2}} \left(\frac{p}{q}\right) = (-1)^{\frac{p-1}{2}\frac{q-1}{2}} \left(\frac{p}{q}\right)
+\]
+これと $\left(\frac{q}{p}\right) = \left(\frac{p^*}{q}\right)$ を合わせ、両辺に $\left(\frac{p}{q}\right)$ を掛ければ（ $\left(\frac{p}{q}\right)^2 = 1$ ）、
+\[
+\left(\frac{p}{q}\right) \left(\frac{q}{p}\right) = (-1)^{\frac{p-1}{2}\frac{q-1}{2}}
+\]
+が得られる。
+\end{proof}
+
+\begin{example}[{$\mathbb{Z}[\zeta_p]$ における合同式 $g^q \equiv \left(\frac{q}{p}\right) g \pmod{q\mathbb{Z}[\zeta_p]}$ の直接計算}]
+定理 \ref{thm:reciprocity} の証明の核心部分を小さな素数の組で実際に計算してみよう。
+
+\textbf{(1) $p = 3, q = 5$ の場合：} $g = \zeta_3 - \zeta_3^2 = 1 + 2\zeta_3$ 、 $g^2 = -3$ である。計算方法 $2$ により、
+\[
+g^5 = g \cdot (g^2)^2 = (-3)^2 g = 9g = 9(1 + 2\zeta_3) = 9 + 18\zeta_3
+\]
+である。これを $5\mathbb{Z}[\zeta_3]$ を法として見ると $9 \equiv -1 \pmod{5}$ ゆえ $g^5 \equiv -g \pmod{5\mathbb{Z}[\zeta_3]}$ である。実際 $g^5 + g = 10g = 5(2 + 4\zeta_3) \in 5\mathbb{Z}[\zeta_3]$ である。一方、計算方法 $1$ からは $g^5 \equiv \zeta_3^5 - \zeta_3^{10} = \zeta_3^2 - \zeta_3 = -g \pmod{5\mathbb{Z}[\zeta_3]}$ となり、確かに $\left(\frac{5}{3}\right) = -1 = \left(\frac{-3}{5}\right)$ が一致する。
+
+\textbf{(2) $p = 5, q = 3$ の場合：} $g = \zeta_5 - \zeta_5^2 - \zeta_5^3 + \zeta_5^4$ に対し $g^2 = 5$ である。計算方法 $2$ により、
+\[
+g^3 = g \cdot g^2 = 5g \equiv -g \pmod{3\mathbb{Z}[\zeta_5]}
+\]
+である（実際 $g^3 + g = 6g = 3 \cdot (2g) \in 3\mathbb{Z}[\zeta_5]$ ）。一方、計算方法 $1$ では
+\[
+g^3 \equiv \zeta_5^3 - \zeta_5^6 - \zeta_5^9 + \zeta_5^{12} = \zeta_5^3 - \zeta_5 - \zeta_5^4 + \zeta_5^2 = -g \pmod{3\mathbb{Z}[\zeta_5]}
+\]
+となり、 $\left(\frac{3}{5}\right) = -1 = \left(\frac{5}{3}\right)$ が確認できる。
+\end{example}
+
+\begin{example}[平方剰余の相互法則を用いた具体的な計算例]
+相互法則の符号 $(-1)^{\frac{p-1}{2}\frac{q-1}{2}}$ は、 $p \equiv q \equiv 3 \pmod{4}$ のときに限り $-1$ となり、それ以外（少なくとも一方が $1 \pmod{4}$ ）のときは $+1$ となる。
+\begin{itemize}
+    \item \textbf{符号が反転する例（ $p = 7, q = 11$ ）：} $7 \equiv 11 \equiv 3 \pmod{4}$ であるから、
+    \[
+    \left(\frac{7}{11}\right) = -\left(\frac{11}{7}\right) = -\left(\frac{4}{7}\right) = -\left(\frac{2}{7}\right)^2 = -1
+    \]
+    となり、 $7$ は $11$ を法とする平方非剰余である。一方 $\left(\frac{11}{7}\right) = 1$ である。
+    \item \textbf{符号が一致する例（ $p = 11, q = 37$ ）：} $37 \equiv 1 \pmod{4}$ であるから、
+    \[
+    \left(\frac{11}{37}\right) = \left(\frac{37}{11}\right) = \left(\frac{4}{11}\right) = \left(\frac{2}{11}\right)^2 = 1
+    \]
+    となり、 $11$ は $37$ を法とする平方剰余である（実際 $14^2 = 196 = 5 \cdot 37 + 11 \equiv 11 \pmod{37}$ ）。
+    \item \textbf{相互法則を反復適用する例（ $p = 19, q = 43$ ）：} $19 \equiv 43 \equiv 3 \pmod{4}$ 、かつ $5 \equiv 1 \pmod{4}$ を順に用いると、
+    \[
+    \left(\frac{19}{43}\right) = -\left(\frac{43}{19}\right) = -\left(\frac{5}{19}\right) = -\left(\frac{19}{5}\right) = -\left(\frac{4}{5}\right) = -1
+    \]
+    と即座に判定できる。
+\end{itemize}
+\end{example}
+
+\section{Artin写像（Frobenius自己同型）を用いた平方剰余の相互法則の証明}
+
+前節のGauss和による計算は明快であるが、その背後には「有理素数 $q$ に対する円分体 $L = \mathbb{Q}(\zeta_p)$ のFrobenius自己同型（Artin記号）を、唯一の $2$ 次部分体 $K = \mathbb{Q}(\sqrt{p^*})$ に制限する」という代数的整数論・類体論の基本構造が潜んでいる。
+
+本節では、一般のDedekind環の分岐理論や $\mathcal{O}_L = \mathbb{Z}[\zeta_p]$ の証明を外部からブラックボックスとして援用することなく、環 $R = \mathbb{Z}[\zeta_p]$ の極大イデアルと剰余体の構造を直接構成することで、Artin記号（Frobenius自己同型）の存在・一意性から平方剰余の相互法則までを完全に self-contained に証明する。
+
+\begin{proposition}[{$R = \mathbb{Z}[\zeta_p]$ の極大イデアル $\mathfrak{q}$ の構成とFrobenius自己同型の存在・一意性}]\label{prop:frobenius_exist}
+$p, q$ を相異なる奇素数とし、 $L = \mathbb{Q}(\zeta_p)$ 、 $R = \mathbb{Z}[\zeta_p]$ とおく。このとき、以下が成り立つ。
+\begin{enumerate}
+    \item $qR$ を含む $R$ の極大イデアル $\mathfrak{q}$ が存在し、 $\mathfrak{q} \cap \mathbb{Z} = q\mathbb{Z}$ かつ剰余体 $R/\mathfrak{q}$ は標数 $q$ の有限体である。
+    \item 命題 \ref{prop:cyclotomic_galois} (3) の自己同型 $\sigma_q \in \mathrm{Gal}(L/\mathbb{Q})$ （すなわち $\sigma_q(\zeta_p) = \zeta_p^q$ ）は、任意の $\alpha \in R$ に対して
+    \[
+    \sigma_q(\alpha) \equiv \alpha^q \pmod{\mathfrak{q}}
+    \]
+    を満たす。とくに $\sigma_q(\mathfrak{q}) = \mathfrak{q}$ である。
+    \item 逆に、 $\sigma \in \mathrm{Gal}(L/\mathbb{Q})$ がすべての $\alpha \in R$ に対して $\sigma(\alpha) \equiv \alpha^q \pmod{\mathfrak{q}}$ を満たすならば、 $\sigma = \sigma_q$ である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) 環準同型 $\pi \colon \mathbb{Z}[X] \to R = \mathbb{Z}[\zeta_p]$ 、 $f(X) \mapsto f(\zeta_p)$ を考える。 $\pi$ は全射であり、補題 \ref{lem:z_zeta_basis} (1) の証明（モニック多項式 $\Phi_p(X)$ による $\mathbb{Z}[X]$ での除法と $\Phi_p(X)$ の $\mathbb{Q}$ 上の既約性）より $\ker(\pi) = (\Phi_p(X))$ である。よって環同型 $R \cong \mathbb{Z}[X]/(\Phi_p(X))$ を得る。これより、
+\[
+R / qR \cong \mathbb{Z}[X] / \bigl(q, \Phi_p(X)\bigr) \cong \mathbb{F}_q[X] / \bigl(\overline{\Phi_p}(X)\bigr)
+\]
+が成り立つ。ただし $\overline{\Phi_p}(X) \in \mathbb{F}_q[X]$ は $\Phi_p(X)$ の係数を $\bmod\ q$ で還元した多項式である。
+
+$\deg \overline{\Phi_p} = p - 1 \ge 2$ であるから、単項イデアル整域 $\mathbb{F}_q[X]$ において $\overline{\Phi_p}(X)$ はある既約因子 $f(X) \in \mathbb{F}_q[X]$ を持つ。合成全射環準同型
+\[
+\varphi \colon R \longrightarrow R/qR \cong \mathbb{F}_q[X]/\bigl(\overline{\Phi_p}(X)\bigr) \longrightarrow \mathbb{F}_q[X]/(f(X))
+\]
+の核 $\mathfrak{q} = \ker(\varphi)$ をとると、 $R/\mathfrak{q} \cong \mathbb{F}_q[X]/(f(X))$ は有限体 $\mathbb{F}_{q^{\deg f}}$ であるから、 $\mathfrak{q}$ は $qR$ を含む $R$ の極大イデアルである。また $\mathfrak{q} \cap \mathbb{Z}$ は $q\mathbb{Z}$ を含む $\mathbb{Z}$ の素イデアルであり $1 \notin \mathfrak{q}$ ゆえ、 $\mathfrak{q} \cap \mathbb{Z} = q\mathbb{Z}$ である。
+
+(2) 任意の $\alpha \in R$ は $\alpha = \sum_{k=0}^{p-2} c_k \zeta_p^k$ （ $c_k \in \mathbb{Z}$ ）と書ける。Fermatの小定理（補題 \ref{lem:fp_cyclic} の帰結：位数 $q - 1$ の群 $(\mathbb{Z}/q\mathbb{Z})^\times$ におけるLagrangeの定理より $c_k^q \equiv c_k \pmod{q}$ ）および補題 \ref{lem:char_q_power} を用いると、
+\[
+\sigma_q(\alpha) = \sum_{k=0}^{p-2} c_k \sigma_q(\zeta_p)^k = \sum_{k=0}^{p-2} c_k \zeta_p^{qk} \equiv \sum_{k=0}^{p-2} c_k^q (\zeta_p^k)^q \equiv \left(\sum_{k=0}^{p-2} c_k \zeta_p^k\right)^q = \alpha^q \pmod{qR}
+\]
+が成り立つ。 $qR \subset \mathfrak{q}$ であるから、 $\sigma_q(\alpha) \equiv \alpha^q \pmod{\mathfrak{q}}$ を得る。とくに $\alpha \in \mathfrak{q}$ ならば $\alpha^q \in \mathfrak{q}$ より $\sigma_q(\alpha) \in \mathfrak{q}$ であり、 $\sigma_q(\mathfrak{q}) \subset \mathfrak{q}$ となる。 $\sigma_q$ は有限位数の自己同型ゆえ逆写像 $\sigma_q^{-1} = \sigma_q^{m-1}$ （ $m$ は $\sigma_q$ の位数）も $\mathfrak{q}$ を保つから、 $\sigma_q(\mathfrak{q}) = \mathfrak{q}$ である。
+
+(3) $\sigma \in \mathrm{Gal}(L/\mathbb{Q})$ がすべての $\alpha \in R$ に対して $\sigma(\alpha) \equiv \alpha^q \pmod{\mathfrak{q}}$ を満たすとする。 $\sigma(\zeta_p) = \zeta_p^a$ （ $1 \le a \le p - 1$ ）と書けば、 $\alpha = \zeta_p$ として $\zeta_p^a \equiv \zeta_p^q \pmod{\mathfrak{q}}$ を得る。
+
+ここで、剰余体 $k = R/\mathfrak{q}$ における多項式 $X^p - 1 \in k[X]$ の形式微係数は $p X^{p-1}$ である。仮定 $q \neq p$ および $\mathrm{char}(k) = q$ より $p \neq 0$ （ $k$ 内）であるから、 $X^p - 1$ とその微係数 $p X^{p-1}$ は $k[X]$ において互いに素であり、 $X^p - 1$ は $k$ （およびその代数閉包）において重根を持たない。一方、 $R[X]$ において $X^p - 1 = \prod_{j=0}^{p-1} (X - \zeta_p^j)$ が成り立つから、これを $\bmod\ \mathfrak{q}$ で還元すると $k[X]$ において
+\[
+X^p - 1 = \prod_{j=0}^{p-1} \bigl(X - (\zeta_p^j \bmod \mathfrak{q})\bigr)
+\]
+を得る。 $X^p - 1$ は重根を持たないから、 $p$ 個の元 $\zeta_p^0, \zeta_p^1, \dots, \zeta_p^{p-1}$ の $\bmod\ \mathfrak{q}$ での像は $k$ 内で互いに相異なる。したがって $\zeta_p^a \equiv \zeta_p^q \pmod{\mathfrak{q}}$ から $a \equiv q \pmod{p}$ が導かれ、 $\sigma(\zeta_p) = \zeta_p^q = \sigma_q(\zeta_p)$ 、すなわち $\sigma = \sigma_q$ である。
+\end{proof}
+
+\begin{definition}[Artin記号 / Frobenius自己同型]
+命題 \ref{prop:frobenius_exist} の条件（任意の $\alpha \in R$ に対して $\sigma(\alpha) \equiv \alpha^q \pmod{\mathfrak{q}}$ ）によって一意に特徴づけられる自己同型 $\sigma_q \in \mathrm{Gal}(L/\mathbb{Q})$ を、素数 $q$ に対する $L/\mathbb{Q}$ の\textbf{Artin記号} (Artin symbol) または\textbf{Frobenius自己同型} (Frobenius automorphism) と呼び、
+\[
+\left(\frac{L/\mathbb{Q}}{q}\right) = \sigma_q \in \mathrm{Gal}(L/\mathbb{Q})
+\]
+と表す。命題 \ref{prop:frobenius_exist} (2) の証明から明らかなように、この定義は $qR$ を含む極大イデアル $\mathfrak{q}$ の選び方に依存しない（これは $L/\mathbb{Q}$ がAbel拡大であることの現れである）。
+\end{definition}
+
+\begin{proof}[\textbf{定理 \ref{thm:reciprocity}（平方剰余の相互法則）の別証明：Artin写像によるアプローチ}]
+$p, q$ を相異なる奇素数とし、 $L = \mathbb{Q}(\zeta_p)$ 、 $R = \mathbb{Z}[\zeta_p]$ とおく。定理 \ref{thm:unique_quadratic} より、 $L$ は唯一の $2$ 次部分体 $K = \mathbb{Q}(\sqrt{p^*})$ を含み、Gauss和 $g \in R$ は $g^2 = p^*$ かつ $K = \mathbb{Q}(g)$ を満たす。以下、Artin記号 $\sigma_q = \left(\frac{L/\mathbb{Q}}{q}\right)$ の $g$ への作用を $2$ 通りの方法で計算する。
+
+\medskip
+\noindent
+\textbf{【ステップ $1$ ：大域的Galois群の構造による $\sigma_q(g)$ の決定】}
+
+Galois理論の基本定理より、制限写像
+\[
+\mathrm{res} \colon \mathrm{Gal}(L/\mathbb{Q}) \longrightarrow \mathrm{Gal}(K/\mathbb{Q}), \qquad \sigma \longmapsto \sigma|_K
+\]
+は全射群準同型であり、その核 $\ker(\mathrm{res}) = \mathrm{Gal}(L/K)$ は $\mathrm{Gal}(L/\mathbb{Q})$ の唯一の指数 $2$ の部分群である。
+
+命題 \ref{prop:cyclotomic_galois} (3) の群同型 $\psi \colon (\mathbb{Z}/p\mathbb{Z})^\times \xrightarrow{\sim} \mathrm{Gal}(L/\mathbb{Q})$ のもとで、 $\mathrm{Gal}(L/\mathbb{Q})$ の唯一の指数 $2$ の部分群に対応する $(\mathbb{Z}/p\mathbb{Z})^\times$ の部分群は、平方元のなす部分群 $\bigl((\mathbb{Z}/p\mathbb{Z})^\times\bigr)^2$ である（定理 \ref{thm:unique_quadratic} の第 $1$ 段階の証明を参照）。したがって、
+\[
+\sigma_q|_K = \mathrm{id}_K \iff \sigma_q \in \mathrm{Gal}(L/K) \iff q \bmod p \in \bigl((\mathbb{Z}/p\mathbb{Z})^\times\bigr)^2 \iff \left(\frac{q}{p}\right) = 1
+\]
+が成り立つ。
+
+一方、 $K = \mathbb{Q}(g)$ かつ $g^2 = p^* \in \mathbb{Q}$ であるから、 $\mathrm{Gal}(K/\mathbb{Q})$ の元は恒等写像（ $g \mapsto g$ ）と非自明な自己同型（ $g \mapsto -g$ ）の $2$ つのみである。ゆえに、
+\[
+\sigma_q(g) = \left(\frac{q}{p}\right) g \tag{A}
+\]
+が成り立つ。
+
+\medskip
+\noindent
+\textbf{【ステップ $2$ ：局所的Frobenius性質とEulerの規準による $\sigma_q(g)$ の評価】}
+
+命題 \ref{prop:frobenius_exist} により $qR$ を含む $R$ の極大イデアル $\mathfrak{q}$ を $1$ つとる。 $g \in R$ にFrobeniusの性質 $\sigma_q(g) \equiv g^q \pmod{\mathfrak{q}}$ を適用し、 $g^2 = p^*$ および命題 \ref{prop:euler_criterion}（Eulerの規準： $(p^*)^{\frac{q-1}{2}} \equiv \left(\frac{p^*}{q}\right) \pmod{q}$ 、したがって $\pmod{\mathfrak{q}}$ ）を用いると、
+\[
+\sigma_q(g) \equiv g^q = (g^2)^{\frac{q-1}{2}} g = (p^*)^{\frac{q-1}{2}} g \equiv \left(\frac{p^*}{q}\right) g \pmod{\mathfrak{q}} \tag{B}
+\]
+を得る。
+
+\medskip
+\noindent
+\textbf{【ステップ $3$ ：(A) と (B) の比較と相互法則の完成】}
+
+(A) を (B) に代入して移項すると、
+\[
+\left(\left(\frac{q}{p}\right) - \left(\frac{p^*}{q}\right)\right) g \in \mathfrak{q}
+\]
+を得る。ここで、 $g \notin \mathfrak{q}$ であることを確認する。もし $g \in \mathfrak{q}$ と仮定すると、 $p^* = g^2 \in \mathfrak{q} \cap \mathbb{Z} = q\mathbb{Z}$ （命題 \ref{prop:frobenius_exist} (1)）となるため $q \mid p^*$ となり、 $p$ と $q$ が相異なる素数であることに矛盾する。よって $g \notin \mathfrak{q}$ である。
+
+$\mathfrak{q}$ は極大イデアル（したがって素イデアル）であるから、積が $\mathfrak{q}$ に属しかつ $g \notin \mathfrak{q}$ であることにより、
+\[
+\left(\frac{q}{p}\right) - \left(\frac{p^*}{q}\right) \in \mathfrak{q} \cap \mathbb{Z} = q\mathbb{Z}
+\]
+が導かれる。左辺は $0, 2, -2$ のいずれかであり、 $q$ は奇素数（ $q \ge 3$ ）ゆえ $2 \notin q\mathbb{Z}$ であるから、左辺は $0$ でなければならない。すなわち、
+\[
+\left(\frac{q}{p}\right) = \left(\frac{p^*}{q}\right)
+\]
+が成り立つ。あとは第 $3$ 節の最後と同様に右辺を系 \ref{cor:legendre_props} によって展開すれば、
+\[
+\left(\frac{p}{q}\right) \left(\frac{q}{p}\right) = (-1)^{\frac{p-1}{2}\frac{q-1}{2}}
+\]
+が証明される。
+\end{proof}
+
+\begin{example}[$p = 5$ における $\Phi_5(X) \bmod q$ の分解、極大イデアル $\mathfrak{q}$ 、およびArtin記号 $\sigma_q$ の $3$ つの典型例]
+$p = 5$ のとき、 $L = \mathbb{Q}(\zeta_5)$ 、 $K = \mathbb{Q}(\sqrt{5})$ 、 $\mathrm{Gal}(L/\mathbb{Q}) = \{\sigma_1, \sigma_2, \sigma_3, \sigma_4\} \cong \mathbb{Z}/4\mathbb{Z}$ 、 $\mathrm{Gal}(L/K) = \{\sigma_1, \sigma_4\}$ である。また $\Phi_5(X) = X^4 + X^3 + X^2 + X + 1$ である。相異なる $3$ つの素数 $q = 3, 19, 11$ について、 $\overline{\Phi_5}(X) \in \mathbb{F}_q[X]$ の因数分解とArtin記号 $\sigma_q$ の振る舞いを比較しよう。
+
+\begin{center}
+\small
+\begin{tabular}{cccccc}
+\toprule
+素数 $q$ & $\overline{\Phi_5}(X)$ の $\mathbb{F}_q[X]$ での既約分解 & 剰余体 $R/\mathfrak{q}$ & $\sigma_q$ の位数 & $\sigma_q(g)$ & $\left(\frac{q}{5}\right) = \left(\frac{5}{q}\right)$ \\
+\midrule
+$q = 3$ & $X^4 + X^3 + X^2 + X + 1$ （既約） & $\mathbb{F}_{3^4} = \mathbb{F}_{81}$ & $4$ & $-g$ & $-1$ \\
+$q = 19$ & $(X^2 + 5X + 1)(X^2 + 15X + 1)$ & $\mathbb{F}_{19^2} = \mathbb{F}_{361}$ & $2$ & $+g$ & $+1$ \\
+$q = 11$ & $(X - 3)(X - 4)(X - 5)(X - 9)$ & $\mathbb{F}_{11}$ & $1$ & $+g$ & $+1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(1) $q = 3$ （ $L$ でも $K$ でも惰性する例）：} $3 \bmod 5$ は $(\mathbb{Z}/5\mathbb{Z})^\times$ の原始根（位数 $4$ ）ゆえ、 $\sigma_3 \notin \mathrm{Gal}(L/K)$ であり $\sigma_3(g) = -g$ である。また $R/\mathfrak{q} \cong \mathbb{F}_{3^4}$ であり、 $\mathfrak{q} = 3R$ 自身が極大イデアルとなる。 $K = \mathbb{Q}(\sqrt{5})$ においても $X^2 - 5$ は $\mathbb{F}_3[X]$ で既約であり、 $\left(\frac{5}{3}\right) = -1 = \left(\frac{3}{5}\right)$ である。
+
+\textbf{(2) $q = 19$ （ $L$ では $2$ つに分解し、 $K$ では完全分解する例）：} $19 \equiv 4 \equiv -1 \pmod{5}$ であるから、 $\sigma_{19} = \sigma_4 \in \mathrm{Gal}(L/K)$ は位数 $2$ であり、部分体 $K$ を固定する（ $\sigma_{19}(g) = +g$ ）。 $\mathbb{F}_{19}[X]$ において
+\[
+(X^2 + 5X + 1)(X^2 + 15X + 1) = X^4 + 20X^3 + 77X^2 + 20X + 1 \equiv X^4 + X^3 + X^2 + X + 1 \pmod{19}
+\]
+と $2$ 次既約多項式 $2$ つの積に分解し、極大イデアルは $\mathfrak{q}_1 = (19, \zeta_5^2 + 5\zeta_5 + 1)$ と $\mathfrak{q}_2 = (19, \zeta_5^2 + 15\zeta_5 + 1)$ の $2$ つである。各剰余体は $\mathbb{F}_{19^2}$ であり、 $K$ においては $9^2 = 81 \equiv 5 \pmod{19}$ より $X^2 - 5 \equiv (X - 9)(X + 9) \pmod{19}$ と完全分解し、 $\left(\frac{5}{19}\right) = 1 = \left(\frac{19}{5}\right)$ である。
+
+\textbf{(3) $q = 11$ （ $L$ でも $K$ でも完全分解する例）：} $11 \equiv 1 \pmod{5}$ であるから $\sigma_{11} = \sigma_1 = \mathrm{id}_L$ （位数 $1$ ）である。 $\mathbb{F}_{11}[X]$ において $\overline{\Phi_5}(X) = (X - 3)(X - 4)(X - 5)(X - 9)$ と $1$ 次式に完全分解する（実際 $3^5 = 243 = 22 \cdot 11 + 1 \equiv 1 \pmod{11}$ ）。例えば $\mathfrak{q} = (11, \zeta_5 - 3)$ をとれば $R/\mathfrak{q} \cong \mathbb{F}_{11}$ であり、 $\zeta_5 \equiv 3 \pmod{\mathfrak{q}}$ のもとで $g = \zeta_5 - \zeta_5^2 - \zeta_5^3 + \zeta_5^4 \equiv 3 - 9 - 5 + 4 = -7 \equiv 4 \pmod{\mathfrak{q}}$ となる。実際 $4^2 = 16 \equiv 5 \pmod{11}$ であり、 $\left(\frac{5}{11}\right) = 1 = \left(\frac{11}{5}\right)$ が確認できる。
+\end{example}
+
+\begin{remark}[類体論・素イデアル分解との結びつき]
+例 4.1 で観察された通り、奇素数 $q \neq p$ が $2$ 次体 $K = \mathbb{Q}(\sqrt{p^*})$ の整数環 $\mathcal{O}_K$ において完全分解するための必要十分条件は $\left(\frac{p^*}{q}\right) = 1$ であり、それはArtin記号 $\sigma_q \in \mathrm{Gal}(L/\mathbb{Q})$ の $K$ への制限 $\left(\frac{K/\mathbb{Q}}{q}\right) = \sigma_q|_K$ が恒等写像となること、すなわち $q \bmod p$ が $(\mathbb{Z}/p\mathbb{Z})^\times$ の平方剰余部分群に属すること（ $\left(\frac{q}{p}\right) = 1$ ）と同値である。
+
+一般のKronecker-Weberの定理によれば、 $\mathbb{Q}$ の任意の有限次Abel拡大はある円分体 $\mathbb{Q}(\zeta_m)$ に含まれる。その意味で、本稿で示した「 $2$ 次体 $K = \mathbb{Q}(\sqrt{p^*})$ が円分体 $\mathbb{Q}(\zeta_p)$ に含まれ、素数 $q$ の $K$ における分解法則が $q \bmod p$ の合同条件によって完全に統制される」という現象は、類体論の主定理であるArtinの相互法則の最も具体的かつ原型的な実例となっている。
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{serre}
+Serre, J.-P. \textit{A Course in Arithmetic}. Graduate Texts in Mathematics 7. Springer-Verlag, 1973. \url{https://link.springer.com/book/10.1007/978-1-4684-9884-4}
+
+\bibitem{neukirch}
+Neukirch, J. \textit{Algebraic Number Theory}. Grundlehren der mathematischen Wissenschaften 322. Springer-Verlag, 1999. \url{https://link.springer.com/book/10.1007/978-3-662-03983-0}
+
+\bibitem{ireland_rosen}
+Ireland, K. and Rosen, M. \textit{A Classical Introduction to Modern Number Theory} (2nd ed.). Graduate Texts in Mathematics 84. Springer-Verlag, 1990. \url{https://link.springer.com/book/10.1007/978-1-4757-2103-4}
+\end{thebibliography}
+
+\end{document}
