@@ -1,0 +1,303 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{55, 48, 163}
+\definecolor{examplecolor}{RGB}{6, 95, 70}
+\definecolor{notecolor}{RGB}{180, 83, 9}
+\definecolor{muted}{RGB}{71, 85, 105}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  pdftitle={群の作用から導く有限群の重要定理 完全ガイド}
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\textcolor{accent}{群の作用から導く有限群の重要定理}}\\[0.5em]
+  {\large\textcolor{muted}{― 軌道・固定部分群定理、コーシーの定理、シローの定理の完全ガイド ―}}\\[0.8em]
+  \rule{\textwidth}{0.8pt}
+\end{center}
+
+\section*{はじめに}
+有限群論において、群の位数（元の個数）からその内部構造（部分群の存在や個数、正規性など）を解き明かす最も強力な道具が、\textbf{コーシーの定理}や\textbf{シローの定理}である。
+
+一見すると複雑に見えるこれらの定理は、実はすべて\textbf{「適切な集合を選び、そこに群を作用させて、軌道・固定部分群定理を適用する」}というたった1つの統一的な視点から鮮やかに証明することができる。本ガイドでは、その理論の流れを順を追って証明し、対称群 $S_3, S_4$ やクラインの四元群などの豊富な具体例を通して直感的な理解を深める。
+
+\tableofcontents
+\vspace{1em}
+\rule{\textwidth}{0.4pt}
+
+% =========================================================
+\section{置換群 $S_n$ の推移的部分群と軌道・固定部分群定理}
+% =========================================================
+
+すべての出発点となるのが、群 $G$ が集合 $X$ に作用するときに成り立つ\textbf{軌道・固定部分群定理（Orbit-Stabilizer Theorem）}である。任意の元 $x \in X$ に対し、その軌道 $Gx = \{ g \cdot x \mid g \in G \}$ と固定部分群 $G_x = \{ g \in G \mid g \cdot x = x \}$ の間には、常に $|G| = |Gx| \cdot |G_x|$ という基本関係が成り立つ。
+
+\subsection*{\textcolor{accent}{定理 1.1（推移的部分群の位数）}}
+置換群 $S_n$ の部分群 $G$ が\textbf{推移的（transitive）}であるならば、$G$ の位数 $|G|$ は必ず $n$ で割り切れる。
+
+\subsection*{証明}
+$S_n$ は集合 $X = \{1, 2, \dots, n\}$ の上の対称群であり、その部分群 $G$ も $X$ に自然に作用する。
+\begin{enumerate}
+  \item $X$ の元を1つ選び、$x \in X$ とする。
+  \item $x$ の軌道を $Gx = \{ g(x) \mid g \in G \}$、固定部分群を $G_x = \{ g \in G \mid g(x) = x \}$ とする。
+  \item $G$ は推移的なので、$x$ を $X$ の任意の元へ移す $G$ の元が存在する。したがって軌道は $X$ 全体と一致し、$|Gx| = |X| = n$ となる。
+  \item 軌道・固定部分群定理より、次の等式が成り立つ。
+  \[
+    |G| = |Gx| \cdot |G_x| = n \cdot |G_x|
+  \]
+\end{enumerate}
+$|G_x|$ は正の整数であるため、$|G|$ は $n$ の倍数（$n$ で割り切れる）である。 \hfill $\blacksquare$
+
+\subsection*{\textcolor{examplecolor}{具体例 1.1：$S_4$ の推移的部分群（$n = 4$）}}
+\begin{itemize}
+  \item \textbf{交代群 $A_4$（位数 $12$）：} $1$ を固定する置換は $e, (2\,3\,4), (2\,4\,3)$ の $3$ 個なので $|G_1| = 3$。軌道は $\{1, 2, 3, 4\}$ 全体でサイズ $4$。確かに $|A_4| = 4 \times 3 = 12$ となり $4$ で割り切れる。
+  \item \textbf{巡回部分群 $\langle (1\,2\,3\,4) \rangle$（位数 $4$）：} $1$ を固定する置換は単位元 $e$ のみなので $|G_1| = 1$。$|G| = 4 \times 1 = 4$。このように推移的でかつ位数がちょうど $n$ になる置換群を\textbf{正則置換群}と呼ぶ。
+\end{itemize}
+
+\subsection*{\textcolor{notecolor}{注意・反例：逆は成り立たない}}
+「位数が $n$ で割り切れる」からといって、推移的とは限らない。例えば $n = 4$ のとき、$S_4$ の部分群
+\[
+  G = \{ e,\; (1\,2),\; (3\,4),\; (1\,2)(3\,4) \}
+\]
+の位数は $4$ であり $n = 4$ で割り切れるが、$X = \{1, 2, 3, 4\}$ への作用の軌道は $\{1, 2\}$ と $\{3, 4\}$ の $2$ つに分かれてしまうため、\textbf{推移的ではない}。
+
+% =========================================================
+\section{コーシーの定理（位数 $p$ の巡回部分群の存在）}
+% =========================================================
+
+\subsection*{\textcolor{accent}{定理 2.1（コーシーの定理 / Cauchy's Theorem）}}
+素数 $p$ が有限群 $G$ の位数 $|G|$ の約数であるならば、$G$ の部分群で位数 $p$ の巡回群になるものが存在する（すなわち、$G$ には位数 $p$ の元が存在する）。
+
+\subsection*{証明（マッケイ / McKay による群の作用を用いた証明）}
+$G$ の単位元を $e$ とし、積が $e$ になる $G$ の元の $p$ 個の組全体の集合 $X$ を定義する。
+\[
+  X = \{ (g_1, g_2, \dots, g_p) \in G^p \mid g_1 g_2 \cdots g_p = e \}
+\]
+
+\begin{enumerate}
+  \item \textbf{集合 $X$ の元の個数を数える：} 最初の $p-1$ 個の元 $g_1, g_2, \dots, g_{p-1} \in G$ を自由に選ぶと、最後の元 $g_p$ は $g_p = (g_1 g_2 \cdots g_{p-1})^{-1}$ として一意に定まる。よって $|X| = |G|^{p-1}$ である。仮定より $p \mid |G|$ かつ $p - 1 \ge 1$ なので、$|X|$ は $p$ で割り切れる。
+  \item \textbf{巡回群 $C_p$ の作用を定義する：} 位数 $p$ の巡回群 $C_p = \mathbb{Z}/p\mathbb{Z}$ を、成分の巡回シフトで $X$ に作用させる。
+  \[
+    (g_1, g_2, \dots, g_p) \longmapsto (g_2, \dots, g_p, g_1)
+  \]
+  $g_1 g_2 \cdots g_p = e$ の両辺に左から $g_1^{-1}$、右から $g_1$ を掛けると $g_2 \cdots g_p g_1 = g_1^{-1} e g_1 = e$ となるため、シフト後の組も $X$ に属する。また $p$ 回シフトすると元に戻るため、これは確かに $C_p$ の作用である。
+  \item \textbf{軌道のサイズと不動点の個数を調べる：} 軌道・固定部分群定理より、各軌道のサイズは $|C_p| = p$ の約数、すなわち \textbf{$1$ または $p$} である。サイズ $1$ の軌道に属する元（不動点）全体の集合を $X_1$、サイズ $p$ の軌道の個数を $k$ とすると、
+  \[
+    |X| = |X_1| + k \cdot p
+  \]
+  $|X|$ は $p$ の倍数なので、$|X_1|$ も $p$ の倍数になる。
+  \item \textbf{位数 $p$ の元と巡回部分群の存在を導く：} $X_1$ の元は巡回シフトで変わらない組なので、すべての成分が等しい組に限られる。
+  \[
+    X_1 = \{ (g, g, \dots, g) \mid g \in G,\; g^p = e \}
+  \]
+  明らかに $(e, e, \dots, e) \in X_1$ なので $|X_1| \ge 1$ である。さらに $|X_1|$ は $p$ の倍数なので $|X_1| \ge p \ge 2$ となる。よって $e$ 以外の元 $g \in G$ で $g^p = e$ を満たすものが少なくとも $1$ つ存在する。$p$ は素数なので $g$ の位数はちょうど $p$ であり、$\langle g \rangle = \{ e, g, g^2, \dots, g^{p-1} \}$ が求める位数 $p$ の巡回部分群である。 \hfill $\blacksquare$
+\end{enumerate}
+
+\subsection*{\textcolor{examplecolor}{具体例 2.1：$G = S_3$（位数 $6$）へのマッケイの証明の適用}}
+\begin{itemize}
+  \item \textbf{$p = 2$ の場合：} $X = \{ (g_1, g_2) \mid g_1 g_2 = e \}$ より $|X| = 6^1 = 6$。不動点 $X_1$（$g^2 = e$）は $e, (1\,2), (2\,3), (1\,3)$ に対応する $4$ 個（$2$ の倍数）。サイズ $2$ の軌道は $\{ ((1\,2\,3),(1\,3\,2)),\; ((1\,3\,2),(1\,2\,3)) \}$ の $1$ 個。分解は $6 = 4 + 1 \times 2$。
+  \item \textbf{$p = 3$ の場合：} $X = \{ (g_1, g_2, g_3) \mid g_1 g_2 g_3 = e \}$ より $|X| = 6^2 = 36$。不動点 $X_1$（$g^3 = e$）は $e, (1\,2\,3), (1\,3\,2)$ に対応する $3$ 個（$3$ の倍数）。残りの $33$ 個がサイズ $3$ の軌道 $11$ 個に分かれる。分解は $36 = 3 + 11 \times 3$。
+\end{itemize}
+
+% =========================================================
+\section{シローの第一定理と位数 $p^k$ の部分群の存在}
+% =========================================================
+
+コーシーの定理を素数のべき乗へ一般化したものが\textbf{シローの第一定理}である。ヴィーラント（Wielandt）の手法を用いると、最大のべき乗 $p^n$（シロー $p$-部分群）だけでなく、任意の $0 \le k \le n$ に対する位数 $p^k$ の部分群の存在を、帰納法や $p$-群の性質を経由せずに\textbf{直接}証明できる。
+
+\subsection*{\textcolor{accent}{定理 3.1（シローの第一定理・一般化版）}}
+有限群 $G$ の位数を $|G| = p^n m$（$p$ は素数、$n$ は非負の整数、$\gcd(p, m) = 1$）とする。このとき、任意の整数 $k$（$0 \le k \le n$）に対して、$G$ は\textbf{位数 $p^k$ の部分群}を持つ。特に $k = n$ のときの位数 $p^n$ の部分群を\textbf{シロー $p$-部分群}と呼ぶ。
+
+\subsection*{直接証明（ヴィーラントの手法の一般化）}
+$k = 0$ のときは自明な部分群 $\{e\}$ が位数 $p^0 = 1$ を満たす。以下、$1 \le k \le n$ とする。
+
+\begin{enumerate}
+  \item \textbf{集合 $\Omega$ の定義と元の個数の評価：} $G$ の部分集合で元の個数がちょうど $p^k$ 個であるもの全体の集合を $\Omega = \{ A \subset G \mid |A| = p^k \}$ とおく。その元の個数は二項係数で与えられる。
+  \[
+    |\Omega| = \binom{p^n m}{p^k} = \frac{p^n m}{p^k} \prod_{j=1}^{p^k - 1} \frac{p^n m - j}{p^k - j}
+  \]
+  各 $1 \le j \le p^k - 1$ について、$j < p^k \le p^n$ なので、$j$ が $p$ で割り切れる回数は $k$ 未満である。したがって分子 $p^n m - j$ と分母 $p^k - j$ が $p$ で割り切れる回数はともに「$j$ が $p$ で割り切れる回数」と完全に一致し、総積の中で素因数 $p$ はすべて相殺される。先頭の係数 $\frac{p^n m}{p^k} = p^{n-k} m$（$\gcd(p, m) = 1$）と合わせると、\textbf{$|\Omega|$ は $p^{n-k}$ で割り切れるが、$p^{n-k+1}$ では割り切れない。}
+
+  \item \textbf{$G$ の左作用と軌道の選択：} $G$ を $\Omega$ に左からの掛け算 $g \cdot A = \{ ga \mid a \in A \}$ で作用させる。$\Omega$ は互いに交わらない軌道の和集合に分解されるが、$|\Omega|$ は $p^{n-k+1}$ で割り切れないため、\textbf{サイズ $|G \cdot A|$ が $p^{n-k+1}$ で割り切れない軌道 $G \cdot A$ が少なくとも $1$ つ存在する。}
+
+  \item \textbf{固定部分群 $G_A$ の位数を上下から評価する：} この $A$ の固定部分群 $G_A = \{ g \in G \mid gA = A \}$ について考える。
+  \begin{itemize}
+    \item \textbf{下からの評価：} 軌道・固定部分群定理より $p^n m = |G| = |G \cdot A| \cdot |G_A|$。$|G \cdot A|$ は $p^{n-k+1}$ で割り切れない（$p$ で割り切れる回数は高々 $n - k$ 回）ため、$|G_A|$ は少なくとも $p^k$ で割り切れる。よって $|G_A| \ge p^k$。
+    \item \textbf{上からの評価：} 元 $a \in A$ を $1$ つ固定すると、任意の $g \in G_A$ に対して $ga \in gA = A$ となるため、集合 $G_A a$ は $A$ の部分集合になる。よって $|G_A| = |G_A a| \le |A| = p^k$。
+  \end{itemize}
+\end{enumerate}
+以上 $2$ つの不等式から $|G_A| = p^k$ となり、位数 $p^k$ の部分群 $G_A$ の存在が直接示された。 \hfill $\blacksquare$
+
+\subsection*{\textcolor{examplecolor}{重点具体例：$S_4$ の位数 $4$ の部分群の存在への適用}}
+対称群 $S_4$ の位数は $|S_4| = 24 = 2^3 \cdot 3$ なので、$p = 2,\; n = 3,\; m = 3$ である。位数 $4 = 2^2$ の部分群の存在を示すため $k = 2$ とおくと、$p^{n-k} = 2^1 = 2$、$p^{n-k+1} = 2^2 = 4$ となる。証明の各ステップを具体的な数値で追ってみよう。
+
+\begin{itemize}
+  \item \textbf{Step 1（$|\Omega|$ の計算）：} $\Omega$ は $S_4$ の $4$ 元部分集合全体である。その総数は
+  \[
+    |\Omega| = \binom{24}{4} = \frac{24 \times 23 \times 22 \times 21}{4 \times 3 \times 2 \times 1} = 10626 = 2 \times 5313
+  \]
+  であり、確かに $2$ で割り切れるが、\textbf{$4$ では割り切れない}（$10626 \equiv 2 \pmod 4$）。
+  \item \textbf{Step 2（固定部分群の位数と軌道サイズの分類）：} 任意の $A \in \Omega$ に対し $|G_A| \le 4$ かつ $|G_A| \mid 24$ なので、$|G_A|$ の候補は $1, 2, 4$ のみである。
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{ccl}
+  \toprule
+  固定部分群の位数 $|G_A|$ & 軌道サイズ $|S_4 \cdot A| = 24 / |G_A|$ & $4$ で割り切れるか？ \\
+  \midrule
+  $1$ & $24$ & 割り切れる（$4$ の倍数） \\
+  $2$ & $12$ & 割り切れる（$4$ の倍数） \\
+  \textbf{$4$} & \textbf{$6$} & \textbf{割り切れない！（$6 \equiv 2 \pmod 4$）} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Step 3（存在の結論）：} すべての軌道サイズの和が $|\Omega| = 10626$（$4$ で割り切れない）であるため、サイズ $24$ や $12$ の軌道だけでは作れない。よって\textbf{サイズ $6$ の軌道（すなわち $|G_A| = 4$ となる集合 $A$）が必ず存在する}（しかも奇数個存在する）。
+  \item \textbf{Step 4（実際に得られる位数 $4$ の部分群と内訳）：} $S_4$ には位数 $4$ の部分群が全部で $7$ 個存在する。
+  \begin{enumerate}
+    \item 正規部分群であるクラインの四元群 $V = \{e, (1\,2)(3\,4), (1\,3)(2\,4), (1\,4)(2\,3)\}$：$1$ 個
+    \item 互いに素な $2$ つの互換から成る $C_2 \times C_2$ 型（例：$\{e, (1\,2), (3\,4), (1\,2)(3\,4)\}$）：$3$ 個
+    \item $4$-巡回置換から成る巡回群 $C_4$ 型（例：$\langle (1\,2\,3\,4) \rangle$）：$3$ 個
+  \end{enumerate}
+  例えば $A = \{e, (1\,2), (3\,4), (1\,2)(3\,4)\}$ をとると、$G_A = A$（位数 $4$）となり、軌道 $S_4 \cdot A$ は $A$ の左剰余類ちょうど $6$ 個から成る。これら $7$ 個の部分群それぞれがサイズ $6$ の軌道を作るため、サイズ $6$ の軌道に属する $4$ 元部分集合は全部で $7 \times 6 = 42$ 個。残りの $10626 - 42 = 10584$ 個はすべてサイズ $12$ または $24$ の軌道（$4$ の倍数）に分かれている（$10584 = 4 \times 2646$）。
+\end{itemize}
+
+\subsection*{\textcolor{examplecolor}{追加具体例：$S_4$ のシロー $2$-部分群（$k = 3$、位数 $8$）の場合}}
+$k = n = 3$ のとき、$p^{n-k} = 1,\; p^{n-k+1} = 2$ となる。$\Omega$ は $S_4$ の $8$ 元部分集合全体で、$|\Omega| = \binom{24}{8} = 735471$（奇数）である。軌道サイズ $24 / |G_A|$ が奇数になるのは $|G_A| = 8$（軌道サイズ $3$）のときだけである。実際に $S_4$ には二面体群 $D_4$ に同型なシロー $2$-部分群が $3$ 個あり、それぞれがサイズ $3$ の軌道を作る（合計 $3 \times 3 = 9$ 個）。残りの $735471 - 9 = 735462$ 個はすべて偶数サイズの軌道に分かれる。
+
+% =========================================================
+\section{シローの第二定理と第三定理、および群の構造解析}
+% =========================================================
+
+有限群 $G$ の位数を $|G| = p^n m$（$p$ は素数、$n \ge 1$、$\gcd(p, m) = 1$）とし、シロー $p$-部分群全体の集合を $\mathrm{Syl}_p(G)$、その個数を $n_p = |\mathrm{Syl}_p(G)|$ とする。
+
+\subsection*{\textcolor{accent}{定理 4.1（シローの第二定理）}}
+\begin{enumerate}
+  \item $G$ の任意の $p$-部分群 $H$ は、あるシロー $p$-部分群 $P$ に含まれる（$H \subseteq P$）。
+  \item $G$ の任意の $2$ つのシロー $p$-部分群 $P_1, P_2$ は、$G$ 内で互いに共役である（ある $g \in G$ が存在して $P_2 = g P_1 g^{-1}$）。
+\end{enumerate}
+
+\subsection*{シローの第二定理の証明}
+シロー $p$-部分群 $P$ を $1$ つ固定し、左剰余類の集合 $X = G/P = \{ gP \mid g \in G \}$ を考える。$|X| = [G : P] = m$ は $p$ で割り切れない。$G$ の任意の $p$-部分群 $H$ を左からの掛け算 $h \cdot (gP) = (hg)P$ で $X$ に作用させる。
+\begin{enumerate}
+  \item \textbf{不動点の存在：} $H$ は $p$-群なので、各軌道のサイズは $1$ または $p$ の倍数である。$|X| = m$ は $p$ で割り切れないため、サイズ $1$ の軌道（不動点）$gP \in X$ が少なくとも $1$ つ存在する。
+  \item \textbf{包含関係の導出：} すべての $h \in H$ に対して $hgP = gP$ となるため、$g^{-1}hg \in P \iff h \in gPg^{-1}$。よって $H \subseteq gPg^{-1}$。$gPg^{-1}$ はシロー $p$-部分群なので主張 1 が示された。
+  \item \textbf{共役性の導出：} 特に $H$ 自身がシロー $p$-部分群なら $|H| = |gPg^{-1}| = p^n$ かつ $H \subseteq gPg^{-1}$ より $H = gPg^{-1}$ となり、主張 2 が示された。 \hfill $\blacksquare$
+\end{enumerate}
+
+\subsection*{\textcolor{accent}{定理 4.2（シローの第三定理）}}
+$G$ のシロー $p$-部分群の総数 $n_p = |\mathrm{Syl}_p(G)|$ は、次の $2$ 条件を同時に満たす。
+\[
+  (1)\; n_p \mid m \qquad\qquad (2)\; n_p \equiv 1 \pmod p
+\]
+
+\subsection*{シローの第三定理の証明}
+\textbf{(1) $n_p \mid m$ の証明：} $G$ を $\mathrm{Syl}_p(G)$ に共役作用 $g \cdot Q = gQg^{-1}$ で作用させる。第二定理よりこの作用は推移的（軌道がただ $1$ つ）であり、$P \in \mathrm{Syl}_p(G)$ の固定部分群は正規化群 $N_G(P) = \{ g \in G \mid gPg^{-1} = P \}$ である。軌道・固定部分群定理より $n_p = [G : N_G(P)]$。ここで $P \subseteq N_G(P) \subseteq G$ なので、ラグランジュの定理より
+\[
+  m = [G : P] = [G : N_G(P)] \cdot [N_G(P) : P] = n_p \cdot [N_G(P) : P]
+\]
+となり、$n_p$ は $m$ を割り切る。
+
+\textbf{(2) $n_p \equiv 1 \pmod p$ の証明：} $1$ つの $P \in \mathrm{Syl}_p(G)$ を固定し、$P$ を $\mathrm{Syl}_p(G)$ に共役作用 $x \cdot Q = xQx^{-1}$ で作用させる。$P$ は $p$-群なので、不動点全体の集合を $\mathcal{F}$ とすると $n_p \equiv |\mathcal{F}| \pmod p$ である。
+
+$Q \in \mathcal{F}$ が不動点ならば、すべての $x \in P$ に対し $xQx^{-1} = Q$ すなわち $P \subseteq N_G(Q)$ である。また明らかに $Q \subseteq N_G(Q)$。したがって $P$ と $Q$ はともに部分群 $N_G(Q)$ のシロー $p$-部分群である。$N_G(Q)$ にシローの第二定理を適用すると、ある $y \in N_G(Q)$ が存在して $P = yQy^{-1} = Q$ となる。よって不動点は $P$ のみ（$|\mathcal{F}| = 1$）であり、$n_p \equiv 1 \pmod p$ が示された。 \hfill $\blacksquare$
+
+\subsection*{群の構造解析における実践的な 4 ステップ}
+第二定理より、シロー $p$-部分群はすべて互いに同型であり、\textbf{「$n_p = 1 \iff$ 唯一のシロー $p$-部分群 $P$ が正規部分群（$P \trianglelefteq G$）」}が成り立つ。未知の有限群 $G$ は次の手順で解析できる。
+\begin{enumerate}
+  \item \textbf{位数の素因数分解：} $|G| = p_1^{n_1} p_2^{n_2} \cdots p_r^{n_r}$ と分解する。
+  \item \textbf{第三定理による絞り込み：} 各素因数 $p_i$ について $n_{p_i}$ の候補をすべて書き出す。
+  \item \textbf{背理法による排除：} $n_{p_i} > 1$ と仮定したとき元の個数が $|G|$ を超える矛盾から $n_{p_i} = 1$ を導く。
+  \item \textbf{直積・半直積への分解：} 正規部分群が見つかる（単純群でない）。すべて $n_{p_i} = 1$ なら直積に分解して構造が完全に決定する。
+\end{enumerate}
+
+\subsection*{\textcolor{examplecolor}{具体例 4.1：$S_4$（位数 $24 = 2^3 \cdot 3$）におけるシロー部分群}}
+\begin{itemize}
+  \item \textbf{シロー $2$-部分群（位数 $8$）：} $n_2 \mid 3$ かつ $n_2 \equiv 1 \pmod 2 \implies n_2 \in \{1, 3\}$。実際は二面体群 $D_4$ に同型な部分群が $n_2 = 3$ 個あり、互いに共役である。正規部分群 $V$ は $3$ つすべてのシロー $2$-部分群に含まれるが、$\langle (1\,2\,3\,4) \rangle$ は $1$ つのシロー $2$-部分群にのみ含まれる。
+  \item \textbf{シロー $3$-部分群（位数 $3$）：} $n_3 \mid 8$ かつ $n_3 \equiv 1 \pmod 3 \implies n_3 \in \{1, 4\}$。実際は $\langle (1\,2\,3) \rangle, \langle (1\,2\,4) \rangle, \langle (1\,3\,4) \rangle, \langle (2\,3\,4) \rangle$ の $n_3 = 4$ 個があり、互いに共役である。
+\end{itemize}
+
+\subsection*{\textcolor{examplecolor}{具体例 4.2：構造決定への応用（位数 $15$ の群は必ず巡回群）}}
+$|G| = 15 = 3 \cdot 5$ とする。シローの第三定理より、
+\begin{itemize}
+  \item $n_3 \mid 5$ かつ $n_3 \equiv 1 \pmod 3 \implies n_3 = 1$（シロー $3$-部分群 $P_3$ は正規部分群）
+  \item $n_5 \mid 3$ かつ $n_5 \equiv 1 \pmod 5 \implies n_5 = 1$（シロー $5$-部分群 $P_5$ は正規部分群）
+\end{itemize}
+$P_3 \cap P_5 = \{e\}$ かつ $|P_3 P_5| = 15 = |G|$ なので、$G \cong P_3 \times P_5 \cong C_3 \times C_5 \cong C_{15}$ となり、位数 $15$ の群は同型を除いて巡回群 $C_{15}$ のみであると完全に決定される。
+
+% =========================================================
+\section{位数 $p^k$ の部分群の総数 $N \equiv 1 \pmod p$}
+% =========================================================
+
+\subsection*{\textcolor{accent}{定理 5.1（位数 $p^k$ の部分群の個数に関する合同式）}}
+$|G| = p^n m$（$\gcd(p, m) = 1$）とし、$1 \le k \le n$ とする。$G$ の位数 $p^k$ の部分群の総数を $N$ とすると、必ず
+\[
+  N \equiv 1 \pmod p
+\]
+が成り立つ。ただし $k < n$ のとき、$N \mid m$ は一般には成り立たない。
+
+\subsection*{証明（ヴィーラントの手法の応用）}
+第 3 章の集合 $\Omega = \{ B \subset G \mid |B| = p^k \}$ への $G$ の左作用を用い、$\Omega$ を次の $2$ つに分割する。
+\[
+  \Omega_1 = \{ B \in \Omega \mid |G_B| = p^k \}, \qquad \Omega_2 = \{ B \in \Omega \mid |G_B| < p^k \}
+\]
+\begin{enumerate}
+  \item \textbf{$|\Omega_2|$ の評価：} $B \in \Omega_2$ のとき $|G_B|$ は $p^k$ で割り切れないため、軌道サイズ $|G \cdot B| = p^n m / |G_B|$ は $p^{n-k+1}$ の倍数である。よって $|\Omega_2| \equiv 0 \pmod{p^{n-k+1}}$。
+  \item \textbf{$|\Omega_1|$ の計算：} $B \in \Omega_1$ のとき $H = G_B$ は位数 $p^k$ の部分群であり、$B$ は $H$ の右剰余類 $Hx$ に限られる。各 $H$ に対し右剰余類は $[G : H] = p^{n-k} m$ 個あるので、$|\Omega_1| = N \cdot p^{n-k} m$。
+  \item \textbf{巡回群との比較：} $|\Omega| = |\Omega_1| + |\Omega_2|$ より $\binom{p^n m}{p^k} \equiv N \cdot p^{n-k} m \pmod{p^{n-k+1}}$。両辺を $p^{n-k}$ で割ると
+  \[
+    \frac{1}{p^{n-k}} \binom{p^n m}{p^k} \equiv N m \pmod p
+  \]
+  を得る。この合同式は位数 $p^n m$ の任意の有限群で成り立つ。特に巡回群 $C_{p^n m}$ では位数 $p^k$ の部分群がただ $1$ つ（$N = 1$）なので、左辺は $m \pmod p$ に等しい。よって一般の群 $G$ でも $N m \equiv m \pmod p$ となり、$\gcd(p, m) = 1$ より両辺を $m$ で割って $N \equiv 1 \pmod p$ を得る。 \hfill $\blacksquare$
+\end{enumerate}
+
+\subsection*{\textcolor{examplecolor}{具体例 5.1}・\textcolor{notecolor}{反例 5.2}}
+\begin{itemize}
+  \item \textbf{$S_4$ の位数 $4$ の部分群：} $p = 2, n = 3, m = 3, k = 2$。第 3 章で数えた通り位数 $4$ の部分群は $N = 7$ 個。$7 \equiv 1 \pmod 2$ は成り立つが、$7 \nmid 3$ であり $m$ の約数にはならない。
+  \item \textbf{クラインの四元群 $C_2 \times C_2$（反例）：} 位数 $4 = 2^2 \cdot 1$（$p = 2, n = 2, m = 1$）。$k = 1$（位数 $2$）の部分群は $\langle (1,0) \rangle, \langle (0,1) \rangle, \langle (1,1) \rangle$ の $N = 3$ 個。$3 \equiv 1 \pmod 2$ は満たすが、$3 \nmid 1$ である。
+\end{itemize}
+
+% =========================================================
+\section{全体のまとめ：群の作用の比較一覧表}
+% =========================================================
+
+本ガイドで扱ったすべての定理は、以下の通り「どの群を」「どの集合に」「どのように作用させたか」の違いだけで、同じ軌道・固定部分群定理から統一的に導かれている。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\bfseries}p{3.0cm} p{2.2cm} p{3.2cm} p{2.3cm} X @{}}
+  \toprule
+  定理 & 作用させる群 & 作用される集合 & 作用の定義 & 鍵となる結論 \\
+  \midrule
+  推移的部分群の位数 & $G \le S_n$ & $X = \{1, \dots, n\}$ & 自然な置換 $g(x)$ & $|Gx| = n \implies n \mid |G|$ \\
+  コーシーの定理（マッケイ） & $C_p$ & $\{(g_1,\dots,g_p) \mid g_1\cdots g_p = e\}$ & 巡回シフト & $p \mid |X_1|$ より $e$ 以外の不動点が存在 \\
+  シロー第一・位数 $p^k$ の存在 & $G$ & $\Omega = \{A \subset G \mid |A| = p^k\}$ & 左からの掛け算 $gA$ & $p^{n-k+1} \nmid |\Omega|$ より $|G_A| = p^k$ なる軌道が存在 \\
+  シローの第二定理 & 任意の $p$-部分群 $H$ & 左剰余類 $G/P$ & 左からの掛け算 $h(gP)$ & $p \nmid m$ より不動点 $gP$ が存在 $\implies H \subseteq gPg^{-1}$ \\
+  シローの第三定理 ($n_p \mid m$) & $G$ & $\mathrm{Syl}_p(G)$ & 共役作用 $gQg^{-1}$ & 推移的より $n_p = [G : N_G(P)] \mid m$ \\
+  シローの第三定理 ($n_p \equiv 1$) & シロー $p$-部分群 $P$ & $\mathrm{Syl}_p(G)$ & 共役作用 $xQx^{-1}$ & 不動点は $P$ のみ $\implies n_p \equiv 1 \pmod p$ \\
+  位数 $p^k$ の総数 ($N \equiv 1$) & $G$ & $\Omega = \Omega_1 \sqcup \Omega_2$ & 左からの掛け算 $gB$ & $|\Omega_1| = N p^{n-k} m$ を巡回群と比較 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}

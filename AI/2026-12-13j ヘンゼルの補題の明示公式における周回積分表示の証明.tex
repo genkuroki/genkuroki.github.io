@@ -1,0 +1,330 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{accent}{RGB}{15, 118, 110}
+\definecolor{muted}{RGB}{71, 85, 105}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={ヘンゼルの補題の明示公式における周回積分表示の証明}
+}
+
+\title{\textcolor{primary}{\textbf{ヘンゼルの補題の明示公式における周回積分表示の証明}}\\[0.4em]
+\large \textcolor{muted}{部分分数射影・指数公式からの導出、複素解析による直接証明、および具体計算例}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-2em}
+
+\noindent
+\textbf{概要：}
+部分分数射影・指数公式の複素解析版（周回積分表示）について、(1) 代数的指数公式からの導出と (2) ルーシェの定理・コーシーの積分公式による直接証明の2通りの厳密な証明を与える。さらに、単根・既約2次因子・2重根・数値検算の4つの具体計算例を通じて、複素積分がなぜ多項式因子 $A(x)$ を正確に切り出すのかを検証する。
+
+\vspace{1em}
+\tableofcontents
+\vspace{1.2em}
+\hrule
+\vspace{1.2em}
+
+% ============================================================================
+\section{問題設定と主定理}
+% ============================================================================
+
+\subsection{設定と周回積分表示（定理）}
+
+モニック多項式 $f(z) \in \mathbb{C}[[u]][z]$ を
+\[
+f(z) = f_0(z) + u g(z), \qquad f_0(z) = A_0(z) B_0(z)
+\]
+と表す。ここで $A_0(z), B_0(z) \in \mathbb{C}[z]$ は互いに素（$\gcd(A_0, B_0) = 1$）なモニック多項式、$g(z)$ は $z$ について $\deg_z g < \deg f_0$ かつ $u=0$ の近傍で係数が正則であるとする。
+
+$A_0(z)$ と $B_0(z)$ は共通根を持たないため、複素平面 $\mathbb{C}$ 上において、$A_0(z)$ の根のみを内部に含み $B_0(z)$ の根をすべて外部に含む正の向き（反時計回り）の単純閉曲線 $\Gamma_{A_0}$、および逆に $B_0(z)$ の根のみを内部に含む正の向きの単純閉曲線 $\Gamma_{B_0}$ をとることができる。
+
+\medskip
+\noindent
+\textcolor{primary}{\textbf{定理（ヘンゼル持ち上げの周回積分表示）：}}
+$|u|$ が十分小さく、点 $x \in \mathbb{C}$ が閉曲線 $\Gamma_{A_0}, \Gamma_{B_0}$ の外部にあるとき、ヘンゼルの補題による一意的な分解 $f(x) = A(x)B(x)$（$A \equiv A_0, \ B \equiv B_0 \pmod u$）の因子は次式で与えられる：
+\[
+A(x) = A_0(x) \exp\!\left( \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz \right)
+\]
+\[
+B(x) = B_0(x) \exp\!\left( \frac{1}{2\pi i} \oint_{\Gamma_{B_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz \right)
+\]
+ここで $\log\frac{f(z)}{f_0(z)} = \log\!\left(1 + u\frac{g(z)}{f_0(z)}\right)$ は $\log 1 = 0$ となる主値をとる。
+
+\subsection{積分路と極の幾何学的配置}
+
+この公式の核となるのは、被積分関数の核 $\frac{1}{x - z}$ における評価点 $x$ が積分路 $\Gamma_{A_0}$ の外部に置かれている点である。$\Gamma_{A_0}$ は $A_0(z)$ の根のみを囲み、$B_0(z)$ の根および評価点 $x$ を外部に残す。$|u|$ が十分小さいとき、摂動後の因子 $A(z)$ の根も $\Gamma_{A_0}$ の内部に留まり、$B(z)$ の根は外部に留まる。これにより、$\Gamma_{A_0}$ 上の積分で $A_0$ の根の側の情報だけが抽出され、$x$ の関数として無限遠で $O(x^{-1})$ に減衰する関数が生まれる。
+
+% ============================================================================
+\section{証明 1：部分分数射影・指数公式からの導出}
+% ============================================================================
+
+まず、純代数的な明示公式（部分分数射影・指数公式）：
+\[
+A(x) = A_0(x) \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{A_0}(W_n)(x) \right), \qquad W_n(z) := \frac{g(z)^n}{A_0(z)^n B_0(z)^n}
+\]
+と周回積分表示が完全に一致することを示す。以下 $A(x)$ について証明するが、$B(x)$ も $\Gamma_{B_0}$ を用いて全く同様に示せる。
+
+\subsection{Step 1：対数級数の一様収束と項別積分}
+
+積分路 $\Gamma_{A_0}$ は $f_0(z) = A_0(z)B_0(z)$ の零点を通らないコンパクト集合であるため、
+\[
+m := \inf_{z \in \Gamma_{A_0}} |f_0(z)| > 0, \qquad M := \sup_{z \in \Gamma_{A_0}} |g(z)| < \infty
+\]
+が成り立つ。したがって $|u| < \frac{m}{M}$ を満たす十分小さな $u$ をとれば、すべての $z \in \Gamma_{A_0}$ に対して一様に
+\[
+\left| u \frac{g(z)}{f_0(z)} \right| \le |u| \frac{M}{m} < 1
+\]
+となる。ゆえに $\Gamma_{A_0}$ 上で $\log \frac{f(z)}{f_0(z)} = \log\!\left(1 + u\frac{g(z)}{f_0(z)}\right)$ は主値として一価正則に定まり、対数級数
+\[
+\log \frac{f(z)}{f_0(z)} = \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n W_n(z)
+\]
+は $z \in \Gamma_{A_0}$ に関して一様収束する。
+
+さらに、点 $x$ は $\Gamma_{A_0}$ の外部にあるため $\frac{1}{x - z}$ は $\Gamma_{A_0}$ 上で連続かつ有界である。よって積分と無限和の順序を交換できる：
+\[
+\frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz = \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \left( \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{W_n(z)}{x - z} \, dz \right)
+\]
+
+\subsection{Step 2：周回積分が部分分数射影 $\pi_{A_0}$ に一致することの証明}
+
+各 $n \ge 1$ に対して、真分数 $W_n(z) = \frac{g(z)^n}{A_0(z)^n B_0(z)^n}$ の一意的な部分分数分解
+\[
+W_n(z) = \underbrace{\frac{N_n(z)}{A_0(z)^n}}_{\pi_{A_0}(W_n)(z)} + \underbrace{\frac{M_n(z)}{B_0(z)^n}}_{\pi_{B_0}(W_n)(z)} \qquad (\deg N_n < n \deg A_0, \ \deg M_n < n \deg B_0)
+\]
+を上の右辺の積分に代入し、2つの項をそれぞれ評価する。
+
+\begin{enumerate}
+  \item \textbf{$\pi_{B_0}(W_n)(z)$ の寄与が $0$ であること：}
+  $\pi_{B_0}(W_n)(z) = \frac{M_n(z)}{B_0(z)^n}$ の極はすべて $B_0(z)$ の根、すなわち $\Gamma_{A_0}$ の外部にある。また $z = x$ も $\Gamma_{A_0}$ の外部にあるため、$\frac{\pi_{B_0}(W_n)(z)}{x - z}$ は $\Gamma_{A_0}$ の内部および周上で正則である。よってコーシーの積分定理より、
+  \[
+  \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{\pi_{B_0}(W_n)(z)}{x - z} \, dz = 0
+  \]
+
+  \item \textbf{$\pi_{A_0}(W_n)(z)$ の寄与が $\pi_{A_0}(W_n)(x)$ に一致すること：}
+  $\Gamma_{A_0}$ と点 $x$ の両方を内部に含む十分大きな半径 $R$ の正の向きの円 $C_R = \{|z| = R\}$ をとる。$C_R$ の内部かつ $\Gamma_{A_0}$ の外部の領域において、$\pi_{A_0}(W_n)(z) = \frac{N_n(z)}{A_0(z)^n}$ は正則であり、$\frac{\pi_{A_0}(W_n)(z)}{x - z}$ は $z = x$ にのみ 1 位の極を持つ。その留数は
+  \[
+  \operatorname{Res}_{z=x} \frac{\pi_{A_0}(W_n)(z)}{x - z} = \lim_{z \to x} (z - x)\frac{\pi_{A_0}(W_n)(z)}{x - z} = -\pi_{A_0}(W_n)(x)
+  \]
+  である。領域の境界は $C_R - \Gamma_{A_0}$（$C_R$ は正の向き、$\Gamma_{A_0}$ は負の向き）なので、留数定理より
+  \[
+  \frac{1}{2\pi i} \oint_{C_R} \frac{\pi_{A_0}(W_n)(z)}{x - z} \, dz - \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{\pi_{A_0}(W_n)(z)}{x - z} \, dz = -\pi_{A_0}(W_n)(x)
+  \]
+  が成り立つ。ここで $\deg N_n < n \deg A_0$ より $|z| = R \to \infty$ のとき $|\pi_{A_0}(W_n)(z)| = O(R^{-1})$、したがって
+  \[
+  \left| \frac{\pi_{A_0}(W_n)(z)}{x - z} \right| = O(R^{-2})
+  \]
+  となるため、円周長 $2\pi R$ を掛けても $C_R$ 上の積分は $O(R^{-1}) \to 0$（$R \to \infty$）となる。ゆえに両辺の符号を整理して
+  \[
+  \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{\pi_{A_0}(W_n)(z)}{x - z} \, dz = \pi_{A_0}(W_n)(x)
+  \]
+  を得る。
+\end{enumerate}
+
+以上 1, 2 を Step 1 の式に代入することで、
+\[
+\frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz = \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{A_0}(W_n)(x)
+\]
+が成り立ち、部分分数射影・指数公式から周回積分表示が得られる。 \hfill $\blacksquare$
+
+% ============================================================================
+\section{証明 2：複素解析による直接証明（別証）}
+% ============================================================================
+
+べき級数展開や部分分数分解を一切経由せず、ルーシェの定理とコーシーの積分公式だけで周回積分表示を直接証明することもできる。この証明は「なぜ対数の積分だけで $A(x)$ と $B(x)$ が分離されるのか」という複素解析的本質を最も端的に示している。
+
+\subsection{ルーシェの定理と対数の正則領域の分離}
+
+\begin{enumerate}
+  \item \textbf{零点の分離（ルーシェの定理）：}
+  $|u|$ が十分小さいとき、$\Gamma_{A_0}$ 上で $|u g(z)| < |f_0(z)|$ が成り立つ。ルーシェの定理より、$f(z) = f_0(z) + u g(z)$ は $\Gamma_{A_0}$ の内部に $f_0(z)$（すなわち $A_0(z)$）と重複度を込めて同数の零点を持つ。これらを根とするモニック多項式が $A(z)$ であり、残りの零点（$B(z)$ の根）はすべて $\Gamma_{A_0}$ の外部にある。
+
+  \item \textbf{対数の和への分解と正則領域：}
+  $u \to 0$ のとき $A(z) \to A_0(z)$、$B(z) \to B_0(z)$（$\Gamma_{A_0}$ 上で一様収束）なので、$|u|$ を十分小さくすれば $\Gamma_{A_0}$ 上で $\frac{A(z)}{A_0(z)}$ と $\frac{B(z)}{B_0(z)}$ はともに $1$ に十分近い。したがって対数の主値をとって
+  \[
+  \log \frac{f(z)}{f_0(z)} = \log \frac{A(z)}{A_0(z)} + \log \frac{B(z)}{B_0(z)} \qquad (z \in \Gamma_{A_0})
+  \]
+  と分解できる。ここで 2 つの項の正則性は完全に相補的である：
+  \begin{itemize}
+    \item \textbf{第 2 項 $\log \frac{B(z)}{B_0(z)}$：}$B(z), B_0(z)$ の零点はすべて $\Gamma_{A_0}$ の外部にあるため、$\Gamma_{A_0}$ の\textbf{内部および周上で正則}である。
+    \item \textbf{第 1 項 $\log \frac{A(z)}{A_0(z)}$：}$A(z), A_0(z)$ の零点はすべて $\Gamma_{A_0}$ の内部にあるため、$\Gamma_{A_0}$ の\textbf{外部および周上で正則}である。さらに $A(z)$ と $A_0(z)$ は同じ次数 $r$ のモニック多項式なので、$z \to \infty$ で $\frac{A(z)}{A_0(z)} = 1 + O(z^{-1})$、ゆえに $\log \frac{A(z)}{A_0(z)} = O(z^{-1})$ である。
+  \end{itemize}
+
+  \item \textbf{コーシーの積分公式の適用：}
+  点 $x$ は $\Gamma_{A_0}$ の外部にあるので、$\frac{1}{2\pi i (x-z)}$ を掛けて $\Gamma_{A_0}$ 上で積分すると、
+  \begin{itemize}
+    \item $\Gamma_{A_0}$ 内部で正則な第 2 項はコーシーの積分定理より $0$：
+    \[
+    \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{B(z)}{B_0(z)} \, dz = 0
+    \]
+    \item $\Gamma_{A_0}$ 外部で正則かつ $O(z^{-1})$ な第 1 項は、証明 1 の Step 2 と同様に無限遠円 $C_R$ との差に留数定理を適用することで $z = x$ の留数のみが残り：
+    \[
+    \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{A(z)}{A_0(z)} \, dz = \log \frac{A(x)}{A_0(x)}
+    \]
+  \end{itemize}
+\end{enumerate}
+
+以上を足し合わせると $\frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x-z}\log\frac{f(z)}{f_0(z)}\,dz = \log\frac{A(x)}{A_0(x)}$ が得られる。両辺の指数をとり $A_0(x)$ を掛ければ、
+\[
+A(x) = A_0(x) \exp\!\left( \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz \right)
+\]
+が証明される。 \hfill $\blacksquare$
+
+\subsection{2つの証明の比較}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{2.5cm} p{6.2cm} p{6.2cm}}
+\toprule
+\textbf{観点} & \textbf{証明 1（指数公式からの導出）} & \textbf{証明 2（複素解析による直接証明）} \\
+\midrule
+主な道具 & 対数のべき級数展開・部分分数分解・留数定理 & ルーシェの定理・対数の正則領域の分離・コーシーの積分公式 \\
+得られる洞察 & 部分分数射影 $\pi_{A_0}$ の実体が「コーシー変換（周回積分）」であることが明確になる。 & 対数が積を和に変え、内部正則成分（$B$）と外部正則成分（$A$）を瞬時に分離する構造が見える。 \\
+計算への応用 & $u^n$ の係数を留数計算で機械的に求めるアルゴリズムに直結する。 & べき級数展開をせず、与えられた数値 $u$ に対して直接数値積分で $A(x)$ を評価できる。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{理解を助ける具体的な計算例}
+% ============================================================================
+
+周回積分表示が実際にどのように機能するかを実感するため、性質の異なる 4 つの具体例で「積分路内部の留数計算」「外部の極（$z=x$）による検算」「高位極での相殺」「数値積分による直接検証」を実行する。
+
+\subsection{例 1：単根の分離 $f(z) = z^2 - (1+u) = (z-1)(z+1) - u$}
+
+$A_0(z) = z - 1$、$B_0(z) = z + 1$、$g(z) = -1$ とおき、$\Gamma_{A_0} = \{|z - 1| = \tfrac{1}{2}\}$、評価点 $x$ は $|x - 1| > \tfrac{1}{2}$ を満たすとする。
+
+\begin{itemize}
+  \item \textbf{$n = 1$ の周回積分 $I_1(x) = \frac{1}{2\pi i}\oint_{\Gamma_{A_0}} \frac{W_1(z)}{x-z}\,dz$：}
+  被積分関数 $\frac{-1}{(x-z)(z-1)(z+1)}$ が $\Gamma_{A_0}$ 内部に持つ極は $z = 1$（1 位の極）のみである。留数定理より、
+  \[
+  I_1(x) = \operatorname{Res}_{z=1} \frac{-1}{(x-z)(z-1)(z+1)} = \left. \frac{-1}{(x-z)(z+1)} \right|_{z=1} = -\frac{1}{2(x-1)}
+  \]
+  これは確かに $\pi_{A_0}(W_1)(x)$ に一致する。
+
+  \item \textbf{$n = 2$ の周回積分 $I_2(x) = \frac{1}{2\pi i}\oint_{\Gamma_{A_0}} \frac{W_2(z)}{x-z}\,dz$：}
+  被積分関数 $\frac{1}{(x-z)(z-1)^2(z+1)^2}$ は $\Gamma_{A_0}$ 内部の $z = 1$ に 2 位の極を持つ。2 位の極の留数公式より、
+  \begin{align*}
+  I_2(x) &= \left. \frac{d}{dz} \left( \frac{1}{(x-z)(z+1)^2} \right) \right|_{z=1} \\
+  &= \left. \left( \frac{1}{(x-z)^2 (z+1)^2} - \frac{2}{(x-z)(z+1)^3} \right) \right|_{z=1} \\
+  &= \frac{1}{4(x-1)^2} - \frac{1}{4(x-1)}
+  \end{align*}
+  部分分数分解を一度も解かず、$z = 1$ での微分 1 回だけで $\pi_{A_0}(W_2)(x)$ が直接得られた。
+
+  \item \textbf{指数展開と定理への代入：}
+  \begin{align*}
+  A(x) &= (x-1)\exp\!\left( u I_1(x) - \frac{u^2}{2} I_2(x) + O(u^3) \right) \\
+  &= (x-1)\left[ 1 - \frac{u}{2(x-1)} + u^2\left\{ \frac{1}{2}\left(-\frac{1}{2(x-1)}\right)^2 - \frac{1}{2}\left(\frac{1}{4(x-1)^2} - \frac{1}{4(x-1)}\right) \right\} + O(u^3) \right] \\
+  &= (x-1)\left[ 1 - \frac{u}{2(x-1)} + \frac{u^2}{8(x-1)} + O(u^3) \right] = x - \left(1 + \frac{1}{2}u - \frac{1}{8}u^2 + O(u^3)\right)
+  \end{align*}
+\end{itemize}
+
+\noindent
+\textbf{【証明 2 の視点での直接検算】}
+$\alpha = \sqrt{1+u}$ とすると、$\Gamma_{A_0}$ 上で $\log\frac{z^2-(1+u)}{z^2-1} = \log\frac{z-\alpha}{z-1} + \log\frac{z+\alpha}{z+1}$ である。第 2 項は $|z-1| \le \frac{1}{2}$ で正則なので積分が $0$ になり、第 1 項は $z \to \infty$ で $-\frac{\alpha-1}{z} + O(z^{-2})$ と減衰するため、外部の極 $z=x$ の留数から直接 $\log\frac{x-\alpha}{x-1}$ が出力され、$(x-1)\exp(\log\frac{x-\alpha}{x-1}) = x - \alpha$ が再現される。
+
+\subsection{例 2：複数の極を同時に囲む $f(z) = (z^2+1)(z^2-1) + u z$}
+
+$A_0(z) = z^2 + 1$、$B_0(z) = z^2 - 1$、$g(z) = z$ とする。$\Gamma_{A_0}$ として虚軸上の 2 点 $z = +i, -i$ をともに内部に含み、実軸上の 2 点 $z = \pm 1$ を外部に残す単純閉曲線をとる。
+
+$n = 1$ の周回積分 $I_1(x) = \frac{1}{2\pi i}\oint_{\Gamma_{A_0}} \frac{z}{(x-z)(z^2+1)(z^2-1)}\,dz$ を計算する。$\Gamma_{A_0}$ の内部には $z = i$ と $z = -i$ の 2 つの 1 位の極がある。それぞれの留数を計算すると、
+\begin{align*}
+\operatorname{Res}_{z=i} \frac{z}{(x-z)(z-i)(z+i)(z^2-1)} &= \frac{i}{(x-i)(2i)(-2)} = -\frac{1}{4(x-i)} \\
+\operatorname{Res}_{z=-i} \frac{z}{(x-z)(z-i)(z+i)(z^2-1)} &= \frac{-i}{(x+i)(-2i)(-2)} = -\frac{1}{4(x+i)}
+\end{align*}
+2 つの留数を足し合わせると虚数単位 $i$ が綺麗に消え、実係数の有理関数が現れる：
+\[
+I_1(x) = -\frac{1}{4(x-i)} - \frac{1}{4(x+i)} = -\frac{(x+i)+(x-i)}{4(x^2+1)} = -\frac{x}{2(x^2+1)}
+\]
+よって 1 次補正は $A(x) = (x^2+1)\bigl(1 - \frac{ux}{2(x^2+1)} + O(u^2)\bigr) = x^2 - \frac{1}{2}ux + 1 + O(u^2)$ となる。個々の根が複素数であっても、閉曲線 $\Gamma_{A_0}$ でひとまとめに囲んで積分することで、実数係数のまま因子 $A(x)$ を直接持ち上げられるのが周回積分表示の大きな強みである。
+
+\subsection{例 3：2重根と高位極の留数計算 $f(z) = (z-1)^2(z+1) - u$}
+
+$A_0(z) = (z-1)^2$（2 重根）、$B_0(z) = z+1$、$g(z) = -1$ とし、$\Gamma_{A_0} = \{|z-1| = \tfrac{1}{2}\}$ とする。変数の見通しを良くするため $z = 1 + w$、$x = 1 + y$（$|y| > \frac{1}{2}$）とおくと、$x - z = y - w$、$z + 1 = 2 + w$ であり、積分は原点まわりの円 $|w| = \frac{1}{2}$ 上の留数（$w^{-1}$ の係数）に帰着する：
+\[
+I_n(1+y) = \operatorname{Res}_{w=0} \left[ \frac{1}{y - w} \left( \frac{-1}{w^2(2+w)} \right)^n \right]
+\]
+ここで $|w| < |y|$ より $\frac{1}{y-w} = \frac{1}{y}\left(1 + \frac{w}{y} + \frac{w^2}{y^2} + \frac{w^3}{y^3} + \dots\right)$ と展開できる。
+
+\begin{itemize}
+  \item \textbf{$n = 1$（2 位の極 $w=0$ の留数）：}
+  $\frac{-1}{w^2(2+w)} = -\frac{1}{2w^2}\left(1 - \frac{w}{2} + \frac{w^2}{4} - \dots\right) = -\frac{1}{2}w^{-2} + \frac{1}{4}w^{-1} + O(1)$ なので、$\frac{1}{y-w}$ を掛けて $w^{-1}$ の係数を拾うと：
+  \[
+  I_1(1+y) = \left(-\frac{1}{2}\right)\frac{1}{y^2} + \left(\frac{1}{4}\right)\frac{1}{y} = -\frac{1}{2y^2} + \frac{1}{4y}
+  \]
+
+  \item \textbf{$n = 2$（4 位の極 $w=0$ の留数）：}
+  $\frac{1}{w^4(2+w)^2} = \frac{1}{4w^4}\left(1 + \frac{w}{2}\right)^{-2} = \frac{1}{4}w^{-4} - \frac{1}{4}w^{-3} + \frac{3}{16}w^{-2} - \frac{1}{8}w^{-1} + O(1)$。これに $\frac{1}{y} + \frac{w}{y^2} + \frac{w^2}{y^3} + \frac{w^3}{y^4} + \dots$ を掛けて $w^{-1}$ の係数を拾うと：
+  \[
+  I_2(1+y) = \frac{1}{4y^4} - \frac{1}{4y^3} + \frac{3}{16y^2} - \frac{1}{8y}
+  \]
+
+  \item \textbf{指数展開と $y^{-4}, y^{-3}$ の完全消滅：}
+  $u^2$ の係数は $\frac{1}{2}\bigl(I_1(1+y)^2 - I_2(1+y)\bigr)$ である。$I_1(1+y)^2 = \frac{1}{4y^4} - \frac{1}{4y^3} + \frac{1}{16y^2}$ から $I_2(1+y)$ を引くと、
+  \[
+  I_1^2 - I_2 = \underbrace{\left(\frac{1}{4}-\frac{1}{4}\right)}_{0}y^{-4} + \underbrace{\left(-\frac{1}{4}+\frac{1}{4}\right)}_{0}y^{-3} - \frac{1}{8}y^{-2} + \frac{1}{8}y^{-1}
+  \]
+  となり、$y^2$ を掛けて多項式に戻すと（$y = x - 1$）：
+  \[
+  A(1+y) = y^2 + u\left(\frac{1}{4}y - \frac{1}{2}\right) + u^2\left(\frac{1}{16}y - \frac{1}{16}\right) + O(u^3)
+  \]
+  \[
+  A(x) = (x-1)^2 + u\left(\frac{1}{4}x - \frac{3}{4}\right) + u^2\left(\frac{1}{16}x - \frac{1}{8}\right) + O(u^3)
+  \]
+\end{itemize}
+
+\noindent
+\textbf{検算：} 同様に $\Gamma_{B_0}$（$z=-1$ まわり）から $B(x) = x + 1 - \frac{1}{4}u - \frac{1}{16}u^2 + O(u^3)$ が求まる。両者を掛け合わせると $A(x)B(x) = (x-1)^2(x+1) - u + O(u^3)$ となり、$u^1$ および $u^2$ の係数が $f(x)$ と完全に一致する。
+
+\subsection{例 4：対数微分（ニュートン和）との関係および数値積分による直接検証}
+
+周回積分表示
+\[
+\log \frac{A(x)}{A_0(x)} = \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz
+\]
+を $x$ について微分し、$\frac{\partial}{\partial x}\left(\frac{1}{x-z}\right) = -\frac{\partial}{\partial z}\left(\frac{1}{x-z}\right)$ を使って部分積分すると（$\Gamma_{A_0}$ は閉曲線かつ $\log\frac{f}{f_0}$ は一価なので境界項は消える）、古典的な対数留数（偏角の原理）による根のべき和公式と直結する：
+\[
+\frac{A'(x)}{A(x)} - \frac{A_0'(x)}{A_0(x)} = \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \left( \frac{f'(z)}{f(z)} - \frac{f_0'(z)}{f_0(z)} \right) dz
+\]
+さらに $x \to \infty$ で $\frac{1}{x-z} = \sum_{k=0}^\infty \frac{z^k}{x^{k+1}}$ と展開すれば、$x^{-(k+1)}$ の係数から「$\Gamma_{A_0}$ 内部の根の $k$ 乗和（ニュートン和）」の積分公式がそのまま現れる。
+
+\medskip
+\noindent
+\textbf{直接数値積分による検証（$f(z) = z^3 - z - u, \ u = 0.1, \ A_0(z) = z - 1$）：}
+積分路を $\Gamma_{A_0} = \{z(\theta) = 1 + 0.4 e^{i\theta} \mid 0 \le \theta < 2\pi\}$ とし、べき級数展開を一切使わずに周回積分を周期的台形則（分割数 $N = 2000$）で直接計算すると、$z = 1$ 付近の厳密解 $\alpha(0.1) = 1.046680531805\dots$ に対して次の結果が得られる：
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{cccc}
+\toprule
+\textbf{評価点 $x$} & \textbf{周回積分 $(x-1)\exp(I(x))$ の計算値} & \textbf{厳密値 $A(x) = x - \alpha(0.1)$} & \textbf{絶対誤差} \\
+\midrule
+$x = 2.0$ & $0.953319468195$ & $0.953319468195$ & $1.11 \times 10^{-16}$ \\
+$x = 3.0$ & $1.953319468195$ & $1.953319468195$ & $8.67 \times 10^{-19}$ \\
+$x = -2.0$ & $-3.046680531805$ & $-3.046680531805$ & $0.00 \times 10^{0}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+被積分関数は解析的な閉曲線 $\Gamma_{A_0}$ 上で正則かつ $2\pi$-周期的であるため、等間隔の台形則は分割数 $N$ に対して指数関数的（スペクトル精度）に収束する。そのため、$u$ が収束半径内であれば、級数展開なしに定理の周回積分公式そのものが極めて高精度な $A(x)$ の数値評価アルゴリズムとしても機能する。
+
+\end{document}

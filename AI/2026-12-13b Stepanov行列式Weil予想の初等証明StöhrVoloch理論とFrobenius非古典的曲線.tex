@@ -1,0 +1,425 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{Stepanov行列式・Weil予想の初等証明・Stöhr–Voloch理論とFrobenius非古典的曲線}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent
+本稿は、整数上のリーマン予想へのアプローチにおいて言及された「トイモデルにおける行列式恒等式（the determinant identities in the toy model）」を出発点とし、その背景にある\textbf{Stepanov行列式}の定義と具体例、\textbf{Stepanov法によるWeil予想（Hasse–Weilの定理）の初等証明}、補助多項式を不要にする\textbf{Wronskian型行列式による定式化（Stöhr–Volochの理論）}、正標数特有の\textbf{非古典的曲線およびFrobenius位数列（Frobenius order）}、そして代表例である\textbf{Hermitian曲線}の具体的計算までを、自己完結的（self-contained）にまとめた解説である。
+
+\tableofcontents
+\bigskip
+\hrule
+\bigskip
+
+% ==================== SECTION 1 ====================
+\section{トイモデルにおける行列式恒等式（"the determinant identities in the toy model"）}
+
+まず、議論の出発点となった引用文を掲げる。
+
+\begin{quote}
+"The core new method is still inside the areas you dislike: chaining $\sim\sqrt{X}$ theta lifts between definite unitary groups to manufacture the multiplicity Stepanov needs over $\mathbb{Z}$ (no native derivatives). Claude picked the length.
+
+Outside pure NT/AG the cleanest bits are the classical Landau positivity that converts the smoothed prime-power bound into the zero-free half-plane, plus the determinant identities in the toy model that seeded the whole approach. Everything else lives in the heavy machinery."
+\end{quote}
+
+この引用は、2026年11月に Levent Alpöge と Claude によって発表されたリーマン予想（および一般化リーマン予想）の Lean 形式証明に関する議論である。ここで言及されている\textbf{「トイモデルにおける行列式恒等式（the determinant identities in the toy model）」}とは、重厚な保型形式・数論幾何の道具立て（定値ユニタリ群間のテータリフト連鎖など）を導入する前段階で、\textbf{証明全体の設計図（種）となった「行列式の大きさ・可除性・因子分解」に関する一連の代数的関係}を指す。
+
+具体的には、次の3つの要素が中核をなしている。
+
+\subsection{出発点：「Stepanov行列式」による大きさ vs. 可除性の対比}
+Alpögeの証明開発の最初のステップ（2026年10月6日）は\textbf{「Stepanov行列式（Stepanov determinant）」}と呼ばれている。
+
+\begin{itemize}
+  \item \textbf{基本のアイデア：} 従来のStepanov法（有限体上の曲線に対するリーマン予想の初等証明）では、与えられた点で高い重複度（multiplicity）を持って消える「補助多項式」を構成し、その次数と零点の個数を比較する。
+  \item \textbf{行列式への書き換え：} 最も単純なトイモデル（Chebyshevの行列式など）では、補助多項式を明示的に作る代わりに、たとえば Vandermonde 行列式
+  $$V_N = \det\bigl(u^a\bigr)_{1 \le u \le N,\, 0 \le a < N} = \prod_{1 \le i < j \le N} (j - i)$$
+  のような\textbf{単一の行列式}を考える。
+  \item \textbf{素数評価への変換：} 非零の整数（あるいは格子間の線形写像の行列式）に対して、\textbf{「各素数 $p$ で何回割り切れるか（$p$-進付値による下界）」}と\textbf{「実数としての大きさ（アルキメデス的な上界）」}を比較することで、素数和に対する片側の上界を引き出す。Alpögeは、この「重複度なしのStepanov行列式」だけで Siegel 零点の非存在証明の枠組みが再現できることを見抜いた。
+\end{itemize}
+
+\subsection{重複度を生む種：「ネイティブに保型的な行列式」と有限体モデル}
+整数環 $\mathbb{Z}$ には関数体のような自然な微分がないため、単一の行列式だけでは重複度が $1$ に留まり、リーマン予想に必要な平方根精度（$\operatorname{Re}(s) = 1/2$）に届かない。
+
+\begin{itemize}
+  \item \textbf{有限体上のトイモデル：} Alpögeは有限体上の設定に戻り、二次超曲面（path quadric $x_1 x_2 + \dots + x_{k-1} x_k$）の解の個数を数える二重和恒等式 $q^N = M_k + R$ を通じて、フーリエ解析の符号情報だけから Weil 予想を示す「トイモデル」を構築した。
+  \item \textbf{重複度2の達成：} このトイモデルの類推から、10月14日に直交群 $O(2,n)$ 上で Gan–Gross–Prasad 周期を用いた\textbf{「ネイティブに保型的な行列式（natively-automorphic determinant）」}を構成し、整数上で初めて\textbf{重複度 2} を得ることに成功した。これが「テータリフトを1段重ねるごとに重複度を1ずつ増やせる」という本証明の連鎖構造へ直結している。
+\end{itemize}
+
+\subsection{連鎖を支える「Gram行列式の因子分解恒等式」}
+トイモデルから本証明（長さ $m \asymp \sqrt{X}$ のテータリフト連鎖）へ移行する際、決定的な役割を果たすのが\textbf{連鎖全体の行列式を単一ステップの積に分解する恒等式}である。
+
+\begin{itemize}
+  \item 本証明では、単一の整数の代わりに「自明なひねり（trivial twist）」と「素数ごとのひねり（twist）」のもとでの\textbf{保型形式の Gram 行列式}を比較する。
+  \item このとき、長さ $m$ のリフト連鎖全体の Gram 行列式の比は、\textbf{各単一リフトの行列式比・Hecke $L$-値の比・ひねりの導手のノルムのべき乗の積}へと綺麗に因子分解する。
+  \item この行列式の分解恒等式（およびペアワイズな $m(m-1)/2$ 個の因子を整理する交換恒等式）があるおかげで、連鎖を $m \asymp \sqrt{X}$ まで伸ばしても累積コストが $O(m)$ に抑えられ、最終的に Riesz 平均の平方根精度の上界（そこから古典的な Landau の正値性定理によって零点のない半平面）が導かれる。
+\end{itemize}
+
+引用元で「純粋数論・代数幾何の外側で最も綺麗な部分（the cleanest bits）」と評されているのは、テータ対応や Arakelov 幾何、Selmer 群の評価といった重い専門機械を切り離しても、\textbf{「行列式の非零性・大きさ・可除性の比較、および連鎖に伴う Gram 行列式の因子分解」}という線形代数的な骨格だけで、証明全体の推進力が見通せるためである。
+
+% ==================== SECTION 2 ====================
+\section{Stepanov行列式の定義と具体例}
+
+\textbf{Stepanov行列式（Stepanov determinant）}とは、有限体上のリーマン予想（Weil予想）を初等的に証明した「Stepanov法」の考え方を、\textbf{「非零の整数は、それを割り切る素数べきの積より小さくはなれない」}という整数論の基本原理へ行列式を用いて翻訳した構成法である。
+
+\subsection{準備：基本概念（$p$-進付値とHadamardの不等式）}
+
+\begin{quote}
+\textbf{定義（$p$-進付値）} \\
+素数 $p$ と非零整数 $D \in \mathbb{Z} \setminus \{0\}$ に対し、$p^e$ が $D$ を割り切るような最大の非負整数 $e$ を $D$ の \textbf{$p$-進付値}と呼び、$v_p(D) = e$ と書く。素因数分解の一意性より、任意の非零整数 $D$ は
+$$|D| = \prod_{p} p^{v_p(D)}$$
+を満たす。特に、各素数 $p$ に対して $v_p(D) \ge e_p$ となる下界 $e_p \ge 0$ が分かれば、$|D| \ge \prod_{p} p^{e_p}$ が従う。
+\end{quote}
+
+\begin{quote}
+\textbf{補題（Hadamardの不等式）} \\
+$N \times N$ 実行列（または複素行列）$M$ の行ベクトルを $\mathbf{r}_1, \dots, \mathbf{r}_N \in \mathbb{C}^N$ とすると、
+$$|\det(M)| \le \prod_{i=1}^{N} \|\mathbf{r}_i\|_2 = \prod_{i=1}^{N} \left( \sum_{j=1}^{N} |M_{ij}|^2 \right)^{1/2}$$
+が成り立つ（列ベクトルについても同様）。幾何学的には、$N$ 個のベクトルが張る平行多面体の体積は、各辺の長さの積を超えないことを意味する。
+\end{quote}
+
+\subsection{Stepanov行列式の定義と基本構造}
+Stepanov行列式は、特定の1つの公式ではなく、次の枠組みで作られる行列式 $D$ を指す。
+
+基底となる関数（多項式や保型形式など）の族 $\{f_1, \dots, f_N\}$ と、評価点（整数や素数に対応する周期など）の族 $\{x_1, \dots, x_N\}$ を選び、評価行列 $M = (f_j(x_i))_{1 \le i, j \le N}$ の行列式を定義する。
+$$D = \det \bigl( f_j(x_i) \bigr)_{1 \le i, j \le N} \in \mathbb{Z}$$
+
+この行列式 $D$ に対して、次の3つの性質を突き合わせることで素数の分布に関する不等式を導く。
+
+\begin{enumerate}
+  \item \textbf{非零性（$D \neq 0$）：} 選んだ関数が評価点上で線形独立であることを示し、$D$ が $0$ にならないことを保証する。
+  \item \textbf{可除性による下界（$p$-進的評価）：} 関数や点の対称性・合同関係から、各素数 $p$ が $D$ を何回割り切るか（$p$-進付値の下界 $e_p \le v_p(D)$）を見積もる。すると非零整数なので、
+  $$|D| \ge \prod_{p} p^{e_p} \quad \Longleftrightarrow \quad \sum_{p} e_p \log p \le \log |D|$$
+  が必ず成り立つ。
+  \item \textbf{大きさによる上界（アルキメデス的評価）：} Hadamardの不等式などを用いて、$\log |D|$ を上から押さえる。
+\end{enumerate}
+
+従来のStepanov法では「多くの点で高い重複度を持って消える補助多項式」を明示的に構成するが、Stepanov行列式では\textbf{「補助多項式を作る手間を省き、線形系そのものの行列式 $D$ を直接評価する」}形に集約している。
+
+\subsection{具体例①：最小のトイモデル（Vandermonde行列式）}
+
+\begin{quote}
+\textbf{例：$N = 4$ での Vandermonde 行列式} \\
+最もシンプルで本質がつかみやすい具体例は、関数として単項式 $f_j(x) = x^{j-1}$、評価点として自然数 $x_i = i \ (1 \le i \le N)$ を選んだ \textbf{Vandermonde行列式} である。$N = 4$ のとき：
+$$V_4 = \det \begin{pmatrix} 1 & 1 & 1 & 1 \\ 1 & 2 & 4 & 8 \\ 1 & 3 & 9 & 27 \\ 1 & 4 & 16 & 64 \end{pmatrix}$$
+Vandermondeの公式により、この行列式はすべての2点の差の積に分解される。
+$$V_4 = \prod_{1 \le a < b \le 4} (b - a) = (2-1)(3-1)(4-1)(3-2)(4-2)(4-3) = 1^3 \cdot 2^2 \cdot 3^1 = 12$$
+\begin{itemize}
+  \item \textbf{非零性：} 点 $1, 2, 3, 4$ はすべて異なるので $V_4 = 12 \neq 0$。
+  \item \textbf{可除性（下界）：} $12 = 2^2 \cdot 3^1$ より、$v_2(V_4) = 2$、$v_3(V_4) = 1$。
+  \item \textbf{大きさ（上界）：} 各行のユークリッドノルムを計算して掛け合わせれば（Hadamardの不等式）、$V_4$ を直接計算しなくても $|V_4|$ の上界が得られる。実際、第 $i$ 行のノルムは $\sqrt{1 + i^2 + i^4 + i^6}$ である。
+\end{itemize}
+\end{quote}
+
+一般の $N$ では $V_N = \prod_{k=1}^{N-1} k!$ となる。ここで、行列の要素をうまく工夫（たとえば単項式 $x^k$ の代わりに多項式や二項係数 $\binom{x}{k}$ に変更）して、「特定の条件を満たす素数 $p$ だけでたくさん割り切れる行列式」を作れれば、
+$$\sum_{p \text{ が条件を満たす}} e_p \log p \;\le\; \log |D|$$
+という形で、\textbf{素数和の上界（Chebyshev型の評価）}が自動的に手に入る。
+
+\subsection{具体例②：関数体（微分あり）vs. 整数（微分なし）の違い}
+Stepanov行列式がリーマン予想の文脈で重要になるのは、\textbf{「重複度（multiplicity）」}の扱いである。
+\begin{itemize}
+  \item \textbf{有限体（関数体）の世界：} 多項式には自然な「微分（正標数ではHasse微分）」があるため、1つの点 $x_i$ に対して関数値だけでなく導関数 $f_j'(x_i), f_j''(x_i), \dots$ も行列の行として並べることができる（合流型Vandermonde行列式・Wronskian型行列式）。これにより、1つの点あたり重複度 $m$ で消える状況を簡単に作れ、誤差項を $\sqrt{q}$ まで縮める（Weil予想を証明する）ことができる。
+  \item \textbf{整数 $\mathbb{Z}$ の世界：} 整数には関数のような自然な微分が存在しない。そのため、素朴なStepanov行列式（例①のようなもの）では、各素数に対して\textbf{重複度 1} の可除性しか引き出せず、リーマン予想に必要な平方根精度（$\operatorname{Re}(s) = 1/2$）に届かない。
+\end{itemize}
+
+AlpögeとClaudeの証明では、この「重複度 1 の壁」を超えるために、素朴な評価行列式の代わりに\textbf{定値ユニタリ群上の保型形式の Gram 行列式}を使い、テータリフトを約 $\sqrt{X}$ 回連鎖させることで、整数上でも人工的に高い重複度を作り出す方向へと拡張している。
+
+% ==================== SECTION 3 ====================
+\section{Stepanov法・Stepanov行列式によるWeil予想（Hasse–Weilの定理）の証明}
+
+有限体 $\mathbb{F}_q$ 上の滑らかな射影代数曲線 $C$（種数 $g$）に対する \textbf{Weil予想（1次元の場合、Hasse–Weilの定理）} は、有理点の個数 $N = \#C(\mathbb{F}_q)$ が
+$$|N - (q + 1)| \le 2g\sqrt{q}$$
+を満たすことを主張する。
+
+Stepanov法（Stepanov [1] によって創始され、Bombieri [2] や Schmidt [4] によって一般化・整理された手法）は、エタール・コホモロジーなどの重い代数幾何を使わず、\textbf{「非零多項式の次数は、その零点の個数（重複度込み）以上である」}という初等的な事実だけからこの評価を導く証明である。
+
+ここでは最も見通しの良い具体例である\textbf{超楕円曲線} $C: y^2 = f(x)$（$q$ は奇素数べき、$f(x) \in \mathbb{F}_q[x]$ は重根を持たない奇数次 $d = 2g + 1$ の多項式）をモデルに、証明の仕組みを段階的に解説する。
+
+\subsection{問題の言い換え（点の分割）}
+$\mathbb{F}_q$ の各元 $x$ は、$f(x)$ が平方剰余かどうかで次の3つの集合に分かれる。ここで有限体の乗法群 $\mathbb{F}_q^\times$ が位数 $q - 1$ の巡回群であることから従う \textbf{Eulerの規準}（任意の $a \in \mathbb{F}_q$ に対し $a^{(q-1)/2} \in \{0, 1, -1\}$ であり、$a$ が非零平方元のとき $1$、非平方元のとき $-1$、$a=0$ のとき $0$）を用いる。
+\begin{itemize}
+  \item $S_+ = \{x \in \mathbb{F}_q \mid f(x)^{(q-1)/2} = 1\}$（各 $x$ に対して $y$ が2つ存在）
+  \item $S_- = \{x \in \mathbb{F}_q \mid f(x)^{(q-1)/2} = -1\}$（$y$ が存在しない）
+  \item $S_0 = \{x \in \mathbb{F}_q \mid f(x) = 0\}$（$y = 0$ のみ。$\deg f = d$ より $|S_0| \le d$）
+\end{itemize}
+
+無限遠点 $1$ 個を合わせると $N = 1 + 2|S_+| + |S_0|$ であり、$|S_+| + |S_-| + |S_0| = q$ である。したがって、もし
+$$|S_+| \le \frac{q}{2} + O(\sqrt{q}) \quad \text{かつ} \quad |S_-| \le \frac{q}{2} + O(\sqrt{q})$$
+の両方が示せれば、$|S_+| = q - |S_-| - |S_0| \ge \frac{q}{2} - O(\sqrt{q})$ と合わせて上と下から挟み込むことで $|N - (q+1)| = O(\sqrt{q})$ が得られる（厳密な係数 $2g$ は最後の拡大体のトリックで導く）。以下では $|S_+|$ の上界を示す。
+
+\subsection{証明の4ステップ}
+
+\subsubsection*{Step 1: 関数族の構成と Hasse 微分}
+多項式 $\Phi(x)$ を、次の形（$x$ と $x^q$ と $f(x)^{(q-1)/2}$ の線形結合）で探す。
+$$\Phi(x) = \sum_{j=0}^{J-1} \sum_{k=0}^{K-1} \Bigl( a_{jk} + b_{jk} f(x)^{(q-1)/2} \Bigr) x^j x^{qk}$$
+
+ここで、標数 $p > 0$ の世界では通常の微分 $\frac{d^r}{dx^r}$ が $r \ge p$ で恒等的に $0$ になってしまう（$\frac{d^p}{dx^p}(x^n) = n(n-1)\cdots(n-p+1)x^{n-p} \equiv 0 \pmod p$）。これを回避するため、\textbf{Hasse 微分（hyperderivative）}を導入する。
+
+\begin{quote}
+\textbf{定義（Hasse 微分 $D^{(r)}$）} \\
+体 $K$ 上の多項式環 $K[x]$（または形式冪級数環 $K[[x]]$）上の線形作用素 $D^{(r)} \ (r \ge 0)$ を、単項式に対して
+$$D^{(r)}(x^n) = \binom{n}{r} x^{n-r} \quad \text{（ただし } n < r \text{ のときは } 0\text{）}$$
+で定義する。多項式 $P(x)$ の点 $x_0$ におけるテイラー展開は $P(x_0 + T) = \sum_{r=0}^{\infty} (D^{(r)} P)(x_0) T^r$ で与えられるため、\textbf{$P(x)$ が $x_0$ で重複度 $m$ 以上の零点を持つことと、$D^{(r)} P(x_0) = 0 \ (0 \le r < m)$ であることは同値}である。
+\end{quote}
+
+標数 $p$ における Hasse 微分の最大の武器は、Lucas の定理（あるいは $(x + T)^q = x^q + T^q$ の係数比較）より、\textbf{$1 \le r < q$ のとき $D^{(r)}(x^q) = \binom{q}{r} x^{q-r} = 0$} となる点である。つまり、Hasse 微分にとって $x^q$ は\textbf{定数のように振る舞う}（一般の Leibniz 則 $D^{(r)}(gh) = \sum_{s=0}^{r} D^{(s)}(g) D^{(r-s)}(h)$ により、$r < q$ のとき $D^{(r)}(g(x) x^{qk}) = (D^{(r)} g(x)) x^{qk}$ が成り立つ）。
+
+\subsubsection*{Step 2: Stepanov 行列式（重複度 $m$ の評価行列）}
+$\Phi(x)$ が $S_+$ の\textbf{すべての点}で重複度 $m$ 以上で消える、つまり
+$$D^{(r)}\Phi(x) = 0 \quad (\forall x \in S_+,\; 0 \le r < m)$$
+となる条件を書き下す（$m < q$ とする）。$D^{(r)}(x^q) = 0$ なので、$D^{(r)}\Phi(x)$ を計算したあとで $x \in S_+$ を代入すると、$x^q = x$ かつ $f(x)^{(q-1)/2} = 1$ に置き換わる。さらに、$f(x)^{(q-1)/2}$ の Hasse 微分から生じる分母の $f(x)$ を払うために $f(x)^r$ を掛けると、
+$$Q_r(x) := f(x)^r D^{(r)}\Phi(x) \Big|_{x^q \to x,\; f^{(q-1)/2} \to 1}$$
+は、$x$ のみの多項式（次数は高々 $J + K + rd$）になる。実際、$D^{(r)}\bigl(f(x)^{(q-1)/2}\bigr)$ は $f(x)^{(q-1)/2 - r}$ に次数高々 $r(d-1)$ の多項式を掛けた形になるため、$f(x)^r$ を掛けて $f(x)^{(q-1)/2} = 1$ を代入すると多項式になる。
+
+ここで、すべての $0 \le r < m$ に対して \textbf{$Q_r(x)$ の係数がすべて $0$} になるように係数 $(a_{jk}, b_{jk})$ を選べば、$S_+$ の全点で重複度 $m$ の零点を持つことが自動的に保証される。
+\begin{itemize}
+  \item \textbf{行列式の視点：} この条件は、未知数 $(a_{jk}, b_{jk})$（個数は $2JK$）に対する斉次線形方程式 $M \mathbf{c} = \mathbf{0}$ である。
+  \item \textbf{Stepanov 行列式}とは、この評価行列 $M$（あるいは関数族の Hasse 微分を並べた一般化 Wronskian 行列式）のことで、\textbf{「未知数の数 $2JK >$ 方程式の数 $\sum_{r=0}^{m-1} (J + K + rd + 1)$」}を満たすようにパラメータを選べば、非自明な解 $\mathbf{c} \neq \mathbf{0}$ が必ず存在する。
+\end{itemize}
+
+\subsubsection*{Step 3: 非零性（$\Phi(x) \not\equiv 0$）}
+係数 $(a_{jk}, b_{jk})$ がすべて $0$ でないのに、多項式として $\Phi(x) \equiv 0$ になってしまっては意味がない。$\Phi(x)$ を
+$$\Phi(x) = A(x) + B(x) f(x)^{(q-1)/2}, \qquad A(x) = \sum_{j,k} a_{jk} x^{j+qk},\quad B(x) = \sum_{j,k} b_{jk} x^{j+qk}$$
+と書く。$J \le q$ と制限しておけば、$0 \le j < J$、$0 \le k < K$ に対する指数 $j + qk$ は $q$ 進展開の一意性よりすべて相異なる。したがって、$(a_{jk}, b_{jk}) \neq (0, 0)$ ならば多項式 $A(x), B(x)$ の少なくとも一方は非零である。
+
+もし $\Phi(x) \equiv 0$ だったとすると、$A(x) = -B(x) f(x)^{(q-1)/2}$ であり、両辺を2乗すると
+$$A(x)^2 = B(x)^2 f(x)^{q-1}$$
+となる。$f(x)$ は奇数次 $d$ で重根を持たないため、$y^2 = f(x)$ の関数体上で考えれば $y^q = y f(x)^{(q-1)/2}$ であり、$1$ と $f(x)^{(q-1)/2}$ の線形独立性は $f(x)$ の既約因子で割れる回数の偶奇（または次数の比較：$J < q$ かつ $f$ の次数 $d$ が奇数なら $d(q-1)/2$ は $q$ の倍数にならず、$A^2 = B^2 f^{q-1}$ を $q$ 進的に見ても矛盾する）により保証される。これで \textbf{$\Phi(x)$ は恒等的に $0$ ではない}ことが確定する。
+
+\subsubsection*{Step 4: 次数の上界 vs. 零点の下界（$\sqrt{q}$ の導出）}
+非零多項式 $\Phi(x)$ に対して、次の不等式が成り立つ。
+$$m \cdot |S_+| \;\le\; \text{（}\Phi \text{ の零点の重複度込みの総数）} \;\le\; \deg \Phi$$
+\begin{itemize}
+  \item \textbf{右辺（次数の上界）：} $\Phi(x)$ の定義より、
+  $$\deg \Phi \le (K - 1)q + (J - 1) + \frac{d}{2}(q - 1) \approx \left(K + \frac{d}{2}\right)q$$
+  \item \textbf{パラメータの最適化：} Step 2 の存在条件 $2JK > m(J + K) + \frac{d}{2}m^2$ を整理すると
+  $$(2K - m)J > mK + \frac{d}{2}m^2$$
+  となる。ここで、\textbf{重複度 $m \approx \sqrt{q}$}、\textbf{$K = \frac{m}{2} + c$}（$c$ は定数）、$J \approx \frac{q}{2}$ と選ぶと、左辺は $2cJ \approx cq$、右辺は $\frac{1+d}{2}q$ オーダーとなり、$c$ を十分大きくとれば存在条件がちょうど満たされる。
+\end{itemize}
+
+これを上の不等式に代入して $m$ で割ると、
+$$|S_+| \le \frac{\deg \Phi}{m} \le \frac{K + d/2}{m} q = \left(\frac{1}{2} + \frac{c + d/2}{m}\right) q = \frac{q}{2} + O(\sqrt{q})$$
+が得られる。$f(x)^{(q-1)/2} = -1$ として同じ議論を $S_-$ に適用すれば $|S_-| \le \frac{q}{2} + O(\sqrt{q})$ も得られ、結果として
+$$|N - (q + 1)| \le C \sqrt{q}$$
+（$C$ は $q$ によらない定数）が証明される。
+
+\subsection{仕上げ：$O(\sqrt{q})$ から厳密な $2g\sqrt{q}$ へ}
+ここまでの結果では係数が $2g$ ではなく定数 $C$ であるが、代数曲線のゼータ関数の構造を使うと一気に厳密な評価へ引き上げられる。
+
+曲線のゼータ関数は有理関数であり、$2g$ 個の複素数（Frobenius の固有値）$\omega_1, \dots, \omega_{2g}$ を用いて、任意の $k \ge 1$ に対し
+$$\#C(\mathbb{F}_{q^k}) = q^k + 1 - \sum_{i=1}^{2g} \omega_i^k$$
+と表される。Step 4 の結果を拡大体 $\mathbb{F}_{q^k}$ にそのまま適用すると、すべての $k \ge 1$ に対して
+$$\left| \sum_{i=1}^{2g} \omega_i^k \right| \le C \cdot q^{k/2}$$
+が成り立つ。もし $|\omega_i| > \sqrt{q}$ となる固有値が1つでもあれば、$k \to \infty$ で左辺が $q^{k/2}$ より速く増大してしまうため矛盾する（厳密には、冪級数 $\sum_{k=1}^{\infty} \bigl(\sum_{i=1}^{2g} \omega_i^k\bigr) T^k = \sum_{i=1}^{2g} \frac{\omega_i T}{1 - \omega_i T}$ の収束半径が、上の評価から $q^{-1/2}$ 以上であることより、すべての極 $\omega_i^{-1}$ が $|\omega_i^{-1}| \ge q^{-1/2}$ すなわち $|\omega_i| \le \sqrt{q}$ を満たすことが従う）。さらにゼータ関数の関数等式（$\omega_i$ と $q/\omega_i$ が対になる性質）と合わせて \textbf{$|\omega_i| = \sqrt{q}$}、すなわち
+$$|N - (q + 1)| = \left| \sum_{i=1}^{2g} \omega_i \right| \le 2g\sqrt{q}$$
+が完全に証明される。
+
+\subsection{整数上のリーマン予想（冒頭の引用）との対比}
+この証明の核心を振り返ると、有限体 $\mathbb{F}_q$ 上でうまくいった理由は次の2点に集約される。
+\begin{enumerate}
+  \item \textbf{Hasse 微分 $D^{(r)}$ の存在}によって、1つの点あたり重複度 $m \approx \sqrt{q}$ を直接作れたこと。
+  \item \textbf{Frobenius の微分消滅（$D^{(r)}(x^q) = 0$）}によって、高い重複度を課しても多項式の次数（上界）が暴走せず、非零性も保てたこと。
+\end{enumerate}
+冒頭の引用で \emph{"to manufacture the multiplicity Stepanov needs over $\mathbb{Z}$ (no native derivatives)"} と述べられていたのは、まさにこの点である。整数環 $\mathbb{Z}$ には Hasse 微分も $x^q$ も存在しないため、Step 2 の重複度 $m \approx \sqrt{X}$ を「定値ユニタリ群間のテータリフトの連鎖」という別の仕組みで人工的に作り出す必要があった、という対比になっている。
+
+% ==================== SECTION 4 ====================
+\section{Wronskian型行列式による直接評価（Stöhr–Volochの定式化）}
+
+補助多項式を「未知数 $>$ 方程式の数」から非構成的に存在させる代わりに、\textbf{Frobenius 写像（$q$ 乗）と Hasse 微分を1つの行列に並べた Wronskian 型の行列式}を直接作ると、補助多項式を一切使わずに有理点の個数を上から評価できる（Stöhr–Voloch [3] による定式化として知られる手法である）。
+
+このアプローチの核心は、\textbf{「行列式の行基本変形（テイラー展開の打ち消し）」だけで、すべての $\mathbb{F}_q$-有理点における高い重複度の消滅が自動的に導かれる}点にある。
+
+\subsection{Wronskian 型行列式の定義}
+有限体 $\mathbb{F}_q$ 上の代数曲線 $C$ において、ある有理関数空間（たとえば無限遠点でのみ高々 $D$ 位の極を持つ関数の空間）の基底 $u_1, u_2, \dots, u_n$ をとる（$n < q$ とする）。
+
+この基底に対して、1行目に\textbf{$q$ 乗（Frobenius 写像）}、2行目以降に \textbf{Hasse 微分 $D^{(r)}$} を並べた $n \times n$ の Wronskian 型行列式 $W$ を定義する。
+$$W = \det \begin{pmatrix} u_1^q & u_2^q & \cdots & u_n^q \\ u_1 & u_2 & \cdots & u_n \\ D^{(1)} u_1 & D^{(1)} u_2 & \cdots & D^{(1)} u_n \\ \vdots & \vdots & \ddots & \vdots \\ D^{(n-2)} u_1 & D^{(n-2)} u_2 & \cdots & D^{(n-2)} u_n \end{pmatrix}$$
+
+※厳密には正標数では $D^{(0)}, D^{(1)}, \dots, D^{(n-2)}$ だと行列式が恒等的に $0$ になる（非古典的曲線と呼ばれる）場合があるため、一般論では非零になる最小の微分階数列 $0 = \nu_0 < \nu_1 < \dots < \nu_{n-2}$ を選ぶ（詳細は第5節）が、本質は上の形とまったく同じである。
+
+\subsection{なぜすべての有理点で高い重複度で消えるのか}
+任意の $\mathbb{F}_q$-有理点 $P \in C(\mathbb{F}_q)$ を1つ固定し、$P$ における局所座標 $t$（$t(P) = 0$）で各基底関数 $u_j$ を冪級数展開する。
+$$u_j(t) = \sum_{k=0}^{\infty} c_{jk} t^k \quad (c_{jk} \in \mathbb{F}_q)$$
+
+ここで2つの事実を組み合わせる。
+\begin{enumerate}
+  \item \textbf{第1行（$q$ 乗）の性質：} $P$ は $\mathbb{F}_q$-有理点なので係数 $c_{jk}$ はすべて $\mathbb{F}_q$ の元であり、Fermat の小定理より $c_{jk}^q = c_{jk}$ である。標数 $p$ の性質 $(a + b)^q = a^q + b^q$ を使うと、
+  $$u_j(t)^q = \sum_{k=0}^{\infty} c_{jk}^q t^{qk} = c_{j0} + c_{j1} t^q + c_{j2} t^{2q} + \cdots = c_{j0} + O(t^q)$$
+  となり、\textbf{$t^{q-1}$ の項まで定数 $c_{j0}$ しか現れない}。
+
+  \item \textbf{2行目以降（Hasse 微分）の線形結合：} Hasse 微分は $D^{(r)}(t^k) = \binom{k}{r} t^{k-r}$ を満たす。これを用いて、第2行から第 $n$ 行までに $(-t)^r$ を掛けて足し合わせる。
+  $$\sum_{r=0}^{n-2} (-t)^r D^{(r)} u_j(t) = \sum_{k=0}^{\infty} c_{jk} t^k \sum_{r=0}^{\min(k,\, n-2)} (-1)^r \binom{k}{r}$$
+  二項定理より、$1 \le k \le n-2$ の範囲では $\sum_{r=0}^{k} (-1)^r \binom{k}{r} = (1 - 1)^k = 0$ となって\textbf{中間項がすべて綺麗に打ち消し合う}。残るのは $k = 0$ の定数項 $c_{j0}$ と、$k \ge n - 1$ の高次項だけである。
+  $$\sum_{r=0}^{n-2} (-t)^r D^{(r)} u_j(t) = c_{j0} + O(t^{n-1})$$
+
+  \item \textbf{行列式の行基本変形：} 行列式 $W$ の\textbf{第1行から $\sum_{r=0}^{n-2} (-t)^r \times (\text{第 } r + 2 \text{ 行})$ を引く}。行基本変形なので行列式の値は変わらないが、第1行のすべての成分が
+  $$u_j(t)^q - \sum_{r=0}^{n-2} (-t)^r D^{(r)} u_j(t) = \bigl(c_{j0} + O(t^q)\bigr) - \bigl(c_{j0} + O(t^{n-1})\bigr) = O(t^{n-1})$$
+  となる（$n - 1 < q$ なので $O(t^{n-1})$ が支配的）。
+\end{enumerate}
+
+第1行の全成分が $t^{n-1}$ で割り切れるため、行列式の多重線形性より \textbf{$W$ 自体が $t^{n-1}$ で割り切れる}。つまり、行列式 $W$ は\textbf{すべての $\mathbb{F}_q$-有理点 $P$ において、少なくとも重複度 $n - 1$ で自動的に消える}ことがわかる。
+
+\subsection{次数の上界との比較（1本の方程式で完結）}
+あとは従来の Stepanov 法と同じく、「零点の総数（下界）$\le$ 極の総数（上界）」を比べる（代数曲線上の非零有理関数の主因子の次数は $0$ であるため、零点の重複度込みの総数と極の重複度込みの総数は等しい）。
+\begin{itemize}
+  \item \textbf{下界（零点の重複度込みの総数）：} 有理点の個数を $N$ とすると、各点で重複度 $n - 1$ 以上で消えるため、
+  $$\text{零点の総数} \ge (n - 1) N$$
+  \item \textbf{上界（極の総数＝次数）：} 各基底 $u_j$ の極の位数の上界を $D$ とする。行列式の定義（各行から1つずつ選んで掛けた和）より、$W$ の極の総数は各行の極の位数の和で押さえられる。
+  \begin{itemize}
+    \item 第1行（$u_j^q$）：極の位数は高々 $qD$
+    \item 第 $r+2$ 行（$D^{(r)} u_j$）：微分によって極の位数は $r$ だけ増えるため、高々 $D + r$（正確には標準因子 $K$ の寄与 $(2g - 2)$ が入る）
+  \end{itemize}
+  これらを足し合わせると、
+  $$(n - 1) N \;\le\; qD + (n - 1)D + \frac{(n - 1)(n - 2)}{2}(2g - 2) + O(n^2)$$
+\end{itemize}
+
+ここで $n \approx \sqrt{q}$ となるように基底の個数（および $D$）を最適化して両辺を $n - 1$ で割ると、補助多項式を一度も構成することなく
+$$N \le q + O(\sqrt{q})$$
+という Weil 予想型の上界が直接得られる。
+
+\subsection{補助多項式版と Wronskian 行列式版の比較}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{比較項目} & \textbf{補助多項式版（古典的 Stepanov 法）} & \textbf{Wronskian 行列式版（Stöhr–Voloch 型）} \\
+\midrule
+\textbf{構成方法} & 線形方程式を解いて係数を決める（非構成的） & 基底を並べて行列式 $W$ を\textbf{1つの式で明示的に書く} \\
+\addlinespace
+\textbf{重複度の出し方} & 方程式の数と未知数の数のバランスで強制する & テイラー展開の打ち消し（行基本変形）で\textbf{自動的に出る} \\
+\addlinespace
+\textbf{非零性の証明} & 次数比較などで個別に $\Phi \not\equiv 0$ を示す & 基底の線形独立性（および階数列 $\nu_i$ の選択）に帰着 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+このように「補助多項式の存在証明」を\textbf{「単一の行列式 $W$ の非零性・消滅位数・大きさ（次数）の比較」}に置き換えた構造は、冒頭の引用にあった整数上の証明（Stepanov 行列式・Gram 行列式の比較）の直接的な設計図になっている。
+
+% ==================== SECTION 5 ====================
+\section{正標数における非古典的曲線とFrobenius位数列（Frobenius order）}
+
+標数 $0$ の世界では、線形独立な関数 $u_1, \dots, u_n$ の Wronskian（微分階数 $0, 1, \dots, n - 1$）は恒等的に $0$ にならない。しかし、正標数 $p > 0$ では\textbf{関数が線形独立であっても、通常の微分階数 $0, 1, \dots, n - 1$ を並べた Wronskian が恒等的に $0$ になる}ことがある。
+
+Stöhr–Voloch の理論 [3] では、この現象を「通常の位数列（order sequence）」と「Frobenius 位数列（Frobenius order sequence）」の2段階で整理する。
+
+\subsection{なぜ正標数で通常の Wronskian が消えるのか}
+原因は、Hasse 微分 $D^{(r)}$ が $p$ 乗の項を消してしまうこと（$1 \le r < p$ に対し $D^{(r)}(t^p) = \binom{p}{r} t^{p-r} = 0$）にある。
+
+\begin{quote}
+\textbf{最小の具体例} \\
+標数 $p > 2$ の体上で、線形独立な3つの関数 $u_1 = 1,\; u_2 = t,\; u_3 = t^p$ を考える。通常の階数 $(0, 1, 2)$ で Hasse 微分を並べると、
+$$\det \begin{pmatrix} 1 & t & t^p \\ D^{(1)}(1) & D^{(1)}(t) & D^{(1)}(t^p) \\ D^{(2)}(1) & D^{(2)}(t) & D^{(2)}(t^p) \end{pmatrix} = \det \begin{pmatrix} 1 & t & t^p \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{pmatrix} \equiv 0$$
+となり、第3行がすべて $0$ になって行列式が消えてしまう。
+\end{quote}
+
+\subsubsection*{解決策：位数列（order sequence）の導入}
+そこで、$(0, 1, \dots, n - 1)$ に固執せず、\textbf{行列式が恒等的に $0$ にならないような辞書式順序最小の非負整数列}
+$$0 = \epsilon_0 < \epsilon_1 < \dots < \epsilon_{n-1}$$
+を選ぶ。上の例では $D^{(p)}(t^p) = 1$ なので、最小の階数列は $(\epsilon_0, \epsilon_1, \epsilon_2) = (0, 1, p)$ となる。
+\begin{itemize}
+  \item \textbf{古典的（classical）：} 位数列が通常の $(0, 1, \dots, n - 1)$ になる場合。
+  \item \textbf{非古典的（non-classical）：} それ以外の位数列になる場合。
+\end{itemize}
+
+幾何学的には、曲線 $C$ を射影空間 $\mathbb{P}^{n-1}$ に埋め込んだとき、一般の点 $P$ における超平面との交点重複度として現れる値が $\epsilon_0, \dots, \epsilon_{n-1}$ である。非古典的曲線では、\textbf{曲線の「すべての点」で接線が3重以上に交わる（すべての点が変曲点になる）}といった、標数 $0$ ではあり得ない奇妙な幾何現象が起きる。
+
+\begin{quote}
+\textbf{代表例：} 射影平面 $\mathbb{P}^2$ 内の Fermat 曲線 $X^{p^e+1} + Y^{p^e+1} + Z^{p^e+1} = 0$ は、すべての点における接線が曲線と $p^e + 1$ 重に交わるため、位数列は $(0, 1, p^e)$ となり、非古典的である。
+\end{quote}
+
+\subsection{Frobenius order（$\nu_0, \dots, \nu_{n-2}$）の定義と意味}
+Stöhr–Voloch の手法では、1行目に Frobenius 写像 $(u_1^q, \dots, u_n^q)$ を置き、2行目以降に $n - 1$ 個の Hasse 微分を並べる。
+$$W = \det \begin{pmatrix} u_1^q & u_2^q & \cdots & u_n^q \\ D^{(\nu_0)} u_1 & D^{(\nu_0)} u_2 & \cdots & D^{(\nu_0)} u_n \\ \vdots & \vdots & \ddots & \vdots \\ D^{(\nu_{n-2})} u_1 & D^{(\nu_{n-2})} u_2 & \cdots & D^{(\nu_{n-2})} u_n \end{pmatrix}$$
+
+ここでも、単に $(\nu_0, \dots, \nu_{n-2}) = (0, 1, \dots, n - 2)$ とすると行列式が恒等的に $0$ になることがある。そこで、\textbf{$W \not\equiv 0$ となる辞書式順序最小の非負整数列}
+$$0 = \nu_0 < \nu_1 < \dots < \nu_{n-2}$$
+を選び、これを \textbf{$\mathbb{F}_q$-Frobenius 位数列（Frobenius order sequence）} と呼ぶ。
+
+\subsubsection*{2つの重要な性質}
+\begin{enumerate}
+  \item \textbf{元の位数列の部分列になる：} Stöhr–Voloch [3] は、$\{\nu_0, \dots, \nu_{n-2}\}$ が必ず元の位数列 $\{\epsilon_0, \dots, \epsilon_{n-1}\}$ から\textbf{ちょうど1つの元 $\epsilon_I$ を取り除いたもの}になることを示した。
+  \item \textbf{Frobenius 非古典的（Frobenius non-classical）の幾何学的意味：} $(\nu_0, \dots, \nu_{n-2}) \neq (0, 1, \dots, n - 2)$ のとき、曲線は \textbf{Frobenius 非古典的}と呼ばれる。幾何学的には、一般の点 $P \in C$ に対してその Frobenius 像 $\Phi(P) = (u_1(P)^q : \dots : u_n(P)^q)$ が、\textbf{$P$ における接触超平面（osculating hyperplane）の上に乗ってしまう}状況に対応する。たとえば平面曲線（$n = 3$）では、すべての点 $P$ に対して \textbf{$\Phi(P)$ が $P$ の接線上にある}ときに Frobenius 非古典的（$\nu_1 > 1$）になる。
+\end{enumerate}
+
+\subsection{有理点の個数評価（Stöhr–Voloch の上界）への影響}
+通常の階数 $(0, 1, \dots, n - 2)$ が使えなくなると証明が壊れそうに見えるが、実際には\textbf{逆により精密な上界が得られる}。
+
+\begin{quote}
+\textbf{定理（Stöhr–Voloch の上界 [3]）} \\
+射影空間 $\mathbb{P}^r$（$r = n - 1$）内の次数 $d$、種数 $g$ の非特異既約代数曲線 $C / \mathbb{F}_q$ に対して、$\mathbb{F}_q$-Frobenius 位数列 $\nu_0, \dots, \nu_{r-1}$ を用いた Wronskian 行列式 $W$ の零点と極の位数を比較すると、次の上界が成り立つ。
+$$\#C(\mathbb{F}_q) \;\le\; \frac{1}{r} \left( (2g - 2) \sum_{i=0}^{r-1} \nu_i + (q + r) d \right)$$
+\end{quote}
+
+ここで特に興味深いのは、Frobenius 非古典的になる曲線（たとえば平面曲線で $\nu_1 > 1$ となる場合）では、1行目の $q$ 乗と2行目以降の打ち消し（テイラー展開）による各 $\mathbb{F}_q$-有理点での消滅重複度が、通常の $r$ ではなく\textbf{より大きな値（$\nu_i$ に応じた重複度）へ跳ね上がる}ケースがある点である。結果として、Hasse–Weil の上界 $q + 1 + 2g\sqrt{q}$ だけでは捉えきれない曲線（特に種数 $g$ が $q$ に比べて大きい曲線）に対しても、Stöhr–Voloch の理論は極めて鋭い有理点の上界を与える。
+
+% ==================== SECTION 6 ====================
+\section{具体計算：Hermitian曲線 $y^q + y = x^{q+1}$ のFrobenius非古典性}
+
+Hermitian 曲線 $C: y^q + y = x^{q+1}$ を有限体 $\mathbb{F}_{q^2}$（$q$ は素数 $p$ のべき）上で考える。このとき、基礎体 $\mathbb{F}_{q^2}$ に対応する \textbf{Frobenius 写像}は
+$$\Phi(x, y) = (x^{q^2}, y^{q^2})$$
+である。この写像による像 $\Phi(P)$ が、曲線上のすべての点 $P$ における接線上に乗ることを直接計算で確かめる。
+
+\subsection{点 $P = (x_0, y_0)$ における接線の方程式}
+$F(x, y) = y^q + y - x^{q+1} = 0$ とおく。標数 $p$ の体上では $q \equiv 0 \pmod p$ となるため、偏微分は次のようになる。
+$$\frac{\partial F}{\partial x} = -(q + 1)x^q = -x^q, \qquad \frac{\partial F}{\partial y} = qy^{q-1} + 1 = 1$$
+
+よって、アフィン点 $P = (x_0, y_0) \in C$ における接線 $T_P C$ の方程式は
+$$-x_0^q(x - x_0) + 1 \cdot (y - y_0) = 0$$
+である。これを展開して整理する。
+$$y - y_0 - x_0^q x + x_0^{q+1} = 0$$
+
+ここで、点 $P$ は曲線上にあるため $x_0^{q+1} = y_0^q + y_0$ が成り立つ。これを代入すると $y_0$ が打ち消し合い、接線の方程式は非常にシンプルな形になる。
+$$y + y_0^q - x_0^q x = 0$$
+
+\subsection{Frobenius 像 $\Phi(P)$ の代入}
+この接線の方程式に、Frobenius 像 $\Phi(P) = (x_0^{q^2}, y_0^{q^2})$ を代入する。
+$$y_0^{q^2} + y_0^q - x_0^q \cdot x_0^{q^2} = y_0^{q^2} + y_0^q - x_0^{q^2 + q}$$
+
+標数 $p$ の性質 $(A + B)^q = A^q + B^q$ を用いると、右辺は次のようにまとめられる。
+$$y_0^{q^2} + y_0^q - x_0^{q(q+1)} = \bigl(y_0^q + y_0 - x_0^{q+1}\bigr)^q$$
+
+点 $P = (x_0, y_0)$ は曲線上の点なので括弧の中は $0$ であり、結果は $0^q = 0$ となる。したがって、\textbf{すべてのアフィン点 $P$ において $\Phi(P) \in T_P C$} が成り立つ。
+
+\begin{quote}
+\textbf{無限遠点の確認：} 斉次座標 $(X : Y : Z)$ で $Y^q Z + Y Z^q = X^{q+1}$ と書くと、唯一の無限遠点は $P_\infty = (0 : 1 : 0)$ であり、その接線は無限遠直線 $Z = 0$ である。$\Phi(P_\infty) = (0 : 1 : 0) = P_\infty$ なので、無限遠点でも $\Phi(P_\infty)$ は接線上にある。
+\end{quote}
+
+\subsection{Wronskian 行列式での確認（Stöhr–Voloch の視点）}
+この幾何学的な事実を、第4・5節の Wronskian 行列式 $W$ で直接計算しても、同じ打ち消しが起きる。
+
+基底 $(u_1, u_2, u_3) = (1, x, y)$ をとり、通常の微分階数 $(\nu_0, \nu_1) = (0, 1)$ で行列式を作る。曲線上で $y^q + y = x^{q+1}$ を $x$ で微分すると $\frac{dy}{dx} = x^q$ なので、
+$$W = \det \begin{pmatrix} 1 & x^{q^2} & y^{q^2} \\ 1 & x & y \\ 0 & 1 & x^q \end{pmatrix}$$
+
+第1行から第2行を引いて第1列で展開すると、
+$$W = \det \begin{pmatrix} 0 & x^{q^2} - x & y^{q^2} - y \\ 1 & x & y \\ 0 & 1 & x^q \end{pmatrix} = -\Bigl( (x^{q^2} - x)x^q - (y^{q^2} - y) \Bigr) = y^{q^2} - y - x^{q^2+q} + x^{q+1}$$
+
+ここに $x^{q+1} = y^q + y$ と、それを $q$ 乗した $x^{q^2+q} = y^{q^2} + y^q$ を代入すると、
+$$W = y^{q^2} - y - (y^{q^2} + y^q) + (y^q + y) = 0$$
+となり、行列式が恒等的に $0$ になる。これにより $\nu_1 = 1$ は使えず、Hermitian 曲線の $\mathbb{F}_{q^2}$-Frobenius 位数列は $(0, 1)$ ではなく \textbf{$(0, q)$} となる（Frobenius 非古典的である）ことが確定する。
+
+% ==================== SECTION 7 ====================
+\section{参考文献}
+\begin{enumerate}
+  \item S. A. Stepanov, "On the number of points of a hyperelliptic curve over a finite prime field", \emph{Math. USSR-Izv.} \textbf{3} (1969), no. 5, 1103–1114. \href{https://www.mathnet.ru/eng/im2197}{https://www.mathnet.ru/eng/im2197} (DOI: \href{https://doi.org/10.1070/IM1969v003n05ABEH000834}{10.1070/IM1969v003n05ABEH000834})
+  \item E. Bombieri, "Counting points on curves over finite fields (d'après S. A. Stepanov)", \emph{Séminaire Bourbaki}, 25e année (1972/73), Exp. No. 430, pp. 234–241 (1974). \href{https://www.numdam.org/item/SB_1972-1973__15__234_0.pdf}{https://www.numdam.org/item/SB\_1972-1973\_\_15\_\_234\_0.pdf}
+  \item K.-O. Stöhr and J. F. Voloch, "Weierstrass points and curves over finite fields", \emph{Proc. London Math. Soc.} (3) \textbf{52} (1986), no. 1, 1–19. \href{https://www.semanticscholar.org/paper/Weierstrass-Points-and-Curves-Over-Finite-Fields-St\%C3\%B6hr-Voloch/d9ffba85341ed8ee1da1d7f20e63ae65a3d3f2e4}{Semantic Scholar} (DOI: \href{https://doi.org/10.1112/plms/s3-52.1.1}{10.1112/plms/s3-52.1.1})
+  \item W. M. Schmidt, \emph{Equations over Finite Fields: An Elementary Approach}, Lecture Notes in Mathematics \textbf{536}, Springer-Verlag, Berlin–New York, 1976 (Second Edition: Kendrick Press, 2004). \href{https://kendrick.press/Wolfgang-M-Schmidt-Equations-Over-Finite-Fields-An-Elementary-Approach.htm}{https://kendrick.press/Wolfgang-M-Schmidt-Equations-Over-Finite-Fields-An-Elementary-Approach.htm}
+\end{enumerate}
+
+\end{document}

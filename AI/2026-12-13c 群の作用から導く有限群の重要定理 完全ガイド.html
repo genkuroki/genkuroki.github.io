@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>群の作用から導く有限群の重要定理 ― 軌道・固定部分群定理、コーシーの定理、シローの定理の完全ガイド</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- MathJax v3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    /* 数式の横スクロール対応（モバイル向け） */
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0;
+      max-width: 100%;
+    }
+    /* detailsのマーカーをカスタマイズ */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] > summary .chevron {
+      transform: rotate(180deg);
+    }
+    /* 印刷時の最適化 */
+    @media print {
+      aside, header nav, .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      details {
+        display: block;
+      }
+      .break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- モバイル用上部ナビゲーション -->
+  <header class="lg:hidden sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between no-print">
+    <span class="font-bold text-slate-900 text-sm truncate pr-2">有限群の重要定理ガイド</span>
+    <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="目次を開く">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- モバイル用ドロワー目次 -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden lg:hidden no-print">
+    <div id="mobile-menu-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+    <nav class="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] bg-white shadow-xl p-6 overflow-y-auto">
+      <div class="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+        <span class="font-bold text-slate-900">目次</span>
+        <button id="mobile-menu-close" type="button" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="目次を閉じる">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <ul class="space-y-2 text-sm">
+        <li><a href="#intro" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">はじめに</a></li>
+        <li><a href="#ch1" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">第1章：推移的部分群と軌道・固定部分群定理</a></li>
+        <li><a href="#ch2" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">第2章：コーシーの定理（マッケイの証明）</a></li>
+        <li><a href="#ch3" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">第3章：シローの第一定理と位数 $p^k$ の部分群</a></li>
+        <li><a href="#ch3-s4" class="mobile-nav-link block py-1.5 pl-6 pr-3 rounded-lg text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">★具体例：$S_4$ の位数4の部分群</a></li>
+        <li><a href="#ch4" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">第4章：シローの第二・第三定理と構造解析</a></li>
+        <li><a href="#ch5" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">第5章：位数 $p^k$ の部分群の総数 $N \equiv 1 \pmod p$</a></li>
+        <li><a href="#summary" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 font-medium">全体のまとめ：群の作用の比較一覧</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- メインコンテナ -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 flex flex-col lg:flex-row gap-10">
+
+    <!-- デスクトップ用固定サイドバー目次 -->
+    <aside class="hidden lg:block w-72 shrink-0 no-print">
+      <div class="sticky top-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Contents</div>
+        <nav aria-label="目次">
+          <ul class="space-y-1.5 text-sm">
+            <li><a href="#intro" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">はじめに</a></li>
+            <li><a href="#ch1" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">1. 推移的部分群と軌道・固定部分群定理</a></li>
+            <li><a href="#ch2" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">2. コーシーの定理</a></li>
+            <li><a href="#ch3" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">3. シローの第一定理と位数 $p^k$ の部分群</a></li>
+            <li><a href="#ch3-s4" class="block py-1 pl-6 pr-3 rounded-lg text-xs text-emerald-700 hover:bg-emerald-50 transition font-medium">★ $S_4$ の位数4の部分群への適用</a></li>
+            <li><a href="#ch4" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">4. シローの第二・第三定理と構造解析</a></li>
+            <li><a href="#ch5" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">5. 位数 $p^k$ の部分群の総数</a></li>
+            <li><a href="#summary" class="block py-1.5 px-3 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition font-medium">まとめ：群の作用の比較一覧</a></li>
+          </ul>
+        </nav>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col gap-2">
+          <button id="toggle-all-btn" type="button" class="w-full py-2 px-3 text-xs font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            すべての詳細を開閉
+          </button>
+          <button onclick="window.print()" type="button" class="w-full py-2 px-3 text-xs font-medium rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+            印刷 / PDF保存
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 記事本文 -->
+    <main class="flex-1 min-w-0 max-w-4xl">
+
+      <!-- タイトルヘッダー -->
+      <section id="intro" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
+          <span>有限群論・代数学</span>
+          <span>•</span>
+          <span>完全解説ガイド</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight tracking-tight mb-5">
+          群の作用から導く有限群の重要定理
+          <span class="block text-lg sm:text-xl font-medium text-slate-500 mt-2">
+            ― 軌道・固定部分群定理、コーシーの定理、シローの定理の完全ガイド
+          </span>
+        </h1>
+        <p class="text-slate-600 leading-relaxed mb-4">
+          有限群論において、群の位数（元の個数）からその内部構造（部分群の存在や個数、正規性など）を解き明かす最も強力な道具が、<strong>コーシーの定理</strong>や<strong>シローの定理</strong>です。
+        </p>
+        <p class="text-slate-600 leading-relaxed">
+          一見すると複雑に見えるこれらの定理は、実はすべて<strong>「適切な集合を選び、そこに群を作用させて、軌道・固定部分群定理を適用する」</strong>というたった1つの統一的な視点から鮮やかに証明することができます。本ガイドでは、その理論の流れを順を追って証明し、対称群 $S_3, S_4$ やクラインの四元群などの豊富な具体例を通して直感的な理解を深めます。
+        </p>
+
+        <!-- 凡例 -->
+        <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-indigo-500"></span><span class="text-slate-600 font-medium">定理・主張</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-500"></span><span class="text-slate-600 font-medium">証明</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="text-slate-600 font-medium">具体例・適用</span></div>
+          <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-slate-600 font-medium">注意・反例</span></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第1章 -->
+      <!-- ========================================================= -->
+      <section id="ch1" class="mb-14 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">第1章</span>
+          <h2 class="text-2xl font-bold text-slate-900">置換群 $S_n$ の推移的部分群と軌道・固定部分群定理</h2>
+        </div>
+
+        <p class="text-slate-600 leading-relaxed mb-6">
+          すべての出発点となるのが、群 $G$ が集合 $X$ に作用するときに成り立つ<strong>軌道・固定部分群定理（Orbit-Stabilizer Theorem）</strong>です。任意の元 $x \in X$ に対し、その軌道 $Gx = \{ g \cdot x \mid g \in G \}$ と固定部分群 $G_x = \{ g \in G \mid g \cdot x = x \}$ の間には、常に $|G| = |Gx| \cdot |G_x|$ という基本関係が成り立ちます。
+        </p>
+
+        <!-- 定理ボックス -->
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 1.1（推移的部分群の位数）</div>
+          <p class="text-slate-900 font-medium leading-relaxed">
+            置換群 $S_n$ の部分群 $G$ が<strong>推移的（transitive）</strong>であるならば、$G$ の位数 $|G|$ は必ず $n$ で割り切れる。
+          </p>
+        </div>
+
+        <!-- 証明ボックス -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">証明</div>
+          <div class="space-y-3 text-slate-700 leading-relaxed">
+            <p>$S_n$ は集合 $X = \{1, 2, \dots, n\}$ の上の対称群であり、その部分群 $G$ も $X$ に自然に作用する。</p>
+            <ol class="list-decimal list-inside space-y-2 pl-1">
+              <li>$X$ の元を1つ選び、$x \in X$ とする。</li>
+              <li>$x$ の軌道を $Gx = \{ g(x) \mid g \in G \}$、固定部分群を $G_x = \{ g \in G \mid g(x) = x \}$ とする。</li>
+              <li>$G$ は推移的なので、$x$ を $X$ の任意の元へ移す $G$ の元が存在する。したがって軌道は $X$ 全体と一致し、$|Gx| = |X| = n$ となる。</li>
+              <li>軌道・固定部分群定理より、次の等式が成り立つ。
+                $$|G| = |Gx| \cdot |G_x| = n \cdot |G_x|$$
+              </li>
+            </ol>
+            <p>$|G_x|$ は正の整数であるため、$|G|$ は $n$ の倍数（$n$ で割り切れる）である。<span class="float-right font-serif">$\blacksquare$</span></p>
+          </div>
+        </div>
+
+        <!-- 具体例1 -->
+        <div class="bg-emerald-50/60 border-l-4 border-emerald-500 rounded-r-2xl p-6 mb-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">具体例 1.1：$S_4$ の推移的部分群（$n = 4$）</div>
+          <ul class="space-y-3 text-slate-700 text-sm sm:text-base leading-relaxed">
+            <li>
+              <strong>交代群 $A_4$（位数 $12$）：</strong>
+              $1$ を固定する置換は $e, (2\,3\,4), (2\,4\,3)$ の3個なので $|G_1| = 3$。軌道は $\{1, 2, 3, 4\}$ 全体でサイズ $4$。確かに $|A_4| = 4 \times 3 = 12$ となり $4$ で割り切れる。
+            </li>
+            <li>
+              <strong>巡回部分群 $\langle (1\,2\,3\,4) \rangle$（位数 $4$）：</strong>
+              $1$ を固定する置換は単位元 $e$ のみなので $|G_1| = 1$。$|G| = 4 \times 1 = 4$。このように推移的でかつ位数がちょうど $n$ になる置換群を<strong>正則置換群</strong>と呼ぶ。
+            </li>
+          </ul>
+        </div>
+
+        <!-- 反例・注意 -->
+        <div class="bg-amber-50/70 border-l-4 border-amber-500 rounded-r-2xl p-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">注意・反例：逆は成り立たない</div>
+          <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+            「位数が $n$ で割り切れる」からといって、推移的とは限らない。例えば $n = 4$ のとき、$S_4$ の部分群
+            $$G = \{ e,\; (1\,2),\; (3\,4),\; (1\,2)(3\,4) \}$$
+            の位数は $4$ であり $n = 4$ で割り切れるが、$X = \{1, 2, 3, 4\}$ への作用の軌道は $\{1, 2\}$ と $\{3, 4\}$ の2つに分かれてしまうため、<strong>推移的ではない</strong>。
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第2章 -->
+      <!-- ========================================================= -->
+      <section id="ch2" class="mb-14 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">第2章</span>
+          <h2 class="text-2xl font-bold text-slate-900">コーシーの定理（位数 $p$ の巡回部分群の存在）</h2>
+        </div>
+
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 2.1（コーシーの定理 / Cauchy's Theorem）</div>
+          <p class="text-slate-900 font-medium leading-relaxed">
+            素数 $p$ が有限群 $G$ の位数 $|G|$ の約数であるならば、$G$ の部分群で位数 $p$ の巡回群になるものが存在する（すなわち、$G$ には位数 $p$ の元が存在する）。
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">証明（マッケイ / McKay による群の作用を用いた証明）</div>
+          <div class="space-y-4 text-slate-700 leading-relaxed">
+            <p>$G$ の単位元を $e$ とし、積が $e$ になる $G$ の元の $p$ 個の組全体の集合 $X$ を定義する。</p>
+            $$X = \{ (g_1, g_2, \dots, g_p) \in G^p \mid g_1 g_2 \cdots g_p = e \}$$
+
+            <div class="space-y-3">
+              <p><strong>1. 集合 $X$ の元の個数を数える：</strong><br>
+              最初の $p-1$ 個の元 $g_1, g_2, \dots, g_{p-1} \in G$ を自由に選ぶと、最後の元 $g_p$ は $g_p = (g_1 g_2 \cdots g_{p-1})^{-1}$ として一意に定まる。よって $|X| = |G|^{p-1}$ である。仮定より $p \mid |G|$ かつ $p - 1 \ge 1$ なので、$|X|$ は $p$ で割り切れる。</p>
+
+              <p><strong>2. 巡回群 $C_p$ の作用を定義する：</strong><br>
+              位数 $p$ の巡回群 $C_p = \mathbb{Z}/p\mathbb{Z}$ を、成分の巡回シフトで $X$ に作用させる。
+              $$(g_1, g_2, \dots, g_p) \longmapsto (g_2, \dots, g_p, g_1)$$
+              $g_1 g_2 \cdots g_p = e$ の両辺に左から $g_1^{-1}$、右から $g_1$ を掛けると $g_2 \cdots g_p g_1 = g_1^{-1} e g_1 = e$ となるため、シフト後の組も $X$ に属する。また $p$ 回シフトすると元に戻るため、これは確かに $C_p$ の作用である。</p>
+
+              <p><strong>3. 軌道のサイズと不動点の個数を調べる：</strong><br>
+              軌道・固定部分群定理より、各軌道のサイズは $|C_p| = p$ の約数、すなわち <strong>$1$ または $p$</strong> である。サイズ $1$ の軌道に属する元（不動点）全体の集合を $X_1$、サイズ $p$ の軌道の個数を $k$ とすると、
+              $$|X| = |X_1| + k \cdot p$$
+              $|X|$ は $p$ の倍数なので、$|X_1|$ も $p$ の倍数になる。</p>
+
+              <p><strong>4. 位数 $p$ の元と巡回部分群の存在を導く：</strong><br>
+              $X_1$ の元は巡回シフトで変わらない組なので、すべての成分が等しい組に限られる。
+              $$X_1 = \{ (g, g, \dots, g) \mid g \in G,\; g^p = e \}$$
+              明らかに $(e, e, \dots, e) \in X_1$ なので $|X_1| \ge 1$ である。さらに $|X_1|$ は $p$ の倍数なので $|X_1| \ge p \ge 2$ となる。よって $e$ 以外の元 $g \in G$ で $g^p = e$ を満たすものが少なくとも1つ存在する。$p$ は素数なので $g$ の位数はちょうど $p$ であり、$\langle g \rangle = \{ e, g, g^2, \dots, g^{p-1} \}$ が求める位数 $p$ の巡回部分群である。<span class="float-right font-serif">$\blacksquare$</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 具体例：S_3 -->
+        <div class="bg-emerald-50/60 border-l-4 border-emerald-500 rounded-r-2xl p-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">具体例 2.1：$G = S_3$（位数 $6$）へのマッケイの証明の適用</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+            <div class="bg-white/80 rounded-xl p-4 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-2">$p = 2$ の場合</div>
+              <p class="mb-2">$X = \{ (g_1, g_2) \mid g_1 g_2 = e \}$ なので $|X| = 6^1 = 6$。</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>不動点 $X_1$（$g^2 = e$）：</strong> $e, (1\,2), (2\,3), (1\,3)$ に対応する <strong>$4$ 個</strong>（$2$ の倍数）。</li>
+                <li><strong>サイズ $2$ の軌道：</strong> $\{ ((1\,2\,3),(1\,3\,2)),\; ((1\,3\,2),(1\,2\,3)) \}$ の <strong>$1$ 個</strong>。</li>
+              </ul>
+              <p class="mt-2 font-mono text-xs bg-emerald-50 p-2 rounded">分解： $6 = 4 + 1 \times 2$</p>
+            </div>
+            <div class="bg-white/80 rounded-xl p-4 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-2">$p = 3$ の場合</div>
+              <p class="mb-2">$X = \{ (g_1, g_2, g_3) \mid g_1 g_2 g_3 = e \}$ なので $|X| = 6^2 = 36$。</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li><strong>不動点 $X_1$（$g^3 = e$）：</strong> $e, (1\,2\,3), (1\,3\,2)$ に対応する <strong>$3$ 個</strong>（$3$ の倍数）。</li>
+                <li><strong>サイズ $3$ の軌道：</strong> 残りの $33$ 個がサイズ $3$ の軌道 <strong>$11$ 個</strong>に分かれる。</li>
+              </ul>
+              <p class="mt-2 font-mono text-xs bg-emerald-50 p-2 rounded">分解： $36 = 3 + 11 \times 3$</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第3章 -->
+      <!-- ========================================================= -->
+      <section id="ch3" class="mb-14 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">第3章</span>
+          <h2 class="text-2xl font-bold text-slate-900">シローの第一定理と位数 $p^k$ の部分群の存在</h2>
+        </div>
+
+        <p class="text-slate-600 leading-relaxed mb-6">
+          コーシーの定理を素数のべき乗へ一般化したものが<strong>シローの第一定理</strong>です。ヴィーラント（Wielandt）の手法を用いると、最大のべき乗 $p^n$（シロー $p$-部分群）だけでなく、任意の $0 \le k \le n$ に対する位数 $p^k$ の部分群の存在を、帰納法や $p$-群の性質を経由せずに<strong>直接</strong>証明できます。
+        </p>
+
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 3.1（シローの第一定理・一般化版）</div>
+          <p class="text-slate-900 font-medium leading-relaxed">
+            有限群 $G$ の位数を $|G| = p^n m$（$p$ は素数、$n$ は非負の整数、$\gcd(p, m) = 1$）とする。このとき、任意の整数 $k$（$0 \le k \le n$）に対して、$G$ は<strong>位数 $p^k$ の部分群</strong>を持つ。<br>
+            <span class="text-sm text-indigo-800 font-normal mt-1 block">※ 特に $k = n$ のときの位数 $p^n$ の部分群を<strong>シロー $p$-部分群</strong>と呼び、その存在保証が狭義のシローの第一定理である。</span>
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">直接証明（ヴィーラントの手法の一般化）</div>
+          <div class="space-y-4 text-slate-700 leading-relaxed">
+            <p>$k = 0$ のときは自明な部分群 $\{e\}$ が位数 $p^0 = 1$ を満たす。以下、$1 \le k \le n$ とする。</p>
+
+            <p><strong>1. 集合 $\Omega$ の定義と元の個数の評価：</strong><br>
+            $G$ の部分集合で元の個数がちょうど $p^k$ 個であるもの全体の集合を $\Omega = \{ A \subset G \mid |A| = p^k \}$ とおく。その元の個数は二項係数で与えられる。
+            $$|\Omega| = \binom{p^n m}{p^k} = \frac{p^n m}{p^k} \prod_{j=1}^{p^k - 1} \frac{p^n m - j}{p^k - j}$$
+            各 $1 \le j \le p^k - 1$ について、$j \lt p^k \le p^n$ なので、$j$ が $p$ で割り切れる回数は $k$ 未満である。したがって分子 $p^n m - j$ と分母 $p^k - j$ が $p$ で割り切れる回数はともに「$j$ が $p$ で割り切れる回数」と完全に一致し、総積の中で素因数 $p$ はすべて相殺される。先頭の係数 $\frac{p^n m}{p^k} = p^{n-k} m$（$\gcd(p, m) = 1$）と合わせると、<strong>$|\Omega|$ は $p^{n-k}$ で割り切れるが、$p^{n-k+1}$ では割り切れない。</strong></p>
+
+            <p><strong>2. $G$ の左作用と軌道の選択：</strong><br>
+            $G$ を $\Omega$ に左からの掛け算 $g \cdot A = \{ ga \mid a \in A \}$ で作用させる。$\Omega$ は互いに交わらない軌道の和集合に分解されるが、$|\Omega|$ は $p^{n-k+1}$ で割り切れないため、<strong>サイズ $|G \cdot A|$ が $p^{n-k+1}$ で割り切れない軌道 $G \cdot A$ が少なくとも1つ存在する。</strong></p>
+
+            <p><strong>3. 固定部分群 $G_A$ の位数を上下から評価する：</strong><br>
+            この $A$ の固定部分群 $G_A = \{ g \in G \mid gA = A \}$ について考える。</p>
+            <ul class="list-disc list-inside space-y-1.5 pl-2">
+              <li><strong>下からの評価：</strong> 軌道・固定部分群定理より $p^n m = |G| = |G \cdot A| \cdot |G_A|$。$|G \cdot A|$ は $p^{n-k+1}$ で割り切れない（$p$ で割り切れる回数は高々 $n - k$ 回）ため、$|G_A|$ は少なくとも $p^k$ で割り切れる。よって $|G_A| \ge p^k$。</li>
+              <li><strong>上からの評価：</strong> 元 $a \in A$ を1つ固定すると、任意の $g \in G_A$ に対して $ga \in gA = A$ となるため、集合 $G_A a$ は $A$ の部分集合になる。よって $|G_A| = |G_A a| \le |A| = p^k$。</li>
+            </ul>
+            <p>以上2つの不等式から $|G_A| = p^k$ となり、位数 $p^k$ の部分群 $G_A$ の存在が直接示された。<span class="float-right font-serif">$\blacksquare$</span></p>
+          </div>
+        </div>
+
+        <!-- ★重点具体例：S_4 の位数4の部分群 -->
+        <div id="ch3-s4" class="bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-6 sm:p-8 mb-6 shadow-sm scroll-mt-20">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold mb-3">
+            ★ 重点具体例
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">
+            ヴィーラントの直接証明を $S_4$ の位数 $4$ の部分群の存在に適用するとどうなるか？
+          </h3>
+          <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-5">
+            対称群 $S_4$ の位数は $|S_4| = 24 = 2^3 \cdot 3$ なので、$p = 2,\; n = 3,\; m = 3$ である。位数 $4 = 2^2$ の部分群の存在を示すため <strong>$k = 2$</strong> とおくと、$p^{n-k} = 2^1 = 2$、$p^{n-k+1} = 2^2 = 4$ となる。証明の各ステップを具体的な数値で追ってみよう。
+          </p>
+
+          <div class="space-y-5 text-sm sm:text-base text-slate-700">
+            <!-- Step 1 -->
+            <div class="bg-white rounded-xl p-5 border border-emerald-200">
+              <div class="font-bold text-emerald-800 mb-2">Step 1：$|\Omega|$ の計算</div>
+              <p class="mb-2">$\Omega$ は $S_4$ の $4$ 元部分集合全体である。その総数は</p>
+              $$|\Omega| = \binom{24}{4} = \frac{24 \times 23 \times 22 \times 21}{4 \times 3 \times 2 \times 1} = 10626 = 2 \times 5313$$
+              <p>確かに $2$ で割り切れるが、<strong>$4$ では割り切れない</strong>（$10626 \equiv 2 \pmod 4$）。</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="bg-white rounded-xl p-5 border border-emerald-200">
+              <div class="font-bold text-emerald-800 mb-3">Step 2：固定部分群の位数と軌道サイズの分類</div>
+              <p class="mb-3">任意の $A \in \Omega$ に対し $|G_A| \le 4$ かつ $|G_A| \mid 24$ なので、$|G_A|$ の候補は $1, 2, 4$ のみである。</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-emerald-50 text-emerald-900 border-b border-emerald-200">
+                      <th class="py-2.5 px-3 font-semibold">固定部分群の位数 $|G_A|$</th>
+                      <th class="py-2.5 px-3 font-semibold">軌道サイズ $|S_4 \cdot A| = 24 / |G_A|$</th>
+                      <th class="py-2.5 px-3 font-semibold">$4$ で割り切れるか？</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono">$1$</td>
+                      <td class="py-2.5 px-3 font-mono">$24$</td>
+                      <td class="py-2.5 px-3 text-slate-500">割り切れる（$4$ の倍数）</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono">$2$</td>
+                      <td class="py-2.5 px-3 font-mono">$12$</td>
+                      <td class="py-2.5 px-3 text-slate-500">割り切れる（$4$ の倍数）</td>
+                    </tr>
+                    <tr class="bg-emerald-50/60 font-semibold text-emerald-900">
+                      <td class="py-2.5 px-3 font-mono">$4$</td>
+                      <td class="py-2.5 px-3 font-mono">$6$</td>
+                      <td class="py-2.5 px-3 text-emerald-700">割り切れない！（$6 \equiv 2 \pmod 4$）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="bg-white rounded-xl p-5 border border-emerald-200">
+              <div class="font-bold text-emerald-800 mb-2">Step 3：存在の結論</div>
+              <p>すべての軌道サイズの和が $|\Omega| = 10626$（$4$ で割り切れない）であるため、サイズ $24$ や $12$ の軌道だけでは絶対に作れない。よって<strong>サイズ $6$ の軌道（すなわち $|G_A| = 4$ となる集合 $A$）が必ず存在する</strong>（しかも奇数個存在する）。</p>
+            </div>
+
+            <!-- Step 4 -->
+            <details open class="bg-white rounded-xl border border-emerald-200 overflow-hidden">
+              <summary class="p-5 font-bold text-emerald-800 cursor-pointer flex items-center justify-between hover:bg-emerald-50/40 transition">
+                <span>Step 4：実際に得られる位数 $4$ の部分群（全 $7$ 個）と軌道の内訳</span>
+                <svg class="chevron w-5 h-5 text-emerald-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </summary>
+              <div class="px-5 pb-5 pt-1 text-slate-700 space-y-3 border-t border-emerald-100">
+                <p>$S_4$ には位数 $4$ の部分群が全部で <strong>$7$ 個</strong>存在する。</p>
+                <ul class="list-disc list-inside space-y-1 pl-1">
+                  <li>正規部分群であるクラインの四元群 $V = \{e, (1\,2)(3\,4), (1\,3)(2\,4), (1\,4)(2\,3)\}$ ：<strong>$1$ 個</strong></li>
+                  <li>互いに素な2つの互換から成る $C_2 \times C_2$ 型（例：$\{e, (1\,2), (3\,4), (1\,2)(3\,4)\}$） ：<strong>$3$ 個</strong></li>
+                  <li>$4$-巡回置換から成る巡回群 $C_4$ 型（例：$\langle (1\,2\,3\,4) \rangle$） ：<strong>$3$ 個</strong></li>
+                </ul>
+                <p>例えば $A = \{e, (1\,2), (3\,4), (1\,2)(3\,4)\}$ をとると、$G_A = A$（位数 $4$）となり、軌道 $S_4 \cdot A$ は $A$ の左剰余類ちょうど $6$ 個から成る。</p>
+                <p class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs sm:text-sm">
+                  これら $7$ 個の部分群それぞれがサイズ $6$ の軌道を作るため、サイズ $6$ の軌道に属する $4$ 元部分集合は全部で $7 \times 6 = 42$ 個。残りの $10626 - 42 = 10584$ 個はすべてサイズ $12$ または $24$ の軌道（いずれも $4$ の倍数）に分かれている（$10584 = 4 \times 2646$）。
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- 追加具体例：S_4 のシロー2-部分群 -->
+        <details class="bg-emerald-50/40 border border-emerald-200 rounded-2xl overflow-hidden">
+          <summary class="p-5 font-bold text-emerald-800 text-sm sm:text-base cursor-pointer flex items-center justify-between hover:bg-emerald-50 transition">
+            <span>追加具体例：$S_4$ のシロー $2$-部分群（$k = 3$、位数 $8$）に適用した場合</span>
+            <svg class="chevron w-5 h-5 text-emerald-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </summary>
+          <div class="px-5 pb-5 pt-2 text-sm sm:text-base text-slate-700 space-y-2 border-t border-emerald-100">
+            <p>$k = n = 3$ のとき、$p^{n-k} = 1,\; p^{n-k+1} = 2$ となる。$\Omega$ は $S_4$ の $8$ 元部分集合全体で、</p>
+            $$|\Omega| = \binom{24}{8} = 735471 \quad (\text{奇数！})$$
+            <p>軌道サイズ $|S_4 \cdot A| = 24 / |G_A|$ が奇数になるのは、$|G_A| = 8$（軌道サイズ $3$）のときだけである。実際に $S_4$ には二面体群 $D_4$ に同型なシロー $2$-部分群が $3$ 個あり、それぞれがサイズ $3$ の軌道を作る（合計 $3 \times 3 = 9$ 個）。残りの $735471 - 9 = 735462$ 個はすべて偶数サイズの軌道に分かれる。</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第4章 -->
+      <!-- ========================================================= -->
+      <section id="ch4" class="mb-14 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">第4章</span>
+          <h2 class="text-2xl font-bold text-slate-900">シローの第二定理と第三定理、および群の構造解析</h2>
+        </div>
+
+        <p class="text-slate-600 leading-relaxed mb-6">
+          有限群 $G$ の位数を $|G| = p^n m$（$p$ は素数、$n \ge 1$、$\gcd(p, m) = 1$）とし、シロー $p$-部分群全体の集合を $\mathrm{Syl}_p(G)$、その個数を $n_p = |\mathrm{Syl}_p(G)|$ とする。第一定理が「存在」を保証するのに対し、第二定理は「共役性（一意性に近い性質）」を、第三定理は「個数 $n_p$ の厳しい制限」を与える。
+        </p>
+
+        <!-- 第二定理 -->
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-4 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 4.1（シローの第二定理）</div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-900 font-medium leading-relaxed">
+            <li>$G$ の任意の $p$-部分群 $H$ は、あるシロー $p$-部分群 $P$ に含まれる（$H \subseteq P$）。</li>
+            <li>$G$ の任意の2つのシロー $p$-部分群 $P_1, P_2$ は、$G$ 内で互いに共役である（$\exists g \in G,\; P_2 = g P_1 g^{-1}$）。</li>
+          </ol>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">シローの第二定理の証明</div>
+          <div class="space-y-3 text-slate-700 leading-relaxed">
+            <p>シロー $p$-部分群 $P$ を1つ固定し、左剰余類の集合 $X = G/P = \{ gP \mid g \in G \}$ を考える。$|X| = [G : P] = m$ は $p$ で割り切れない。$G$ の任意の $p$-部分群 $H$ を左からの掛け算 $h \cdot (gP) = (hg)P$ で $X$ に作用させる。</p>
+            <ol class="list-decimal list-inside space-y-2 pl-1">
+              <li><strong>不動点の存在：</strong> $H$ は $p$-群なので、各軌道のサイズは $1$ または $p$ の倍数である。$|X| = m$ は $p$ で割り切れないため、サイズ $1$ の軌道（不動点）$gP \in X$ が少なくとも1つ存在する。</li>
+              <li><strong>包含関係の導出：</strong> すべての $h \in H$ に対して $hgP = gP$ となるため、$g^{-1}hg \in P \iff h \in gPg^{-1}$。よって $H \subseteq gPg^{-1}$。$gPg^{-1}$ はシロー $p$-部分群なので主張1が示された。</li>
+              <li><strong>共役性の導出：</strong> 特に $H$ 自身がシロー $p$-部分群なら $|H| = |gPg^{-1}| = p^n$ かつ $H \subseteq gPg^{-1}$ より $H = gPg^{-1}$ となり、主張2が示された。<span class="float-right font-serif">$\blacksquare$</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 第三定理 -->
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-4 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 4.2（シローの第三定理）</div>
+          <p class="text-slate-900 font-medium leading-relaxed mb-2">
+            $G$ のシロー $p$-部分群の総数 $n_p = |\mathrm{Syl}_p(G)|$ は、次の2条件を同時に満たす。
+          </p>
+          <div class="flex flex-wrap gap-6 font-semibold text-indigo-900 pl-2">
+            <span>(1) $n_p \mid m$</span>
+            <span>(2) $n_p \equiv 1 \pmod p$</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">シローの第三定理の証明</div>
+          <div class="space-y-4 text-slate-700 leading-relaxed">
+            <div>
+              <p class="font-bold text-slate-900 mb-1">(1) $n_p \mid m$ の証明</p>
+              <p>$G$ を $\mathrm{Syl}_p(G)$ に共役作用 $g \cdot Q = gQg^{-1}$ で作用させる。第二定理よりこの作用は推移的（軌道がただ1つ）であり、$P \in \mathrm{Syl}_p(G)$ の固定部分群は正規化群 $N_G(P) = \{ g \in G \mid gPg^{-1} = P \}$ である。軌道・固定部分群定理より $n_p = [G : N_G(P)]$。ここで $P \subseteq N_G(P) \subseteq G$ なので、ラグランジュの定理より
+              $$m = [G : P] = [G : N_G(P)] \cdot [N_G(P) : P] = n_p \cdot [N_G(P) : P]$$
+              となり、$n_p$ は $m$ を割り切る。</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900 mb-1">(2) $n_p \equiv 1 \pmod p$ の証明</p>
+              <p>1つの $P \in \mathrm{Syl}_p(G)$ を固定し、$P$ を $\mathrm{Syl}_p(G)$ に共役作用 $x \cdot Q = xQx^{-1}$ で作用させる。$P$ は $p$-群なので、不動点全体の集合を $\mathcal{F}$ とすると $n_p \equiv |\mathcal{F}| \pmod p$ である。</p>
+              <p class="mt-2">$Q \in \mathcal{F}$ が不動点ならば、すべての $x \in P$ に対し $xQx^{-1} = Q$ すなわち $P \subseteq N_G(Q)$ である。また明らかに $Q \subseteq N_G(Q)$。したがって $P$ と $Q$ はともに部分群 $N_G(Q)$ のシロー $p$-部分群である。$N_G(Q)$ にシローの第二定理を適用すると、ある $y \in N_G(Q)$ が存在して $P = yQy^{-1} = Q$ となる。よって不動点は $P$ のみ（$|\mathcal{F}| = 1$）であり、$n_p \equiv 1 \pmod p$ が示された。<span class="float-right font-serif">$\blacksquare$</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 構造解析での役割 -->
+        <div class="bg-slate-100/80 border border-slate-200 rounded-2xl p-6 mb-8">
+          <h3 class="font-bold text-slate-900 mb-3">群の構造解析における実践的な4ステップ</h3>
+          <p class="text-sm text-slate-600 mb-4">
+            第二定理より、シロー $p$-部分群はすべて互いに同型であり、<strong>「$n_p = 1 \iff$ 唯一のシロー $p$-部分群 $P$ が正規部分群（$P \trianglelefteq G$）」</strong>が成り立つ。これを用いて未知の有限群を次のように解析できる。
+          </p>
+          <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
+            <li class="bg-white p-3.5 rounded-xl border border-slate-200/80"><strong class="text-indigo-700">1. 素因数分解：</strong> $|G| = p_1^{n_1} \cdots p_r^{n_r}$ と分解する。</li>
+            <li class="bg-white p-3.5 rounded-xl border border-slate-200/80"><strong class="text-indigo-700">2. 個数の絞り込み：</strong> 第三定理から各 $n_{p_i}$ の候補を書き出す。</li>
+            <li class="bg-white p-3.5 rounded-xl border border-slate-200/80"><strong class="text-indigo-700">3. 背理法による排除：</strong> $n_{p_i} \gt 1$ と仮定したとき元の個数が $|G|$ を超える矛盾から $n_{p_i} = 1$ を導く。</li>
+            <li class="bg-white p-3.5 rounded-xl border border-slate-200/80"><strong class="text-indigo-700">4. 分解・決定：</strong> 正規部分群が見つかる（単純群でない）。すべて $n_{p_i} = 1$ なら直積に分解できる。</li>
+          </ol>
+        </div>
+
+        <!-- 具体例1・2 -->
+        <div class="space-y-5">
+          <div class="bg-emerald-50/60 border-l-4 border-emerald-500 rounded-r-2xl p-6 break-inside-avoid">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">具体例 4.1：$S_4$（位数 $24 = 2^3 \cdot 3$）におけるシロー部分群</div>
+            <ul class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed">
+              <li>
+                <strong>シロー $2$-部分群（位数 $8$）：</strong>
+                $n_2 \mid 3$ かつ $n_2 \equiv 1 \pmod 2 \implies n_2 \in \{1, 3\}$。実際は二面体群 $D_4$ に同型な部分群が $n_2 = 3$ 個あり、互いに共役である。第二定理の確認として、正規部分群 $V$ は3つすべてのシロー $2$-部分群に含まれるが、$\langle (1\,2\,3\,4) \rangle$ は1つのシロー $2$-部分群にのみ含まれる。
+              </li>
+              <li>
+                <strong>シロー $3$-部分群（位数 $3$）：</strong>
+                $n_3 \mid 8$ かつ $n_3 \equiv 1 \pmod 3 \implies n_3 \in \{1, 4\}$。実際は $\langle (1\,2\,3) \rangle, \langle (1\,2\,4) \rangle, \langle (1\,3\,4) \rangle, \langle (2\,3\,4) \rangle$ の $n_3 = 4$ 個があり、互いに共役である。
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-emerald-50/60 border-l-4 border-emerald-500 rounded-r-2xl p-6 break-inside-avoid">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">具体例 4.2：構造決定への応用（位数 $15$ の群は必ず巡回群）</div>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              $|G| = 15 = 3 \cdot 5$ とする。シローの第三定理より、
+            </p>
+            <ul class="list-disc list-inside text-sm sm:text-base text-slate-700 my-2 pl-1">
+              <li>$n_3 \mid 5$ かつ $n_3 \equiv 1 \pmod 3 \implies n_3 = 1$（シロー $3$-部分群 $P_3$ は正規部分群）</li>
+              <li>$n_5 \mid 3$ かつ $n_5 \equiv 1 \pmod 5 \implies n_5 = 1$（シロー $5$-部分群 $P_5$ は正規部分群）</li>
+            </ul>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              $P_3 \cap P_5 = \{e\}$ かつ $|P_3 P_5| = 15 = |G|$ なので、$G \cong P_3 \times P_5 \cong C_3 \times C_5 \cong C_{15}$ となり、位数 $15$ の群は同型を除いて巡回群 $C_{15}$ のみであると完全に決定される。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 第5章 -->
+      <!-- ========================================================= -->
+      <section id="ch5" class="mb-14 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">第5章</span>
+          <h2 class="text-2xl font-bold text-slate-900">位数 $p^k$ の部分群の総数 $N \equiv 1 \pmod p$</h2>
+        </div>
+
+        <div class="bg-indigo-50/70 border-l-4 border-indigo-600 rounded-r-2xl p-6 mb-6 break-inside-avoid">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">定理 5.1（位数 $p^k$ の部分群の個数に関する合同式）</div>
+          <p class="text-slate-900 font-medium leading-relaxed">
+            $|G| = p^n m$（$\gcd(p, m) = 1$）とし、$1 \le k \le n$ とする。$G$ の位数 $p^k$ の部分群の総数を $N$ とすると、必ず
+            $$N \equiv 1 \pmod p$$
+            が成り立つ。ただし $k \lt n$ のとき、$N \mid m$ は一般には成り立たない。
+          </p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">証明（ヴィーラントの手法の応用）</div>
+          <div class="space-y-3 text-slate-700 leading-relaxed">
+            <p>第3章の集合 $\Omega = \{ B \subset G \mid |B| = p^k \}$ への $G$ の左作用を用い、$\Omega$ を次の2つに分割する。</p>
+            <ul class="list-disc list-inside pl-2">
+              <li>$\Omega_1 = \{ B \in \Omega \mid |G_B| = p^k \}$</li>
+              <li>$\Omega_2 = \{ B \in \Omega \mid |G_B| \lt p^k \}$</li>
+            </ul>
+            <p><strong>1. $|\Omega_2|$ の評価：</strong> $B \in \Omega_2$ のとき $|G_B|$ は $p^k$ で割り切れないため、軌道サイズ $|G \cdot B| = p^n m / |G_B|$ は $p^{n-k+1}$ の倍数である。よって $|\Omega_2| \equiv 0 \pmod{p^{n-k+1}}$。</p>
+            <p><strong>2. $|\Omega_1|$ の計算：</strong> $B \in \Omega_1$ のとき $H = G_B$ は位数 $p^k$ の部分群であり、$B$ は $H$ の右剰余類 $Hx$ に限られる。各 $H$ に対し右剰余類は $[G : H] = p^{n-k} m$ 個あるので、$|\Omega_1| = N \cdot p^{n-k} m$。</p>
+            <p><strong>3. 巡回群との比較：</strong> $|\Omega| = |\Omega_1| + |\Omega_2|$ より $\binom{p^n m}{p^k} \equiv N \cdot p^{n-k} m \pmod{p^{n-k+1}}$。両辺を $p^{n-k}$ で割ると
+            $$\frac{1}{p^{n-k}} \binom{p^n m}{p^k} \equiv N m \pmod p$$
+            を得る。この合同式は位数 $p^n m$ の任意の有限群で成り立つ。特に巡回群 $C_{p^n m}$ では位数 $p^k$ の部分群がただ1つ（$N = 1$）なので、左辺は $m \pmod p$ に等しい。よって一般の群 $G$ でも $N m \equiv m \pmod p$ となり、$\gcd(p, m) = 1$ より両辺を $m$ で割って $N \equiv 1 \pmod p$ を得る。<span class="float-right font-serif">$\blacksquare$</span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-emerald-50/60 border-l-4 border-emerald-500 rounded-r-2xl p-5 break-inside-avoid">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">具体例 5.1：$S_4$ の位数 $4$ の部分群</div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              $p = 2, n = 3, m = 3, k = 2$。第3章で数えた通り、位数 $4$ の部分群は <strong>$N = 7$ 個</strong>。
+              $7 \equiv 1 \pmod 2$ は確かに成り立つが、$7 \nmid 3$ であり $m$ の約数にはならない。
+            </p>
+          </div>
+
+          <div class="bg-amber-50/70 border-l-4 border-amber-500 rounded-r-2xl p-5 break-inside-avoid">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">具体例 5.2（反例）：クラインの四元群 $C_2 \times C_2$</div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              位数 $4 = 2^2 \cdot 1$（$p = 2, n = 2, m = 1$）。$k = 1$（位数 $2$）の部分群は $\langle (1,0) \rangle, \langle (0,1) \rangle, \langle (1,1) \rangle$ の <strong>$N = 3$ 個</strong>。$3 \equiv 1 \pmod 2$ は満たすが、$3 \nmid 1$ である。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- まとめ表 -->
+      <!-- ========================================================= -->
+      <section id="summary" class="mb-10 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-5">
+          <span class="text-sm font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">まとめ</span>
+          <h2 class="text-2xl font-bold text-slate-900">群の作用の比較一覧表</h2>
+        </div>
+
+        <p class="text-slate-600 leading-relaxed mb-5">
+          本ガイドで扱ったすべての定理は、以下の通り「どの群を」「どの集合に」「どのように作用させたか」の違いだけで、同じ軌道・固定部分群定理から統一的に導かれていることが一望できる。
+        </p>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="py-3.5 px-4 font-semibold whitespace-nowrap">定理</th>
+                  <th class="py-3.5 px-4 font-semibold whitespace-nowrap">作用させる群</th>
+                  <th class="py-3.5 px-4 font-semibold whitespace-nowrap">作用される集合</th>
+                  <th class="py-3.5 px-4 font-semibold whitespace-nowrap">作用の定義</th>
+                  <th class="py-3.5 px-4 font-semibold">鍵となる結論</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-700">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">推移的部分群の位数</td>
+                  <td class="py-3.5 px-4">$G \le S_n$</td>
+                  <td class="py-3.5 px-4">$X = \{1, \dots, n\}$</td>
+                  <td class="py-3.5 px-4">自然な置換 $g(x)$</td>
+                  <td class="py-3.5 px-4">$|Gx| = n \implies n \mid |G|$</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">コーシーの定理<br><span class="text-xs font-normal text-slate-500">（マッケイの証明）</span></td>
+                  <td class="py-3.5 px-4">$C_p$</td>
+                  <td class="py-3.5 px-4">$X = \{(g_1,\dots,g_p) \mid g_1\cdots g_p = e\}$</td>
+                  <td class="py-3.5 px-4">巡回シフト</td>
+                  <td class="py-3.5 px-4">$p \mid |X_1|$ より $e$ 以外の不動点が存在</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">シローの第一定理 &amp; 位数 $p^k$ の存在<br><span class="text-xs font-normal text-slate-500">（ヴィーラント）</span></td>
+                  <td class="py-3.5 px-4">$G$</td>
+                  <td class="py-3.5 px-4">$\Omega = \{A \subset G \mid |A| = p^k\}$</td>
+                  <td class="py-3.5 px-4">左からの掛け算 $gA$</td>
+                  <td class="py-3.5 px-4">$p^{n-k+1} \nmid |\Omega|$ より $|G_A| = p^k$ なる軌道が存在</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">シローの第二定理</td>
+                  <td class="py-3.5 px-4">任意の $p$-部分群 $H$</td>
+                  <td class="py-3.5 px-4">左剰余類 $G/P$</td>
+                  <td class="py-3.5 px-4">左からの掛け算 $h(gP)$</td>
+                  <td class="py-3.5 px-4">$p \nmid m$ より不動点 $gP$ が存在 $\implies H \subseteq gPg^{-1}$</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">シローの第三定理<br><span class="text-xs font-normal text-slate-500">($n_p \mid m$)</span></td>
+                  <td class="py-3.5 px-4">$G$</td>
+                  <td class="py-3.5 px-4">$\mathrm{Syl}_p(G)$</td>
+                  <td class="py-3.5 px-4">共役作用 $gQg^{-1}$</td>
+                  <td class="py-3.5 px-4">推移的より $n_p = [G : N_G(P)] \mid m$</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">シローの第三定理<br><span class="text-xs font-normal text-slate-500">($n_p \equiv 1 \pmod p$)</span></td>
+                  <td class="py-3.5 px-4">シロー $p$-部分群 $P$</td>
+                  <td class="py-3.5 px-4">$\mathrm{Syl}_p(G)$</td>
+                  <td class="py-3.5 px-4">共役作用 $xQx^{-1}$</td>
+                  <td class="py-3.5 px-4">不動点は $P$ のみ $\implies n_p \equiv 1 \pmod p$</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3.5 px-4 font-semibold text-slate-900">位数 $p^k$ の総数<br><span class="text-xs font-normal text-slate-500">($N \equiv 1 \pmod p$)</span></td>
+                  <td class="py-3.5 px-4">$G$</td>
+                  <td class="py-3.5 px-4">$\Omega = \Omega_1 \sqcup \Omega_2$</td>
+                  <td class="py-3.5 px-4">左からの掛け算 $gB$</td>
+                  <td class="py-3.5 px-4">$|\Omega_1| = N p^{n-k} m$ を巡回群と比較</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- フッター -->
+      <footer class="pt-6 border-t border-slate-200 text-center text-xs text-slate-400">
+        有限群論解説ガイド ― 群の作用による統一的アプローチ
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- インタラクション用スクリプト -->
+  <script>
+    (function () {
+      // モバイルメニューの開閉
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const closeBtn = document.getElementById('mobile-menu-close');
+      const backdrop = document.getElementById('mobile-menu-backdrop');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      function openMenu() {
+        mobileMenu.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeMenu() {
+        mobileMenu.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      if (menuBtn) menuBtn.addEventListener('click', openMenu);
+      if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMenu);
+      mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+      // すべての <details> を一括開閉するボタン
+      const toggleAllBtn = document.getElementById('toggle-all-btn');
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          const allDetails = document.querySelectorAll('details');
+          const anyClosed = Array.from(allDetails).some(d => !d.open);
+          allDetails.forEach(d => { d.open = anyClosed; });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

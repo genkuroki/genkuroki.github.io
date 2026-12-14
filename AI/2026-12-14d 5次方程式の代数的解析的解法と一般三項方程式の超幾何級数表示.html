@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5次方程式の代数的・解析的解法と一般三項方程式の超幾何級数表示</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'ams'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --surface-color: #ffffff;
+      --text-color: #1e293b;
+      --muted-color: #475569;
+      --primary-color: #0f172a;
+      --accent-color: #1d4ed8;
+      --border-color: #e2e8f0;
+      --thm-bg: #eff6ff;
+      --thm-border: #2563eb;
+      --def-bg: #f0fdf4;
+      --def-border: #059669;
+      --ex-bg: #fffbeb;
+      --ex-border: #d97706;
+      --note-bg: #f1f5f9;
+      --note-border: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      line-height: 1.9;
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 2rem auto;
+      padding: 2.8rem 3.2rem;
+      background-color: var(--surface-color);
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+      border-radius: 8px;
+    }
+
+    header.doc-header {
+      border-bottom: 3px solid var(--primary-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2.2rem;
+    }
+
+    header.doc-header h1 {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.85rem;
+      color: var(--primary-color);
+      margin: 0 0 0.7rem 0;
+      line-height: 1.4;
+    }
+
+    header.doc-header p.subtitle {
+      color: var(--muted-color);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    nav.toc {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 3rem;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 0.93rem;
+    }
+
+    nav.toc h2 {
+      font-size: 1.15rem;
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.4rem;
+    }
+
+    nav.toc > ol {
+      margin: 0;
+      padding-left: 1.4rem;
+    }
+
+    nav.toc > ol > li {
+      margin-bottom: 0.7rem;
+      font-weight: 700;
+    }
+
+    nav.toc ul {
+      margin-top: 0.3rem;
+      padding-left: 1.3rem;
+      font-weight: 400;
+      list-style-type: disc;
+    }
+
+    nav.toc a {
+      color: var(--accent-color);
+      text-decoration: none;
+    }
+
+    nav.toc a:hover {
+      text-decoration: underline;
+    }
+
+    section.part {
+      margin-top: 3.5rem;
+      padding-top: 1.8rem;
+      border-top: 2px solid var(--primary-color);
+    }
+
+    h2.part-title {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.48rem;
+      color: var(--primary-color);
+      border-left: 5px solid var(--accent-color);
+      padding-left: 0.9rem;
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+
+    h3 {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.22rem;
+      color: #0f172a;
+      margin-top: 2.2rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.35rem;
+    }
+
+    h4 {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.06rem;
+      color: #1e293b;
+      margin-top: 1.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .box {
+      padding: 1.15rem 1.45rem;
+      margin: 1.4rem 0;
+      border-left: 4px solid;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .box-title {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .box.theorem {
+      background-color: var(--thm-bg);
+      border-color: var(--thm-border);
+    }
+
+    .box.definition {
+      background-color: var(--def-bg);
+      border-color: var(--def-border);
+    }
+
+    .box.example {
+      background-color: var(--ex-bg);
+      border-color: var(--ex-border);
+    }
+
+    .box.note {
+      background-color: var(--note-bg);
+      border-color: var(--note-border);
+    }
+
+    .proof {
+      margin: 1.1rem 0 1.6rem 0;
+      padding-left: 1.1rem;
+      border-left: 2px solid #cbd5e1;
+    }
+
+    .proof-header {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      color: var(--muted-color);
+      margin-bottom: 0.45rem;
+    }
+
+    .qed {
+      text-align: right;
+      color: var(--muted-color);
+      margin-top: 0.3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.6rem 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    ul, ol {
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 0;
+        padding: 1.5rem 1.2rem;
+        border-radius: 0;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .container {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header class="doc-header">
+    <h1>5次方程式の代数的・解析的解法と一般三項方程式の超幾何級数表示</h1>
+    <p class="subtitle">チルンハウス変換によるブリング・ジェラード標準形への帰着、エルミートのモジュラー関数解法、ブリング根の4階微分方程式と ${}_4F_3$ 表示、および一般三項方程式 $x^n + px^k + q = 0$ のラグランジュ反転公式</p>
+  </header>
+
+  <nav class="toc">
+    <h2>目次</h2>
+    <ol>
+      <li>
+        <a href="#part1">第1部：チルンハウス変換による一般5次方程式のブリング・ジェラード標準形への帰着</a>
+        <ul>
+          <li><a href="#part1-1">1.1 変換の原理とニュートンの恒等式による定式化</a></li>
+          <li><a href="#part1-2">1.2 具体的な4段階の構成アルゴリズム</a></li>
+          <li><a href="#part1-3">1.3 具体的な数値計算例：$f(x) = x^5 + 5x^3 + 1 = 0$</a></li>
+          <li><a href="#part1-4">1.4 高次方程式（$n \ge 6$）における限界（ヒルベルトの第13問題との関連）</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#part2">第2部：ブリング・ジェラード標準形 $x^5 + x - a = 0$ に対するエルミートのモジュラー関数解法</a>
+        <ul>
+          <li><a href="#part2-1">2.1 準備：楕円積分の周期比 $\tau$ とテータ関数</a></li>
+          <li><a href="#part2-2">2.2 ヤコビの5次モジュラー方程式</a></li>
+          <li><a href="#part2-3">2.3 モジュラー方程式からブリング・ジェラード方程式への帰着</a></li>
+          <li><a href="#part2-4">2.4 エルミートの解法アルゴリズム（与えられた $a$ から5根を求める手順）</a></li>
+          <li><a href="#part2-5">2.5 具体例と極限検証</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#part3">第3部：ブリング根の一般化超幾何関数 ${}_4F_3$ 表示と4階線形微分方程式</a>
+        <ul>
+          <li><a href="#part3-1">3.1 一般化超幾何関数 ${}_4F_3$ による級数表示の導出</a></li>
+          <li><a href="#part3-2">3.2 満たすべき4階線形微分方程式の導出（導出法A・導出法B）</a></li>
+          <li><a href="#part3-3">3.3 確定特異点（フックス型構造）と数値検算</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#part4">第4部：一般の三項方程式 $x^n + px^k + q = 0$ のラグランジュ反転と超幾何級数表示</a>
+        <ul>
+          <li><a href="#part4-1">4.1 ラグランジュ反転公式によるべき級数展開</a></li>
+          <li><a href="#part4-2">4.2 一般化超幾何関数 ${}_n F_{n-1}$ への変換（多重分割法）と主公式</a></li>
+          <li><a href="#part4-3">4.3 重要な特殊ケース（$k = 1$）と具体的な検算例</a></li>
+        </ul>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- ==================== 第1部 ==================== -->
+  <section id="part1" class="part">
+    <h2 class="part-title">第1部：チルンハウス変換による一般5次方程式のブリング・ジェラード標準形への帰着</h2>
+
+    <p>標数 $0$（または $\operatorname{ch}(K) \neq 2, 3, 5$）の体 $K$ 上の一般の $5$ 次方程式</p>
+    <div class="math-scroll">
+      $$f(x) = x^5 + a_4 x^4 + a_3 x^3 + a_2 x^2 + a_1 x + a_0 = 0$$
+    </div>
+    <p>は、多項式写像 $y = \phi(x)$（$\deg \phi \le 4$）による<strong>チルンハウス変換（Tschirnhaus transformation）</strong>を用いることで、$y^4, y^3, y^2$ の $3$ つの項を同時に消去した<strong>ブリング・ジェラード標準形（Bring–Jerrard normal form）</strong></p>
+    <div class="math-scroll">
+      $$g(y) = y^5 + p y + q = 0$$
+    </div>
+    <p>に代数的に（四則演算・$2$ 乗根・$3$ 乗根のみで）帰着できる。この構成法はアーランド・ブリング（Erland Bring, 1786年）とジョージ・ジェラード（George Jerrard, 1834年）によって確立された。</p>
+
+    <h3 id="part1-1">1.1 変換の原理とニュートンの恒等式による定式化</h3>
+
+    <h4>(1) チルンハウス変換後の多項式</h4>
+    <p>$f(x) = 0$ の代数閉包 $\overline{K}$ における重複度を込めた $5$ つの根を $\alpha_1, \alpha_2, \alpha_3, \alpha_4, \alpha_5 \in \overline{K}$ とし、次数 $4$ 以下の変換多項式</p>
+    <div class="math-scroll">
+      $$y = \phi(x) = x^4 + u x^3 + v x^2 + w x + z$$
+    </div>
+    <p>によって新しい根 $y_i := \phi(\alpha_i)$（$i = 1, \dots, 5$）を定める。これらを根にもつモニック $5$ 次多項式</p>
+    <div class="math-scroll">
+      $$g(y) = \prod_{i=1}^5 \bigl(y - \phi(\alpha_i)\bigr) = \operatorname{Res}_x\bigl(f(x),\, y - \phi(x)\bigr) = y^5 - e_1(y) y^4 + e_2(y) y^3 - e_3(y) y^2 + e_4(y) y - e_5(y)$$
+    </div>
+    <p>の係数は、$y_1, \dots, y_5$ の基本対称式 $e_k(y)$ で与えられる。</p>
+
+    <h4>(2) 係数消去条件のべき和への翻訳</h4>
+    <p>$y_i$ の $k$ 乗和を $S_k(y) := \sum_{i=1}^5 y_i^k$ とおくと、<strong>ニュートンの恒等式（Newton's identities）</strong></p>
+    <div class="math-scroll">
+      $$S_1(y) = e_1(y), \qquad S_2(y) = e_1(y) S_1(y) - 2 e_2(y), \qquad S_3(y) = e_1(y) S_2(y) - e_2(y) S_1(y) + 3 e_3(y)$$
+    </div>
+    <p>より、$\operatorname{ch}(K) \neq 2, 3$ の下で $3$ つの係数 $e_1(y) = e_2(y) = e_3(y) = 0$ を同時に消去する条件は、次の $3$ つのべき和方程式に完全に同値である。</p>
+    <div class="math-scroll">
+      $$S_1(y) = \sum_{i=1}^5 y_i = 0, \qquad S_2(y) = \sum_{i=1}^5 y_i^2 = 0, \qquad S_3(y) = \sum_{i=1}^5 y_i^3 = 0$$
+    </div>
+    <p>さらにこれらが満たされるとき、第4・第5のニュートンの恒等式 $S_4(y) = -4 e_4(y),\ S_5(y) = 5 e_5(y)$ より、$\operatorname{ch}(K) \neq 2, 5$ の下で残りの係数 $(p, q) = (e_4(y), -e_5(y))$ も直ちに計算できる。</p>
+    <div class="math-scroll">
+      $$p = -\frac{1}{4} S_4(y) = -\frac{1}{4}\sum_{i=1}^5 y_i^4, \qquad q = -\frac{1}{5} S_5(y) = -\frac{1}{5}\sum_{i=1}^5 y_i^5$$
+    </div>
+
+    <h4>(3) なぜ「4次変換（パラメータ4個）」が必要なのか</h4>
+    <ul>
+      <li><strong>2次変換 $y = x^2 + ux + v$：</strong> 変数が $2$ 個しかないため $S_1 = S_2 = 0$（主標準形 $y^5 + ay^2 + by + c = 0$）までしか消去できない。</li>
+      <li><strong>3次変換 $y = x^3 + ux^2 + vx + w$：</strong> $S_1 = 0$ で $w$ を消去すると、$(u, v)$ に関する<strong>$2$ 次方程式 $S_2(u, v) = 0$（二次曲線）と $3$ 次方程式 $S_3(u, v) = 0$（三次曲線）の連立</strong>になり、ベズーの定理により交点数は $2 \times 3 = 6$ 個となるため、$6$ 次方程式を解く必要が生じてしまう（元の $5$ 次より次数が上がってしまう）。</li>
+      <li><strong>4次変換 $y = x^4 + ux^3 + vx^2 + wx + z$：</strong> 自由度が $1$ つ増えることで、$S_2 = 0$ が<strong>$3$ 次元アフィン空間 $\mathbb{A}^3$（斉次化すれば $3$ 次元射影空間 $\mathbb{P}^3$）内の二次曲面（quadric surface）</strong>を定義する。非退化な二次曲面は二重線織面（doubly ruled surface）であり、平方完成に現れる $2$ 乗根を添加した体上で<strong>母線（直線）を $1$ 本見つける（$2$ 乗根のみ）</strong>ことができる。その直線に沿ってパラメータ表示すると、$S_3 = 0$（三次曲面）との交点数はベズーの定理により $1 \times 3 = 3$ 個となり、<strong>$1$ 変数の $3$ 次方程式</strong>（カルダノの公式で可解）に帰着できる。</li>
+    </ul>
+
+    <h3 id="part1-2">1.2 具体的な4段階の構成アルゴリズム</h3>
+
+    <h4>ステップ 1：前処理（$x^4$ の項の消去）と元のべき和 $s_k$ の計算</h4>
+    <p>まず平行移動 $x = X - \frac{a_4}{5}$ によって $4$ 次の項を消去する。記号を改めて、最初から $a_4 = 0$ の形</p>
+    <div class="math-scroll">
+      $$f(x) = x^5 + a_3 x^3 + a_2 x^2 + a_1 x + a_0 = 0$$
+    </div>
+    <p>から出発する。元の根 $\alpha_1, \dots, \alpha_5$ のべき和 $s_k := \sum_{i=1}^5 \alpha_i^k$ は、$s_0 = 5,\ s_1 = 0$ から始めてニュートンの恒等式</p>
+    <div class="math-scroll">
+      $$s_2 = -2a_3, \qquad s_3 = -3a_2, \qquad s_4 = 2a_3^2 - 4a_1$$
+    </div>
+    <p>および漸化式（各根で $\alpha_i^k = -a_3\alpha_i^{k-2} - a_2\alpha_i^{k-3} - a_1\alpha_i^{k-4} - a_0\alpha_i^{k-5}$ を和をとったもの）</p>
+    <div class="math-scroll">
+      $$s_k = -a_3 s_{k-2} - a_2 s_{k-3} - a_1 s_{k-4} - a_0 s_{k-5} \qquad (k \ge 5)$$
+    </div>
+    <p>により $s_2, s_3, \dots, s_{12}$ まで有理演算のみで順に求まる（例えば $s_5 = 5a_2 a_3 - 5a_0$）。</p>
+
+    <h4>ステップ 2：$S_1(y) = 0$ による定数項 $z$ の消去</h4>
+    <p>$y_i = \alpha_i^4 + u \alpha_i^3 + v \alpha_i^2 + w \alpha_i + z$ の和をとると、$s_1 = 0$ より $w$ の項は自動的に消え、</p>
+    <div class="math-scroll">
+      $$S_1(y) = s_4 + u s_3 + v s_2 + 5 z = 0$$
+    </div>
+    <p>となる。これを $z$ について解くと、$z$ は $u, v$ の $1$ 次式として消去される。</p>
+    <div class="math-scroll">
+      $$z = -\frac{s_4 + u s_3 + v s_2}{5}$$
+    </div>
+    <p>ここで中心化された基底 $\xi_k^{(i)} := \alpha_i^k - \frac{s_k}{5}$（$k = 1, 2, 3, 4$，$\sum_{i=1}^5 \xi_k^{(i)} = 0$）を導入すると、$y_i$ は $3$ つのパラメータ $(u, v, w)$ の線形結合として次のように書ける（添字 $(i)$ を省略して略記する）。</p>
+    <div class="math-scroll">
+      $$y_i = \xi_4 + u \xi_3 + v \xi_2 + w \xi_1$$
+    </div>
+
+    <h4>ステップ 3：$S_2(y) = 0$ が定める二次曲面上の直線の構成（$2$ 乗根のみ）</h4>
+    <p>$S_2(y) = \sum_{i=1}^5 (\xi_4 + u \xi_3 + v \xi_2 + w \xi_1)^2 = 0$ を展開すると、$3$ 変数 $(u, v, w)$ に関する非斉次 $2$ 次方程式</p>
+    <div class="math-scroll">
+      $$Q(u, v, w) := A_{00} + 2(A_{01}u + A_{02}v + A_{03}w) + A_{11}u^2 + A_{22}v^2 + A_{33}w^2 + 2A_{12}uv + 2A_{13}uw + 2A_{23}vw = 0$$
+    </div>
+    <p>が得られる。係数はすべて $s_1, \dots, s_8$ の有理式である：</p>
+    <div class="math-scroll">
+      $$A_{ab} := \sum_{i=1}^5 \xi_{4-a}^{(i)} \xi_{4-b}^{(i)} = s_{8-a-b} - \frac{s_{4-a} s_{4-b}}{5} \qquad (0 \le a, b \le 3).$$
+    </div>
+    <p>次に、平方完成（ラグランジュの対角化法）によって $Q(u, v, w)$ を $4$ 個の $1$ 次式 $X_0, X_1, X_2, X_3$（$1, u, v, w$ の線形結合、特に $X_0 = 1$ を含む）の平方和に変形する：</p>
+    <div class="math-scroll">
+      $$Q(u, v, w) = d_0 X_0^2 + d_1 X_1^2 + d_2 X_2^2 + d_3 X_3^2 = 0.$$
+    </div>
+    <p>ここで、次の $2$ つの $1$ 次方程式（$\mathbb{P}^3$ 内の $2$ 枚の平面）を連立させる（$d_r = 0$ の項目がある場合はその平方項が消えているため、さらに簡単に直線がとれる）。</p>
+    <div class="math-scroll">
+      $$\begin{cases}
+      \sqrt{d_0}\, X_0 + \sqrt{-d_1}\, X_1 = 0 \\[4pt]
+      \sqrt{d_2}\, X_2 + \sqrt{-d_3}\, X_3 = 0
+      \end{cases}$$
+    </div>
+    <p>この連立 $1$ 次方程式が成り立てば $d_0 X_0^2 + d_1 X_1^2 = 0$ かつ $d_2 X_2^2 + d_3 X_3^2 = 0$ となるため、<strong>$Q(u, v, w) = 0$ が恒等的に満たされる</strong>。$2$ 平面の交線として、$u, v, w$ のうち $2$ つ（例えば $v, w$）が残り $1$ つ（例えば $u$）の<strong>$1$ 次式</strong>として陽に解ける（変数の役割は対称なので、退化に応じてパラメータとする変数を適宜選べばよい）：</p>
+    <div class="math-scroll">
+      $$v(u) = \alpha_1 u + \beta_1, \qquad w(u) = \alpha_2 u + \beta_2.$$
+    </div>
+    <p>（この段階で使用する無理数は平方完成の対角成分の比に対する<strong>$2$ 乗根のみ</strong>である。）</p>
+
+    <h4>ステップ 4：$S_3(y) = 0$ による $1$ 変数 $3$ 次方程式の求解（カルダノの公式）</h4>
+    <p>ステップ 3 で得た $v(u), w(u)$ とステップ 2 の $z(u)$ を $y_i$ に代入すると、$y_i$ は単一のパラメータ $u$ について $1$ 次式になる：</p>
+    <div class="math-scroll">
+      $$y_i = P_i + u Q_i \qquad \begin{cases} P_i := \xi_4 + \beta_1 \xi_2 + \beta_2 \xi_1, \\[4pt] Q_i := \xi_3 + \alpha_1 \xi_2 + \alpha_2 \xi_1. \end{cases}$$
+    </div>
+    <p>これを $S_3(y) = \sum_{i=1}^5 y_i^3 = 0$ に代入すると、$u$ に関する<strong>$1$ 変数の $3$ 次方程式</strong>が得られる。</p>
+    <div class="math-scroll">
+      $$C(u) := \left(\sum_{i=1}^5 Q_i^3\right) u^3 + 3\left(\sum_{i=1}^5 P_i Q_i^2\right) u^2 + 3\left(\sum_{i=1}^5 P_i^2 Q_i\right) u + \left(\sum_{i=1}^5 P_i^3\right) = 0$$
+    </div>
+    <p>各係数は $s_1, \dots, s_{12}$ と $\alpha_1, \beta_1, \alpha_2, \beta_2$ から有理計算で求まる。カルダノの公式を用いて $C(u) = 0$ の根 $u_0$ を $1$ つ求めれば、$(u_0, v(u_0), w(u_0), z(u_0))$ が確定し、$y^5 + p y + q = 0$ への変換が完了する。</p>
+
+    <div class="box note">
+      <span class="box-title">コンパニオン行列を用いた行列計算での実装</span>
+      $f(x)$ のコンパニオン行列 $F$ に対し、行列 $M := \phi(F) = F^4 + u F^3 + v F^2 + w F + z I_5$ を作ると、$S_k(y) = \operatorname{tr}(M^k)$ が成り立つ。したがって、最後の標準形多項式は特性多項式
+      $$g(y) = \det\bigl(y I_5 - \phi(F)\bigr) = y^5 + p y + q \qquad \left(p = -\frac{1}{4}\operatorname{tr}(M^4),\quad q = -\frac{1}{5}\operatorname{tr}(M^5)\right)$$
+      として、根 $\alpha_i$ に一切触れずに行列演算のみで厳密に計算できる。
+    </div>
+
+    <h3 id="part1-3">1.3 具体的な数値計算例：$f(x) = x^5 + 5x^3 + 1 = 0$</h3>
+
+    <div class="box example">
+      <span class="box-title">数値計算例：$a_4 = 0,\ a_3 = 5,\ a_2 = 0,\ a_1 = 0,\ a_0 = 1$</span>
+
+      <p><strong>ステップ 1：べき和 $s_1, \dots, s_{12}$ の計算</strong><br>
+      漸化式 $s_k = -5 s_{k-2} - s_{k-5}$ より、次の整数列が得られる。</p>
+      <div class="math-scroll">
+        $$\begin{aligned}
+        s_1 &= 0, & s_2 &= -10, & s_3 &= 0, & s_4 &= 50, \\
+        s_5 &= -5, & s_6 &= -250, & s_7 &= 35, & s_8 &= 1250, \\
+        s_9 &= -225, & s_{10} &= -6245, & s_{11} &= 1375, & s_{12} &= 31190
+        \end{aligned}$$
+      </div>
+
+      <p><strong>ステップ 2：$z$ の消去</strong><br>
+      $s_4 = 50,\ s_3 = 0,\ s_2 = -10$ を $z = -\frac{s_4 + u s_3 + v s_2}{5}$ に代入すると、</p>
+      <div class="math-scroll">
+        $$z = -\frac{50 + 0 - 10v}{5} = 2v - 10$$
+      </div>
+      <p>となり、$y_i = (\alpha_i^4 - 10) + u \alpha_i^3 + v(\alpha_i^2 + 2) + w \alpha_i$ である。</p>
+
+      <p><strong>ステップ 3：二次曲面 $Q(u, v, w) = 0$ の対角化と直線の抽出</strong><br>
+      $A_{ab} = s_{8-a-b} - \frac{s_{4-a} s_{4-b}}{5}$ をすべて計算すると、</p>
+      <div class="math-scroll">
+        $$\begin{aligned}
+        A_{00} &= 750, & A_{01} &= 35, & A_{02} &= -150, & A_{03} &= -5, \\
+        A_{11} &= -250, & A_{12} &= -5, & A_{13} &= 50, & A_{22} &= 30, \\
+        A_{23} &= 0, & A_{33} &= -10
+        \end{aligned}$$
+      </div>
+      <p>となる。$Q(u, v, w) = 0$ の両辺を $10$ で割ると、</p>
+      <div class="math-scroll">
+        $$-25 u^2 + 3 v^2 - w^2 - uv + 10 uw + 7u - 30v - w + 75 = 0$$
+      </div>
+      <p>である。これを平方完成する。</p>
+      <ol>
+        <li>$w$ について平方完成すると、$25 u^2$ の項がちょうど相殺する：
+          $$-\left(w - \frac{10u - 1}{2}\right)^2 + 3v^2 - uv + 2u - 30v + \frac{301}{4} = 0.$$
+        </li>
+        <li>続いて $v$ と $u$ について平方完成する：
+          $$-\left(w - \frac{10u - 1}{2}\right)^2 + 3\left(v - \frac{u + 30}{6}\right)^2 - \frac{1}{12}(u + 18)^2 + \frac{109}{4} = 0.$$
+        </li>
+        <li>両辺を $12$ 倍して整理すると、
+          $$\bigl[(6v - u - 30)^2 - (u + 18)^2\bigr] - 3\bigl[(2w - 10u + 1)^2 - 109\bigr] = 0$$
+          となる。両方の角括弧を同時に $0$ とおくことで、二次曲面上の直線が次のように得られる。
+        </li>
+      </ol>
+      <div class="math-scroll">
+        $$\begin{cases}
+        6v - u - 30 = u + 18 \implies v(u) = \dfrac{1}{3} u + 8, \\[8pt]
+        2w - 10u + 1 = \sqrt{109} \implies w(u) = 5u + \dfrac{-1 + \sqrt{109}}{2}.
+        \end{cases}$$
+      </div>
+      <p>これに伴い $z(u) = 2v(u) - 10 = \frac{2}{3}u + 6$ も決まる。検算すると、</p>
+      <div class="math-scroll">
+        $$S_1(y) = 50 + (-10)\left(\frac{u}{3} + 8\right) + 5\left(\frac{2}{3}u + 6\right) = 0, \qquad S_2(y) = 10\, Q\bigl(u, v(u), w(u)\bigr) = 0$$
+      </div>
+      <p>が任意の $u$ に対して恒等的に成り立つ。</p>
+
+      <p><strong>ステップ 4：単一の $3$ 次方程式 $C(u) = 0$ の導出</strong><br>
+      $\beta := \frac{-1 + \sqrt{109}}{2}$（$\beta^2 + \beta - 27 = 0$）とおくと、$y_i = P_i + u Q_i$ において</p>
+      <div class="math-scroll">
+        $$P_i = (\alpha_i^4 - 10) + 8(\alpha_i^2 + 2) + \beta \alpha_i = \alpha_i^4 + 8\alpha_i^2 + \beta \alpha_i + 6, \qquad Q_i = \alpha_i^3 + \frac{1}{3}(\alpha_i^2 + 2) + 5\alpha_i = \alpha_i^3 + \frac{1}{3}\alpha_i^2 + 5\alpha_i + \frac{2}{3}$$
+      </div>
+      <p>である。$s_1, \dots, s_{12}$ を用いて $C(u) = B_3 u^3 + B_2 u^2 + B_1 u + B_0 = 0$ の各係数を展開して計算すると（$\beta^2 = 27 - \beta$ を利用）、</p>
+      <div class="math-scroll">
+        $$\begin{aligned}
+        B_3 &= \sum_{i=1}^5 Q_i^3 = -75 - \frac{10}{3} - \frac{10}{9} = -\frac{715}{9}, \\[6pt]
+        B_2 &= 3\sum_{i=1}^5 P_i Q_i^2 = 3\left(-45 - \frac{140}{9}\beta\right) = -135 - \frac{140}{3}\beta = \frac{-335 - 70\sqrt{109}}{3}, \\[6pt]
+        B_1 &= 3\sum_{i=1}^5 P_i^2 Q_i = 3\left(-\frac{1370}{3} - 15\beta\right) = -1370 - 45\beta = \frac{-2695 - 45\sqrt{109}}{2}, \\[6pt]
+        B_0 &= \sum_{i=1}^5 P_i^3 = 5970 - 135\beta + 270\beta^2 = 13260 - 405\beta = \frac{26925 - 405\sqrt{109}}{2}
+        \end{aligned}$$
+      </div>
+      <p>が得られる。したがって、$3$ 次方程式</p>
+      <div class="math-scroll">
+        $$-\frac{715}{9} u^3 + \frac{-335 - 70\sqrt{109}}{3} u^2 + \frac{-2695 - 45\sqrt{109}}{2} u + \frac{26925 - 405\sqrt{109}}{2} = 0$$
+      </div>
+      <p>をカルダノの公式で解いて根 $u_0$ を $1$ つとれば、チルンハウス変換</p>
+      <div class="math-scroll">
+        $$y = x^4 + u_0 x^3 + \left(\frac{u_0}{3} + 8\right)x^2 + \left(5u_0 + \frac{-1 + \sqrt{109}}{2}\right)x + \left(\frac{2}{3}u_0 + 6\right)$$
+      </div>
+      <p>によって、元の方程式 $x^5 + 5x^3 + 1 = 0$ は正確にブリング・ジェラード標準形 $y^5 + p y + q = 0$ へと変換される。</p>
+    </div>
+
+    <h3 id="part1-4">1.4 高次方程式（$n \ge 6$）における限界（ヒルベルトの第13問題との関連）</h3>
+
+    <p>ブリング・ジェラード変換の考え方を一般の $n$ 次方程式に拡張すると、チルンハウス変換のパラメータ数を増やすことで連続する $k$ 個の項 $y^{n-1}, y^{n-2}, \dots, y^{n-k}$ を消去できる。</p>
+    <ul>
+      <li><strong>$k = 1$（$y^{n-1}$ の消去）：</strong> 線形変換（$1$ 次方程式）</li>
+      <li><strong>$k = 2$（$y^{n-1}, y^{n-2}$ の消去）：</strong> $2$ 次変換（$2$ 次方程式を解く）</li>
+      <li><strong>$k = 3$（$y^{n-1}, y^{n-2}, y^{n-3}$ の消去）：</strong> $4$ 次変換（$2$ 次方程式と $3$ 次方程式を解く——ブリング・ジェラード標準形）</li>
+      <li><strong>$k = 4$（$y^{n-1}, \dots, y^{n-4}$ の消去）：</strong> ベズーの定理と射影幾何学的な次元計算により、補助方程式の次数が $4! = 24$ 次（あるいは $3$ 次曲面の $27$ 本の直線など）を要し、$n = 6$ であっても元の次数以下に保ったまま $4$ 項を同時に消去することは一般には不可能である（クロネッカーおよびヒルベルトの第13問題・リゾルベント次数（resolvent degree）の理論）。</li>
+    </ul>
+  </section>
+
+  <!-- ==================== 第2部 ==================== -->
+  <section id="part2" class="part">
+    <h2 class="part-title">第2部：ブリング・ジェラード標準形 $x^5 + x - a = 0$ に対するエルミートのモジュラー関数解法</h2>
+
+    <p>一般の5次方程式はべき根では解けないが、1858年にシャルル・エルミート（Charles Hermite）は、ブリング・ジェラード標準形</p>
+    <div class="math-scroll">
+      $$x^5 + x - a = 0 \qquad (a \in \mathbb{C})$$
+    </div>
+    <p>の5つの解が、<strong>第1種完全楕円積分の周期比 $\tau$</strong> と<strong>ヤコビのテータ関数（モジュラー関数）</strong>を用いて閉じた解析的公式として書き下せることを示した。</p>
+    <p>この解法の核心は、<strong>「5次方程式の根の対称性（$A_5$ の構造）と、5次のモジュラー方程式（楕円曲線の5-同種写像）がもつ対称性が、ともにモジュラー群 $\operatorname{PSL}_2(\mathbb{F}_5) \cong A_5$ に同型である」</strong>という事実を、テータ関数の代数的関係式を通じて直結させる点にある。</p>
+
+    <h3 id="part2-1">2.1 準備：楕円積分の周期比 $\tau$ とテータ関数</h3>
+
+    <p>母数（modulus）$k \in \mathbb{C} \setminus \{0, \pm 1\}$ と補母数 $k' := \sqrt{1 - k^2}$ に対して、<strong>第1種完全楕円積分</strong>を次で定義する。</p>
+    <div class="math-scroll">
+      $$K(k) := \int_0^1 \frac{dt}{\sqrt{(1 - t^2)(1 - k^2 t^2)}}, \qquad K'(k) := K(k')$$
+    </div>
+    <p>これらの比から複素上半平面 $\mathbb{H} = \{\tau \in \mathbb{C} \mid \operatorname{Im}\tau \gt 0\}$ の元である<strong>周期比 $\tau$</strong> と、ノーム（nome）$q$ を定める。</p>
+    <div class="math-scroll">
+      $$\tau := i \frac{K'(k)}{K(k)} \in \mathbb{H}, \qquad q := e^{i \pi \tau} = \exp\left(-\pi \frac{K'(k)}{K(k)}\right)$$
+    </div>
+    <p>ここで、ヤコビのテータ定数（Thetanullwerte）$\vartheta_2(\tau), \vartheta_3(\tau), \vartheta_4(\tau)$ を次のように定義する。</p>
+    <div class="math-scroll">
+      $$\begin{aligned}
+      \vartheta_2(\tau) &:= \sum_{n=-\infty}^\infty q^{(n + 1/2)^2} = 2 q^{1/4} \prod_{n=1}^\infty (1 - q^{2n})(1 + q^{2n})^2 \\
+      \vartheta_3(\tau) &:= \sum_{n=-\infty}^\infty q^{n^2} = \prod_{n=1}^\infty (1 - q^{2n})(1 + q^{2n-1})^2 \\
+      \vartheta_4(\tau) &:= \sum_{n=-\infty}^\infty (-1)^n q^{n^2} = \prod_{n=1}^\infty (1 - q^{2n})(1 - q^{2n-1})^2
+      \end{aligned}$$
+    </div>
+    <p>ヤコビの基本恒等式 $\vartheta_3(\tau)^4 = \vartheta_2(\tau)^4 + \vartheta_4(\tau)^4$ により、母数 $k$ と補母数 $k'$ の $1/4$ 乗を表すモジュラー関数 $u(\tau), w(\tau)$ が次のように定義される。</p>
+    <div class="math-scroll">
+      $$u(\tau) := k^{1/4} = \frac{\vartheta_2(\tau)}{\vartheta_3(\tau)} = \sqrt{2}\, q^{1/8} \prod_{n=1}^\infty \frac{1 + q^{2n}}{1 + q^{2n-1}}, \qquad w(\tau) := (k')^{1/4} = \frac{\vartheta_4(\tau)}{\vartheta_3(\tau)} = \prod_{n=1}^\infty \frac{1 - q^{2n-1}}{1 + q^{2n-1}}$$
+    </div>
+    <p>これらは恒等式 $u(\tau)^8 + w(\tau)^8 = k^2 + (k')^2 = 1$ を満たす。</p>
+
+    <h3 id="part2-2">2.2 ヤコビの5次モジュラー方程式</h3>
+
+    <p>周期比 $\tau \in \mathbb{H}$ に対し、指数 $5$ の部分格子（楕円曲線の $5$-同種写像）に対応する $6$ つの周期比を次のようにとる。</p>
+    <div class="math-scroll">
+      $$\tau_\infty := 5\tau, \qquad \tau_r := \frac{\tau + 16r}{5} \qquad (r = 0, 1, 2, 3, 4)$$
+    </div>
+    <p>分子に $r$ ではなく<strong>$16r$</strong> を加えるのが重要な工夫である。$q^{1/8} = e^{i\pi\tau/8}$ であるため、$\tau_r$ に対応する因子は</p>
+    <div class="math-scroll">
+      $$\exp\left(\frac{i\pi}{8} \cdot \frac{\tau + 16r}{5}\right) = e^{i\pi\tau / 40} e^{2\pi i r / 5} = \zeta^r q^{1/40} \qquad \left(\zeta := e^{2\pi i / 5}\right)$$
+    </div>
+    <p>となり、$1$ の $8$ 乗根の位相のずれが生じず、純粋な $1$ の $5$ 乗根 $\zeta^r$ が現れる。これら $6$ つの周期比で評価したモジュラー関数の値</p>
+    <div class="math-scroll">
+      $$v_\infty := u(5\tau), \qquad v_r := u\left(\frac{\tau + 16r}{5}\right) \qquad (r = 0, 1, 2, 3, 4)$$
+    </div>
+    <p>は、$u = u(\tau)$ を係数とする<strong>$6$ 次代数方程式（ヤコビの5次モジュラー方程式）</strong>の $6$ つの根になる。</p>
+    <div class="math-scroll">
+      $$(u^6 + v^6) + 3 u^2 v^2 (u^2 + v^2) - 4 u v (1 + u^4 v^4) = 0$$
+    </div>
+    <p>展開すると、$v$ についてのモニック $6$ 次方程式</p>
+    <div class="math-scroll">
+      $$v^6 - 4 u^5 v^5 + 3 u^2 v^4 + 3 u^4 v^2 - 4 u v + u^6 = 0$$
+    </div>
+    <p>が得られる（$q \to 0$ すなわち $u \sim \sqrt{2} q^{1/8} \to 0$ の極限では、$v_\infty \sim \frac{1}{4} u^5$ かつ $v_r \sim 2^{2/5} \zeta^r u^{1/5}$ となり、定数項 $+u^6$ と $v^1$ の項 $-4uv$ が主要項として釣合う）。</p>
+
+    <h3 id="part2-3">2.3 モジュラー方程式からブリング・ジェラード方程式への帰着</h3>
+
+    <p>$6$ 次モジュラー方程式の $6$ つの根 $v_\infty, v_0, v_1, v_2, v_3, v_4$ から $5$ 次方程式を作るため、エルミートはフロベニウス群 $F_{20}$ の $5$ サイクル分割に基づく次の $5$ つの量 $y_0, y_1, y_2, y_3, y_4$ を定義した（添字は $\bmod 5$）。</p>
+    <div class="math-scroll">
+      $$y_r := (v_\infty - v_r)(v_{r+1} - v_{r+4})(v_{r+2} - v_{r+3}) \qquad (r = 0, 1, 2, 3, 4)$$
+    </div>
+
+    <h4>(1) $y_r$ が満たす5次方程式の導出</h4>
+    <p>$q \to 0$（$u \to 0$）での漸近展開を計算すると、$v_\infty = O(u^5)$ は高次の微小量であり、$(\zeta - \zeta^4)(\zeta^2 - \zeta^3) = (2i \sin\frac{2\pi}{5})(2i \sin\frac{4\pi}{5}) = -4\sin\frac{2\pi}{5}\sin\frac{4\pi}{5} = -\sqrt{5}$ より、</p>
+    <div class="math-scroll">
+      $$y_r \sim (-2^{2/5}\zeta^r u^{1/5})\bigl(2^{2/5}\zeta^r(\zeta - \zeta^4)u^{1/5}\bigr)\bigl(2^{2/5}\zeta^r(\zeta^2 - \zeta^3)u^{1/5}\bigr) = 2^{6/5}\sqrt{5}\, \zeta^{3r} u^{3/5}$$
+    </div>
+    <p>となる。$y_0, \dots, y_4$ を根にもつモニック $5$ 次多項式</p>
+    <div class="math-scroll">
+      $$H(y) := \prod_{r=0}^4 (y - y_r) = y^5 - \sigma_1 y^4 + \sigma_2 y^3 - \sigma_3 y^2 + \sigma_4 y - \sigma_5$$
+    </div>
+    <p>の係数 $\sigma_1, \dots, \sigma_5$ を決定する。</p>
+
+    <ol>
+      <li><strong>上位3係数 $\sigma_1, \sigma_2, \sigma_3$ の自動消滅：</strong>
+        モジュラー方程式 $v^6 - 4u^5 v^5 + 3u^2 v^4 + 3u^4 v^2 - 4uv + u^6 = 0$ の根 $v_\infty, v_0, \dots, v_4$ は多項式環 $\mathbb{Z}[u]$ 上整（integral）であり、$y_0, \dots, y_4$ の基本対称式 $\sigma_m$ は $v_\infty, v_0, \dots, v_4$ の対称式であるため $\sigma_m \in \mathbb{Z}[u]$（$u$ の多項式）である。
+        <ul>
+          <li><strong>$u \to 0$ での $q$-展開による下限：</strong> $y_r$ の $q^{1/40}$ によるフーリエ展開 $y_r = \sum_{m=0}^\infty c_m \zeta^{(3 + 3m)r} q^{(3 + 8m)/40}$ において、$5$ 乗根の和 $\sum_{r=0}^4 \zeta^{(3+3m)r}$ が生き残るのは $3 + 3m \equiv 0 \pmod 5 \iff m \equiv 4 \pmod 5$ のときのみである。最小の $m = 4$ でも指数は $\frac{35}{40} = \frac{7}{8}$（$u^7$ の項）となるため、$\sigma_1(u) = O(u^7)$ である。同様に $\sigma_2(u)$ は $q^{6/8}$ 以上より $O(u^6)$、$\sigma_3(u)$ は $q^{5/8}$ 以上より $O(u^5)$ となる（さらに $u^8$ の多項式に $u^{3m \bmod 8}$ を掛けた形になるため、$\sigma_1$ は $u^7$ 以上、$\sigma_2$ は $u^6$ 以上、$\sigma_3$ は $u^5$ 以上の次数しかもち得ない）。</li>
+          <li><strong>$u \to \infty$ でのニュートン多角形による次数上限：</strong> モジュラー方程式で $u \to \infty$ とすると $v_\infty \sim 4u^5$ および $v_r = O(u^{1/5})$ となるため、$y_r = O(u^{5 + 1/5 + 1/5}) = O(u^{27/5})$ であり、$\deg_u \sigma_m \le \lfloor \frac{27m}{5} \rfloor$ である。特に $\deg_u \sigma_1 \le 5 \lt 7$ より $\sigma_1 \equiv 0$ が直ちに確定する。またヤコビの虚数変換 $\tau \mapsto -1/\tau$（$u^8 \leftrightarrow 1 - u^8$）の下でのモジュラー変換則から、$\sigma_m(u)$ は $u^m$ と $u^8$ の多項式（次数高々 $3m$）の積となり（特に $u \to \infty$ での実際の次数上限は $3m$ 以下、すなわち $\sigma_2$ は $u^6$ 未満・$\sigma_3$ は $u^9$ 未満だが $q$-展開との整合条件から定数項が消えて次数上限が下限を下回り）、厳密に
+            $$\sigma_1 = \sigma_2 = \sigma_3 \equiv 0$$
+            が成り立つ。したがって<strong>$H(y)$ は自動的にブリング・ジェラード標準形 $y^5 + \sigma_4 y - \sigma_5 = 0$ になる</strong>。
+          </li>
+        </ul>
+      </li>
+      <li><strong>$\sigma_4$ と $\sigma_5$ の決定：</strong>
+        <ul>
+          <li>$u \to 0$ の主要項より、$\sigma_5 \sim \bigl(2^{6/5}\sqrt{5}\, u^{3/5}\bigr)^5 \prod_{r=0}^4 \zeta^{3r} = 1600\sqrt{5}\, u^3$ である。一方 $u \to \infty$ では $v_\infty = O(u^5),\ v_r = O(u^{1/5})$ より $y_r = O(u^{27/5})$、すなわち $\sigma_5 = O(u^{27})$ である。さらにモジュラー方程式の分岐点 $u^8 = 1$（$k^2 = 1$）で重根 $y_0 = 0$ をもつため $(1 - u^8)^3$ を因数にもち、次数比較（$3 + 24 = 27$）から
+            $$\sigma_5 = 1600\sqrt{5}\, u^3 (1 - u^8)^3$$
+            が一意に確定する。
+          </li>
+          <li>同様に $\sigma_4$ は $u \to 0$ で $O(u^4)$、$u \to \infty$ で $O(u^{20})$ であり、判別式 $\operatorname{Disc}(H) = 3125\sigma_5^4 + 256\sigma_4^5$ が $u \in \{0, \infty\}$ と $u^8 = 1$ 以外ではモジュラー分岐点 $u^{16} - 18u^8 + 1 = 0$（$k^2 + k^{-2} = 18$）のみで零点をもつことから、
+            $$\sigma_4 = -2000\, u^4 (1 - u^8)^2$$
+            が確定する（実際 $3125\sigma_5^4 + 256\sigma_4^5 = 2^{24} \cdot 5^{15} u^{12}(1 - u^8)^{10}(1 - 18u^8 + u^{16})$ と完全に因数分解される）。
+          </li>
+        </ul>
+      </li>
+    </ol>
+    <p>以上により、$y_0, \dots, y_4$ は次の方程式の $5$ 根である。</p>
+    <div class="math-scroll">
+      $$y^5 - 2000\, u^4 (1 - u^8)^2 y - 1600\sqrt{5}\, u^3 (1 - u^8)^3 = 0$$
+    </div>
+
+    <h4>(2) 標準形 $x^5 + x - a = 0$ への正規化</h4>
+    <p>$y = \lambda t$（$\lambda := 2 \cdot 5^{3/4} u (1 - u^8)^{1/2} = 2 \cdot 5^{3/4} u(\tau) w(\tau)^4$）とスケール変換すると、$y^5$ と $y$ の係数が揃い、$t$ は</p>
+    <div class="math-scroll">
+      $$t^5 - t - A = 0, \qquad A := \frac{1600\sqrt{5}\, u^3 (1 - u^8)^3}{\lambda^5} = \frac{2}{5^{5/4}} \frac{(1 - u^8)^{1/2}}{u^2} = \frac{2}{5^{5/4}} \frac{k'}{\sqrt{k}}$$
+    </div>
+    <p>を満たす。さらに $x = e^{i\pi/4} t$ と置換すると $e^{5i\pi/4} = -e^{i\pi/4}$ より $-t^5 + t$ の符号が反転して、目的の方程式</p>
+    <div class="math-scroll">
+      $$x^5 + x - a = 0, \qquad a := -e^{i\pi/4} A = e^{5i\pi/4} \frac{2}{5^{5/4}} \frac{k'}{\sqrt{k}}$$
+    </div>
+    <p>に完全に一致する。</p>
+
+    <h3 id="part2-4">2.4 エルミートの解法アルゴリズム（与えられた $a$ から5根を求める手順）</h3>
+
+    <div class="box theorem">
+      <span class="box-title">エルミートの解法アルゴリズム（$x^5 + x - a = 0$ の全5根）</span>
+      <p>定数 $a \in \mathbb{C}$ が与えられたとき、$x^5 + x - a = 0$ の $5$ つの根 $x_0, x_1, x_2, x_3, x_4$ は次の 4 ステップで求まる。</p>
+      <ol>
+        <li><strong>パラメータ $a$ から楕円母数 $k$ を求める（$2$ 次方程式の求解）：</strong>
+          関係式 $a = e^{5i\pi/4} \frac{2}{5^{5/4}} \frac{k'}{\sqrt{k}}$ の両辺を $2$ 乗すると、$e^{5i\pi/2} = i$ および $(k')^2 = 1 - k^2$ より
+          $$a^2 = i \frac{4}{5\sqrt{5}} \frac{1 - k^2}{k} \iff k^2 + i \frac{5\sqrt{5}}{4} a^2 k - 1 = 0$$
+          という $k$ についての<strong>$2$ 次方程式</strong>が得られる。解の公式より、母数 $k$（および補母数 $k' = \sqrt{1 - k^2}$）が初等的に求まる（分枝は $a \to 0$ で $k \to 1$ となるように選ぶ）：
+          $$k = \frac{\sqrt{64 - 125 a^4} - i\, 5\sqrt{5}\, a^2}{8}, \qquad k' = \sqrt{1 - k^2}.$$
+        </li>
+        <li><strong>第1種完全楕円積分により周期比 $\tau$ を計算する：</strong>
+          求まった $k, k'$ から第1種完全楕円積分 $K(k), K'(k) = K(k')$ を計算し、周期比 $\tau$ を定める：
+          $$\tau = i \frac{K'(k)}{K(k)} \in \mathbb{H}.$$
+        </li>
+        <li><strong>$6$ つのテータ関数比 $v_\infty, v_0, \dots, v_4$ を評価する：</strong>
+          $u(\tau) = \frac{\vartheta_2(\tau)}{\vartheta_3(\tau)}$ および $w(\tau) = \frac{\vartheta_4(\tau)}{\vartheta_3(\tau)}$ を用いて、$6$ つの値
+          $$v_\infty = \frac{\vartheta_2(5\tau)}{\vartheta_3(5\tau)}, \qquad v_r = \frac{\vartheta_2\left(\frac{\tau + 16r}{5}\right)}{\vartheta_3\left(\frac{\tau + 16r}{5}\right)} \qquad (r = 0, 1, 2, 3, 4)$$
+          を計算する。
+        </li>
+        <li><strong>$5$ つの根 $x_0, x_1, x_2, x_3, x_4$ を書き下す：</strong>
+          $x_r = e^{i\pi/4} \frac{y_r}{2 \cdot 5^{3/4} u(\tau) w(\tau)^4}$ に代入することで、$x^5 + x - a = 0$ の全 $5$ 根が次のように与えられる（$r = 0, 1, 2, 3, 4$，添字は $\bmod 5$）：
+          $$x_r = \frac{e^{i\pi/4}}{2 \cdot 5^{3/4}} \cdot \frac{\vartheta_3(\tau)^5}{\vartheta_2(\tau)\vartheta_4(\tau)^4} \bigl(v_\infty - v_r\bigr)\bigl(v_{r+1} - v_{r+4}\bigr)\bigl(v_{r+2} - v_{r+3}\bigr).$$
+        </li>
+      </ol>
+    </div>
+
+    <h3 id="part2-5">2.5 具体例と極限検証</h3>
+
+    <div class="box example">
+      <span class="box-title">具体例 1：極限 $a \to 0$ の検算（自明解 $0$ と $x^4 + 1 = 0$ の分離）</span>
+      <p>$a \to 0$ のとき、ステップ 1 の公式より
+      $$k = \frac{\sqrt{64 - 125a^4} - i 5\sqrt{5}a^2}{8} = 1 - i \frac{5\sqrt{5}}{8} a^2 + O(a^4) \to 1$$
+      となり、補母数は $k' = \sqrt{1 - k^2} \sim \frac{5^{3/4}}{2} e^{i\pi/4} a \to 0$ である。$y^5 - 2000 u^4 (k')^4 y - 1600\sqrt{5} u^3 (k')^6 = 0$ の $5$ 根は $k' \to 0$ で次の 2 群に分かれる。</p>
+      <ul>
+        <li><strong>$r = 0$（中央の根）：</strong> $v_\infty - v_0 = O((k')^2)$ より $y_0 \sim -\frac{1600\sqrt{5}(k')^6}{2000(k')^4} = -\frac{4}{\sqrt{5}}(k')^2$ となり、分母の $k'$ と約分して
+          $$x_0 \sim e^{i\pi/4} \frac{-\frac{4}{\sqrt{5}}(k')^2}{2 \cdot 5^{3/4} k'} = O(k') \longrightarrow 0.$$
+        </li>
+        <li><strong>$r = 1, 2, 3, 4$（外側の4根）：</strong> $y_r \sim 2 \cdot 5^{3/4} i^r k'$ となり、分母の $k'$ が相殺して
+          $$x_r \sim e^{i\pi/4} \frac{2 \cdot 5^{3/4} i^r k'}{2 \cdot 5^{3/4} k'} = e^{i\pi/4} i^r \qquad (r = 1, 2, 3, 4)$$
+          すなわち $x^4 + 1 = 0$ の $4$ 根 $e^{i\pi/4}, e^{3i\pi/4}, e^{5i\pi/4}, e^{7i\pi/4}$ に正確に収束する。
+        </li>
+      </ul>
+    </div>
+
+    <div class="box example">
+      <span class="box-title">具体例 2：レムニスケート特異母数（ガウスの定数）に対応する代数解</span>
+      <p>ステップ 1 の $2$ 次方程式で根号内 $64 - 125 a^4 = 0$ となる特異点
+      $$a = \frac{2\sqrt{2}}{5^{3/4}} \approx 0.845897$$
+      を選ぶと、母数は $k = -i$（$|k| = 1$、$k^2 = -1$ のレムニスケート型楕円曲線）となり、対応する周期比は $\tau = \frac{1 + i}{2}$（虚数乗法 $\mathbb{Z}[i]$ をもつ格子）に固定される。このとき $x^5 + x - \frac{2\sqrt{2}}{5^{3/4}} = 0$ の実根は
+      $$x_0 \approx 0.65905$$
+      となり、テータ値 $\vartheta_j\bigl(\frac{1+i}{2}\bigr)$（ガンマ関数 $\Gamma(1/4)$ で閉じた値をもつ）を通じて純粋に超越特殊値の比として厳密に評価される。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 第3部 ==================== -->
+  <section id="part3" class="part">
+    <h2 class="part-title">第3部：ブリング根の一般化超幾何関数 ${}_4F_3$ 表示と4階線形微分方程式</h2>
+
+    <p>ブリング・ジェラード標準形</p>
+    <div class="math-scroll">
+      $$x^5 + x - a = 0$$
+    </div>
+    <p>において、$a = 0$ のとき $x = 0$ を通る唯一の実解析的分枝 $x = x(a)$ は、<strong>ブリング根（Bring radical）</strong>と呼ばれる特殊関数を定義する（$x^5 + x + a = 0$ の実根 $\operatorname{BR}(a)$ とは符号反転 $\operatorname{BR}(a) = -x(a)$ の関係にある）。</p>
+    <p>この関数 $x(a)$ は、<strong>ラグランジュ反転公式</strong>によって一般化超幾何関数 ${}_4F_3$ の級数で表され、また $5$ 次方程式の $5$ つの根の和が恒等的に $0$ であることから、<strong>$4$ 階のフックス型線形常微分方程式</strong>を満たす。</p>
+
+    <h3 id="part3-1">3.1 一般化超幾何関数 ${}_4F_3$ による級数表示の導出</h3>
+
+    <h4>ステップ 1：ラグランジュ反転公式の適用</h4>
+    <p>方程式 $x^5 + x - a = 0$ を $a$ について解くと、</p>
+    <div class="math-scroll">
+      $$a = f(x) = x + x^5 = x(1 + x^4)$$
+    </div>
+    <p>となる。$f'(0) = 1 \neq 0$ であるため、$a = 0$ の近傍で逆関数 $x = x(a)$ に<strong>ラグランジュ反転公式（Lagrange inversion formula）</strong>を適用すると、テイラー展開は次で与えられる。</p>
+    <div class="math-scroll">
+      $$x(a) = \sum_{n=1}^\infty \frac{a^n}{n!} \left. \frac{d^{n-1}}{dx^{n-1}} \left( \frac{x}{f(x)} \right)^n \right|_{x=0}$$
+    </div>
+    <p>ここで $\frac{x}{f(x)} = (1 + x^4)^{-1}$ なので、負の二項展開により</p>
+    <div class="math-scroll">
+      $$\left( \frac{x}{f(x)} \right)^n = (1 + x^4)^{-n} = \sum_{k=0}^\infty (-1)^k \binom{n + k - 1}{k} x^{4k}$$
+    </div>
+    <p>が得られる。$x = 0$ において $(n - 1)$ 階微分が非零となるのは、次数が一致する $n - 1 = 4k$、すなわち<strong>$n = 4k + 1$（$k = 0, 1, 2, \dots$）</strong>のときに限られる。このとき $(4k)$ 階微分の $x = 0$ での値は $(4k)! (-1)^k \binom{5k}{k}$ となるため、係数 $c_k$ は次のように求まる。</p>
+    <div class="math-scroll">
+      $$c_k = \frac{1}{(4k+1)!} \cdot (4k)! (-1)^k \binom{5k}{k} = (-1)^k \frac{(5k)!}{k!\,(4k+1)!}$$
+    </div>
+    <p>したがって、$x(a)$ のべき級数展開は次のようになる。</p>
+    <div class="math-scroll">
+      $$x(a) = \sum_{k=0}^\infty (-1)^k \frac{(5k)!}{k!\,(4k+1)!} a^{4k+1} = a - a^5 + 5a^9 - 35a^{13} + 285a^{17} - \dots$$
+    </div>
+
+    <h4>ステップ 2：ポッホハマー記号による ${}_4F_3$ への変形</h4>
+    <p>$x(a) = a \sum_{k=0}^\infty c_k a^{4k}$ の隣接項の比 $\frac{c_{k+1} a^{4(k+1)}}{c_k a^{4k}}$ を計算する。</p>
+    <div class="math-scroll">
+      $$\begin{aligned}
+      \frac{c_{k+1}}{c_k}
+      &= -\frac{(5k+5)!}{(k+1)!\,(4k+5)!} \cdot \frac{k!\,(4k+1)!}{(5k)!} \\
+      &= -\frac{(5k+1)(5k+2)(5k+3)(5k+4) \cdot 5(k+1)}{(k+1)(4k+2)(4k+3)(4k+4)(4k+5)}
+      \end{aligned}$$
+    </div>
+    <p>分子から $5^5$、分母から $4^4$ をくくり出し、共通因子 $(k + 1)$ を $1$ つ約分すると、</p>
+    <div class="math-scroll">
+      $$\begin{aligned}
+      \frac{c_{k+1} a^{4k+4}}{c_k a^{4k}}
+      &= -\frac{5^5}{4^4} a^4 \cdot \frac{\left(k + \frac{1}{5}\right)\left(k + \frac{2}{5}\right)\left(k + \frac{3}{5}\right)\left(k + \frac{4}{5}\right)}{\left(k + \frac{2}{4}\right)\left(k + \frac{3}{4}\right)\left(k + \frac{4}{4}\right)\left(k + \frac{5}{4}\right)} \\
+      &= \frac{\left(k + \frac{1}{5}\right)\left(k + \frac{2}{5}\right)\left(k + \frac{3}{5}\right)\left(k + \frac{4}{5}\right)}{\left(k + \frac{1}{2}\right)\left(k + \frac{3}{4}\right)\left(k + \frac{5}{4}\right)(k + 1)} \left( -\frac{3125}{256} a^4 \right)
+      \end{aligned}$$
+    </div>
+    <p>となる。ポッホハマー記号 $(z)_k := \frac{\Gamma(z + k)}{\Gamma(z)} = z(z+1)\cdots(z+k-1)$ を用いると、ブリング根 $x(a)$ は次の<strong>一般化超幾何関数 ${}_4F_3$</strong> として完全に表される。</p>
+    <div class="box theorem">
+      <span class="box-title">定理 3.1（ブリング根の一般化超幾何関数表示）</span>
+      $$x(a) = a \, {}_4F_3 \left( \begin{matrix} \frac{1}{5},\, \frac{2}{5},\, \frac{3}{5},\, \frac{4}{5} \\[4pt] \frac{1}{2},\, \frac{3}{4},\, \frac{5}{4} \end{matrix} \;\middle|\; -\frac{3125}{256} a^4 \right)$$
+    </div>
+
+    <div class="box note">
+      <span class="box-title">収束半径と判別式との対応</span>
+      超幾何級数の引数 $z = -\frac{3125}{256} a^4$ の収束条件 $|z| \le 1$ より、この級数の収束半径は
+      $$|a| \le \frac{4}{5^{5/4}} = \frac{4\sqrt[4]{5}}{5} \approx 0.534992$$
+      である。収束円の境界 $|z| = 1$（$3125 a^4 + 256 = 0$）は、まさに $5$ 次方程式 $x^5 + x - a = 0$ の<strong>判別式 $\Delta = 3125 a^4 + 256 = 0$</strong>（$2$ 根が合流する分岐点）に一致する。
+    </div>
+
+    <h3 id="part3-2">3.2 満たすべき4階線形微分方程式の導出（導出法A・導出法B）</h3>
+
+    <h4>なぜ「5階」ではなく「4階」の線形微分方程式になるのか？</h4>
+    <p>一般の $n$ 次代数方程式の根は $n$ 階の線形常微分方程式を満たす（ハーレー・コックルの定理）が、ブリング・ジェラード標準形 $x^5 + x - a = 0$ の $5$ つの解析的分枝 $x_1(a), x_2(a), x_3(a), x_4(a), x_5(a)$ は、根と係数の関係より恒等式</p>
+    <div class="math-scroll">
+      $$x_1(a) + x_2(a) + x_3(a) + x_4(a) + x_5(a) \equiv 0$$
+    </div>
+    <p>を満たす。したがって $5$ つの解関数は $\mathbb{C}$ 上<strong>一次従属</strong>であり、それらが張る関数空間の次元は $5 - 1 = 4$ となるため、<strong>$4$ 階の線形常微分方程式</strong>の解空間にすべての根が収まる。</p>
+
+    <h4>導出法A：${}_4F_3$ の超幾何微分方程式からの導出</h4>
+    <p>$z := -\frac{3125}{256} a^4$ とおき、オイラー微分作用素を $\vartheta_z := z \frac{d}{dz}$ および $\vartheta_a := a \frac{d}{da}$ と定める（$\vartheta_a = 4\vartheta_z$）。
+    一般化超幾何関数 $F(z) = {}_4F_3(\alpha_1, \alpha_2, \alpha_3, \alpha_4;\, \beta_1, \beta_2, \beta_3;\, z)$ は次の $4$ 階超幾何微分方程式を満たす。</p>
+    <div class="math-scroll">
+      $$\Bigl[ \vartheta_z (\vartheta_z + \beta_1 - 1)(\vartheta_z + \beta_2 - 1)(\vartheta_z + \beta_3 - 1) - z (\vartheta_z + \alpha_1)(\vartheta_z + \alpha_2)(\vartheta_z + \alpha_3)(\vartheta_z + \alpha_4) \Bigr] F(z) = 0$$
+    </div>
+    <p>ここで $(\alpha_1, \alpha_2, \alpha_3, \alpha_4) = \bigl(\frac{1}{5}, \frac{2}{5}, \frac{3}{5}, \frac{4}{5}\bigr)$、$(\beta_1, \beta_2, \beta_3) = \bigl(\frac{1}{2}, \frac{3}{4}, \frac{5}{4}\bigr)$ である。
+    $F(z) = a^{-1} x(a)$ にシフト公式 $\vartheta_z \bigl(a^{-1} x(a)\bigr) = a^{-1} \frac{\vartheta_a - 1}{4} x(a)$ を適用し、両辺に $256^2$（$= 4^4 \times 256$）を掛けて分母を払うと、次の作用素表示が得られる。</p>
+    <ul>
+      <li><strong>第1項（$a = 0$ 側のインディシャル多項式）：</strong>
+        $$256 \cdot (4\vartheta_z)\bigl(4(\vartheta_z - \tfrac{1}{2})\bigr)\bigl(4(\vartheta_z - \tfrac{1}{4})\bigr)\bigl(4(\vartheta_z + \tfrac{1}{4})\bigr) F(z) = 256 \, \vartheta_a (\vartheta_a - 1)(\vartheta_a - 2)(\vartheta_a - 3) x(a) = 256 a^4 x^{(4)}(a)$$
+        （インディシャル指数が $\{0, 1, 2, 3\}$ となるため、$a^4 \frac{d^4}{da^4}$ にぴったり一致する。）
+      </li>
+      <li><strong>第2項（$z$ 側のシフト多項式）：</strong>
+        $$-256 z \cdot 4^4 \prod_{j=1}^4 (\vartheta_z + \alpha_j) F(z) = 3125 a^4 \left(\vartheta_a - \frac{1}{5}\right)\left(\vartheta_a + \frac{3}{5}\right)\left(\vartheta_a + \frac{7}{5}\right)\left(\vartheta_a + \frac{11}{5}\right) x(a)$$
+      </li>
+    </ul>
+    <p>よって、オイラー作用素 $\vartheta_a = a \frac{d}{da}$ を用いたコンパクトな表示が直ちに得られる。</p>
+    <div class="math-scroll">
+      $$256\, x^{(4)}(a) + 3125 \left(\vartheta_a - \frac{1}{5}\right)\left(\vartheta_a + \frac{3}{5}\right)\left(\vartheta_a + \frac{7}{5}\right)\left(\vartheta_a + \frac{11}{5}\right) x(a) = 0$$
+    </div>
+
+    <h4>通常微分 $x^{(k)}(a)$ への展開</h4>
+    <p>$P(\vartheta_a) := \left(\vartheta_a - \frac{1}{5}\right)\left(\vartheta_a + \frac{3}{5}\right)\left(\vartheta_a + \frac{7}{5}\right)\left(\vartheta_a + \frac{11}{5}\right)$ を展開する。</p>
+    <div class="math-scroll">
+      $$\begin{aligned}
+      625 P(\vartheta_a)
+      &= \bigl[(5\vartheta_a - 1)(5\vartheta_a + 11)\bigr] \bigl[(5\vartheta_a + 3)(5\vartheta_a + 7)\bigr] \\
+      &= (25\vartheta_a^2 + 50\vartheta_a - 11)(25\vartheta_a^2 + 50\vartheta_a + 21) \\
+      &= 625\vartheta_a^4 + 2500\vartheta_a^3 + 2750\vartheta_a^2 + 500\vartheta_a - 231
+      \end{aligned}$$
+    </div>
+    <p>これに $\frac{3125}{625} = 5$ を掛けると、</p>
+    <div class="math-scroll">
+      $$3125 P(\vartheta_a) = 3125\vartheta_a^4 + 12500\vartheta_a^3 + 13750\vartheta_a^2 + 2500\vartheta_a - 1155$$
+    </div>
+    <p>となる。第2種スターリング数の変換公式</p>
+    <div class="math-scroll">
+      $$\vartheta_a = a D, \quad \vartheta_a^2 = a^2 D^2 + a D, \quad \vartheta_a^3 = a^3 D^3 + 3a^2 D^2 + a D, \quad \vartheta_a^4 = a^4 D^4 + 6a^3 D^3 + 7a^2 D^2 + a D$$
+    </div>
+    <p>（ただし $D := \frac{d}{da}$）を代入して整理すると、ブリング根が満たす<strong>$4$ 階線形常微分方程式</strong>が完成する。</p>
+    <div class="box theorem">
+      <span class="box-title">定理 3.2（ブリング根の4階フックス型線形常微分方程式）</span>
+      $$(256 + 3125 a^4)\, x^{(4)}(a) + 31250 a^3\, x^{(3)}(a) + 73125 a^2\, x''(a) + 31875 a\, x'(a) - 1155\, x(a) = 0$$
+    </div>
+
+    <h4>導出法B：代数方程式 $x^5 + x - a = 0$ の陰関数微分による直接導出</h4>
+    <p>超幾何級数を経由せず、多項式関係のみからも同じ方程式を導出できる。
+    $x^5 + x - a = 0$ の両辺を $a$ で微分すると $(5x^4 + 1) x' = 1$ である。ここで $x^5 + x - a = 0$ より $5x^4 + 1 = \frac{5x^5 + x}{x} = \frac{5a - 4x}{x}$ となるため、</p>
+    <div class="math-scroll">
+      $$x'(a) = \frac{x}{5a - 4x}$$
+    </div>
+    <p>と次数が $1$ 次に下がる。さらに分母 $5a - 4x$ を有理化するため、因数定理より $x^5 + x - a = 0$ 上で成り立つ恒等式</p>
+    <div class="math-scroll">
+      $$(4x - 5a)\left(16x^4 + 20ax^3 + 25a^2x^2 + \frac{125}{4}a^3x + \frac{625}{16}a^4 + 4\right) = -\frac{a(256 + 3125 a^4)}{256}$$
+    </div>
+    <p>を用いると、$x'(a)$ が $x, x^2, x^3, x^4$ の $\mathbb{Q}(a)$-線形結合として有理化される：</p>
+    <div class="math-scroll">
+      $$x'(a) = \frac{x \bigl(256 x^4 + 320 a x^3 + 400 a^2 x^2 + 500 a^3 x + 625 a^4 + 64\bigr)}{a(256 + 3125 a^4)}.$$
+    </div>
+    <p>$x^5 = a - x$ を使って右辺の $x^5$ を消去すると、$x'(a)$ は $\{1, x, x^2, x^3, x^4\}$ の $\mathbb{Q}(a)$-線形結合となり、さらに微分を繰り返すことで $x''(a), x^{(3)}(a), x^{(4)}(a)$ も同じ $5$ 元基底 $\{1, x, x^2, x^3, x^4\}$ 上で表せる。これら $5$ つの導関数ベクトルから基底 $\{1, x, x^2, x^3, x^4\}$ を線形消去する（実際には全 $5$ 根の和が $0$ であるため $1$ の係数は自動的に相殺し $4 \times 4$ の消去で完結する）ことで、上の $4$ 階線形微分方程式が一意に得られる。</p>
+
+    <h3 id="part3-3">3.3 確定特異点（フックス型構造）と数値検算</h3>
+
+    <h4>リーマン球面 $\mathbb{P}^1$ 上の確定特異点とインディシャル指数</h4>
+    <p>得られた $4$ 階微分方程式は $\mathbb{P}^1$ 上のフックス型（確定特異点型）微分方程式であり、特異点と各点でのインディシャル指数（決定方程式の根）は次の通りである。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>特異点の位置</th>
+          <th>幾何学的・代数的意味</th>
+          <th>インディシャル指数</th>
+          <th>局所モノドロミー</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>$a = 0$</strong></td>
+          <td><strong>見かけの特異点</strong>（$5$ 根すべて正則）</td>
+          <td>$\{0,\, 1,\, 2,\, 3\}$</td>
+          <td>自明群 $\{1\}$</td>
+        </tr>
+        <tr>
+          <td><strong>$a^4 = -\dfrac{256}{3125}$</strong>（$4$ 点）</td>
+          <td><strong>判別式 $\Delta = 0$ の分岐点</strong>（$2$ 根が合流）</td>
+          <td>$\left\{0,\, 1,\, 2,\, \dfrac{1}{2}\right\}$</td>
+          <td>互換（位数 $2$）</td>
+        </tr>
+        <tr>
+          <td><strong>$a = \infty$</strong></td>
+          <td><strong>無限遠点</strong>（$x \sim a^{1/5}$ の $5$ 重点分岐）</td>
+          <td>$\left\{-\dfrac{1}{5},\, \dfrac{3}{5},\, \dfrac{7}{5},\, \dfrac{11}{5}\right\}$</td>
+          <td>$5$ サイクル（位数 $5$）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>$a = 0$ での基底解は $x(a) \sim a$（指数 $1$）と、$x^4 + 1 = 0$ の $4$ 根から出発する $3$ つの一次独立な正則分枝（指数 $0, 2, 3$ に張られる空間）であり、$a = \infty$ では $x_k(a) \sim \zeta^k a^{1/5}$（指数 $-\frac{1}{5}$）と高次の漸近展開に解析接続される。</p>
+
+    <div class="box example">
+      <span class="box-title">数値検証例（$a = \frac{1}{2}$）</span>
+      <p>収束半径 $|a| \le 0.53499$ の内部にある $a = \frac{1}{2} = 0.5$ に対して、${}_4F_3$ 級数の最初の $5$ 項を計算する。</p>
+      <div class="math-scroll">
+        $$\begin{aligned}
+        x\left(\frac{1}{2}\right)
+        &= \frac{1}{2} - \left(\frac{1}{2}\right)^5 + 5\left(\frac{1}{2}\right)^9 - 35\left(\frac{1}{2}\right)^{13} + 285\left(\frac{1}{2}\right)^{17} - \dots \\
+        &= 0.500000 - 0.031250 + 0.009766 - 0.004272 + 0.002174 - \dots \\
+        &\approx 0.471982
+        \end{aligned}$$
+      </div>
+      <p>一方、$x^5 + x - 0.5 = 0$ の厳密実根は $x \approx 0.47198249\dots$ であり、一般化超幾何級数が高精度に一致していることが確認できる。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 第4部 ==================== -->
+  <section id="part4" class="part">
+    <h2 class="part-title">第4部：一般の三項方程式 $x^n + px^k + q = 0$ のラグランジュ反転と超幾何級数表示</h2>
+
+    <p>一般の三項方程式</p>
+    <div class="math-scroll">
+      $$x^n + p x^k + q = 0 \qquad (1 \le k \lt n,\ p, q \in \mathbb{C} \setminus \{0\})$$
+    </div>
+    <p>の $n$ 個の根は、無次元パラメータ</p>
+    <div class="math-scroll">
+      $$Z := (-1)^n \frac{n^n}{k^k (n - k)^{n - k}} \frac{q^{n - k}}{p^n}$$
+    </div>
+    <p>が $|Z| \lt 1$ を満たす領域において、<strong>ラグランジュ反転公式</strong>によりすべて一般化超幾何関数 ${}_n F_{n-1}(\dots \mid Z)$ の級数として書き下すことができる（$d = \gcd(n, k) \gt 1$ の場合は $X = x^d$ と置換することで $\gcd(n/d, k/d) = 1$ に帰着できる）。</p>
+    <p>$|Z| \lt 1$（すなわち $|q|^{n-k} \ll |p|^n$）では、$n$ 個の根は次の $2$ つのグループに分かれる。</p>
+    <ol>
+      <li><strong>原点近傍の $k$ 個の根</strong>（$q \to 0$ で $x \sim (-q/p)^{1/k} \to 0$ となる分枝）</li>
+      <li><strong>無限遠側の $n - k$ 個の根</strong>（$q \to 0$ で $x \sim (-p)^{\frac{1}{n-k}}$ となる分枝）</li>
+    </ol>
+
+    <h3 id="part4-1">4.1 ラグランジュ反転公式によるべき級数展開</h3>
+
+    <h4>(1) 原点近傍の $k$ 個の根（$j = 0, 1, \dots, k - 1$）</h4>
+    <p>$1$ の原始 $k$ 乗根を $\zeta_k := e^{2\pi i / k}$ とし、$-q/p$ の $k$ 乗根の $1$ つを固定して</p>
+    <div class="math-scroll">
+      $$\omega_j := \zeta_k^j \left(-\frac{q}{p}\right)^{1/k} \qquad (j = 0, 1, \dots, k - 1)$$
+    </div>
+    <p>とおく（$\omega_j^k = -q/p$）。方程式 $x^n + p x^k + q = 0$ に $x = \omega_j y$ を代入すると、</p>
+    <div class="math-scroll">
+      $$\omega_j^k \omega_j^{n-k} y^n + p \omega_j^k y^k + q = -\frac{q}{p} \omega_j^{n-k} y^n - q y^k + q = 0$$
+    </div>
+    <p>となり、両辺を $-q$ で割ることで無次元化された方程式</p>
+    <div class="math-scroll">
+      $$y^k + u_j y^n = 1, \qquad u_j := \frac{\omega_j^{n-k}}{p}$$
+    </div>
+    <p>が得られる（$u_j \to 0$ のとき $y \to 1$ となる分枝をとる）。</p>
+    <p>ここで補助変数 $\eta := 1 - y^k$ を導入すると、$y = (1 - \eta)^{1/k}$ であり、上の方程式はラグランジュ反転の標準形</p>
+    <div class="math-scroll">
+      $$\eta = u_j \, \phi(\eta), \qquad \phi(\eta) := (1 - \eta)^{n/k}$$
+    </div>
+    <p>になる。解析関数 $H(\eta) := (1 - \eta)^{1/k}$ に対して<strong>ラグランジュ反転公式</strong></p>
+    <div class="math-scroll">
+      $$y(u_j) = H(0) + \sum_{m=1}^\infty \frac{u_j^m}{m!} \left. \frac{d^{m-1}}{d\eta^{m-1}} \Bigl( H'(\eta)\, \phi(\eta)^m \Bigr) \right|_{\eta = 0}$$
+    </div>
+    <p>を適用する。$H'(\eta) = -\frac{1}{k}(1 - \eta)^{\frac{1}{k} - 1}$ より</p>
+    <div class="math-scroll">
+      $$H'(\eta)\, \phi(\eta)^m = -\frac{1}{k} (1 - \eta)^{\frac{mn + 1}{k} - 1}$$
+    </div>
+    <p>なので、$(m - 1)$ 階微分の $\eta = 0$ での値は、ポッホハマー記号 $(z)_r := \frac{\Gamma(z + r)}{\Gamma(z)}$ を用いて次のように評価できる。</p>
+    <div class="math-scroll">
+      $$\begin{aligned}
+      \left. \frac{d^{m-1}}{d\eta^{m-1}} \Bigl( H'(\eta)\, \phi(\eta)^m \Bigr) \right|_{\eta = 0}
+      &= -\frac{(-1)^{m-1}}{k} \left(\frac{mn + 1}{k} - 1\right)\left(\frac{mn + 1}{k} - 2\right)\cdots\left(\frac{mn + 1}{k} - m + 1\right) \\
+      &= \frac{(-1)^m}{k} \frac{\Gamma\left(\frac{mn + 1}{k}\right)}{\Gamma\left(\frac{mn + 1}{k} - m + 1\right)} = \frac{(-1)^m}{k} \frac{\Gamma\left(\frac{mn + 1}{k}\right)}{\Gamma\left(\frac{m(n - k) + 1}{k} + 1\right)}
+      \end{aligned}$$
+    </div>
+    <p>$\frac{1}{k}\Gamma(\frac{mn+1}{k}) = \frac{\Gamma(\frac{mn+1}{k} + 1)}{mn + 1}$ に注意すると、$m = 0$ も含めてすべての $m \ge 0$ に対し、</p>
+    <div class="math-scroll">
+      $$y(u_j) = \sum_{m=0}^\infty c_m u_j^m, \qquad c_m := \frac{(-1)^m}{m!} \frac{\Gamma\left(\frac{mn + 1}{k} + 1\right)}{(mn + 1)\,\Gamma\left(\frac{m(n - k) + 1}{k} + 1\right)}$$
+    </div>
+    <p>が得られる（$m = 0$ のとき $c_0 = 1$、$m = 1$ のとき $c_1 = -\frac{1}{k}$）。</p>
+
+    <h4>(2) 残り $n - k$ 個の根（$r = 0, 1, \dots, n - k - 1$）</h4>
+    <p>同様の反転を $-p$ の $(n - k)$ 乗根 $\Omega_r := \zeta_{n-k}^r (-p)^{\frac{1}{n-k}}$（$\Omega_r^{n-k} = -p$）の周りで行う。$x = \Omega_r \tilde{y}$ を $x^n + p x^k + q = 0$ に代入し、$\Omega_r^n = -p \Omega_r^k$ で割ると、</p>
+    <div class="math-scroll">
+      $$\tilde{y}^{-(n-k)} - \tilde{u}_r \tilde{y}^{-n} = 1, \qquad \tilde{u}_r := \frac{q}{p \Omega_r^k}$$
+    </div>
+    <p>となる。$\tilde{\eta} := 1 - \tilde{y}^{-(n-k)}$ とおくと、$\tilde{y} = (1 - \tilde{\eta})^{-\frac{1}{n-k}}$ かつ $\tilde{\eta} = -\tilde{u}_r (1 - \tilde{\eta})^{\frac{n}{n-k}}$ となるため、同じラグランジュ反転公式から直ちに次が得られる。</p>
+    <div class="math-scroll">
+      $$\tilde{y}(\tilde{u}_r) = \sum_{m=0}^\infty \tilde{c}_m \tilde{u}_r^m, \qquad \tilde{c}_0 = 1, \quad \tilde{c}_m := -\frac{1}{(n - k)\, m!} \frac{\Gamma\left(\frac{mn - 1}{n - k}\right)}{\Gamma\left(\frac{mk - 1}{n - k} + 1\right)} \quad (m \ge 1)$$
+    </div>
+
+    <h3 id="part4-2">4.2 一般化超幾何関数 ${}_n F_{n-1}$ への変換（多重分割法）と主公式</h3>
+
+    <p>上の級数 $y(u_j) = \sum_{m=0}^\infty c_m u_j^m$ において、$m$ が $1$ 増えるとガンマ関数の引数は $\frac{n}{k}$ だけ増加する。そこで、指数 $m$ を $k$ で割った余り $s \in \{0, 1, \dots, k - 1\}$ によって<strong>$m = k\ell + s$（$\ell = 0, 1, 2, \dots$）と $k$ 個の部分級数に分割（multisection）</strong>する。</p>
+    <div class="math-scroll">
+      $$y(u_j) = \sum_{s=0}^{k-1} u_j^s \sum_{\ell=0}^\infty c_{k\ell + s} (u_j^k)^\ell$$
+    </div>
+    <p>まず $u_j^k$ を計算すると、$\omega_j^k = -q/p$ より根の選び方 $\zeta_k^j$ が相殺し、基礎係数の有理式になる：</p>
+    <div class="math-scroll">
+      $$u_j^k = \frac{\omega_j^{k(n-k)}}{p^k} = \frac{(-q/p)^{n-k}}{p^k} = (-1)^{n-k} \frac{q^{n-k}}{p^n}.$$
+    </div>
+    <p>次に、各因子にポッホハマー記号の整数倍シフト恒等式（ガウスの乗法公式の同値表現）</p>
+    <div class="math-scroll">
+      $$\Gamma(N\ell + A) = \Gamma(A)\, N^{N\ell} \prod_{i=0}^{N-1} \left(\frac{A + i}{N}\right)_\ell$$
+    </div>
+    <p>を適用する（$m = k\ell + s$ のとき $\frac{mn+1}{k} = n\ell + \frac{sn+1}{k}$、$\frac{m(n-k)+1}{k} + 1 = (n-k)\ell + \frac{s(n-k)+1}{k} + 1$）。</p>
+    <ol>
+      <li><strong>分子のガンマ因子：</strong>
+        $$\Gamma\left(n\ell + \frac{sn + 1}{k}\right) = \Gamma\left(\frac{sn + 1}{k}\right) n^{n\ell} \prod_{i=0}^{n-1} \left(\frac{sn + 1 + ki}{nk}\right)_\ell$$
+      </li>
+      <li><strong>分母のガンマ因子：</strong>
+        $$\Gamma\left((n-k)\ell + \frac{s(n-k)+1}{k} + 1\right) = \Gamma\left(\frac{s(n-k)+1}{k} + 1\right) (n-k)^{(n-k)\ell} \prod_{i=1}^{n-k} \left(\frac{s(n-k) + 1 + ki}{(n-k)k}\right)_\ell$$
+      </li>
+      <li><strong>分母の階乗因子 $m! = \Gamma(k\ell + s + 1)$：</strong>
+        $$\Gamma(k\ell + s + 1) = s!\, k^{k\ell} \prod_{i=1}^{k} \left(\frac{s + i}{k}\right)_\ell$$
+        ここで $i = k - s$ に対応する因子は $\left(\frac{k}{k}\right)_\ell = (1)_\ell = \ell!$ となるため、これが超幾何級数の標準分母 $\ell!$ となり、残りの $k - 1$ 個の因子が分母パラメータに入る。また前係数について、$s = 0$ のときは $\frac{1}{k}\frac{\Gamma(1/k)}{\Gamma(1/k + 1)} = \frac{1}{k}\cdot k = 1$ より $\gamma_0 = 1$ となる。
+      </li>
+    </ol>
+    <p>これらをまとめると、無次元引数 $Z$ は</p>
+    <div class="math-scroll">
+      $$Z := (-1)^k \frac{n^n}{k^k (n - k)^{n - k}} u_j^k = (-1)^n \frac{n^n}{k^k (n - k)^{n - k}} \frac{q^{n - k}}{p^n}$$
+    </div>
+    <p>となり、各 $s$ に対する級数は分子パラメータ $n$ 個、分母パラメータ $(n - k) + (k - 1) = n - 1$ 個の<strong>一般化超幾何関数 ${}_n F_{n-1}(\dots \mid Z)$</strong> に一致する。</p>
+
+    <div class="box theorem">
+      <span class="box-title">定理 4.1（一般の三項方程式 $x^n + p x^k + q = 0$ の根の超幾何級数公式）</span>
+      <p>$$Z := (-1)^n \frac{n^n}{k^k (n - k)^{n - k}} \frac{q^{n - k}}{p^n}, \qquad \omega_j := e^{2\pi i j / k} \left(-\frac{q}{p}\right)^{1/k}$$
+      とおくと、$|Z| \lt 1$ において原点近傍の $k$ 個の根 $x_j$（$j = 0, 1, \dots, k - 1$）は次の $k$ 項の超幾何級数の和で与えられる。</p>
+      <div class="math-scroll">
+        $$x_j = \sum_{s=0}^{k-1} \gamma_s \, \frac{\omega_j^{s(n-k)+1}}{p^s} \; {}_n F_{n-1} \left( \begin{matrix} \left\{\dfrac{sn + 1 + ki}{nk}\right\}_{i=0}^{n-1} \\[8pt] \left\{\dfrac{s(n-k) + 1 + ki}{(n-k)k}\right\}_{i=1}^{n-k},\; \left\{\dfrac{s + i}{k}\right\}_{\substack{i=1 \\ i \neq k - s}}^{k} \end{matrix} \;\middle|\; Z \right)$$
+      </div>
+      <p>ただし係数 $\gamma_s$ は</p>
+      <div class="math-scroll">
+        $$\gamma_0 = 1, \qquad \gamma_s = \frac{(-1)^s}{k \cdot s!} \frac{\Gamma\left(\dfrac{sn + 1}{k}\right)}{\Gamma\left(\dfrac{s(n - k) + 1}{k} + 1\right)} \quad (1 \le s \le k - 1)$$
+      </div>
+      <p>である。</p>
+      <p>同様に、残り $n - k$ 個の大きい根 $\tilde{x}_r$（$r = 0, 1, \dots, n - k - 1$，$\Omega_r := e^{2\pi i r / (n-k)} (-p)^{\frac{1}{n-k}}$）も、同じ引数 $Z$ を用いて $(n - k)$ 項の ${}_n F_{n-1}(\dots \mid Z)$ の和として表される。</p>
+      <div class="math-scroll">
+        $$\tilde{x}_r = \sum_{s=0}^{n-k-1} \tilde{\gamma}_s \, \frac{q^s}{p^s \Omega_r^{sk - 1}} \; {}_n F_{n-1} \left( \begin{matrix} \left\{\dfrac{sn - 1 + (n - k)i}{n(n - k)}\right\}_{i=0}^{n-1} \\[8pt] \left\{\dfrac{sk - 1 + (n - k)i}{k(n - k)}\right\}_{i=1}^{k},\; \left\{\dfrac{s + i}{n - k}\right\}_{\substack{i=1 \\ i \neq n - k - s}}^{n - k} \end{matrix} \;\middle|\; Z \right)$$
+      </div>
+      <p>ただし $\tilde{\gamma}_0 = 1$、$1 \le s \le n - k - 1$ のとき $\tilde{\gamma}_s = -\frac{1}{(n - k)\, s!} \frac{\Gamma\left(\frac{sn - 1}{n - k}\right)}{\Gamma\left(\frac{sk - 1}{n - k} + 1\right)}$ である。</p>
+    </div>
+
+    <div class="box note">
+      <span class="box-title">判別式と収束半径の一致</span>
+      $\gcd(n, k) = 1$ のとき、三項式の判別式（スワンの公式）は
+      $$\operatorname{Disc}(x^n + p x^k + q) = (-1)^{\frac{n(n-1)}{2}} q^{k-1} \bigl(n^n q^{n-k} + (-1)^{n-1} k^k (n-k)^{n-k} p^n\bigr)$$
+      である。判別式が $0$ となる条件はまさに<strong>$Z = 1$</strong>に等しく、超幾何級数の収束円の境界 $|Z| = 1$ が $2$ 根合流（分岐点）の位置を正確に捉えている。
+    </div>
+
+    <h3 id="part4-3">4.3 重要な特殊ケース（$k = 1$）と具体的な検算例</h3>
+
+    <h4>(1) $k = 1$ の公式（$x^n + p x + q = 0$ での ${}_{n-1} F_{n-2}$ への縮約）</h4>
+    <p>$k = 1$ のときは $s = 0$ の $1$ 項のみとなり、さらに分子の $i = n - 1$ に対応するパラメータ $\frac{1 + (n-1)}{n} = 1$ が分母の $\ell!$ と約分されるため、次数が $1$ つ下がって<strong>単一の ${}_{n-1} F_{n-2}$</strong> になる。</p>
+    <div class="math-scroll">
+      $$x_0 = -\frac{q}{p} \; {}_{n-1} F_{n-2} \left( \begin{matrix} \dfrac{1}{n},\; \dfrac{2}{n},\; \dots,\; \dfrac{n-1}{n} \\[6pt] \dfrac{2}{n-1},\; \dfrac{3}{n-1},\; \dots,\; \dfrac{n}{n-1} \end{matrix} \;\middle|\; (-1)^n \frac{n^n}{(n-1)^{n-1}} \frac{q^{n-1}}{p^n} \right)$$
+    </div>
+
+    <div class="box example">
+      <span class="box-title">具体例 1：2次方程式 $x^2 + p x + q = 0$（$n = 2, k = 1$）</span>
+      <p>公式に $n = 2, k = 1$ を代入すると、$Z = (-1)^2 \frac{2^2}{1^1 \cdot 1^1} \frac{q}{p^2} = \frac{4q}{p^2}$ であり、小さい根は</p>
+      <div class="math-scroll">
+        $$x_0 = -\frac{q}{p} \; {}_1 F_0 \left( \begin{matrix} \frac{1}{2} \\ - \end{matrix} \;\middle|\; \frac{4q}{p^2} \right) = -\frac{q}{p} \left(1 - \frac{4q}{p^2}\right)^{-1/2} = \frac{-p + \sqrt{p^2 - 4q}}{2}$$
+      </div>
+      <p>となる。また大きい根（$r = 0,\ \Omega_0 = -p$）は、$s = 0$ のみの和（分子の $i = 1$ のパラメータ $\frac{-1 + 1}{2} = 0$ なので $1$ 項目以降が消えること、あるいは直接 $x_0 + \tilde{x}_0 = -p$）より、</p>
+      <div class="math-scroll">
+        $$\tilde{x}_0 = -p \left[ 1 - \frac{q}{p^2} \; {}_1 F_0 \left(\frac{1}{2};\, - \;\middle|\; \frac{4q}{p^2}\right) \right] = \frac{-p - \sqrt{p^2 - 4q}}{2}$$
+      </div>
+      <p>となり、2次方程式の解の公式に完全に一致する。</p>
+    </div>
+
+    <div class="box example">
+      <span class="box-title">具体例 2：3次方程式 $x^3 + p x + q = 0$（$n = 3, k = 1$）</span>
+      <p>$n = 3, k = 1$ を代入すると $Z = -\frac{27 q^2}{4 p^3}$ であり、小さい根はガウスの超幾何関数 ${}_2 F_1$ で表される：</p>
+      <div class="math-scroll">
+        $$x_0 = -\frac{q}{p} \; {}_2 F_1 \left( \begin{matrix} \frac{1}{3},\; \frac{2}{3} \\[4pt] \frac{3}{2} \end{matrix} \;\middle|\; -\frac{27 q^2}{4 p^3} \right).$$
+      </div>
+      <p>超幾何関数の初等関数恒等式 ${}_2 F_1\bigl(\frac{1}{3}, \frac{2}{3};\, \frac{3}{2} \mid -\sinh^2 \theta\bigr) = \frac{3 \sinh(\theta/3)}{\sinh \theta}$（$\sinh \theta = \frac{3\sqrt{3}\, q}{2 p^{3/2}}$）を用いると、</p>
+      <div class="math-scroll">
+        $$x_0 = -2\sqrt{\frac{p}{3}} \sinh\left(\frac{1}{3} \operatorname{arsinh}\left(\frac{3\sqrt{3}\, q}{2 p^{3/2}}\right)\right)$$
+      </div>
+      <p>となり、カルダノの公式の双曲線関数表示がそのまま復元される。</p>
+    </div>
+
+    <div class="box example">
+      <span class="box-title">具体例 3：$k \ge 2$ の代表例（複2次式 $x^4 + p x^2 + q = 0$, $n = 4, k = 2$）</span>
+      <p>$n = 4, k = 2$ のとき、$Z = (-1)^4 \frac{4^4}{2^2 \cdot 2^2} \frac{q^2}{p^4} = \frac{16 q^2}{p^4}$、$\omega_j = \pm \sqrt{-q/p}$ である。主公式の $s = 0$ と $s = 1$ の $2$ 項を書き下すと（パラメータの重複約分により ${}_4 F_3$ が ${}_2 F_1$ に縮約する）：</p>
+      <ul>
+        <li><strong>$s = 0$ の項：</strong> $\gamma_0 = 1$、分子 $\bigl\{\frac{1}{8}, \frac{3}{8}, \frac{5}{8}, \frac{7}{8}\bigr\}$、分母 $\bigl\{\frac{3}{4}, \frac{5}{4},\, \frac{1}{2}\bigr\}$</li>
+        <li><strong>$s = 1$ の項：</strong> $\gamma_1 = \frac{-1}{2}\frac{\Gamma(5/2)}{\Gamma(5/2)} = -\frac{1}{2}$、分子 $\bigl\{\frac{5}{8}, \frac{7}{8}, \frac{9}{8}, \frac{11}{8}\bigr\}$、分母 $\bigl\{\frac{5}{4}, \frac{7}{4},\, \frac{3}{2}\bigr\}$</li>
+      </ul>
+      <p>これらを合わせると、</p>
+      <div class="math-scroll">
+        $$x_{\pm} = \pm \sqrt{-\frac{q}{p}} \; {}_4 F_3 \left(\frac{1}{8}, \frac{3}{8}, \frac{5}{8}, \frac{7}{8};\, \frac{1}{2}, \frac{3}{4}, \frac{5}{4} \;\middle|\; \frac{16q^2}{p^4}\right) - \frac{q}{2p^2} \left(\pm\sqrt{-\frac{q}{p}}\right) {}_4 F_3 \left(\frac{5}{8}, \frac{7}{8}, \frac{9}{8}, \frac{11}{8};\, \frac{5}{4}, \frac{3}{2}, \frac{7}{4} \;\middle|\; \frac{16q^2}{p^4}\right)$$
+      </div>
+      <p>となり、$2$ 次式 $t^2 + pt + q = 0$ の小さい根 $t = \frac{-p + \sqrt{p^2 - 4q}}{2} = -\frac{q}{p} \sum_{m=0}^\infty \frac{1}{m+1}\binom{2m}{m}\left(\frac{q}{p^2}\right)^m$ の平方根 $\pm\sqrt{t}$ の偶数次項（$s=0$）と奇数次項（$s=1$）に完全に一致する。</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

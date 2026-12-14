@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vandermonde行列式および合流型Vandermonde行列式の完全解説</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        tags: 'none'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-page: #f8f9fb;
+      --bg-paper: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border-light: #e5e7eb;
+      --accent-primary: #1e3a5f;
+      --accent-secondary: #2563eb;
+      --def-bg: #f0f6ff;
+      --def-border: #2563eb;
+      --thm-bg: #fff8f0;
+      --thm-border: #c2410c;
+      --lem-bg: #f5f3ff;
+      --lem-border: #6d28d9;
+      --ex-bg: #f0fdf4;
+      --ex-border: #15803d;
+      --rem-bg: #f9fafb;
+      --rem-border: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem 4rem;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      line-height: 1.9;
+      font-size: 16.5px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      padding: 3rem 3.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.07);
+      border: 1px solid var(--border-light);
+    }
+
+    header.doc-header {
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    header.doc-header h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2rem;
+      line-height: 1.35;
+      color: var(--accent-primary);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+    }
+
+    header.doc-header p.subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    nav.toc {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.25rem 1.75rem;
+      margin-bottom: 2.5rem;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 0.95rem;
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      color: var(--accent-primary);
+      border: none;
+      padding: 0;
+    }
+
+    nav.toc ul {
+      margin: 0;
+      padding-left: 1.3rem;
+    }
+
+    nav.toc li {
+      margin: 0.3rem 0;
+    }
+
+    nav.toc a {
+      color: #1e40af;
+      text-decoration: none;
+    }
+
+    nav.toc a:hover {
+      text-decoration: underline;
+    }
+
+    h2 {
+      margin-top: 3rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1.5px solid #cbd5e1;
+      color: var(--accent-primary);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.85rem;
+      color: #1e293b;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-size: 1.16rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0.9rem 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0.85rem 0;
+      padding-left: 1.6rem;
+    }
+
+    li {
+      margin: 0.45rem 0;
+    }
+
+    .box {
+      margin: 1.5rem 0;
+      padding: 1.15rem 1.45rem;
+      border-radius: 6px;
+      border-left: 4.5px solid;
+    }
+
+    .box-title {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      font-size: 1.02rem;
+      display: block;
+    }
+
+    .definition {
+      background-color: var(--def-bg);
+      border-left-color: var(--def-border);
+    }
+    .definition .box-title { color: #1d4ed8; }
+
+    .theorem {
+      background-color: var(--thm-bg);
+      border-left-color: var(--thm-border);
+    }
+    .theorem .box-title { color: #9a3412; }
+
+    .lemma {
+      background-color: var(--lem-bg);
+      border-left-color: var(--lem-border);
+    }
+    .lemma .box-title { color: #5b21b6; }
+
+    .example {
+      background-color: var(--ex-bg);
+      border-left-color: var(--ex-border);
+    }
+    .example .box-title { color: #166534; }
+
+    .remark {
+      background-color: var(--rem-bg);
+      border-left-color: var(--rem-border);
+    }
+    .remark .box-title { color: #374151; }
+
+    .proof {
+      margin: 1.1rem 0 1.8rem;
+      padding: 0.6rem 0 0.6rem 1.35rem;
+      border-left: 2.5px solid #94a3b8;
+    }
+
+    .proof-title {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+
+    .qed {
+      text-align: right;
+      font-weight: 700;
+      margin-top: 0.4rem;
+      color: #334155;
+    }
+
+    table.math-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.1rem 0;
+      font-size: 0.96rem;
+    }
+
+    table.math-table th, table.math-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.55rem 0.85rem;
+      text-align: left;
+    }
+
+    table.math-table th {
+      background-color: #f1f5f9;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      padding: 0.2rem 0;
+    }
+
+    mjx-container[jax="CHTML"][display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+      padding: 0.25rem 0;
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 1.5rem 1.25rem;
+      }
+      header.doc-header h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 11pt;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        padding: 0;
+      }
+      .box, .proof {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="doc-header">
+      <h1>Vandermonde行列式および合流型Vandermonde行列式の完全解説</h1>
+      <p class="subtitle">
+        単位的可換環上の厳密な定式化・Hasse微分による完全証明・合流極限・豊富な具体例と応用
+      </p>
+    </header>
+
+    <p>
+      本稿では、単位元 $1$ を持つ任意の可換環 $R$ を基礎として、Vandermonde行列式および合流型Vandermonde行列式 (confluent Vandermonde determinant) の定義、正確な公式、完全な証明、さらに「合流」という名称の由来と代表的な応用までをself-containedに解説する。各節には、定義・証明の構造・計算の手触りを具体的に確かめるための多様な具体例を配置した。
+    </p>
+
+    <nav class="toc">
+      <h2>目次</h2>
+      <ul>
+        <li><a href="#sec1">1. 準備：記号の規約とHasse微分</a>
+          <ul>
+            <li><a href="#sec1-1">1.1 基本規約と行列式の性質</a></li>
+            <li><a href="#sec1-2">1.2 Hasse微分とその基本性質</a></li>
+            <li><a href="#sec1-3">1.3 Hasse微分の具体例</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec2">2. Vandermonde行列式</a>
+          <ul>
+            <li><a href="#sec2-1">2.1 定義と主定理</a></li>
+            <li><a href="#sec2-2">2.2 Vandermonde行列式の具体例</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec3">3. 合流型Vandermonde行列式</a>
+          <ul>
+            <li><a href="#sec3-1">3.1 定義</a></li>
+            <li><a href="#sec3-2">3.2 主定理とその完全な証明</a></li>
+            <li><a href="#sec3-3">3.3 合流型Vandermonde行列式の具体例</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec4">4. 「合流 (confluence)」の厳密な意味：極限による導出</a>
+          <ul>
+            <li><a href="#sec4-1">4.1 前進差分作用素の補題</a></li>
+            <li><a href="#sec4-2">4.2 合流極限の計算</a></li>
+            <li><a href="#sec4-3">4.3 合流極限の具体例</a></li>
+          </ul>
+        </li>
+        <li><a href="#sec5">5. 代表的な応用と具体例</a>
+          <ul>
+            <li><a href="#sec5-1">5.1 Hermite補間の一意存在と具体的構成</a></li>
+            <li><a href="#sec5-2">5.2 指数・多項式関数のWronski行列式と線形独立性</a></li>
+            <li><a href="#sec5-3">5.3 重複特性根を持つ定数係数線形漸化式への応用</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1 -->
+    <!-- ========================================================= -->
+    <section id="sec1">
+      <h2>1. 準備：記号の規約とHasse微分</h2>
+
+      <h3 id="sec1-1">1.1 基本規約と行列式の性質</h3>
+      <p>
+        $R$ を単位元 $1$ を持つ可換環とする。任意の $a \in R$ に対して $a^0 = 1$ と規約する（ $a = 0$ の場合も含む）。整数 $m \in \mathbb{Z}$ を $R$ の元とみなすときは、自然な環準同型 $\mathbb{Z} \to R$ （ $1 \mapsto 1_R$ ）による像を表す。また、添字集合が空である積（空積）は $1$ と規約する。
+      </p>
+      <p>
+        非負整数 $q, p$ に対する二項係数 $\binom{q}{p} \in \mathbb{Z}$ は、
+      </p>
+      $$
+      \binom{q}{p} = \begin{cases} \dfrac{q!}{p!(q-p)!} & (0 \le p \le q) \\ 0 & (p > q) \end{cases}
+      $$
+      <p>
+        によって定義する。
+      </p>
+      <p>
+        $R$ 上の $n \times n$ 行列 $A = (a_{i, j})_{1 \le i, j \le n}$ の行列式は、 $n$ 次対称群 $S_n$ を用いて
+      </p>
+      $$
+      \det A = \sum_{\sigma \in S_n} \mathrm{sgn}(\sigma) \prod_{i=1}^{n} a_{i, \sigma(i)}
+      $$
+      <p>
+        と定義される。本稿では、この定義から直ちに導かれる以下の標準的性質を用いる。
+      </p>
+      <ul>
+        <li><strong>転置不変性</strong>： $\det(A^T) = \det A$ 。</li>
+        <li><strong>多重線形性</strong>：行列式は各行および各列に関して $R$ 線形である。</li>
+        <li><strong>基本変形</strong>：ある行（または列）の $R$ 倍を別の行（または列）に加えても行列式は不変である。</li>
+        <li><strong>積の法則</strong>：同じサイズの正方行列 $A, B$ に対し、 $\det(AB) = (\det A)(\det B)$ 。</li>
+        <li><strong>余因子展開</strong>：第 $i$ 行の成分のうち $a_{i, j}$ のみが非零ならば、 $\det A = (-1)^{i+j} a_{i, j} \det A_{i, j}$ である（ $A_{i, j}$ は第 $i$ 行と第 $j$ 列を除いた $(n-1) \times (n-1)$ 小行列）。</li>
+        <li><strong>三角行列</strong>：上三角行列または下三角行列の行列式は、その対角成分の積に等しい。</li>
+      </ul>
+
+      <h3 id="sec1-2">1.2 Hasse微分とその基本性質</h3>
+      <p>
+        合流型Vandermonde行列式を任意の可換環 $R$ （標数が正の場合を含む）上で分母 $k!$ による除算を避けて統一的に扱うため、Hasse微分 (Hasse derivative) を導入する。
+      </p>
+
+      <div class="box definition">
+        <span class="box-title">定義 1.1 (Hasse微分)</span>
+        <p>
+          $R[x]$ を $R$ 係数の1変数多項式環とする。各整数 $k \ge 0$ に対し、 $R$ 線形写像 $D^{(k)} : R[x] \to R[x]$ を単項式 $x^q$ （ $q \ge 0$ ）上で
+        </p>
+        $$
+        D^{(k)}(x^q) = \binom{q}{k} x^{q-k}
+        $$
+        <p>
+          （ただし $q < k$ のときは $0$ ）と定め、 $R$ 線形に拡張したものを $k$ 階Hasse微分という。特に $D^{(0)}$ は恒等写像である。
+        </p>
+      </div>
+
+      <p>
+        通常の形式微分 (formal derivative) $\frac{d}{dx} : R[x] \to R[x]$ （ $\frac{d}{dx}(x^q) = q x^{q-1}$ ）を $k$ 回反復した $\frac{d^k}{dx^k}$ との関係は、任意の $f \in R[x]$ に対して
+      </p>
+      $$
+      \frac{d^k f}{dx^k} = k! \, D^{(k)} f
+      $$
+      <p>
+        である。これは $f(x) = x^q$ で両辺を比較すれば $\frac{d^k}{dx^k}(x^q) = q(q-1)\cdots(q-k+1) x^{q-k} = k! \binom{q}{k} x^{q-k}$ となることから直ちにわかる。したがって、 $R$ が $\mathbb{Q}$ を含む（例えば $R = \mathbb{R}, \mathbb{C}$ ）場合には $D^{(k)} = \frac{1}{k!} \frac{d^k}{dx^k}$ である。
+      </p>
+
+      <div class="box lemma">
+        <span class="box-title">補題 1.2 (Taylor展開の恒等式・Leibniz則・平行移動)</span>
+        <p>
+          $t$ を新たな不定元とし、2変数多項式環 $R[x, t]$ を考える。任意の $f, g \in R[x]$ 、任意の $a \in R$ 、および任意の整数 $n, k \ge 0$ に対して、以下が成り立つ。
+        </p>
+        <ol>
+          <li>
+            $R[x, t]$ において
+            $$
+            f(x + t) = \sum_{k=0}^{\infty} (D^{(k)} f)(x) \, t^k
+            $$
+            が成り立つ（右辺は $k > \deg f$ で $0$ となる有限和である）。
+          </li>
+          <li>
+            （Leibniz則）
+            $$
+            D^{(k)}(fg) = \sum_{i=0}^{k} (D^{(i)} f)(D^{(k-i)} g)
+            $$
+            が成り立つ。
+          </li>
+          <li>
+            任意の整数 $j \ge 0$ に対し、
+            $$
+            D^{(j)}\bigl((x - a)^n\bigr) = \binom{n}{j} (x - a)^{n-j}
+            $$
+            （ただし $j > n$ のときは $0$ ）が成り立つ。
+          </li>
+        </ol>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          1. 両辺は $f \in R[x]$ に関して $R$ 線形であるため、単項式 $f(x) = x^q$ （ $q \ge 0$ ）について示せば十分である。二項定理より、
+        </p>
+        $$
+        (x + t)^q = \sum_{k=0}^{q} \binom{q}{k} x^{q-k} t^k = \sum_{k=0}^{\infty} (D^{(k)} x^q)(x) \, t^k
+        $$
+        <p>
+          となり、主張が成り立つ。
+        </p>
+        <p>
+          2. 1を $fg, f, g$ にそれぞれ適用すると、 $R[x, t]$ において
+        </p>
+        $$
+        \sum_{k=0}^{\infty} \bigl(D^{(k)}(fg)\bigr)(x) \, t^k = (fg)(x + t) = f(x + t) g(x + t) = \left( \sum_{i=0}^{\infty} (D^{(i)} f)(x) \, t^i \right) \left( \sum_{j=0}^{\infty} (D^{(j)} g)(x) \, t^j \right)
+        $$
+        <p>
+          を得る。右辺を展開して $t^k$ の係数を比較すれば、
+        </p>
+        $$
+        \bigl(D^{(k)}(fg)\bigr)(x) = \sum_{i=0}^{k} (D^{(i)} f)(x) (D^{(k-i)} g)(x)
+        $$
+        <p>
+          が従う。
+        </p>
+        <p>
+          3. $f(x) = (x - a)^n$ に1を適用し、二項定理を用いると、
+        </p>
+        $$
+        \sum_{j=0}^{\infty} (D^{(j)} f)(x) \, t^j = f(x + t) = \bigl((x - a) + t\bigr)^n = \sum_{j=0}^{n} \binom{n}{j} (x - a)^{n-j} t^j
+        $$
+        <p>
+          を得る。両辺の $t^j$ の係数を比較すれば主張が従う。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <div class="box lemma">
+        <span class="box-title">系 1.3 (根の重複度とHasse微分の評価)</span>
+        <p>
+          任意の $a \in R$ 、整数 $n, p \ge 0$ 、および任意の $g \in R[x]$ に対し、 $h(x) = (x - a)^n g(x)$ とおく。このとき、
+        </p>
+        $$
+        (D^{(p)} h)(a) = \begin{cases} 0 & (p < n) \\ g(a) & (p = n) \end{cases}
+        $$
+        <p>
+          が成り立つ。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          補題 1.2 の3より、各 $j \ge 0$ に対して $D^{(j)}\bigl((x - a)^n\bigr)$ に $x = a$ を代入した値は、 $j = n$ のとき $\binom{n}{n} (a - a)^0 = 1$ であり、 $j \neq n$ のときは $0$ である（ $j < n$ なら $n - j \ge 1$ より $(a - a)^{n-j} = 0$ であり、 $j > n$ なら多項式自体が $0$ である）。
+        </p>
+        <p>
+          したがって、補題 1.2 の2（Leibniz則）に $x = a$ を代入すると、
+        </p>
+        $$
+        (D^{(p)} h)(a) = \sum_{j=0}^{p} \Bigl(D^{(j)}\bigl((x - a)^n\bigr)\Bigr)(a) \cdot (D^{(p-j)} g)(a)
+        $$
+        <p>
+          となる。 $p < n$ のときは和の範囲 $0 \le j \le p$ に $j = n$ が含まれないため、すべての項が $0$ となり $(D^{(p)} h)(a) = 0$ である。 $p = n$ のときは $j = n$ の項のみが残り、 $1 \cdot (D^{(0)} g)(a) = g(a)$ となる。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec1-3">1.3 Hasse微分の具体例</h3>
+
+      <div class="box example">
+        <span class="box-title">例 1.4 (具体多項式のHasse微分と通常微分の比較)</span>
+        <p>
+          $R = \mathbb{Z}$ 上の多項式 $f(x) = x^4 + 2 x^3 - 5 x + 1 \in \mathbb{Z}[x]$ を考える。各階数 $k = 0, 1, 2, 3, 4$ に対する通常微分 $\frac{d^k f}{dx^k}$ とHasse微分 $D^{(k)} f$ を計算すると、以下の表を得る。
+        </p>
+        <table class="math-table">
+          <thead>
+            <tr>
+              <th>階数 $k$</th>
+              <th>通常の $k$ 階微分 $\dfrac{d^k f}{dx^k}$</th>
+              <th>$k$ 階Hasse微分 $D^{(k)} f$</th>
+              <th>関係 $\dfrac{d^k f}{dx^k} = k! \, D^{(k)} f$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>$0$</td>
+              <td>$x^4 + 2 x^3 - 5 x + 1$</td>
+              <td>$x^4 + 2 x^3 - 5 x + 1$</td>
+              <td>$0! = 1$ 倍</td>
+            </tr>
+            <tr>
+              <td>$1$</td>
+              <td>$4 x^3 + 6 x^2 - 5$</td>
+              <td>$4 x^3 + 6 x^2 - 5$</td>
+              <td>$1! = 1$ 倍</td>
+            </tr>
+            <tr>
+              <td>$2$</td>
+              <td>$12 x^2 + 12 x$</td>
+              <td>$6 x^2 + 6 x$</td>
+              <td>$2! = 2$ 倍</td>
+            </tr>
+            <tr>
+              <td>$3$</td>
+              <td>$24 x + 12$</td>
+              <td>$4 x + 2$</td>
+              <td>$3! = 6$ 倍</td>
+            </tr>
+            <tr>
+              <td>$4$</td>
+              <td>$24$</td>
+              <td>$1$</td>
+              <td>$4! = 24$ 倍</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          また、 $x = 1$ におけるTaylor展開は $f(1 + t) = (1 + t)^4 + 2 (1 + t)^3 - 5 (1 + t) + 1 = -1 + 5 t + 12 t^2 + 6 t^3 + t^4$ であり、各 $t^k$ の係数 $-1, 5, 12, 6, 1$ が確かに $(D^{(k)} f)(1)$ と一致している。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 1.5 (正標数の体におけるHasse微分の威力)</span>
+        <p>
+          $R = \mathbb{F}_2$ （標数 $2$ の2元体）上で、多項式 $f(x) = x^2 + 1 = (x - 1)^2 \in \mathbb{F}_2[x]$ を考える。通常の形式微分を用いると、 $\mathbb{F}_2$ において $2 = 0$ であるから、
+        </p>
+        $$
+        \frac{d f}{dx} = 2 x = 0, \qquad \frac{d^2 f}{dx^2} = 2 = 0
+        $$
+        <p>
+          となり、高階微分が恒等的に $0$ に潰れてしまうため、 $x = 1$ の重複度 $2$ を通常微分で検出することができない。
+        </p>
+        <p>
+          一方、Hasse微分では $\binom{2}{2} = 1$ をそのまま $\mathbb{F}_2$ の元とみなすため、
+        </p>
+        $$
+        D^{(0)} f = x^2 + 1, \qquad D^{(1)} f = \binom{2}{1} x = 0, \qquad D^{(2)} f = \binom{2}{2} \cdot 1 = 1
+        $$
+        <p>
+          となる。 $x = 1$ を代入すれば $(D^{(0)} f)(1) = 0$ 、 $(D^{(1)} f)(1) = 0$ 、 $(D^{(2)} f)(1) = 1 \neq 0$ であり、系 1.3 が標数 $2$ でも正確に成立している。
+        </p>
+        <p>
+          同様に、 $R = \mathbb{F}_3$ （標数 $3$ の体）上で $h(x) = (x - 1)^3 (x + 1) = (x^3 - 1)(x + 1) = x^4 + x^3 - x - 1 \in \mathbb{F}_3[x]$ をとる。各Hasse微分を直接計算すると、
+        </p>
+        $$
+        D^{(1)} h = 4 x^3 + 3 x^2 - 1 = x^3 - 1, \qquad D^{(2)} h = 6 x^2 + 3 x = 0, \qquad D^{(3)} h = 4 x + 1 = x + 1
+        $$
+        <p>
+          となる（係数はすべて $\bmod \, 3$ ）。 $x = 1$ を代入すると $(D^{(0)} h)(1) = (D^{(1)} h)(1) = (D^{(2)} h)(1) = 0$ かつ $(D^{(3)} h)(1) = 1 + 1 = 2 \neq 0$ となり、確かに $g(x) = x + 1$ に対する $g(1) = 2$ と一致する。
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2 -->
+    <!-- ========================================================= -->
+    <section id="sec2">
+      <h2>2. Vandermonde行列式</h2>
+
+      <h3 id="sec2-1">2.1 定義と主定理</h3>
+
+      <div class="box definition">
+        <span class="box-title">定義 2.1 (Vandermonde行列)</span>
+        <p>
+          整数 $n \ge 1$ と $x_1, \dots, x_n \in R$ に対し、第 $(i, j)$ 成分（ $1 \le i, j \le n$ ）が $x_i^{j-1}$ である $n \times n$ 行列
+        </p>
+        $$
+        V(x_1, \dots, x_n) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & \cdots & x_1^{n-1} \\
+        1 & x_2 & x_2^2 & \cdots & x_2^{n-1} \\
+        \vdots & \vdots & \vdots & \ddots & \vdots \\
+        1 & x_n & x_n^2 & \cdots & x_n^{n-1}
+        \end{pmatrix}
+        $$
+        <p>
+          を $x_1, \dots, x_n$ に関するVandermonde行列といい、その行列式 $\det V(x_1, \dots, x_n)$ をVandermonde行列式という。なお、転置不変性より、 $V(x_1, \dots, x_n)^T = (x_j^{i-1})_{1 \le i, j \le n}$ の行列式も同一の値を与える。
+        </p>
+      </div>
+
+      <div class="box theorem">
+        <span class="box-title">定理 2.2 (Vandermondeの行列式公式)</span>
+        <p>
+          任意の単位的可換環 $R$ 、任意の整数 $n \ge 1$ 、および任意の $x_1, \dots, x_n \in R$ に対して、
+        </p>
+        $$
+        \det V(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_j - x_i)
+        $$
+        <p>
+          が成り立つ。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          $n$ に関する数学的帰納法で証明する。
+        </p>
+        <p>
+          $n = 1$ のとき、 $V(x_1) = (1)$ であるから $\det V(x_1) = 1$ である。一方、右辺は空積ゆえ $1$ であり、等式が成り立つ。
+        </p>
+        <p>
+          $n \ge 2$ とし、 $n - 1$ に対して主張が成り立つと仮定する。行列 $V(x_1, \dots, x_n)$ の列に対して、 $j = n, n - 1, \dots, 2$ の降順に「第 $j$ 列から第 $j - 1$ 列の $x_1$ 倍を引く」という列基本変形を順次施す。これらの操作は行列式の値を変えない。
+        </p>
+        <p>
+          変形後の行列を $A = (a_{i, j})_{1 \le i, j \le n}$ とする。第 $1$ 列は変更されないので $a_{i, 1} = 1$ である。また、各 $j \in \{2, \dots, n\}$ について、第 $j$ 列を変形する時点では第 $j - 1$ 列はまだ元のままであるから、
+        </p>
+        $$
+        a_{i, j} = x_i^{j-1} - x_1 x_i^{j-2} = (x_i - x_1) x_i^{j-2} \quad (1 \le i \le n, \; 2 \le j \le n)
+        $$
+        <p>
+          となる。特に第 $1$ 行は $a_{1, 1} = 1$ かつ $a_{1, j} = 0$ （ $2 \le j \le n$ ）である。
+        </p>
+        <p>
+          第 $1$ 行に関する余因子展開を行うと、
+        </p>
+        $$
+        \det V(x_1, \dots, x_n) = \det A = \det \bigl( (x_i - x_1) x_i^{j-2} \bigr)_{2 \le i \le n, \; 2 \le j \le n}
+        $$
+        <p>
+          を得る。この $(n-1) \times (n-1)$ 行列の第 $i$ 行（ $2 \le i \le n$ ）はすべて共通因子 $(x_i - x_1)$ を持つため、行列式の各行に関する多重線形性によりこれらをくくり出すと、
+        </p>
+        $$
+        \det V(x_1, \dots, x_n) = \left( \prod_{i=2}^{n} (x_i - x_1) \right) \det \bigl( x_i^{j-2} \bigr)_{2 \le i \le n, \; 2 \le j \le n} = \left( \prod_{j=2}^{n} (x_j - x_1) \right) \det V(x_2, \dots, x_n)
+        $$
+        <p>
+          となる。
+        </p>
+        <p>
+          帰納法の仮定により $\det V(x_2, \dots, x_n) = \prod_{2 \le i < j \le n} (x_j - x_i)$ であるから、これを代入して
+        </p>
+        $$
+        \det V(x_1, \dots, x_n) = \left( \prod_{j=2}^{n} (x_j - x_1) \right) \left( \prod_{2 \le i < j \le n} (x_j - x_i) \right) = \prod_{1 \le i < j \le n} (x_j - x_i)
+        $$
+        <p>
+          を得る。以上で帰納法が完成した。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec2-2">2.2 Vandermonde行列式の具体例</h3>
+
+      <div class="box example">
+        <span class="box-title">例 2.3 ($n = 3$ における列基本変形の追跡)</span>
+        <p>
+          $n = 3$ のVandermonde行列に対し、定理 2.2 の証明で行った列基本変形を具体的に追う。まず第 $3$ 列から第 $2$ 列の $x_1$ 倍を引き、次に第 $2$ 列から第 $1$ 列の $x_1$ 倍を引くと、
+        </p>
+        $$
+        \det \begin{pmatrix} 1 & x_1 & x_1^2 \\ 1 & x_2 & x_2^2 \\ 1 & x_3 & x_3^2 \end{pmatrix}
+        = \det \begin{pmatrix} 1 & x_1 & 0 \\ 1 & x_2 & x_2(x_2 - x_1) \\ 1 & x_3 & x_3(x_3 - x_1) \end{pmatrix}
+        = \det \begin{pmatrix} 1 & 0 & 0 \\ 1 & x_2 - x_1 & x_2(x_2 - x_1) \\ 1 & x_3 - x_1 & x_3(x_3 - x_1) \end{pmatrix}
+        $$
+        <p>
+          となる。第 $1$ 行で余因子展開し、各行から共通因子 $(x_2 - x_1)$ 、 $(x_3 - x_1)$ をくくり出せば、
+        </p>
+        $$
+        \det V(x_1, x_2, x_3) = (x_2 - x_1)(x_3 - x_1) \det \begin{pmatrix} 1 & x_2 \\ 1 & x_3 \end{pmatrix} = (x_2 - x_1)(x_3 - x_1)(x_3 - x_2)
+        $$
+        <p>
+          が得られる。列の操作を必ず<strong>右から左へ（降順で）</strong>行うことが、第 $j - 1$ 列を元の値のまま参照するための要諦である。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 2.4 (具体的な整数点における $4 \times 4$ 行列式)</span>
+        <p>
+          $(x_1, x_2, x_3, x_4) = (1, 2, 4, 5)$ とする。Vandermonde行列は
+        </p>
+        $$
+        V(1, 2, 4, 5) = \begin{pmatrix}
+        1 & 1 & 1 & 1 \\
+        1 & 2 & 4 & 8 \\
+        1 & 4 & 16 & 64 \\
+        1 & 5 & 25 & 125
+        \end{pmatrix}
+        $$
+        <p>
+          である。定理 2.2 により、 $1 \le i < j \le 4$ を動く $\binom{4}{2} = 6$ 個の差積をとると、
+        </p>
+        $$
+        \det V(1, 2, 4, 5) = (2 - 1)(4 - 1)(5 - 1)(4 - 2)(5 - 2)(5 - 4) = 1 \cdot 3 \cdot 4 \cdot 2 \cdot 3 \cdot 1 = 72
+        $$
+        <p>
+          となる。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 2.5 (1の原始 $n$ 乗根と離散Fourier変換行列)</span>
+        <p>
+          $R = \mathbb{C}$ とし、1の原始 $3$ 乗根 $\omega = e^{2 \pi i / 3} = -\frac{1}{2} + \frac{\sqrt{3}}{2} i$ に対して $x_1 = 1, x_2 = \omega, x_3 = \omega^2$ をとる。このとき $V(1, \omega, \omega^2)$ は $3$ 次離散Fourier変換 (discrete Fourier transform) に現れる行列であり、
+        </p>
+        $$
+        V(1, \omega, \omega^2) = \begin{pmatrix}
+        1 & 1 & 1 \\
+        1 & \omega & \omega^2 \\
+        1 & \omega^2 & \omega
+        \end{pmatrix}
+        $$
+        <p>
+          である。 $\omega - 1 = -\frac{3}{2} + \frac{\sqrt{3}}{2} i$ 、 $\omega^2 - 1 = -\frac{3}{2} - \frac{\sqrt{3}}{2} i$ 、 $\omega^2 - \omega = -\sqrt{3} i$ であるから、定理 2.2 より
+        </p>
+        $$
+        \det V(1, \omega, \omega^2) = (\omega - 1)(\omega^2 - 1)(\omega^2 - \omega) = \left( \frac{9}{4} + \frac{3}{4} \right) (-\sqrt{3} i) = -3 \sqrt{3} i
+        $$
+        <p>
+          となる。絶対値は $|\det V(1, \omega, \omega^2)| = 3^{3/2}$ である。一般に、1の原始 $n$ 乗根 $\zeta = e^{2 \pi i / n}$ に対して $V = V(1, \zeta, \dots, \zeta^{n-1})$ は $V \overline{V}^T = n I_n$ （ $I_n$ は $n \times n$ 単位行列）を満たすため、 $|\det V|^2 = \det(V \overline{V}^T) = n^n$ 、すなわち $|\det V| = n^{n/2}$ となる。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 2.6 (符号の変化・重複による退化・有限体上の計算)</span>
+        <ul>
+          <li>
+            <strong>順序の入れ替え</strong>： $(x_1, x_2, x_3) = (3, 1, 2)$ のように昇順でない場合、差積の符号が反映される。実際、
+            $$
+            \det V(3, 1, 2) = (1 - 3)(2 - 3)(2 - 1) = (-2)(-1)(1) = 2
+            $$
+            であり、これは $(1, 2, 3)$ から偶置換（巡回置換）で移るため $\det V(1, 2, 3) = 2$ と一致する。一方 $(2, 1, 3)$ は奇置換なので $\det V(2, 1, 3) = -2$ である。
+          </li>
+          <li>
+            <strong>変数の重複</strong>： $x_i = x_j$ （ $i \neq j$ ）となる組が1つでもあれば、差積に $0$ が現れるため $\det V(x_1, \dots, x_n) = 0$ である。次節の合流型Vandermonde行列式は、この退化を微分によって解消する自然な拡張である。
+          </li>
+          <li>
+            <strong>有限体 $\mathbb{F}_5$ 上の計算</strong>： $R = \mathbb{F}_5$ で $(x_1, x_2, x_3, x_4) = (0, 1, 2, 3)$ をとると、
+            $$
+            \det V(0, 1, 2, 3) = (1 - 0)(2 - 0)(3 - 0)(2 - 1)(3 - 1)(3 - 2) = 1 \cdot 2 \cdot 3 \cdot 1 \cdot 2 \cdot 1 = 12 \equiv 2 \pmod{5}
+            $$
+            となり非零である。一般に体 $K$ 上で $\det V(x_1, \dots, x_n) \neq 0$ であるための必要十分条件は $x_1, \dots, x_n$ が相異なることである。
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3 -->
+    <!-- ========================================================= -->
+    <section id="sec3">
+      <h2>3. 合流型Vandermonde行列式</h2>
+
+      <h3 id="sec3-1">3.1 定義</h3>
+      <p>
+        通常のVandermonde行列において $x_i = x_j$ （ $i \neq j$ ）となると、同一の行が重複するため行列式は $0$ になる。そこで、重複する行を単調に並べる代わりに、各点 $x_k$ に重複度 $m_k \ge 1$ を割り当て、 $0$ 階から $(m_k - 1)$ 階までの微分で置き換えたものが合流型Vandermonde行列である。
+      </p>
+
+      <div class="box definition">
+        <span class="box-title">定義 3.1 (合流型Vandermonde行列)</span>
+        <p>
+          整数 $r \ge 1$ と正整数 $m_1, \dots, m_r \ge 1$ をとり、 $N = m_1 + \dots + m_r$ とおく。 $x_1, \dots, x_r \in R$ とする。
+        </p>
+        <p>
+          各 $a \in R$ と正整数 $m \ge 1$ に対し、 $m \times N$ 行列 $B_m(a; N)$ および $\widetilde{B}_m(a; N)$ の第 $(p, q)$ 成分（ $0 \le p \le m - 1$ 、 $0 \le q \le N - 1$ ）をそれぞれ
+        </p>
+        $$
+        \bigl(B_m(a; N)\bigr)_{p, q} = (D^{(p)} x^q)(a) = \binom{q}{p} a^{q-p}
+        $$
+        <p>
+          および
+        </p>
+        $$
+        \bigl(\widetilde{B}_m(a; N)\bigr)_{p, q} = \left. \frac{d^p}{dx^p}(x^q) \right|_{x=a} = p! \binom{q}{p} a^{q-p}
+        $$
+        <p>
+          （いずれも $q < p$ のときは $0$ ）によって定義する。
+        </p>
+        <p>
+          これらのブロックを $k = 1, \dots, r$ の順に縦に積み重ねた $N \times N$ 行列
+        </p>
+        $$
+        V(x_1, \dots, x_r; m_1, \dots, m_r) = \begin{pmatrix} B_{m_1}(x_1; N) \\ B_{m_2}(x_2; N) \\ \vdots \\ B_{m_r}(x_r; N) \end{pmatrix}, \qquad
+        \widetilde{V}(x_1, \dots, x_r; m_1, \dots, m_r) = \begin{pmatrix} \widetilde{B}_{m_1}(x_1; N) \\ \widetilde{B}_{m_2}(x_2; N) \\ \vdots \\ \widetilde{B}_{m_r}(x_r; N) \end{pmatrix}
+        $$
+        <p>
+          をそれぞれ<strong>Hasse微分版（正規化）合流型Vandermonde行列</strong>、および<strong>通常微分版合流型Vandermonde行列</strong>と呼ぶ。
+        </p>
+      </div>
+
+      <p>
+        特に $m_1 = \dots = m_r = 1$ のとき、 $V(x_1, \dots, x_r; 1, \dots, 1) = \widetilde{V}(x_1, \dots, x_r; 1, \dots, 1) = V(x_1, \dots, x_r)$ であり、通常のVandermonde行列に一致する。
+      </p>
+      <p>
+        また、 $\widetilde{B}_{m_k}(x_k; N)$ の第 $p$ 行は $B_{m_k}(x_k; N)$ の第 $p$ 行の $p!$ 倍であるため、行列式の各行に関する多重線形性より、
+      </p>
+      $$
+      \det \widetilde{V}(x_1, \dots, x_r; m_1, \dots, m_r) = \left( \prod_{k=1}^{r} \prod_{p=0}^{m_k - 1} p! \right) \det V(x_1, \dots, x_r; m_1, \dots, m_r)
+      $$
+      <p>
+        が直ちに成り立つ。
+      </p>
+
+      <h3 id="sec3-2">3.2 主定理とその完全な証明</h3>
+
+      <div class="box theorem">
+        <span class="box-title">定理 3.2 (合流型Vandermondeの行列式公式)</span>
+        <p>
+          任意の単位的可換環 $R$ 、任意の整数 $r \ge 1$ 、任意の正整数 $m_1, \dots, m_r \ge 1$ 、および任意の $x_1, \dots, x_r \in R$ に対して、以下が成り立つ。
+        </p>
+        <ol>
+          <li>
+            Hasse微分版について、
+            $$
+            \det V(x_1, \dots, x_r; m_1, \dots, m_r) = \prod_{1 \le i < j \le r} (x_j - x_i)^{m_i m_j}
+            $$
+            である。
+          </li>
+          <li>
+            通常微分版について、
+            $$
+            \det \widetilde{V}(x_1, \dots, x_r; m_1, \dots, m_r) = \left( \prod_{k=1}^{r} \prod_{p=0}^{m_k - 1} p! \right) \prod_{1 \le i < j \le r} (x_j - x_i)^{m_i m_j}
+            $$
+            である。
+          </li>
+        </ol>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          2は1と直前の多重線形性の関係式から直ちに従うため、1を証明すれば十分である。
+        </p>
+        <p>
+          $N = m_1 + \dots + m_r$ とおき、次数が $N$ 未満の多項式全体からなる自由 $R$ 加群を
+        </p>
+        $$
+        P_N(R) = \{ f \in R[x] \mid \deg f < N \} = \bigoplus_{q=0}^{N-1} R x^q
+        $$
+        <p>
+          とする（ただし零多項式の次数は $-\infty$ と規約する）。標準基底を $\mathcal{E} = (1, x, x^2, \dots, x^{N-1})$ とおく。
+        </p>
+        <p>
+          インデックス集合 $I = \{ (k, p) \in \mathbb{Z}^2 \mid 1 \le k \le r, \; 0 \le p \le m_k - 1 \}$ に辞書式順序を入れる。すなわち、 $(k, p) < (l, t)$ を「 $k < l$ 、または（ $k = l$ かつ $p < t$ ）」と定める。集合 $I$ の元はちょうど $N$ 個あり、 $V = V(x_1, \dots, x_r; m_1, \dots, m_r)$ の行は辞書式順序で並べられた $(k, p) \in I$ によって添字付けられる。
+        </p>
+        <p>
+          ここで、各 $(l, t) \in I$ に対して多項式 $P_{l, t} \in R[x]$ を
+        </p>
+        $$
+        P_{l, t}(x) = \left( \prod_{s=1}^{l-1} (x - x_s)^{m_s} \right) (x - x_l)^t
+        $$
+        <p>
+          によって定義する（ $l = 1$ のときの空積は $1$ である）。 $M_l = \sum_{s=1}^{l-1} m_s$ （ $M_1 = 0$ ）とおくと、 $P_{l, t}(x)$ は次数 $M_l + t$ のモニック多項式（最高次係数が $1$ の多項式）である。
+        </p>
+        <p>
+          $(l, t)$ が辞書式順序で $I$ を動くとき、整数 $M_l + t$ は $0, 1, 2, \dots, N - 1$ を順に重複なくすべてとる。したがって、各 $(l, t) \in I$ について $P_{l, t}(x)$ を標準基底 $\mathcal{E}$ の線形結合で
+        </p>
+        $$
+        P_{l, t}(x) = \sum_{q=0}^{N-1} c_{q, (l, t)} x^q
+        $$
+        <p>
+          と表すと、係数行列 $C = (c_{q, (l, t)})_{0 \le q \le N-1, \; (l, t) \in I}$ （行を $q = 0, \dots, N-1$ 、列を辞書式順序の $(l, t) \in I$ で並べた $N \times N$ 行列）は、 $q > M_l + t$ のとき $c_{q, (l, t)} = 0$ かつ $q = M_l + t$ のとき $c_{q, (l, t)} = 1$ である。すなわち、 $C$ は対角成分がすべて $1$ の上三角行列であるから、
+        </p>
+        $$
+        \det C = 1
+        $$
+        <p>
+          である。
+        </p>
+        <p>
+          次に行列の積 $W = V C$ の第 $(k, p)$ 行第 $(l, t)$ 列成分 $w_{(k, p), (l, t)}$ を計算する。行列積の定義と $D^{(p)}$ の $R$ 線形性より、
+        </p>
+        $$
+        w_{(k, p), (l, t)} = \sum_{q=0}^{N-1} (D^{(p)} x^q)(x_k) \, c_{q, (l, t)} = \left( D^{(p)} \left( \sum_{q=0}^{N-1} c_{q, (l, t)} x^q \right) \right)(x_k) = (D^{(p)} P_{l, t})(x_k)
+        $$
+        <p>
+          となる。この値を $(k, p)$ と $(l, t)$ の大小関係によって場合分けして評価する。
+        </p>
+        <p>
+          第一に、 $k < l$ の場合を考える。このとき $1 \le k \le l - 1$ であるから、 $P_{l, t}(x)$ は $(x - x_k)^{m_k}$ を因子として持ち、ある多項式 $g \in R[x]$ を用いて $P_{l, t}(x) = (x - x_k)^{m_k} g(x)$ と書ける。さらに $0 \le p \le m_k - 1 < m_k$ であるから、系 1.3 より
+        </p>
+        $$
+        w_{(k, p), (l, t)} = (D^{(p)} P_{l, t})(x_k) = 0
+        $$
+        <p>
+          である。
+        </p>
+        <p>
+          第二に、 $k = l$ の場合を考える。 $Q_k(x) = \prod_{s=1}^{k-1} (x - x_s)^{m_s}$ とおくと、 $P_{k, t}(x) = (x - x_k)^t Q_k(x)$ である。系 1.3 を $n = t$ 、 $g = Q_k$ に適用すると、
+        </p>
+        <ul>
+          <li>$p < t$ のとき、 $w_{(k, p), (k, t)} = (D^{(p)} P_{k, t})(x_k) = 0$ 、</li>
+          <li>$p = t$ のとき、 $w_{(k, t), (k, t)} = (D^{(t)} P_{k, t})(x_k) = Q_k(x_k) = \prod_{s=1}^{k-1} (x_k - x_s)^{m_s}$</li>
+        </ul>
+        <p>
+          が得られる。
+        </p>
+        <p>
+          以上2つの場合を合わせると、 $(k, p) < (l, t)$ となるすべての組に対して $w_{(k, p), (l, t)} = 0$ である。すなわち、 $W = V C$ は下三角行列であり、その対角成分は各 $(k, t) \in I$ に対して $w_{(k, t), (k, t)} = \prod_{s=1}^{k-1} (x_k - x_s)^{m_s}$ である。
+        </p>
+        <p>
+          よって、行列式の積の法則および $\det C = 1$ より、
+        </p>
+        $$
+        \det V = \det V \cdot \det C = \det(VC) = \det W = \prod_{k=1}^{r} \prod_{t=0}^{m_k - 1} \left( \prod_{s=1}^{k-1} (x_k - x_s)^{m_s} \right)
+        $$
+        <p>
+          となる。内側の積は $t$ に依存しないため、 $t = 0, \dots, m_k - 1$ の $m_k$ 回分の積をとることで
+        </p>
+        $$
+        \det V = \prod_{k=1}^{r} \prod_{s=1}^{k-1} (x_k - x_s)^{m_s m_k} = \prod_{1 \le s < k \le r} (x_k - x_s)^{m_s m_k}
+        $$
+        <p>
+          を得る。添字 $(s, k)$ を $(i, j)$ に書き直せば求める公式が従う。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec3-3">3.3 合流型Vandermonde行列式の具体例</h3>
+
+      <div class="box example">
+        <span class="box-title">例 3.3 ($r = 2, m_1 = 3, m_2 = 1$ ：証明中の行列 $C, W = VC$ の明示)</span>
+        <p>
+          $r = 2$ 、 $m_1 = 3$ 、 $m_2 = 1$ （ $N = 4$ ）とする。Hasse微分版の合流型Vandermonde行列は
+        </p>
+        $$
+        V = V(x_1, x_2; 3, 1) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        0 & 1 & 2 x_1 & 3 x_1^2 \\
+        0 & 0 & 1 & 3 x_1 \\
+        1 & x_2 & x_2^2 & x_2^3
+        \end{pmatrix}
+        $$
+        <p>
+          である。定理 3.2 の証明で構成した多項式族 $\{P_{l, t}\}$ は辞書式順序 $(1, 0), (1, 1), (1, 2), (2, 0)$ に対して
+        </p>
+        $$
+        P_{1, 0}(x) = 1, \quad P_{1, 1}(x) = x - x_1, \quad P_{1, 2}(x) = (x - x_1)^2, \quad P_{2, 0}(x) = (x - x_1)^3
+        $$
+        <p>
+          となる。これらの標準基底 $(1, x, x^2, x^3)$ に関する係数行列 $C$ は、
+        </p>
+        $$
+        C = \begin{pmatrix}
+        1 & -x_1 & x_1^2 & -x_1^3 \\
+        0 & 1 & -2 x_1 & 3 x_1^2 \\
+        0 & 0 & 1 & -3 x_1 \\
+        0 & 0 & 0 & 1
+        \end{pmatrix}
+        $$
+        <p>
+          であり、確かに $\det C = 1$ の上三角行列である。実際に行列積 $W = VC$ を計算すると、
+        </p>
+        $$
+        W = VC = \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 \\
+        1 & x_2 - x_1 & (x_2 - x_1)^2 & (x_2 - x_1)^3
+        \end{pmatrix}
+        $$
+        <p>
+          という下三角行列が得られる。したがって $\det V = \det W = 1 \cdot 1 \cdot 1 \cdot (x_2 - x_1)^3 = (x_2 - x_1)^3$ である。
+        </p>
+        <p>
+          一方、通常微分版では第 $3$ 行（ $p = 2$ に対応）が $2! = 2$ 倍されて $(0, 0, 2, 6 x_1)$ となるため、
+        </p>
+        $$
+        \det \widetilde{V}(x_1, x_2; 3, 1) = (0! \, 1! \, 2!)(0!) (x_2 - x_1)^3 = 2 (x_2 - x_1)^3
+        $$
+        <p>
+          となる。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 3.4 ($r = 2, m_1 = 2, m_2 = 2$ ：複数の点が重複度を持つ場合)</span>
+        <p>
+          $r = 2$ 、 $m_1 = 2$ 、 $m_2 = 2$ （ $N = 4$ ）とする。Hasse微分版と通常微分版は、 $0! = 1! = 1$ であるためこの場合に限り完全に一致し、
+        </p>
+        $$
+        V(x_1, x_2; 2, 2) = \widetilde{V}(x_1, x_2; 2, 2) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        0 & 1 & 2 x_1 & 3 x_1^2 \\
+        1 & x_2 & x_2^2 & x_2^3 \\
+        0 & 1 & 2 x_2 & 3 x_2^2
+        \end{pmatrix}
+        $$
+        <p>
+          である。証明中の多項式族は $P_{1, 0}(x) = 1$ 、 $P_{1, 1}(x) = x - x_1$ 、 $P_{2, 0}(x) = (x - x_1)^2$ 、 $P_{2, 1}(x) = (x - x_1)^2 (x - x_2)$ であり、係数行列 $C$ と積 $W = VC$ はそれぞれ
+        </p>
+        $$
+        C = \begin{pmatrix}
+        1 & -x_1 & x_1^2 & -x_1^2 x_2 \\
+        0 & 1 & -2 x_1 & x_1^2 + 2 x_1 x_2 \\
+        0 & 0 & 1 & -2 x_1 - x_2 \\
+        0 & 0 & 0 & 1
+        \end{pmatrix}, \qquad
+        W = VC = \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        1 & x_2 - x_1 & (x_2 - x_1)^2 & 0 \\
+        0 & 1 & 2 (x_2 - x_1) & (x_2 - x_1)^2
+        \end{pmatrix}
+        $$
+        <p>
+          となる。下三角行列 $W$ の対角成分の積をとれば、
+        </p>
+        $$
+        \det V(x_1, x_2; 2, 2) = 1 \cdot 1 \cdot (x_2 - x_1)^2 \cdot (x_2 - x_1)^2 = (x_2 - x_1)^4 = (x_2 - x_1)^{2 \cdot 2}
+        $$
+        <p>
+          が得られる。特に $x_1 = 1, x_2 = 3$ のとき、 $\det V(1, 3; 2, 2) = (3 - 1)^4 = 16$ である。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 3.5 ($r = 3, m_1 = 2, m_2 = 1, m_3 = 2$ ：3点の合流)</span>
+        <p>
+          $r = 3$ 、 $(m_1, m_2, m_3) = (2, 1, 2)$ （ $N = 5$ ）とする。Hasse微分版の合流型Vandermonde行列は
+        </p>
+        $$
+        V(x_1, x_2, x_3; 2, 1, 2) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 & x_1^4 \\
+        0 & 1 & 2 x_1 & 3 x_1^2 & 4 x_1^3 \\
+        1 & x_2 & x_2^2 & x_2^3 & x_2^4 \\
+        1 & x_3 & x_3^2 & x_3^3 & x_3^4 \\
+        0 & 1 & 2 x_3 & 3 x_3^2 & 4 x_3^3
+        \end{pmatrix}
+        $$
+        <p>
+          である。定理 3.2 の1により、指数は $m_1 m_2 = 2$ 、 $m_1 m_3 = 4$ 、 $m_2 m_3 = 2$ であるから、
+        </p>
+        $$
+        \det V(x_1, x_2, x_3; 2, 1, 2) = (x_2 - x_1)^2 (x_3 - x_1)^4 (x_3 - x_2)^2
+        $$
+        <p>
+          を得る。例えば $(x_1, x_2, x_3) = (0, 1, 2)$ のとき、行列式は $1^2 \cdot 2^4 \cdot 1^2 = 16$ である。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 3.6 (単一ブロック $r = 1, m_1 = N$ ：Taylor展開による基底変換行列)</span>
+        <p>
+          $r = 1$ 、 $m_1 = N$ とする。例えば $N = 4$ のとき、
+        </p>
+        $$
+        V(x_1; 4) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        0 & 1 & 2 x_1 & 3 x_1^2 \\
+        0 & 0 & 1 & 3 x_1 \\
+        0 & 0 & 0 & 1
+        \end{pmatrix}, \qquad
+        \widetilde{V}(x_1; 4) = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        0 & 1 & 2 x_1 & 3 x_1^2 \\
+        0 & 0 & 2 & 6 x_1 \\
+        0 & 0 & 0 & 6
+        \end{pmatrix}
+        $$
+        <p>
+          である。いずれも上三角行列であり、 $\det V(x_1; 4) = 1$ （定理 3.2 における空積）、 $\det \widetilde{V}(x_1; 4) = 0! \, 1! \, 2! \, 3! = 12$ となる。なお、 $V(x_1; N)$ は多項式 $f(x) = \sum_{q=0}^{N-1} a_q x^q$ の係数ベクトル $(a_0, \dots, a_{N-1})^T$ を $x = x_1$ まわりのTaylor展開係数 $\bigl((D^{(0)} f)(x_1), \dots, (D^{(N-1)} f)(x_1)\bigr)^T$ に移す可逆行列であり、その逆行列は $V(-x_1; N)$ に等しい（例 3.3 の行列 $C$ がまさに $V(-x_1; 4)$ である）。
+        </p>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 3.7 (正標数の体におけるHasse微分版と通常微分版の決定的な差異)</span>
+        <p>
+          $R = \mathbb{F}_2$ とし、 $r = 2, m_1 = 3, m_2 = 1$ 、 $x_1 = 0, x_2 = 1$ とおく。Hasse微分版と通常微分版の行列を $\mathbb{F}_2$ 上で書き下すと、
+        </p>
+        $$
+        V(0, 1; 3, 1) = \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 1 & 0 \\
+        1 & 1 & 1 & 1
+        \end{pmatrix}, \qquad
+        \widetilde{V}(0, 1; 3, 1) = \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 0 & 0 \\
+        1 & 1 & 1 & 1
+        \end{pmatrix}
+        $$
+        <p>
+          となる。Hasse微分版は $\det V(0, 1; 3, 1) = (1 - 0)^3 = 1 \neq 0$ で可逆であるのに対し、通常微分版では第 $3$ 行に $2! = 2 = 0$ が掛かるため零行が生じ、 $\det \widetilde{V}(0, 1; 3, 1) = 0$ となる。この例は、標数が正の可換環上で合流型Vandermonde行列式を扱う際にHasse微分が本質的であることを明瞭に示している。
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4 -->
+    <!-- ========================================================= -->
+    <section id="sec4">
+      <h2>4. 「合流 (confluence)」の厳密な意味：極限による導出</h2>
+      <p>
+        合流型Vandermonde行列式という名称は、通常のVandermonde行列式において複数の変数を1点に近づける（合流させる）極限操作から得られることに由来する。本節では、 $R = \mathbb{C}$ 上でこの極限手続きを厳密に実行し、定理 3.2 が通常のVandermonde行列式から導かれる仕組みを確認する。
+      </p>
+
+      <h3 id="sec4-1">4.1 前進差分作用素の補題</h3>
+      <p>
+        複素数 $h \neq 0$ に対し、多項式 $f \in \mathbb{C}[x]$ に作用する前進差分作用素 $\Delta_h : \mathbb{C}[x] \to \mathbb{C}[x]$ を $(\Delta_h f)(x) = f(x + h) - f(x)$ と定義する。 $p$ 回反復した $\Delta_h^p$ は、二項展開により
+      </p>
+      $$
+      (\Delta_h^p f)(x) = \sum_{s=0}^{p} (-1)^{p-s} \binom{p}{s} f(x + s h)
+      $$
+      <p>
+        と表される。
+      </p>
+
+      <div class="box lemma">
+        <span class="box-title">補題 4.1</span>
+        <p>
+          任意の $f \in \mathbb{C}[x]$ と整数 $p \ge 0$ 、 $a \in \mathbb{C}$ に対して、 $h \in \mathbb{C} \smallsetminus \{0\}$ を $0$ に近づけるとき、
+        </p>
+        $$
+        \lim_{h \to 0} \frac{(\Delta_h^p f)(a)}{p! \, h^p} = (D^{(p)} f)(a)
+        $$
+        <p>
+          が成り立つ。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          まず $h = 1$ のときの $\Delta_1$ について、任意の単項式 $y^j$ （ $j \ge 0$ ）に $\Delta_1$ を施すと、
+        </p>
+        $$
+        (\Delta_1 y^j)(y) = (y + 1)^j - y^j = j y^{j-1} + (\text{次数 } j - 1 \text{ 未満の項})
+        $$
+        <p>
+          となる（ $j = 0$ のときは $0$ ）。すなわち、 $\Delta_1$ は多項式の次数をちょうど $1$ 下げ、最高次係数に元の次数を掛ける作用を持つ。これを $p$ 回反復すれば、
+        </p>
+        <ul>
+          <li>$j < p$ のとき、 $\Delta_1^p (y^j) = 0$ 、</li>
+          <li>$j = p$ のとき、 $\Delta_1^p (y^p) = p!$ （定数多項式）</li>
+        </ul>
+        <p>
+          となる。 $y = 0$ を代入すれば、
+        </p>
+        $$
+        \sum_{s=0}^{p} (-1)^{p-s} \binom{p}{s} s^j = (\Delta_1^p y^j)(0) = \begin{cases} 0 & (0 \le j < p) \\ p! & (j = p) \end{cases}
+        $$
+        <p>
+          を得る。
+        </p>
+        <p>
+          さて、任意の $f \in \mathbb{C}[x]$ に対し、補題 1.2 の1（Taylor展開）により $f(a + s h) = \sum_{j=0}^{d} (D^{(j)} f)(a) \, (s h)^j$ （ $d = \deg f$ ）であるから、
+        </p>
+        $$
+        (\Delta_h^p f)(a) = \sum_{s=0}^{p} (-1)^{p-s} \binom{p}{s} \sum_{j=0}^{d} (D^{(j)} f)(a) \, s^j h^j = \sum_{j=0}^{d} (D^{(j)} f)(a) \, h^j \left( \sum_{s=0}^{p} (-1)^{p-s} \binom{p}{s} s^j \right)
+        $$
+        <p>
+          となる。直前の等式より $j < p$ の項はすべて消え、 $j = p$ の項は $p! \, (D^{(p)} f)(a) \, h^p$ となるため、両辺を $p! \, h^p$ で割ると、
+        </p>
+        $$
+        \frac{(\Delta_h^p f)(a)}{p! \, h^p} = (D^{(p)} f)(a) + \sum_{j=p+1}^{d} c_j h^{j-p}
+        $$
+        <p>
+          （ $c_j$ は $h$ に依存しない定数）を得る。 $h \to 0$ とすれば主張が従う。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec4-2">4.2 合流極限の計算</h3>
+      <p>
+        $x_1, \dots, x_r \in \mathbb{C}$ と正整数 $m_1, \dots, m_r \ge 1$ （ $N = m_1 + \dots + m_r$ ）を固定する。 $h \in \mathbb{C} \smallsetminus \{0\}$ に対し、 $N$ 個の点
+      </p>
+      $$
+      x_{k, p}(h) = x_k + p h \qquad (1 \le k \le r, \; 0 \le p \le m_k - 1)
+      $$
+      <p>
+        を辞書式順序で並べた通常の $N \times N$ Vandermonde行列を $V_h$ とおく。
+      </p>
+      <p>
+        各 $k = 1, \dots, r$ に対し、 $m_k \times m_k$ 下三角行列 $L_k(h)$ の第 $(p, s)$ 成分（ $0 \le p, s \le m_k - 1$ ）を
+      </p>
+      $$
+      \bigl(L_k(h)\bigr)_{p, s} = \begin{cases} \dfrac{(-1)^{p-s}}{p! \, h^p} \dbinom{p}{s} & (s \le p) \\ 0 & (s > p) \end{cases}
+      $$
+      <p>
+        と定め、 $L(h) = \mathrm{diag}\bigl(L_1(h), \dots, L_r(h)\bigr)$ をブロック対角行列とする。
+      </p>
+      <p>
+        このとき、行列積 $L(h) V_h$ の第 $(k, p)$ 行第 $q$ 列成分は、
+      </p>
+      $$
+      \bigl(L(h) V_h\bigr)_{(k, p), q} = \frac{1}{p! \, h^p} \sum_{s=0}^{p} (-1)^{p-s} \binom{p}{s} (x_k + s h)^q = \frac{(\Delta_h^p x^q)(x_k)}{p! \, h^p}
+      $$
+      <p>
+        である。補題 4.1 より、 $h \to 0$ のとき $L(h) V_h$ は成分ごとに $V(x_1, \dots, x_r; m_1, \dots, m_r)$ に収束する。
+      </p>
+      <p>
+        一方で、 $\det\bigl(L(h) V_h\bigr) = (\det L(h))(\det V_h)$ を定理 2.2 で計算する。 $L_k(h)$ は対角成分が $\frac{1}{p! \, h^p}$ の下三角行列であるから、
+      </p>
+      $$
+      \det L(h) = \prod_{k=1}^{r} \prod_{p=0}^{m_k - 1} \frac{1}{p! \, h^p}
+      $$
+      <p>
+        である。他方、 $\det V_h$ は $N$ 個の点の差積であり、同一ブロック内の対と異なるブロック間の対に分解すると、
+      </p>
+      $$
+      \det V_h = \left( \prod_{k=1}^{r} \prod_{0 \le p < q \le m_k - 1} (q - p) h \right) \left( \prod_{1 \le i < j \le r} \prod_{p=0}^{m_i - 1} \prod_{q=0}^{m_j - 1} \bigl((x_j - x_i) + (q - p) h\bigr) \right)
+      $$
+      <p>
+        となる。ここで、各 $k$ に対して
+      </p>
+      $$
+      \prod_{0 \le p < q \le m_k - 1} (q - p) h = \prod_{q=1}^{m_k - 1} \left( h^q \prod_{p=0}^{q-1} (q - p) \right) = \prod_{q=1}^{m_k - 1} (q! \, h^q) = \prod_{p=0}^{m_k - 1} (p! \, h^p)
+      $$
+      <p>
+        が成り立つため、 $\det L(h)$ と $\det V_h$ の同一ブロック内因子の積はちょうど $1$ になって完全に相殺する。したがって、すべての $h \neq 0$ に対して
+      </p>
+      $$
+      \det\bigl(L(h) V_h\bigr) = \prod_{1 \le i < j \le r} \prod_{p=0}^{m_i - 1} \prod_{q=0}^{m_j - 1} \bigl((x_j - x_i) + (q - p) h\bigr)
+      $$
+      <p>
+        が成り立つ。行列式の成分に関する連続性より、両辺で $h \to 0$ の極限をとることで、
+      </p>
+      $$
+      \det V(x_1, \dots, x_r; m_1, \dots, m_r) = \prod_{1 \le i < j \le r} (x_j - x_i)^{m_i m_j}
+      $$
+      <p>
+        が再び得られる。
+      </p>
+
+      <h3 id="sec4-3">4.3 合流極限の具体例</h3>
+
+      <div class="box example">
+        <span class="box-title">例 4.2 ($r = 2, m_1 = 3, m_2 = 1$ における合流極限の完全追跡)</span>
+        <p>
+          4点 $x_1, \, x_1 + h, \, x_1 + 2h, \, x_2$ に対する通常のVandermonde行列 $V_h$ と、差分変換行列 $L(h) = \mathrm{diag}\bigl(L_1(h), (1)\bigr)$ を具体的に書き下すと、
+        </p>
+        $$
+        L(h) = \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        -\dfrac{1}{h} & \dfrac{1}{h} & 0 & 0 \\
+        \dfrac{1}{2 h^2} & -\dfrac{1}{h^2} & \dfrac{1}{2 h^2} & 0 \\
+        0 & 0 & 0 & 1
+        \end{pmatrix}, \qquad
+        V_h = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        1 & x_1 + h & (x_1 + h)^2 & (x_1 + h)^3 \\
+        1 & x_1 + 2 h & (x_1 + 2 h)^2 & (x_1 + 2 h)^3 \\
+        1 & x_2 & x_2^2 & x_2^3
+        \end{pmatrix}
+        $$
+        <p>
+          である。積 $L(h) V_h$ を直接計算すると、
+        </p>
+        $$
+        L(h) V_h = \begin{pmatrix}
+        1 & x_1 & x_1^2 & x_1^3 \\
+        0 & 1 & 2 x_1 + h & 3 x_1^2 + 3 x_1 h + h^2 \\
+        0 & 0 & 1 & 3 x_1 + 3 h \\
+        1 & x_2 & x_2^2 & x_2^3
+        \end{pmatrix}
+        $$
+        <p>
+          となり、 $h \to 0$ で確かに $V(x_1, x_2; 3, 1)$ に収束する。
+        </p>
+        <p>
+          一方で行列式を見ると、 $\det L(h) = 1 \cdot \frac{1}{h} \cdot \frac{1}{2 h^2} \cdot 1 = \frac{1}{2 h^3}$ であり、定理 2.2 による $\det V_h$ は
+        </p>
+        $$
+        \det V_h = \underbrace{\bigl((x_1 + h) - x_1\bigr)\bigl((x_1 + 2h) - x_1\bigr)\bigl((x_1 + 2h) - (x_1 + h)\bigr)}_{h \cdot 2h \cdot h = 2 h^3} \cdot (x_2 - x_1)(x_2 - x_1 - h)(x_2 - x_1 - 2h)
+        $$
+        <p>
+          となる。両者を掛けると特異因子 $2 h^3$ が完全に相殺し、
+        </p>
+        $$
+        \det\bigl(L(h) V_h\bigr) = (x_2 - x_1)(x_2 - x_1 - h)(x_2 - x_1 - 2h) \xrightarrow{h \to 0} (x_2 - x_1)^3
+        $$
+        <p>
+          が得られる。
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5 -->
+    <!-- ========================================================= -->
+    <section id="sec5">
+      <h2>5. 代表的な応用と具体例</h2>
+
+      <h3 id="sec5-1">5.1 Hermite補間の一意存在と具体的構成</h3>
+
+      <div class="box theorem">
+        <span class="box-title">定理 5.1 (Hermite補間)</span>
+        <p>
+          $K$ を体とし、 $x_1, \dots, x_r \in K$ を相異なる $r$ 個の元、 $m_1, \dots, m_r \ge 1$ を正整数、 $N = m_1 + \dots + m_r$ とする。任意の族 $\{ y_{k, p} \}_{1 \le k \le r, \; 0 \le p \le m_k - 1} \subset K$ に対して、
+        </p>
+        $$
+        (D^{(p)} f)(x_k) = y_{k, p} \qquad (1 \le k \le r, \; 0 \le p \le m_k - 1)
+        $$
+        <p>
+          を満たす次数 $N$ 未満の多項式 $f \in P_N(K)$ が一意に存在する。
+        </p>
+        <p>
+          さらに、 $K$ の標数が $0$ または $\max_{1 \le k \le r} m_k$ 以上であれば、任意の族 $\{ z_{k, p} \} \subset K$ に対して通常の高階微分条件 $f^{(p)}(x_k) = z_{k, p}$ を満たす $f \in P_N(K)$ も一意に存在する。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          $f(x) = \sum_{q=0}^{N-1} a_q x^q \in P_N(K)$ とおくと、条件 $(D^{(p)} f)(x_k) = y_{k, p}$ は未知数ベクトル $a = (a_0, \dots, a_{N-1})^T \in K^N$ に関する連立一次方程式
+        </p>
+        $$
+        V(x_1, \dots, x_r; m_1, \dots, m_r) a = y
+        $$
+        <p>
+          と同値である（ただし $y = (y_{k, p})_{(k, p) \in I} \in K^N$ ）。
+        </p>
+        <p>
+          $x_1, \dots, x_r$ は体 $K$ の相異なる元であるから、定理 3.2 の1より
+        </p>
+        $$
+        \det V(x_1, \dots, x_r; m_1, \dots, m_r) = \prod_{1 \le i < j \le r} (x_j - x_i)^{m_i m_j} \neq 0
+        $$
+        <p>
+          である。したがって行列 $V(x_1, \dots, x_r; m_1, \dots, m_r)$ は可逆であり、解 $a \in K^N$ すなわち多項式 $f \in P_N(K)$ が一意に存在する。
+        </p>
+        <p>
+          後半については、 $K$ の標数の仮定よりすべての $0 \le p \le m_k - 1$ に対して $p! \neq 0$ （ $K$ 内において）となるため、定理 3.2 の2より $\det \widetilde{V}(x_1, \dots, x_r; m_1, \dots, m_r) \neq 0$ となり、同様に一意存在が従う。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <p>
+        特に $m_1 = \dots = m_r = 1$ の場合がLagrange補間 (Lagrange interpolation) の一意存在定理である。
+      </p>
+
+      <div class="box example">
+        <span class="box-title">例 5.2 (Hermite補間多項式の具体的構成とNewton型基底による高速解法)</span>
+        <p>
+          $K = \mathbb{R}$ 上で、 $x_1 = 0, x_2 = 1$ （ $m_1 = m_2 = 2, N = 4$ ）において
+        </p>
+        $$
+        f(0) = 1, \qquad f'(0) = 2, \qquad f(1) = 0, \qquad f'(1) = -1
+        $$
+        <p>
+          を満たす $3$ 次以下の多項式 $f(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3$ を求める。連立一次方程式 $V(0, 1; 2, 2) a = y$ は
+        </p>
+        $$
+        \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        1 & 1 & 1 & 1 \\
+        0 & 1 & 2 & 3
+        \end{pmatrix}
+        \begin{pmatrix} a_0 \\ a_1 \\ a_2 \\ a_3 \end{pmatrix}
+        = \begin{pmatrix} 1 \\ 2 \\ 0 \\ -1 \end{pmatrix}
+        $$
+        <p>
+          である。第 $1$ ・ $2$ 式から直ちに $a_0 = 1, a_1 = 2$ が定まり、第 $3$ ・ $4$ 式に代入して $a_2 + a_3 = -3$ 、 $2 a_2 + 3 a_3 = -3$ を解けば $a_2 = -6, a_3 = 3$ を得る。よって求める補間多項式は
+        </p>
+        $$
+        f(x) = 1 + 2 x - 6 x^2 + 3 x^3
+        $$
+        <p>
+          である（実際、 $f(0) = 1, \, f'(0) = 2, \, f(1) = 1 + 2 - 6 + 3 = 0, \, f'(1) = 2 - 12 + 9 = -1$ ）。
+        </p>
+        <p>
+          さらに、定理 3.2 の証明で導入した基底 $P_{1, 0}(x) = 1, \, P_{1, 1}(x) = x, \, P_{2, 0}(x) = x^2, \, P_{2, 1}(x) = x^2 (x - 1)$ を用いて $f(x) = b_0 \cdot 1 + b_1 x + b_2 x^2 + b_3 x^2 (x - 1)$ と表すと、例 3.4 で得た下三角行列 $W = VC$ （ $x_1 = 0, x_2 = 1$ ）により連立方程式は
+        </p>
+        $$
+        \begin{pmatrix}
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        1 & 1 & 1 & 0 \\
+        0 & 1 & 2 & 1
+        \end{pmatrix}
+        \begin{pmatrix} b_0 \\ b_1 \\ b_2 \\ b_3 \end{pmatrix}
+        = \begin{pmatrix} 1 \\ 2 \\ 0 \\ -1 \end{pmatrix}
+        $$
+        <p>
+          となり、前進代入だけで $b_0 = 1, \, b_1 = 2, \, b_2 = 0 - 1 - 2 = -3, \, b_3 = -1 - 2 - 2(-3) = 3$ が即座に求まる。これを展開すれば $1 + 2 x - 3 x^2 + 3 x^2 (x - 1) = 1 + 2 x - 6 x^2 + 3 x^3$ となり一致する。これがNewton型Hermite補間である。
+        </p>
+      </div>
+
+      <h3 id="sec5-2">5.2 指数・多項式関数のWronski行列式と線形独立性</h3>
+      <p>
+        定数係数斉次線形常微分方程式において、特性方程式が相異なる複素根 $\lambda_1, \dots, \lambda_r \in \mathbb{C}$ をそれぞれ重複度 $m_1, \dots, m_r \ge 1$ で持つとき、解空間の基底候補として $N = m_1 + \dots + m_r$ 個の関数
+      </p>
+      $$
+      g_{k, p}(t) = t^p e^{\lambda_k t} \qquad (1 \le k \le r, \; 0 \le p \le m_k - 1)
+      $$
+      <p>
+        が現れる。これらの関数が $\mathbb{R}$ 上で $\mathbb{C}$ 線形独立であることを、合流型Vandermonde行列式を用いて直接証明できる。
+      </p>
+
+      <div class="box lemma">
+        <span class="box-title">命題 5.3</span>
+        <p>
+          $\lambda_1, \dots, \lambda_r \in \mathbb{C}$ が相異なるとき、関数族 $\{ g_{k, p} \}_{(k, p) \in I}$ の $t = 0$ におけるWronski行列式 (Wronskian) は
+        </p>
+        $$
+        W(0) = \det \bigl( g_{k, p}^{(q)}(0) \bigr)_{0 \le q \le N-1, \; (k, p) \in I} = \left( \prod_{k=1}^{r} \prod_{p=0}^{m_k - 1} p! \right) \prod_{1 \le i < j \le r} (\lambda_j - \lambda_i)^{m_i m_j} \neq 0
+        $$
+        <p>
+          であり、したがって $\{ g_{k, p} \}_{(k, p) \in I}$ は $\mathbb{C}$ 線形独立である。
+        </p>
+      </div>
+
+      <div class="proof">
+        <div class="proof-title">証明</div>
+        <p>
+          各 $(k, p) \in I$ および $0 \le q \le N - 1$ に対し、通常の微分に関するLeibniz則より
+        </p>
+        $$
+        g_{k, p}^{(q)}(t) = \sum_{j=0}^{q} \binom{q}{j} \left( \frac{d^j}{dt^j} t^p \right) \lambda_k^{q-j} e^{\lambda_k t}
+        $$
+        <p>
+          である。ここで $t = 0$ を代入すると、 $\left. \frac{d^j}{dt^j} t^p \right|_{t=0}$ は $j = p$ のとき $p!$ であり、 $j \neq p$ のとき $0$ である。よって、
+        </p>
+        $$
+        g_{k, p}^{(q)}(0) = \begin{cases} p! \dbinom{q}{p} \lambda_k^{q-p} & (q \ge p) \\ 0 & (q < p) \end{cases}
+        $$
+        <p>
+          となる。これは通常微分版合流型Vandermonde行列 $\widetilde{V}(\lambda_1, \dots, \lambda_r; m_1, \dots, m_r)$ の第 $(k, p)$ 行第 $q$ 列成分にほかならない。すなわち、Wronski行列 $\bigl( g_{k, p}^{(q)}(0) \bigr)$ は $\widetilde{V}(\lambda_1, \dots, \lambda_r; m_1, \dots, m_r)^T$ に等しい。
+        </p>
+        <p>
+          転置不変性と定理 3.2 の2により、
+        </p>
+        $$
+        W(0) = \det \widetilde{V}(\lambda_1, \dots, \lambda_r; m_1, \dots, m_r) = \left( \prod_{k=1}^{r} \prod_{p=0}^{m_k - 1} p! \right) \prod_{1 \le i < j \le r} (\lambda_j - \lambda_i)^{m_i m_j}
+        $$
+        <p>
+          を得る。 $\lambda_1, \dots, \lambda_r$ は相異なるため $W(0) \neq 0$ である。
+        </p>
+        <p>
+          最後に線形独立性を確認する。定数 $c_{k, p} \in \mathbb{C}$ がすべての $t \in \mathbb{R}$ に対して $\sum_{(k, p) \in I} c_{k, p} g_{k, p}(t) = 0$ を満たすとする。両辺を $q$ 回微分（ $0 \le q \le N - 1$ ）して $t = 0$ を代入すれば、
+        </p>
+        $$
+        \sum_{(k, p) \in I} g_{k, p}^{(q)}(0) c_{k, p} = 0 \qquad (0 \le q \le N - 1)
+        $$
+        <p>
+          を得る。係数行列の行列式が $W(0) \neq 0$ であるから、すべての $(k, p) \in I$ について $c_{k, p} = 0$ となる。よって $\{ g_{k, p} \}_{(k, p) \in I}$ は $\mathbb{C}$ 線形独立である。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <div class="box example">
+        <span class="box-title">例 5.4 (3階定数係数線形常微分方程式のWronski行列式)</span>
+        <p>
+          常微分方程式 $y''' - 4 y'' + 5 y' - 2 y = 0$ の特性方程式は $\lambda^3 - 4 \lambda^2 + 5 \lambda - 2 = (\lambda - 1)^2 (\lambda - 2) = 0$ である。特性根は $\lambda_1 = 1$ （重複度 $m_1 = 2$ ）および $\lambda_2 = 2$ （重複度 $m_2 = 1$ ）であり、基本解候補は $g_{1, 0}(t) = e^t$ 、 $g_{1, 1}(t) = t e^t$ 、 $g_{2, 0}(t) = e^{2t}$ である。
+        </p>
+        <p>
+          各関数の $0, 1, 2$ 階微分を $t = 0$ で評価すると、
+        </p>
+        <ul>
+          <li>$(e^t)^{(q)}(0) = 1, 1, 1$ （ $q = 0, 1, 2$ ）</li>
+          <li>$(t e^t)^{(q)}(0) = 0, 1, 2$ （ $(t e^t)' = (t + 1) e^t$ 、 $(t e^t)'' = (t + 2) e^t$ より）</li>
+          <li>$(e^{2t})^{(q)}(0) = 1, 2, 4$ （ $q = 0, 1, 2$ ）</li>
+        </ul>
+        <p>
+          となる。したがって $t = 0$ におけるWronski行列は
+        </p>
+        $$
+        \begin{pmatrix}
+        1 & 0 & 1 \\
+        1 & 1 & 2 \\
+        1 & 2 & 4
+        \end{pmatrix}
+        = \widetilde{V}(1, 2; 2, 1)^T
+        $$
+        <p>
+          であり、その行列式は $W(0) = (0! \, 1!)(0!)(2 - 1)^{2 \cdot 1} = 1 \neq 0$ である。ゆえに $\{ e^t, \, t e^t, \, e^{2t} \}$ は $\mathbb{C}$ 線形独立であり、3次元解空間の基底をなす。
+        </p>
+      </div>
+
+      <h3 id="sec5-3">5.3 重複特性根を持つ定数係数線形漸化式への応用</h3>
+      <p>
+        合流型Vandermonde行列式は、離散的な定数係数線形漸化式の一般解の一意性にも直接現れる。
+      </p>
+
+      <div class="box example">
+        <span class="box-title">例 5.5 (重複特性根を持つ線形漸化式の初期値問題)</span>
+        <p>
+          体 $K$ 上の定数係数線形漸化式
+        </p>
+        $$
+        a_{n+3} - 4 a_{n+2} + 5 a_{n+1} - 2 a_n = 0 \qquad (n \ge 0)
+        $$
+        <p>
+          を考える。特性多項式は $x^3 - 4 x^2 + 5 x - 2 = (x - 1)^2 (x - 2)$ である。この漸化式は $3$ 個の数列
+        </p>
+        $$
+        u_n = 1^n = 1, \qquad v_n = \binom{n}{1} 1^{n-1} = n, \qquad w_n = 2^n \qquad (n \ge 0)
+        $$
+        <p>
+          を解に持つ。線形結合 $a_n = c_1 u_n + c_2 v_n + c_3 w_n$ に初期値 $n = 0, 1, 2$ を代入すると、
+        </p>
+        $$
+        \begin{pmatrix}
+        1 & 0 & 1 \\
+        1 & 1 & 2 \\
+        1 & 2 & 4
+        \end{pmatrix}
+        \begin{pmatrix} c_1 \\ c_2 \\ c_3 \end{pmatrix}
+        = \begin{pmatrix} a_0 \\ a_1 \\ a_2 \end{pmatrix}
+        $$
+        <p>
+          となる。左辺の係数行列はまさにHasse微分版合流型Vandermonde行列の転置 $V(1, 2; 2, 1)^T$ であり、その行列式は $(2 - 1)^{2 \cdot 1} = 1 \neq 0$ である。したがって、任意の初期値 $(a_0, a_1, a_2) \in K^3$ に対して係数 $(c_1, c_2, c_3) \in K^3$ が一意に定まり、一般解が $a_n = c_1 + c_2 n + c_3 2^n$ と完全に記述される。
+        </p>
+        <p>
+          さらに一般の重複度 $m_k$ を持つ特性根 $\lambda_k$ に対しても、数列 $u_{k, p}(n) = \binom{n}{p} \lambda_k^{n-p}$ （ $0 \le p \le m_k - 1$ ）をとれば、初期値 $n = 0, 1, \dots, N - 1$ における係数行列はそのまま $V(\lambda_1, \dots, \lambda_r; m_1, \dots, m_r)^T$ に一致するため、 $K$ の標数が正であっても（特性根が相異なりさえすれば）同じ議論が一切の修正なく成立する。
+        </p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

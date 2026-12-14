@@ -1,0 +1,1282 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-, leftmargin=1.5em}
+\setlist[enumerate]{leftmargin=1.8em}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, linkcolor=primary, urlcolor=accent]{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{accent}{RGB}{37, 99, 235}
+\definecolor{muted}{RGB}{75, 85, 99}
+\definecolor{thmbd}{RGB}{59, 130, 246}
+\definecolor{defbd}{RGB}{16, 185, 129}
+\definecolor{exbd}{RGB}{245, 158, 11}
+\definecolor{notebd}{RGB}{107, 114, 128}
+\definecolor{warnbd}{RGB}{239, 68, 68}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.45em}
+\allowdisplaybreaks
+
+\newcommand{\Disc}{\operatorname{Disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\rem}{\operatorname{rem}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Det}{\operatorname{Det}}
+
+\newenvironment{thmblock}[1]{%
+  \par\medskip\noindent{\color{thmbd}\rule{\linewidth}{0.8pt}}\par\nobreak
+  \noindent\textbf{\color{primary}#1}\par\nobreak\smallskip
+}{%
+  \par\nobreak\noindent{\color{thmbd}\rule{\linewidth}{0.5pt}}\par\medskip
+}
+
+\newenvironment{defblock}[1]{%
+  \par\medskip\noindent{\color{defbd}\rule{\linewidth}{0.8pt}}\par\nobreak
+  \noindent\textbf{\color{defbd!70!black}#1}\par\nobreak\smallskip
+}{%
+  \par\nobreak\noindent{\color{defbd}\rule{\linewidth}{0.5pt}}\par\medskip
+}
+
+\newenvironment{exblock}[1]{%
+  \par\medskip\noindent{\color{exbd}\rule{\linewidth}{0.8pt}}\par\nobreak
+  \noindent\textbf{\color{exbd!70!black}#1}\par\nobreak\smallskip
+}{%
+  \par\nobreak\noindent{\color{exbd}\rule{\linewidth}{0.5pt}}\par\medskip
+}
+
+\newenvironment{noteblock}[1]{%
+  \par\medskip\noindent{\color{notebd}\rule{\linewidth}{0.6pt}}\par\nobreak
+  \begingroup\small\noindent\textbf{\color{muted}#1}\par\nobreak\smallskip
+}{%
+  \par\endgroup\nobreak\noindent{\color{notebd}\rule{\linewidth}{0.4pt}}\par\medskip
+}
+
+\newenvironment{warnblock}[1]{%
+  \par\medskip\noindent{\color{warnbd}\rule{\linewidth}{0.8pt}}\par\nobreak
+  \begingroup\small\noindent\textbf{\color{warnbd!80!black}#1}\par\nobreak\smallskip
+}{%
+  \par\endgroup\nobreak\noindent{\color{warnbd}\rule{\linewidth}{0.5pt}}\par\medskip
+}
+
+\newenvironment{myproof}[1][証明]{%
+  \par\smallskip\noindent\textbf{\color{muted}#1：}\par
+}{%
+  \hfill$\blacksquare$\par\medskip
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{primary} 多項式の判別式の完全講義}\par\medskip
+  {\small\color{muted} 定義と厳密な基本公式の導出、終結式・ベズー行列による計算、実根分布と符号法則、ガロア群の分類、\\整数論・幾何学・物理学への応用、および超幾何級数の収束境界・分岐点まで}
+\end{center}
+\vspace{0.5em}
+\noindent\rule{\textwidth}{1.5pt}
+\vspace{0.5em}
+
+\renewcommand{\contentsname}{目次}
+\tableofcontents
+\vspace{1em}
+\noindent\rule{\textwidth}{0.6pt}
+\newpage
+
+% ==================== 第1章 ====================
+\section{判別式の定義・基本性質・根と導関数による表示}
+
+本章では、任意の体 $K$ 上の1変数多項式に対して\textbf{判別式（discriminant）}を厳密に定義し、なぜ係数の多項式として表せるのか、どのように変数変換に対して振る舞うのか、そして根と導関数を用いてどのように書き換えられるのかを、自己完結的（self-contained）に証明する。
+
+\subsection{前提知識と記号の約束}
+
+本書を通じて、$K$ を任意の体、$\overline{K}$ を $K$ の代数閉包とする。$K$ の\textbf{標数（characteristic）}を $\ch(K)$ と書く（すなわち、$1_K$ を何回足しても $0$ にならないとき $\ch(K) = 0$、そうでないとき $\underbrace{1_K + \dots + 1_K}_{p\text{ 個}} = 0$ となる最小の素数 $p$ を $\ch(K) = p$ とする）。
+
+$K$ 係数の $n \ge 1$ 次多項式を
+\[
+  f(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0 \in K[x] \qquad (a_n \neq 0)
+\]
+とする。$\overline{K}$ は代数閉体であるため、$\overline{K}[x]$ において $f(x)$ は重複度を込めた $n$ 個の根 $\alpha_1, \dots, \alpha_n \in \overline{K}$ を用いて次のように1次式の積に一意に分解される（根の順序の入れ替えを除く）：
+\[
+  f(x) = a_n \prod_{i=1}^n (x - \alpha_i).
+\]
+また、任意の体 $K$ 上で極限を用いずに定義される\textbf{形式微分（formal derivative）}を
+\[
+  f'(x) := \sum_{k=1}^n k a_k x^{k-1} \in K[x]
+\]
+と定める。形式微分は線形性 $(cf + dg)' = c f' + d g'$ および積の微分法 $(fg)' = f' g + f g'$ を任意の標数の体上で満たす（単項式 $x^i \cdot x^j = x^{i+j}$ に対して $(x^{i+j})' = (i+j)x^{i+j-1} = (ix^{i-1})x^j + x^i(jx^{j-1})$ が成立し、線形性より一般の多項式に拡張される）。
+
+\begin{noteblock}{前提定理（対称多項式の基本定理と次数評価）}
+変数 $X_1, \dots, X_n$ に関する\textbf{基本対称多項式（elementary symmetric polynomials）}を
+\[
+  e_k(X_1, \dots, X_n) := \sum_{1 \le i_1 < i_2 < \dots < i_k \le n} X_{i_1} X_{i_2} \cdots X_{i_k} \qquad (k = 1, 2, \dots, n)
+\]
+と定義する（$e_0 = 1$）。任意の可換環 $R$ 上の対称多項式 $S(X_1, \dots, X_n) \in R[X_1, \dots, X_n]^{S_n}$ に対して、多項式 $P(E_1, \dots, E_n) \in R[E_1, \dots, E_n]$ が一意に存在して $S(X_1, \dots, X_n) = P(e_1, \dots, e_n)$ が成り立つ。
+
+さらに重要な事実として、\textbf{$P(E_1, \dots, E_n)$ の全次数（すなわち単項式 $E_1^{d_1} \cdots E_n^{d_n}$ における $d_1 + \dots + d_n$ の最大値）は、$S(X_1, \dots, X_n)$ の各変数 $X_i$ に関する最高次数 $\deg_{X_1}(S)$ にちょうど等しい}。
+
+\textit{（理由）} 単項式 $e_1^{d_1} \cdots e_n^{d_n}$ を展開したときの辞書式順序における先頭項は $X_1^{d_1 + d_2 + \dots + d_n} X_2^{d_2 + \dots + d_n} \cdots X_n^{d_n}$ である。基本定理の標準的な証明（辞書式順序による降下法）では、$S$ の先頭項 $c X_1^{\lambda_1} X_2^{\lambda_2} \cdots X_n^{\lambda_n}$（$\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n$）を消去するために $c e_1^{\lambda_1 - \lambda_2} e_2^{\lambda_2 - \lambda_3} \cdots e_n^{\lambda_n}$ を引く。このとき指数和は $(\lambda_1 - \lambda_2) + (\lambda_2 - \lambda_3) + \dots + \lambda_n = \lambda_1 = \deg_{X_1}(S)$ であり、以降のステップで現れる先頭項の $X_1$ の指数は $\lambda_1$ を超えないため、$P$ の全次数はちょうど $\lambda_1 = \deg_{X_1}(S)$ となる。
+\end{noteblock}
+
+\subsection{判別式の定義と基本性質}
+
+\begin{defblock}{定義 1.1（多項式の判別式）}
+$n \ge 1$ 次多項式 $f(x) = a_n \prod_{i=1}^n (x - \alpha_i) \in K[x]$（$a_n \neq 0$）の\textbf{判別式（discriminant）} $\Disc(f)$ を次で定義する（$n = 1$ のときは積の添字集合が空であるため空積を $1$ と約束し、$\Disc(a_1 x + a_0) := 1$ とする）。
+\[
+  \Disc(f) := a_n^{2n-2} \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2
+\]
+\end{defblock}
+
+この定義に含まれる係数 $a_n^{2n-2}$ や積の構造から、以下の 4 つの基本性質が直ちに導かれる。
+
+\begin{enumerate}
+  \item \textbf{係数体 $K$ への帰着と斉次性・重み（なぜ $a_n^{2n-2}$ を掛けるのか）：}
+  \[
+    S(\alpha_1, \dots, \alpha_n) := \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2 \in \mathbb{Z}[\alpha_1, \dots, \alpha_n]
+  \]
+  は $\alpha_1, \dots, \alpha_n$ の任意の置換に対して不変な\textbf{対称多項式}である（各因子が 2 乗されているため符号変化が消える）。1 つの変数 $\alpha_1$ に着目すると、$\alpha_1$ を含む因子は $(\alpha_1 - \alpha_2)^2, \dots, (\alpha_1 - \alpha_n)^2$ の $n - 1$ 個であり、それぞれの $\alpha_1$ に関する次数は $2$ であるから、$\deg_{\alpha_1}(S) = 2(n - 1) = 2n - 2$ である。
+
+  前述の対称多項式の基本定理と次数評価により、$S$ は整数係数の多項式 $P(E_1, \dots, E_n) \in \mathbb{Z}[E_1, \dots, E_n]$（全次数 $2n - 2$）を用いて $S = P(e_1, \dots, e_n)$ と表せる。一方、根と係数の関係（ヴィエタの公式）より
+  \[
+    e_k(\alpha_1, \dots, \alpha_n) = (-1)^k \frac{a_{n-k}}{a_n} \qquad (k = 1, \dots, n)
+  \]
+  である。$P$ の各項 $c E_1^{d_1} \cdots E_n^{d_n}$ にこれを代入すると、分母は $a_n^{d_1 + \dots + d_n}$ となり、$d_1 + \dots + d_n \le 2n - 2$ であるから、全体に $a_n^{2n-2}$ を掛けることですべての分母が完全に払われる：
+  \[
+    a_n^{2n-2} \cdot \left(\frac{a_{n-1}}{a_n}\right)^{d_1} \cdots \left(\frac{a_0}{a_n}\right)^{d_n} = a_n^{(2n-2)-(d_1+\dots+d_n)} a_{n-1}^{d_1} \cdots a_0^{d_n} \in \mathbb{Z}[a_0, \dots, a_n].
+  \]
+  この式の各単項式 $a_0^{m_0} a_1^{m_1} \cdots a_n^{m_n}$ について：
+  \begin{itemize}
+    \item \textbf{斉次次数（degree）：} 指数の和 $\sum_{k=0}^n m_k = 2n - 2$ が一定である。すなわち $\Disc(f)$ は係数 $(a_0, \dots, a_n)$ に関する\textbf{$(2n - 2)$ 次斉次多項式}である。
+    \item \textbf{重み（weight）：} $S(\alpha_1, \dots, \alpha_n)$ は $\alpha_i$ に関する $n(n-1)$ 次斉次多項式（$\binom{n}{2} = \frac{n(n-1)}{2}$ 個の 2 次式の積）である。$e_k$ に重み $k$ を与えると、$a_{n-k}/a_n$ の重みは $k$、すなわち $a_j$ に重み $n - j$ を与えたとき、すべての項の重みの和 $\sum_{j=0}^n (n - j) m_j = n(n - 1)$ が一定となる（\textbf{等重多項式}）。
+  \end{itemize}
+  以上により、$\Disc(f)$ は根 $\alpha_i$ を求めなくても係数 $(a_0, \dots, a_n)$ の整数係数多項式として一意に定まり、特に $\Disc(f) \in K$ が保証される。
+
+  \item \textbf{ファンデルモンド行列式との関係：}
+  $n \times n$ の\textbf{ファンデルモンド行列（Vandermonde matrix）} $V = (\alpha_i^{j-1})_{1 \le i,j \le n}$ の行列式は
+  \[
+    \det V = \det \begin{pmatrix}
+    1 & \alpha_1 & \alpha_1^2 & \cdots & \alpha_1^{n-1} \\
+    1 & \alpha_2 & \alpha_2^2 & \cdots & \alpha_2^{n-1} \\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    1 & \alpha_n & \alpha_n^2 & \cdots & \alpha_n^{n-1}
+    \end{pmatrix} = \prod_{1 \le i < j \le n} (\alpha_j - \alpha_i)
+  \]
+  である（$j$ 列目から $j-1$ 列目の $\alpha_1$ 倍を引く列基本変形を繰り返す帰納法により証明される）。$(\alpha_j - \alpha_i)^2 = (\alpha_i - \alpha_j)^2$ であるから、
+  \[
+    \Disc(f) = a_n^{2n-2} (\det V)^2.
+  \]
+
+  \item \textbf{重根判定（分離性の判定）：}
+  体は整域（零因子をもたない）であり $a_n \neq 0$ であるから、積が $0$ になるのはいずれかの因子が $0$ になるときに限る：
+  \[
+    \Disc(f) = 0 \iff \text{ある } i \neq j \text{ に対して } \alpha_i = \alpha_j \iff f(x) \text{ が } \overline{K} \text{ に重根をもつ（非分離的である）}.
+  \]
+
+  \item \textbf{変数変換・定数倍に対する変換則：}
+  \begin{itemize}
+    \item \textbf{平行移動不変性：} 任意の $c \in K$ に対し $g(x) := f(x + c)$ の最高次係数は $a_n$、根は $\alpha_i - c$ である。根の差 $(\alpha_i - c) - (\alpha_j - c) = \alpha_i - \alpha_j$ は不変なので、
+    \[
+      \Disc(f(x + c)) = \Disc(f(x)).
+    \]
+    \item \textbf{全体の定数倍：} 任意の $c \in K^{\times}$ に対し $c f(x)$ の最高次係数は $c a_n$、根は $\alpha_i$ のままなので、
+    \[
+      \Disc(c f(x)) = c^{2n-2} \Disc(f(x)).
+    \]
+    \item \textbf{変数のスケーリング：} 任意の $c \in K^{\times}$ に対し $h(x) := f(cx)$ の最高次係数は $c^n a_n$、根は $\alpha_i / c$ である。よって
+    \[
+      \Disc(f(cx)) = (c^n a_n)^{2n-2} \prod_{1 \le i < j \le n} \left(\frac{\alpha_i - \alpha_j}{c}\right)^2 = c^{2n(n-1) - n(n-1)} \Disc(f(x)) = c^{n(n-1)} \Disc(f(x)).
+    \]
+    \item \textbf{反転多項式（$a_0 \neq 0$ のとき）：} $f^{\mathrm{rev}}(x) := x^n f(1/x) = a_0 x^n + a_1 x^{n-1} + \dots + a_n$ の最高次係数は $a_0 = (-1)^n a_n \prod_{i=1}^n \alpha_i$、根は $1/\alpha_i$ である。$\prod_{i < j}(1/\alpha_i - 1/\alpha_j)^2 = \frac{\prod_{i < j}(\alpha_j - \alpha_i)^2}{(\prod_{i=1}^n \alpha_i)^{2n-2}}$ より、
+    \[
+      \Disc(x^n f(1/x)) = \Disc(f(x)).
+    \]
+  \end{itemize}
+\end{enumerate}
+
+\subsection{\texorpdfstring{$f(x)$}{f(x)} の根と導関数 \texorpdfstring{$f'(x)$}{f'(x)} を用いた表示}
+
+\begin{thmblock}{定理 1.2（$f$ の根と導関数による表示）}
+任意の体 $K$（標数は任意）上の $n \ge 1$ 次多項式 $f(x) = a_n \prod_{i=1}^n (x - \alpha_i)$ に対して次が成り立つ。
+\[
+  \Disc(f) = (-1)^{\frac{n(n-1)}{2}} a_n^{n-2} \prod_{i=1}^n f'(\alpha_i)
+\]
+\end{thmblock}
+
+\begin{myproof}
+$n = 1$ のときは $f(x) = a_1 x + a_0,\ f'(\alpha_1) = a_1$ より右辺は $(-1)^0 a_1^{-1} a_1 = 1 = \Disc(f)$ となり成立する。$n \ge 2$ とする。
+
+$f(x) = a_n \prod_{j=1}^n (x - \alpha_j)$ の両辺を形式微分すると、積の微分法より
+\[
+  f'(x) = a_n \sum_{k=1}^n \prod_{j \neq k} (x - \alpha_j)
+\]
+となる。これに $x = \alpha_i$ を代入すると、$k \neq i$ の項は因子 $(\alpha_i - \alpha_i) = 0$ を含んで消えるため、$k = i$ の項のみが残り
+\[
+  f'(\alpha_i) = a_n \prod_{j \neq i} (\alpha_i - \alpha_j)
+\]
+を得る。$i = 1, \dots, n$ にわたって積をとると、
+\[
+  \prod_{i=1}^n f'(\alpha_i) = a_n^n \prod_{i=1}^n \prod_{j \neq i} (\alpha_i - \alpha_j).
+\]
+右辺の二重積において、相異なる添字の組 $\{i, j\}$（$1 \le i < j \le n$）は、$(\alpha_i - \alpha_j)$ と $(\alpha_j - \alpha_i) = -(\alpha_i - \alpha_j)$ の 2 回ずつ現れる。組 $\{i, j\}$ の総数は $\binom{n}{2} = \frac{n(n-1)}{2}$ 個であるから、
+\[
+  \prod_{i=1}^n \prod_{j \neq i} (\alpha_i - \alpha_j) = \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)(\alpha_j - \alpha_i) = (-1)^{\frac{n(n-1)}{2}} \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2.
+\]
+したがって
+\[
+  \prod_{i=1}^n f'(\alpha_i) = (-1)^{\frac{n(n-1)}{2}} a_n^n \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2 = (-1)^{\frac{n(n-1)}{2}} a_n^{2-n} \Disc(f).
+\]
+両辺に $(-1)^{\frac{n(n-1)}{2}} a_n^{n-2}$ を掛けることで（$(-1)^{n(n-1)} = 1$ より）目的の表示が得られる。
+\end{myproof}
+
+\subsection{\texorpdfstring{$f'(x)$}{f'(x)} の根と \texorpdfstring{$f(x)$}{f(x)} を用いた表示（および正標数の厳密な扱い）}
+
+実際の計算では、元の $n$ 次方程式 $f(x) = 0$ の根 $\alpha_i$ よりも、次数が下がった導関数 $f'(x) = 0$ の根 $\beta_j$ の方がはるかに求めやすいことが多い（例：三項式 $x^n + px + q$ では $f'(x) = nx^{n-1} + p$ の根が即座に求まる）。
+
+\begin{thmblock}{定理 1.3（$f'$ の根と $f$ による表示）}
+\begin{enumerate}
+  \item \textbf{通常の場合（$\ch(K) \nmid n$）：} $\deg f' = n - 1$ であり、$f'(x)$ の重複度を込めた根を $\beta_1, \dots, \beta_{n-1} \in \overline{K}$ とおくと次が成り立つ。
+  \[
+    \Disc(f) = (-1)^{\frac{n(n-1)}{2}} n^n a_n^{n-1} \prod_{j=1}^{n-1} f(\beta_j)
+  \]
+  \item \textbf{正標数で $\ch(K) \mid n$ の場合：}
+  \begin{itemize}
+    \item もし $f'(x) \equiv 0$ ならば、$\ch(K) = p$ に対して $f(x) = g(x^p)$ の形であり、$\overline{K}$ 上で $f(x) = (\tilde{g}(x))^p$ と $p$ 乗になるため必ず重根をもち、$\Disc(f) = 0$ である。
+    \item もし $f'(x) \not\equiv 0$ ならば、その次数 $m := \deg f'$ は $0 \le m < n - 1$ を満たす。$f'(x)$ の最高次係数を $c_m \neq 0$、重複度を込めた根を $\beta_1, \dots, \beta_m \in \overline{K}$ とおくと（$m = 0$ のとき空積は $1$）、次が成り立つ。
+    \[
+      \Disc(f) = (-1)^{\frac{n(n-1)}{2} + nm} c_m^n a_n^{n-2-m} \prod_{j=1}^m f(\beta_j)
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{thmblock}
+
+\begin{myproof}[証明（(1), (2) を統一的に証明）]
+$f'(x) \not\equiv 0$、$m := \deg f'$、最高次係数を $c_m \neq 0$ とし、$f'(x) = c_m \prod_{j=1}^m (x - \beta_j)$ と分解する（(1) の場合は $m = n - 1,\ c_m = n a_n$ である）。これを $\prod_{i=1}^n f'(\alpha_i)$ に代入すると、
+\[
+  \prod_{i=1}^n f'(\alpha_i) = \prod_{i=1}^n \left( c_m \prod_{j=1}^m (\alpha_i - \beta_j) \right) = c_m^n \prod_{j=1}^m \prod_{i=1}^n (\alpha_i - \beta_j).
+\]
+各因子で $\alpha_i - \beta_j = -(\beta_j - \alpha_i)$ と書き換えると、負号は合計 $nm$ 個現れる。さらに $f(\beta_j) = a_n \prod_{i=1}^n (\beta_j - \alpha_i)$ を用いると、
+\[
+  \prod_{i=1}^n f'(\alpha_i) = (-1)^{nm} c_m^n \prod_{j=1}^m \frac{f(\beta_j)}{a_n} = (-1)^{nm} c_m^n a_n^{-m} \prod_{j=1}^m f(\beta_j).
+\]
+これを定理 1.2 に代入すれば、
+\[
+  \Disc(f) = (-1)^{\frac{n(n-1)}{2} + nm} c_m^n a_n^{n-2-m} \prod_{j=1}^m f(\beta_j)
+\]
+を得る。これが (2) の公式である。特に (1) の場合（$m = n - 1,\ c_m = n a_n$）は、任意の整数 $n$ に対して $nm = n(n - 1)$ が偶数であるため $(-1)^{nm} = 1$ となり、$c_m^n a_n^{n-2-(n-1)} = (n a_n)^n a_n^{-1} = n^n a_n^{n-1}$ となるため (1) の公式が得られる。
+\end{myproof}
+
+\begin{warnblock}{重要な注意（正標数における符号因子 $(-1)^{nm}$ の見落としに注意）}
+$\ch(K) \nmid n$ の場合は $m = n - 1$ なので $nm = n(n-1)$ は常に偶数となり、$(-1)^{nm} = 1$ と消える。しかし $\ch(K) \mid n$ の場合は $m < n - 1$ となるため、\textbf{$n$ と $m$ がともに奇数のとき $(-1)^{nm} = -1$ が生き残る}。これを落とすと符号が逆になる。
+
+\textbf{検算例：} 標数 $3$ の体 $\mathbb{F}_3$ 上で $f(x) = x^3 + x^2 + 1$（$n = 3,\ a_3 = 1$）を考える。
+\begin{itemize}
+  \item 3次式の判別式公式（第3章 例4）に直接代入すると、$a=1, b=1, c=0, d=1$ より $\Disc(f) = b^2 c^2 - 4a c^3 - 4b^3 d - 27 a^2 d^2 + 18abcd = -4 \equiv -1 \pmod 3$。
+  \item 定理 1.3 (2) で計算すると、$f'(x) = 3x^2 + 2x = 2x = -x \in \mathbb{F}_3[x]$ より $m = 1,\ c_1 = -1,\ \beta_1 = 0,\ f(0) = 1$。よって
+  \[
+    \Disc(f) = (-1)^{\frac{3 \cdot 2}{2} + 3 \cdot 1} (-1)^3 \cdot 1^{3-2-1} \cdot f(0) = (-1)^6 (-1) \cdot 1 = -1 \pmod 3.
+  \]
+  もし $(-1)^{nm}$ を落とすと $+1 \pmod 3$ となり誤りとなる。
+\end{itemize}
+\end{warnblock}
+
+% ==================== 第2章 ====================
+\section{終結式（シルベスター行列式）と判別式の表示}
+
+判別式は「$f(x)$ と $f'(x)$ が共通根をもつか」を測る量である。2つの多項式が共通根をもつかを係数のみから判定する一般概念が\textbf{終結式（resultant）}である。本章では終結式を定義し、その基本性質をすべて証明した上で、判別式の終結式表示を導く。
+
+\subsection{シルベスター行列と終結式の定義}
+
+体 $K$ 上の 2 つの多項式
+\[
+  f(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_0 \quad (a_n \neq 0,\ n \ge 1), \qquad g(x) = b_m x^m + b_{m-1} x^{m-1} + \dots + b_0 \quad (b_m \neq 0,\ m \ge 1)
+\]
+を考える。定数多項式に対しては規約として $\Res(a_0, g) := a_0^m$, $\Res(f, b_0) := b_0^n$, $\Res(a_0, b_0) := 1$ と定める。
+
+\begin{defblock}{定義 2.1（シルベスター行列と終結式）}
+$f$ の係数を 1 列ずつ右にずらして並べた $m$ 行と、$g$ の係数を 1 列ずつ右にずらして並べた $n$ 行からなる $(m+n) \times (m+n)$ 行列を\textbf{シルベスター行列（Sylvester matrix）} $S(f, g)$ と呼び、その行列式を $f$ と $g$ の\textbf{終結式（resultant）}と定義する。
+\[
+  \Res(f, g) := \det S(f, g) = \det \begin{pmatrix}
+  a_n & a_{n-1} & \cdots & a_0 & 0 & \cdots & 0 \\
+  0 & a_n & a_{n-1} & \cdots & a_0 & \cdots & 0 \\
+  \vdots & & \ddots & & & \ddots & \vdots \\
+  0 & \cdots & 0 & a_n & a_{n-1} & \cdots & a_0 \\
+  b_m & b_{m-1} & \cdots & b_0 & 0 & \cdots & 0 \\
+  0 & b_m & b_{m-1} & \cdots & b_0 & \cdots & 0 \\
+  \vdots & & \ddots & & & \ddots & \vdots \\
+  0 & \cdots & 0 & b_m & b_{m-1} & \cdots & b_0
+  \end{pmatrix} \begin{matrix} \left.\vphantom{\begin{matrix}1\\1\\1\\1\end{matrix}}\right\} m\text{ 行} \\ \left.\vphantom{\begin{matrix}1\\1\\1\\1\end{matrix}}\right\} n\text{ 行} \end{matrix}
+\]
+\end{defblock}
+
+\subsection{終結式の基本性質と完全証明}
+
+\begin{thmblock}{定理 2.2（終結式の基本性質）}
+$f(x) = a_n \prod_{i=1}^n (x - \alpha_i),\ g(x) = b_m \prod_{j=1}^m (x - \beta_j)$（$a_n \neq 0,\ b_m \neq 0$）に対し、次が成り立つ。
+\begin{enumerate}
+  \item \textbf{共通根判定：} $\Res(f, g) = 0 \iff f(x)$ と $g(x)$ が $\overline{K}$ に共通根をもつ。
+  \item \textbf{根を用いた積表示：}
+  \[
+    \Res(f, g) = a_n^m b_m^n \prod_{i=1}^n \prod_{j=1}^m (\alpha_i - \beta_j) = a_n^m \prod_{i=1}^n g(\alpha_i) = (-1)^{mn} b_m^n \prod_{j=1}^m f(\beta_j).
+  \]
+  \item \textbf{歪対称性：} $\Res(g, f) = (-1)^{mn} \Res(f, g)$。
+  \item \textbf{乗法性：} $\Res(f, g_1 g_2) = \Res(f, g_1) \Res(f, g_2)$。
+  \item \textbf{剰余による次数下げ：} $g(x) = q(x) f(x) + r(x)$（$r(x) \neq 0,\ \deg r = k < n$）のとき、
+  \[
+    \Res(f, g) = a_n^{m - k} \Res(f, r).
+  \]
+\end{enumerate}
+\end{thmblock}
+
+\begin{myproof}
+\textbf{(1) の証明：} 次数 $d$ 未満の多項式空間を $K[x]_{< d}$ と書く。$K$-線形写像
+\[
+  \Phi : K[x]_{< m} \times K[x]_{< n} \longrightarrow K[x]_{< m+n}, \qquad (u, v) \longmapsto u(x) f(x) + v(x) g(x)
+\]
+を考える。定義域の基底として $(x^{m-1}, 0), \dots, (1, 0), (0, x^{n-1}), \dots, (0, 1)$ を、終域の基底として $x^{m+n-1}, \dots, x, 1$ をとると、$\Phi$ の表現行列はちょうど $S(f, g)^T$ である。したがって、
+\[
+  \Res(f, g) = \det S(f, g) = \det S(f, g)^T = 0 \iff \ker \Phi \neq \{0\}.
+\]
+$\ker \Phi \neq \{0\}$ とは、同時に $0$ でない多項式 $u \in K[x]_{< m},\ v \in K[x]_{< n}$ が存在して $u f = -v g$ を満たすことである（$f, g \neq 0$ なので $u, v$ はともに非零）。
+\begin{itemize}
+  \item $(\Leftarrow)$ $f, g$ が共通根をもつならば $d := \gcd(f, g)$ は $\deg d \ge 1$ である。$u := g/d$（次数 $m - \deg d < m$）、$v := -f/d$（次数 $n - \deg d < n$）とおけば $(u, v) \neq (0, 0)$ かつ $u f + v g = 0$ となるので $\ker \Phi \neq \{0\}$。
+  \item $(\Rightarrow)$ $u f = -v g$（$u \neq 0,\ v \neq 0,\ \deg u < m,\ \deg v < n$）とする。もし $\gcd(f, g) = 1$ ならば、一意分解整域 $K[x]$ において $f$ は $v$ を割り切らねばならないが、$\deg v < n = \deg f$ に矛盾する。よって $\deg \gcd(f, g) \ge 1$ であり、$f, g$ は $\overline{K}$ に共通根をもつ。
+\end{itemize}
+
+\textbf{(2) の証明：} 不定元 $A, B, X_1, \dots, X_n, Y_1, \dots, Y_m$ を導入し、多項式環 $R = \mathbb{Z}[A, B, X_1, \dots, X_n, Y_1, \dots, Y_m]$ 上で $F(x) = A \prod_{i=1}^n (x - X_i),\ G(x) = B \prod_{j=1}^m (x - Y_j)$ とおく。$S(F, G)$ の第 $1$〜$m$ 行は $A$ で割り切れ、第 $m+1$〜$m+n$ 行は $B$ で割り切れるので、$\det S(F, G) = A^m B^n H(X, Y)$ と書ける（$H \in \mathbb{Z}[X_1, \dots, X_n, Y_1, \dots, Y_m]$）。
+
+任意の $(i, j)$ に対し、$X_i = Y_j$ と代入すると $F$ と $G$ は共通根 $X_i$ をもつため (1) より $\det S(F, G)|_{X_i = Y_j} = 0$ となる。したがって $H(X, Y)$ はすべての 1 次既約元 $(X_i - Y_j)$ で割り切れる。これらは互いに素なので、
+\[
+  H(X, Y) = C \cdot \prod_{i=1}^n \prod_{j=1}^m (X_i - Y_j) \qquad (C \in \mathbb{Z}[X, Y]).
+\]
+ここで $X_i, Y_j$ に関する全次数を比較する。$F$ の係数 $A_k$ は $X$ の $(n-k)$ 次斉次式、$G$ の係数 $B_\ell$ は $Y$ の $(m-\ell)$ 次斉次式である。シルベスター行列 $S(F, G)$ の第 $r$ 行・第 $s$ 列の成分の次数は：
+\begin{itemize}
+  \item 上側 $m$ 行（$1 \le r \le m$）：$s - r$ 次（$a_{n-(s-r)}$ に対応）
+  \item 下側 $n$ 行（$m+1 \le r \le m+n$）：$s - (r - m)$ 次（$b_{m-(s-r+m)}$ に対応）
+\end{itemize}
+よって行列式の展開の各項（置換 $\sigma \in S_{m+n}$ に対応）の全次数は、$\sum_{r=1}^m (\sigma(r) - r) + \sum_{r=m+1}^{m+n} (\sigma(r) - r + m) = \sum_{r=1}^{m+n} \sigma(r) - \sum_{r=1}^{m+n} r + mn = mn$ である。一方 $\prod_{i=1}^n \prod_{j=1}^m (X_i - Y_j)$ の全次数もちょうど $mn$ であるため、$C \in \mathbb{Z}$ は定数である。
+
+定数 $C$ を決定するため、$A = B = 1,\ X_1 = \dots = X_n = 0$（すなわち $F(x) = x^n$）、$Y_1 = \dots = Y_m = -1$（すなわち $G(x) = (x+1)^m = x^m + \dots + 1$）を代入する。このとき $S(x^n, (x+1)^m)$ の上側 $m$ 行は左側に単位行列 $I_m$ をもち、下側 $n$ 行の右側 $n \times n$ ブロックは対角成分がすべて $1$ の上三角行列となるため、$\det S = 1$ である。一方 $\prod_{i=1}^n \prod_{j=1}^m (0 - (-1)) = 1$ であるから $C = 1$ が確定する。
+
+最後に $A \mapsto a_n, B \mapsto b_m, X_i \mapsto \alpha_i, Y_j \mapsto \beta_j$ と代入すれば $\Res(f, g) = a_n^m b_m^n \prod_{i,j} (\alpha_i - \beta_j)$ が得られる。後半の 2 つの等号は $g(\alpha_i) = b_m \prod_{j=1}^m (\alpha_i - \beta_j)$ および $f(\beta_j) = a_n \prod_{i=1}^n (\beta_j - \alpha_i) = (-1)^n a_n \prod_{i=1}^n (\alpha_i - \beta_j)$ より直ちに従う。
+
+\textbf{(3), (4), (5) の証明：} いずれも (2) の積表示から直ちに従う。(3) は $\prod_{i,j}(\beta_j - \alpha_i) = (-1)^{mn}\prod_{i,j}(\alpha_i - \beta_j)$。(4) は $a_n^{m_1 + m_2} \prod_i g_1(\alpha_i) g_2(\alpha_i) = \left(a_n^{m_1}\prod_i g_1(\alpha_i)\right)\left(a_n^{m_2}\prod_i g_2(\alpha_i)\right)$。(5) は各根 $\alpha_i$ で $g(\alpha_i) = q(\alpha_i) f(\alpha_i) + r(\alpha_i) = r(\alpha_i)$ となることから、
+\[
+  \Res(f, g) = a_n^m \prod_{i=1}^n g(\alpha_i) = a_n^m \prod_{i=1}^n r(\alpha_i) = a_n^{m-k} \left(a_n^k \prod_{i=1}^n r(\alpha_i)\right) = a_n^{m-k} \Res(f, r).
+\]
+\end{myproof}
+
+\subsection{終結式を用いた判別式の表示}
+
+\begin{thmblock}{定理 2.3（判別式の終結式表示）}
+\begin{enumerate}
+  \item \textbf{通常の場合（$\ch(K) \nmid n$）：} $\deg f' = n - 1$ であり、次が成り立つ。
+  \[
+    \Disc(f) = \frac{(-1)^{\frac{n(n-1)}{2}}}{a_n} \Res(f, f')
+  \]
+  \item \textbf{正標数で $\ch(K) \mid n$ の場合（$f' \not\equiv 0,\ m = \deg f'$）：}
+  \[
+    \Disc(f) = (-1)^{\frac{n(n-1)}{2}} a_n^{n - 2 - m} \Res(f, f')
+  \]
+\end{enumerate}
+\end{thmblock}
+
+\begin{myproof}
+$f' \not\equiv 0$、$m = \deg f'$ とする。定理 2.2 (2) に $g = f'$ を代入すると $\Res(f, f') = a_n^m \prod_{i=1}^n f'(\alpha_i)$ となる。定理 1.2 より $\prod_{i=1}^n f'(\alpha_i) = (-1)^{\frac{n(n-1)}{2}} a_n^{2-n} \Disc(f)$ を代入すると、
+\[
+  \Res(f, f') = (-1)^{\frac{n(n-1)}{2}} a_n^{m + 2 - n} \Disc(f).
+\]
+両辺に $(-1)^{\frac{n(n-1)}{2}} a_n^{n - 2 - m}$ を掛ければ (2) が得られ、特に $m = n - 1$ とおけば $n - 2 - (n - 1) = -1$ より (1) が得られる。
+\end{myproof}
+
+\begin{noteblock}{補足：整数係数多項式環 $\mathbb{Z}[a_0, \dots, a_n]$ 上での形式的シルベスター行列式}
+係数 $a_0, \dots, a_n$ を不定元とみなした多項式環 $\mathbb{Z}[a_0, \dots, a_n]$ 上で、$f'(x)$ の先頭係数を $n a_n$ とみなした形式的な $(2n-1) \times (2n-1)$ シルベスター行列式を $R_{n, n-1}(f, f')$ と書くと、$R_{n, n-1}(f, f')$ の第 1 列は $(a_n, 0, \dots, 0, n a_n, 0, \dots, 0)^T$ とすべて $a_n$ の倍数なので、多項式環 $\mathbb{Z}[a_0, \dots, a_n]$ 上で $a_n$ で割り切れ、
+\[
+  \Disc(f) = \frac{(-1)^{\frac{n(n-1)}{2}}}{a_n} R_{n, n-1}(f, f') \in \mathbb{Z}[a_0, \dots, a_n]
+\]
+が多項式恒等式として成立する。したがって、この右辺を先に $a_n$ で約分して $\mathbb{Z}[a_0, \dots, a_n]$ の元として計算しておけば、任意の体 $K$（$\ch(K) \mid n$ を含む）への環準同型による代入（特殊化）でそのまま正しい $\Disc(f)$ が得られる。
+\end{noteblock}
+
+% ==================== 第3章 ====================
+\section{代表的な多項式の判別式の完全計算集}
+
+本章では、数学・物理学の諸分野で頻繁に登場する 8 種類の代表的な多項式の判別式を、途中変形を一切省略せずに完全に導出する。
+
+\begin{noteblock}{計算技法：特殊化の原理（Principle of Specialization）}
+例 1〜例 3 では、係数を不定元 $P, Q$ とみなして標数 $0$ の有理関数体 $\mathbb{Q}(P, Q)$ 上で計算を行う。この体では $n \neq 0,\ P \neq 0,\ Q \neq 0$ なので割り算が自由に使える。しかし第 1 章で証明した通り、判別式は本来 $\mathbb{Z}[P, Q]$ に属する整数係数多項式である。したがって $\mathbb{Q}(P, Q)$ 上で得られた最終式 $D(P, Q) \in \mathbb{Z}[P, Q]$ は、任意の体 $K$（標数が $n$ を割る場合を含む）と任意の元 $p, q \in K$（$p = 0$ や $q = 0$ を含む）に対し、環準同型 $\mathbb{Z}[P, Q] \to K$（$P \mapsto p,\ Q \mapsto q$）で移すことで恒等式 $\Disc(f) = D(p, q)$ として厳密に成立する。
+\end{noteblock}
+
+\begin{exblock}{例 1：欠陥型三項式 $f(x) = x^n + px + q$（$n \ge 2$）}
+\textbf{方法 A：$f'(x)$ の根を用いる方法（定理 1.3）}\\
+$\mathbb{Q}(P, Q)$ 上で $f(x) = x^n + Px + Q$（$a_n = 1$）とおく。導関数は $f'(x) = n x^{n-1} + P$ であり、その根 $\beta_1, \dots, \beta_{n-1}$ は $\beta_j^{n-1} = -\frac{P}{n}$ を満たす。よって各 $\beta_j$ での $f$ の値は
+\[
+  f(\beta_j) = \beta_j \cdot \beta_j^{n-1} + P \beta_j + Q = \beta_j \left(-\frac{P}{n}\right) + P \beta_j + Q = \frac{n-1}{n} P \beta_j + Q.
+\]
+ここでモニック多項式 $\frac{f'(x)}{n} = x^{n-1} + \frac{P}{n} = \prod_{j=1}^{n-1} (x - \beta_j)$ に $x = -\frac{nQ}{(n-1)P}$ を代入する形に変形する：
+\begin{align*}
+  \prod_{j=1}^{n-1} f(\beta_j) &= \prod_{j=1}^{n-1} \left(Q + \frac{n-1}{n} P \beta_j\right) \\
+  &= \left(-\frac{n-1}{n} P\right)^{n-1} \prod_{j=1}^{n-1} \left(-\frac{nQ}{(n-1)P} - \beta_j\right) \\
+  &= \left(-\frac{n-1}{n} P\right)^{n-1} \left[ \left(-\frac{nQ}{(n-1)P}\right)^{n-1} + \frac{P}{n} \right] \\
+  &= Q^{n-1} + (-1)^{n-1} \frac{(n-1)^{n-1}}{n^n} P^n.
+\end{align*}
+これを定理 1.3 の $\Disc(f) = (-1)^{\frac{n(n-1)}{2}} n^n \prod_{j=1}^{n-1} f(\beta_j)$ に代入して特殊化すれば次を得る：
+\[
+  \Disc(x^n + px + q) = (-1)^{\frac{n(n-1)}{2}} \left[ n^n q^{n-1} + (-1)^{n-1} (n-1)^{n-1} p^n \right].
+\]
+
+\textbf{方法 B：終結式の次数下げを用いる方法（定理 2.2・定理 2.3）}\\
+$f(x)$ を $f'(x) = n x^{n-1} + P$ で割ると、
+\[
+  f(x) = \frac{x}{n}(n x^{n-1} + P) + \left(\frac{n-1}{n} P x + Q\right) = \frac{x}{n} f'(x) + r(x)
+\]
+となり、余りは 1 次式 $r(x) = \frac{n-1}{n} P x + Q$（$\deg r = 1$、唯一の根は $\gamma = -\frac{nQ}{(n-1)P}$）である。$n(n-1)$ は偶数なので歪対称性より $\Res(f, f') = \Res(f', f)$ であり、定理 2.2 (5)（剰余による次数下げ、$f'$ の最高次係数は $n$、次数差は $n - 1$）を適用すると、
+\begin{align*}
+  \Res(f, f') = \Res(f', f) &= n^{n - 1} \Res(f', r) \\
+  &= n^{n-1} \cdot (-1)^{(n-1)\cdot 1} \left(\frac{n-1}{n} P\right)^{n-1} f'\left(-\frac{nQ}{(n-1)P}\right) \\
+  &= (-1)^{n-1} (n-1)^{n-1} P^{n-1} \left[ n \left(-\frac{nQ}{(n-1)P}\right)^{n-1} + P \right] \\
+  &= n^n Q^{n-1} + (-1)^{n-1} (n-1)^{n-1} P^n.
+\end{align*}
+定理 2.3 よりこれに $(-1)^{\frac{n(n-1)}{2}}$ を掛ければ方法 A と完全に一致する。
+
+\textbf{低次数の具体例：}
+\begin{itemize}
+  \item $n = 2$（$x^2 + px + q$）：$(-1)^1 (4q - p^2) = p^2 - 4q$
+  \item $n = 3$（$x^3 + px + q$）：$(-1)^3 (27q^2 + 4p^3) = -4p^3 - 27q^2$
+  \item $n = 4$（$x^4 + px + q$）：$(-1)^6 (256q^3 - 27p^4) = 256q^3 - 27p^4$
+  \item $n = 5$（ブリング・ジェラード標準形 $x^5 + px + q$）：$(-1)^{10} (3125q^4 + 256p^5) = 3125q^4 + 256p^5$
+\end{itemize}
+\end{exblock}
+
+\begin{exblock}{例 2：$f(x) = x^n + px^2 + q$（$n \ge 3$）}
+$\mathbb{Q}(P, Q)$ 上で微分すると $f'(x) = n x^{n-1} + 2Px = x(n x^{n-2} + 2P)$ となり、$f'(x)$ の $n - 1$ 個の根は次のように分かれる。
+\begin{itemize}
+  \item $\beta_1 = 0$（このとき $f(\beta_1) = f(0) = Q$）。
+  \item $\beta_2, \dots, \beta_{n-1}$：$x^{n-2} + \frac{2P}{n} = 0$ の根（よって $\beta_j^{n-2} = -\frac{2P}{n}$）。
+\end{itemize}
+$j = 2, \dots, n-1$ に対して $f(\beta_j) = \beta_j^2 \cdot \beta_j^{n-2} + P \beta_j^2 + Q = \frac{n-2}{n} P \beta_j^2 + Q$ である。$c := \frac{n-2}{n} P$ とおき、$\gamma^2 = -\frac{Q}{c} = -\frac{nQ}{(n-2)P}$ を満たす $\gamma \in \overline{\mathbb{Q}(P, Q)}$ をとる。すると $Q + c y^2 = c(y^2 - \gamma^2) = c(\gamma - y)(-\gamma - y)$ と因数分解できるため、$\prod_{j=2}^{n-1} (x - \beta_j) = x^{n-2} + \frac{2P}{n}$ より次を得る：
+\begin{align*}
+  \prod_{j=2}^{n-1} f(\beta_j) &= c^{n-2} \left(\prod_{j=2}^{n-1} (\gamma - \beta_j)\right) \left(\prod_{j=2}^{n-1} (-\gamma - \beta_j)\right) \\
+  &= c^{n-2} \left(\gamma^{n-2} + \frac{2P}{n}\right) \left((-1)^{n-2} \gamma^{n-2} + \frac{2P}{n}\right).
+\end{align*}
+ここで $n$ の偶奇によって場合分けし、$\gamma$ を完全に消去する。
+\begin{enumerate}
+  \item \textbf{$n$ が偶数のとき：} $k := \frac{n-2}{2} \in \mathbb{Z}_{\ge 1}$ とおくと $n - 2 = 2k$ は偶数なので $(-1)^{n-2} = 1$ であり、$\gamma^{n-2} = (\gamma^2)^k = (-1)^k \frac{Q^k}{c^k}$ である。よって
+  \begin{align*}
+    \prod_{j=2}^{n-1} f(\beta_j) &= c^{2k} \left( (-1)^k \frac{Q^k}{c^k} + \frac{2P}{n} \right)^2 = \left( (-1)^k Q^k + \frac{2P}{n} c^k \right)^2 \\
+    &= \left( (-1)^k Q^k + \frac{2 (n-2)^k P^{k+1}}{n^{k+1}} \right)^2 = \frac{1}{n^n} \left( (-1)^k n^{k+1} Q^k + 2 (n-2)^k P^{k+1} \right)^2.
+  \end{align*}
+  定理 1.3 より $(-1)^{\frac{n(n-1)}{2}} n^n f(\beta_1) = (-1)^{\frac{n(n-1)}{2}} n^n Q$ を掛けて特殊化すると、分母の $n^n$ が約分され、
+  \[
+    \Disc(x^n + px^2 + q) = (-1)^{\frac{n(n-1)}{2}} q \left[ (-1)^{\frac{n-2}{2}} n^{\frac{n}{2}} q^{\frac{n-2}{2}} + 2(n-2)^{\frac{n-2}{2}} p^{\frac{n}{2}} \right]^2.
+  \]
+  \item \textbf{$n$ が奇数のとき：} $n - 2$ は奇数なので $(-1)^{n-2} = -1$ であり、$\gamma^{2(n-2)} = (\gamma^2)^{n-2} = \left(-\frac{Q}{c}\right)^{n-2} = -\frac{Q^{n-2}}{c^{n-2}}$ である。よって
+  \begin{align*}
+    \prod_{j=2}^{n-1} f(\beta_j) &= c^{n-2} \left( \frac{4P^2}{n^2} - \gamma^{2(n-2)} \right) = c^{n-2} \cdot \frac{4P^2}{n^2} + Q^{n-2} \\
+    &= \frac{4(n-2)^{n-2} P^n + n^n Q^{n-2}}{n^n}.
+  \end{align*}
+  同様に $(-1)^{\frac{n(n-1)}{2}} n^n Q$ を掛けて特殊化すると、
+  \[
+    \Disc(x^n + px^2 + q) = (-1)^{\frac{n(n-1)}{2}} q \left[ n^n q^{n-2} + 4(n-2)^{n-2} p^n \right].
+  \]
+\end{enumerate}
+
+\textbf{具体例：}
+\begin{itemize}
+  \item $n = 3$（$x^3 + px^2 + q$）：$(-1)^3 q(27q + 4p^3) = -4p^3 q - 27q^2$。
+  \item $n = 4$（複2次式 $x^4 + px^2 + q$）：$(-1)^6 q (-16q + 4p^2)^2 = 16q(p^2 - 4q)^2$。（実際、根が $\pm \sqrt{\lambda_1}, \pm \sqrt{\lambda_2}$ で $\lambda_1, \lambda_2$ が $t^2 + pt + q = 0$ の根であることから、$q = 0$ で $0$ が重根、$p^2 - 4q = 0$ で $\lambda_1 = \lambda_2$ となる重根に対応している！）
+\end{itemize}
+\end{exblock}
+
+\begin{exblock}{例 3：一般の三項式 $f(x) = x^n + px^k + q$（$1 \le k < n$，スワンの公式）}
+$d := \gcd(n, k)$ とおき、互いに素な正整数 $n_1, k_1$ を用いて $n = d n_1,\ k = d k_1$（$\gcd(n_1, k_1) = 1$）と表す。$\mathbb{Q}(P, Q)$ 上で微分すると
+\[
+  f'(x) = n x^{n-1} + k P x^{k-1} = x^{k-1} (n x^{n-k} + k P).
+\]
+よって $f'(x)$ の根は、$\beta = 0$（重複度 $k - 1$、それぞれ $f(0) = Q$）と、$x^{n-k} + \frac{k P}{n} = 0$ の相異なる $n - k$ 個の根 $\beta_1, \dots, \beta_{n-k}$ である。各 $\beta_j$ での値は $\beta_j^{n-k} = -\frac{kP}{n} = -\frac{k_1 P}{n_1}$ より
+\[
+  f(\beta_j) = \beta_j^k (\beta_j^{n-k} + P) + Q = \frac{n - k}{n} P \beta_j^k + Q = \frac{n_1 - k_1}{n_1} P \beta_j^k + Q.
+\]
+ここで集合 $\{\beta_1^k, \dots, \beta_{n-k}^k\}$ の構造を厳密に調べる。$1$ の原始 $(n - k)$ 乗根 $\zeta$ をとれば、$\beta_j = \beta_1 \zeta^{j-1}$（$j = 1, \dots, n - k$）と書けるから、
+\[
+  \beta_j^k = \beta_1^k (\zeta^k)^{j-1} = \beta_1^k \bigl((\zeta^d)^{k_1}\bigr)^{j-1}.
+\]
+$n - k = d(n_1 - k_1)$ であるから $\zeta^d$ は $1$ の原始 $(n_1 - k_1)$ 乗根であり、$\gcd(n_1 - k_1, k_1) = \gcd(n_1, k_1) = 1$ なので $(\zeta^d)^{k_1}$ も $1$ の原始 $(n_1 - k_1)$ 乗根である。したがって $j = 1, \dots, d(n_1 - k_1)$ が動くとき、$\beta_j^k$ は
+\[
+  Y^{n_1 - k_1} - (\beta_1^k)^{n_1 - k_1} = 0
+\]
+の $n_1 - k_1$ 個の相異なる根 $\gamma_1, \dots, \gamma_{n_1 - k_1}$ を\textbf{ちょうど $d$ 回ずつ}重複してとる。ここで $(\beta_1^k)^{n_1 - k_1} = (\beta_1^{n-k})^{k_1} = \left(-\frac{k_1 P}{n_1}\right)^{k_1} = (-1)^{k_1} \frac{k_1^{k_1} P^{k_1}}{n_1^{k_1}} =: C$ である。
+
+一般に、$\prod_{r=1}^m (Y - \gamma_r) = Y^m - C$ ならば、$Y = -Q/c$ を代入することで
+\[
+  \prod_{r=1}^m (Q + c \gamma_r) = (-c)^m \prod_{r=1}^m \left(-\frac{Q}{c} - \gamma_r\right) = (-c)^m \left( \left(-\frac{Q}{c}\right)^m - C \right) = Q^m - (-c)^m C
+\]
+が成り立つ。これに $m = n_1 - k_1,\ c = \frac{n_1 - k_1}{n_1} P,\ C = (-1)^{k_1} \frac{k_1^{k_1} P^{k_1}}{n_1^{k_1}}$ を代入すると、$-(-1)^{n_1 - k_1} (-1)^{k_1} = (-1)^{n_1 - 1}$ より
+\[
+  \prod_{r=1}^{n_1 - k_1} (Q + c \gamma_r) = Q^{n_1 - k_1} + (-1)^{n_1 - 1} \frac{k_1^{k_1} (n_1 - k_1)^{n_1 - k_1}}{n_1^{n_1}} P^{n_1}.
+\]
+これを $d$ 乗して $n^n f(0)^{k-1} = n^n Q^{k-1}$ を掛け、$\frac{n^n}{(n_1^{n_1})^d} = \frac{n^n}{n_1^n} = d^n$ を用いて整理・特殊化すると、\textbf{スワンの公式（Swan's formula, 1962）}が得られる：
+\[
+  \Disc(x^n + px^k + q) = (-1)^{\frac{n(n-1)}{2}} d^n q^{k-1} \left[ n_1^{n_1} q^{n_1 - k_1} + (-1)^{n_1 - 1} k_1^{k_1} (n_1 - k_1)^{n_1 - k_1} p^{n_1} \right]^d.
+\]
+
+\textbf{検算：}
+\begin{itemize}
+  \item $k = 1$ のとき $d = 1,\ n_1 = n,\ k_1 = 1$ となり例 1 と一致する。
+  \item $k = 2$ で $n$ 偶数のとき $d = 2,\ n_1 = n/2,\ k_1 = 1$ となり例 2 (1) と一致し（$2^n = (2^{n/2})^2$ を括弧内へ吸収すると符号を含め完全一致）、$n$ 奇数のとき $d = 1,\ n_1 = n,\ k_1 = 2$ となり例 2 (2) と一致する。
+  \item $n = 5,\ k = 2$（$x^5 + px^2 + q$）：$d = 1,\ n_1 = 5,\ k_1 = 2$ より $\Disc(x^5 + px^2 + q) = q(3125 q^3 + 108 p^5)$。
+\end{itemize}
+\end{exblock}
+
+\begin{exblock}{例 4：一般の2次・3次多項式（平行移動による導出）}
+\begin{itemize}
+  \item \textbf{一般の2次多項式 $f(x) = a x^2 + b x + c$：}
+  $f(x) = a\left(x + \frac{b}{2a}\right)^2 + c - \frac{b^2}{4a}$ より、平行移動不変性と定数倍則から $\Disc(f) = a^2 \Disc\left(t^2 + \frac{4ac - b^2}{4a^2}\right) = a^2 \cdot \left(-4 \cdot \frac{4ac - b^2}{4a^2}\right) = b^2 - 4ac$。特殊化の原理により標数 $2$ でも $\Disc(ax^2+bx+c) = b^2$ として厳密に成立する（標数 $2$ で $ax^2+bx+c$ が重根をもつ $\iff b = 0$）。
+  \item \textbf{一般の3次多項式 $f(x) = a x^3 + b x^2 + c x + d$：}
+  $\mathbb{Q}(a, b, c, d)$ 上で平行移動 $x = t - \frac{b}{3a}$ を行うと、
+  \[
+    \frac{1}{a} f\left(t - \frac{b}{3a}\right) = t^3 + p t + q, \qquad p = \frac{3ac - b^2}{3a^2}, \qquad q = \frac{2b^3 - 9abc + 27a^2 d}{27a^3}.
+  \]
+  変換則 $\Disc(f) = a^{2\cdot 3 - 2} \Disc(t^3 + pt + q) = a^4(-4p^3 - 27q^2)$ を展開する：
+  \begin{align*}
+    -4 a^4 p^3 &= -\frac{4}{27 a^2}(3ac - b^2)^3 = \frac{4b^6 - 36ab^4 c + 108 a^2 b^2 c^2 - 108 a^3 c^3}{27 a^2}, \\
+    -27 a^4 q^2 &= -\frac{1}{27 a^2}(2b^3 - 9abc + 27a^2 d)^2 \\
+    &= \frac{-4b^6 + 36ab^4 c - 81 a^2 b^2 c^2 - 108 a^2 b^3 d + 486 a^3 bcd - 729 a^4 d^2}{27 a^2}.
+  \end{align*}
+  両者を加えると $4b^6$ と $36ab^4 c$ が綺麗に相殺し、残りの項すべてが $27 a^2$ で割り切れる：
+  \[
+    \Disc(ax^3 + bx^2 + cx + d) = b^2 c^2 - 4a c^3 - 4b^3 d - 27a^2 d^2 + 18abcd.
+  \]
+  特殊化の原理により、この公式は標数 $2, 3$ を含む任意の体 $K$ 上で厳密に成立する。
+\end{itemize}
+\end{exblock}
+
+\begin{exblock}{例 5：$x^n - 1$ と奇素数次円分多項式 $\Phi_p(x)$}
+\begin{enumerate}
+  \item \textbf{$f(x) = x^n - 1$（$\ch(K) \nmid n$）：}
+  根を $\alpha_1, \dots, \alpha_n$ とすると $\alpha_i^n = 1$ であり、根と係数の関係（ヴィエタの公式）より
+  \[
+    \prod_{i=1}^n \alpha_i = (-1)^n a_0 = (-1)^n (-1) = (-1)^{n-1}
+  \]
+  である（$n$ が偶数なら $-1$、$n$ が奇数なら $+1$）。$f'(\alpha_i) = n \alpha_i^{n-1} = \frac{n}{\alpha_i}$ を $i = 1, \dots, n$ にわたって掛け合わせると、
+  \[
+    \prod_{i=1}^n f'(\alpha_i) = \frac{n^n}{\prod_{i=1}^n \alpha_i} = (-1)^{n-1} n^n
+  \]
+  を得る。これを定理 1.2 に代入すれば、次が成り立つ：
+  \[
+    \Disc(x^n - 1) = (-1)^{\frac{n(n-1)}{2} + n - 1} n^n = (-1)^{\frac{(n-1)(n+2)}{2}} n^n.
+  \]
+  （例 1 の公式で $p = 0,\ q = -1$ とおいても $(-1)^{\frac{n(n-1)}{2}} n^n (-1)^{n-1}$ となり完全に一致する。）
+
+  \textbf{検算：}
+  $n = 2$（$x^2 - 1$）では $(-1)^2 \cdot 2^2 = +4$（$0^2 - 4(1)(-1) = 4$）。
+  $n = 3$（$x^3 - 1$）では $(-1)^5 \cdot 3^3 = -27$（実根 $1$ 個・虚根 $1$ 対より符号は負）。
+  $n = 4$（$x^4 - 1$）では $(-1)^9 \cdot 4^4 = -256$（実根 $\pm 1$・虚根 $\pm i$ の $1$ 対より符号は負）。
+
+  \textit{※注意（よくある符号ミスの訂正）：} 根の積を誤って $(-1)^n$ と計算すると、$\Disc(x^n - 1) = (-1)^{\frac{n(n-1)}{2}} n^n$ となり、$n = 2$ で $-4$、$n = 4$ で $+256$ となるなど、偶数の $n$ に対して符号が誤る。正しくは必ず $(-1)^{n-1}$ の因子が付く。
+
+  \item \textbf{奇素数 $p$ に対する円分多項式 $\Phi_p(x) = \frac{x^p - 1}{x - 1} = x^{p-1} + x^{p-2} + \dots + x + 1$（$\ch(K) \neq p$）：}
+  次数は $n = p - 1$（偶数）、根は $1$ の原始 $p$ 乗根 $\zeta, \zeta^2, \dots, \zeta^{p-1}$ である。恒等式 $x^p - 1 = (x - 1) \Phi_p(x)$ の両辺を形式微分すると
+  \[
+    p x^{p-1} = \Phi_p(x) + (x - 1) \Phi_p'(x).
+  \]
+  これに $x = \zeta^k$（$1 \le k \le p - 1$）を代入すると $\Phi_p(\zeta^k) = 0$ および $(\zeta^k)^{p-1} = \zeta^{-k}$ より $\Phi_p'(\zeta^k) = \frac{p \zeta^{-k}}{\zeta^k - 1}$ を得る。$k = 1, \dots, p-1$ の積をとる：
+  \begin{itemize}
+    \item 分子の積：$\prod_{k=1}^{p-1} (p \zeta^{-k}) = p^{p-1} \zeta^{-\frac{p(p-1)}{2}} = p^{p-1} (\zeta^p)^{-\frac{p-1}{2}} = p^{p-1}$（$p$ が奇数なので $\frac{p-1}{2}$ は整数）。
+    \item 分母の積：$\Phi_p(x) = \prod_{k=1}^{p-1} (x - \zeta^k)$ に $x = 1$ を代入すると $p = \Phi_p(1) = \prod_{k=1}^{p-1} (1 - \zeta^k) = (-1)^{p-1} \prod_{k=1}^{p-1} (\zeta^k - 1) = \prod_{k=1}^{p-1} (\zeta^k - 1)$。
+  \end{itemize}
+  よって $\prod_{k=1}^{p-1} \Phi_p'(\zeta^k) = \frac{p^{p-1}}{p} = p^{p-2}$ である。また $p$ が奇素数なので $p - 2$ は奇数であり、$\frac{(p-1)(p-2)}{2} \equiv \frac{p-1}{2} \pmod 2$ である。定理 1.2 より次を得る：
+  \[
+    \Disc(\Phi_p) = (-1)^{\frac{p-1}{2}} p^{p-2}.
+  \]
+  \textbf{検算：} $p = 3$（$\Phi_3(x) = x^2 + x + 1$）では $(-1)^1 3^1 = -3$（$1^2 - 4 = -3$ と一致）。$p = 5$（$\Phi_5(x) = x^4 + x^3 + x^2 + x + 1$）では $(-1)^2 5^3 = 125$。
+\end{enumerate}
+\end{exblock}
+
+\begin{exblock}{例 6：指数関数のテイラー多項式 $E_n(x) = 1 + x + \frac{x^2}{2!} + \dots + \frac{x^n}{n!}$}
+標数 $0$ の体上で $E_n'(x) = E_{n-1}(x) = E_n(x) - \frac{x^n}{n!}$ が成り立つ。よって $E_n(x)$ の各根 $\alpha_i$ において $E_n'(\alpha_i) = -\frac{\alpha_i^n}{n!}$ である。最高次係数は $a_n = \frac{1}{n!}$、定数項は $a_0 = 1$ なので、根と係数の関係より $\prod_{i=1}^n \alpha_i = (-1)^n \frac{a_0}{a_n} = (-1)^n n!$ である。したがって
+\[
+  \prod_{i=1}^n E_n'(\alpha_i) = \prod_{i=1}^n \left(-\frac{\alpha_i^n}{n!}\right) = \frac{(-1)^n}{(n!)^n} \left(\prod_{i=1}^n \alpha_i\right)^n = \frac{(-1)^n}{(n!)^n} (-1)^{n^2} (n!)^n = (-1)^{n(n+1)} = 1
+\]
+（任意の整数 $n$ に対して $n(n+1)$ は偶数）。これを定理 1.2 に代入すると、
+\[
+  \Disc(E_n) = (-1)^{\frac{n(n-1)}{2}} \left(\frac{1}{n!}\right)^{n-2} \cdot 1 = \frac{(-1)^{\frac{n(n-1)}{2}}}{(n!)^{n-2}}.
+\]
+さらに定数倍の変換則より、整数係数化した多項式 $n! E_n(x)$ の判別式は
+\[
+  \Disc(n! E_n(x)) = (n!)^{2n-2} \Disc(E_n) = (-1)^{\frac{n(n-1)}{2}} (n!)^n.
+\]
+\textbf{検算：} $n = 2$（$2 E_2(x) = x^2 + 2x + 2$）では $(-1)^1 (2!)^2 = -4$（$2^2 - 4\cdot 1\cdot 2 = -4$ と一致）。$n = 3$（$6 E_3(x) = x^3 + 3x^2 + 6x + 6$）では $(-1)^3 (3!)^3 = -216$。
+\end{exblock}
+
+\begin{exblock}{例 7：エルミート多項式 $H_n(x)$（3項漸化式と終結式による帰納的計算）}
+物理学で標準的なエルミート多項式 $H_n(x)$（$H_0 = 1,\ H_1 = 2x,\ H_2 = 4x^2 - 2,\ \dots$；最高次係数は $2^n$）は、次の微分公式と 3 項漸化式を満たす：
+\[
+  H_n'(x) = 2n H_{n-1}(x), \qquad H_n(x) = 2x H_{n-1}(x) - 2(n-1) H_{n-2}(x) \quad (n \ge 2).
+\]
+3 項漸化式は「$H_n$ を $H_{n-1}$ で割った余りが $r(x) = -2(n-1) H_{n-2}(x)$（次数 $n - 2$）」であることを意味する。$n(n-1)$ は偶数なので歪対称性より $\Res(H_n, H_{n-1}) = \Res(H_{n-1}, H_n)$ であり、定理 2.2 (5)（剰余による次数下げ、$H_{n-1}$ の最高次係数は $2^{n-1}$、次数差は $n - (n - 2) = 2$）と定数倍の性質 $\Res(H_{n-1}, c H_{n-2}) = c^{n-1} \Res(H_{n-1}, H_{n-2})$ を適用すると、
+\begin{align*}
+  \Res(H_n, H_{n-1}) &= (2^{n-1})^2 \Res\bigl(H_{n-1},\ -2(n-1) H_{n-2}\bigr) \\
+  &= 2^{2n-2} \cdot \bigl(-2(n-1)\bigr)^{n-1} \Res(H_{n-1}, H_{n-2}) \\
+  &= (-1)^{n-1} 2^{3n-3} (n-1)^{n-1} \Res(H_{n-1}, H_{n-2}).
+\end{align*}
+初期値 $\Res(H_1, H_0) = \Res(2x, 1) = 1^1 = 1$ から $k = 2, \dots, n$ まで帰納的に掛け合わせると、
+\[
+  \Res(H_n, H_{n-1}) = \prod_{k=2}^n (-1)^{k-1} 2^{3(k-1)} (k-1)^{k-1} = (-1)^{\frac{n(n-1)}{2}} 2^{\frac{3n(n-1)}{2}} \prod_{j=1}^{n-1} j^j.
+\]
+次に $H_n' = 2n H_{n-1}$ より $\Res(H_n, H_n') = (2n)^n \Res(H_n, H_{n-1})$ であるから、定理 2.3 に代入すると $(-1)^{\frac{n(n-1)}{2}}$ が 2 つ掛かって $+1$ になり、
+\[
+  \Disc(H_n) = \frac{(-1)^{\frac{n(n-1)}{2}}}{2^n} \cdot 2^n n^n \cdot (-1)^{\frac{n(n-1)}{2}} 2^{\frac{3n(n-1)}{2}} \prod_{j=1}^{n-1} j^j = 2^{\frac{3n(n-1)}{2}} \prod_{k=1}^n k^k > 0.
+\]
+\textbf{検算：} $n = 2$（$H_2 = 4x^2 - 2$）では $2^3 \cdot 1^1 \cdot 2^2 = 32$（$0^2 - 4(4)(-2) = 32$ と一致）。$n = 3$（$H_3 = 8x^3 - 12x$）では $2^9 \cdot 1^1 \cdot 2^2 \cdot 3^3 = 512 \cdot 4 \cdot 27 = 55296$（$-4(8)(-12)^3 = 55296$ と一致）。
+\end{exblock}
+
+\begin{warnblock}{論理的訂正：$\Disc(H_n) > 0$ だけでは「全根が実数」の証明にならない！}
+文献によっては「全 $n \ge 1$ で $\Disc(H_n) > 0$ であることは、$H_n(x)$ の根がすべて相異なる実数であることの純代数的証明を与える」と誤って述べられることがあるが、\textbf{これは $n \ge 4$ では論理的に誤りである}。
+
+第 5 章で証明する通り、重根をもたない実係数多項式の判別式の符号は $\sgn(\Disc(f)) = (-1)^c$（$c$ は非実複素共役根の対の個数）である。したがって $\Disc(f) > 0$ が保証するのは「重根がなく、かつ $c$ が偶数（$c = 0, 2, 4, \dots$）であること」のみである（反例：$f(x) = x^4 + 1$ は実根を 1 つも持たない（$c = 2$）が $\Disc(x^4 + 1) = 256 > 0$ である）。
+
+$H_n(x)$ の全根が相異なる実数であることを純代数的に証明するには、$\Disc(H_n) > 0$ のみではなく、3 項漸化式から得られるスツルム列の最高次係数がすべて正であること（第 5 章のエルミート・シルベスターの定理により、ベズー行列 $C(H_n, H_n')$ の\textbf{すべての首座主小行列式}が正であること）を用いる必要がある。
+\end{warnblock}
+
+\begin{exblock}{例 8：正標数 $p > 0$ における Artin–Schreier 多項式 $f(x) = x^p - x - a$}
+$\ch(K) = p$ のとき、$f'(x) = p x^{p-1} - 1 = -1$（定数多項式、$\deg f' = 0 < p - 1$）である。定理 1.2 は標数によらず成立するため、$a_p = 1$ と全根での値 $f'(\alpha_i) = -1$ を代入すると、
+\[
+  \Disc(x^p - x - a) = (-1)^{\frac{p(p-1)}{2}} (-1)^p = (-1)^{\frac{p(p+1)}{2}} = \begin{cases} 1 & (p = 2 \text{ または } p \equiv 3 \pmod 4), \\ -1 & (p \equiv 1 \pmod 4). \end{cases}
+\]
+（定理 1.3 (2) からも $m = 0,\ c_0 = -1$ を代入して直ちに同じ結果を得る。）いずれの場合も $\Disc(f) = \pm 1 \neq 0$ であるため、$x^p - x - a$ は任意の $a \in K$ に対して重根をもたない分離多項式である（Artin–Schreier 理論の基礎）。
+\end{exblock}
+
+% ==================== 第4章 ====================
+\section{ベズー行列による判別式の \texorpdfstring{$n \times n$}{n x n} 縮小表示}
+
+第 2 章のシルベスター行列 $S(f, f')$ はサイズが $(2n - 1) \times (2n - 1)$ である。本章では、これを約半分のサイズである \textbf{$n \times n$ の対称行列（ベズー行列）}へ縮小する理論を導く。この対称行列表示は、計算の効率化にとどまらず、第 5 章で実係数多項式の判別式の符号法則と実根の個数（エルミート・シルベスターの定理）を証明するための決定的な道具となる。
+
+\subsection{ケイリー・ベズー多項式とベズー行列の定義}
+
+$n = \deg f \ge \deg g = m \ge 1$ とし、$m < n$ のときは上位係数に $b_n = \dots = b_{m+1} = 0$ を補うことで、両者を形式的に $n$ 次式として書く：
+\[
+  f(x) = \sum_{i=0}^n a_i x^i \quad (a_n \neq 0), \qquad g(x) = \sum_{j=0}^n b_j x^j \quad (b_m \neq 0).
+\]
+
+\begin{defblock}{定義 4.1（ケイリー・ベズー多項式とベズー行列）}
+2 変数多項式 $f(x)g(y) - f(y)g(x) \in K[x, y]$ は $x = y$ で $0$ になるため $(x - y)$ で割り切れる。その商
+\[
+  B(x, y) := \frac{f(x)g(y) - f(y)g(x)}{x - y} = \sum_{p=0}^{n-1} \sum_{q=0}^{n-1} c_{p,q} x^p y^q = \begin{pmatrix} 1 & x & \cdots & x^{n-1} \end{pmatrix} C \begin{pmatrix} 1 \\ y \\ \vdots \\ y^{n-1} \end{pmatrix}
+\]
+を\textbf{ケイリー・ベズー多項式（Cayley–Bézout polynomial）}と呼び、その $n \times n$ 係数行列 $C = C(f, g) = (c_{p,q})_{0 \le p,q \le n-1}$ を $f$ と $g$ の\textbf{ベズー行列（Bézout matrix）}と呼ぶ。
+\end{defblock}
+
+$B(y, x) = \frac{f(y)g(x) - f(x)g(y)}{y - x} = B(x, y)$ より $c_{p,q} = c_{q,p}$ であるため、\textbf{ベズー行列 $C$ は常に対称行列（$C^T = C$）}である。各成分の明示公式は、$f(x)g(y) - f(y)g(x) = \sum_{0 \le j < i \le n} (a_i b_j - a_j b_i)(x^i y^j - x^j y^i)$ に因数分解 $x^i y^j - x^j y^i = (x - y) \sum_{k=0}^{i-j-1} x^{i-1-k} y^{j+k}$ を代入し、$p = i - 1 - k,\ q = j + k$（よって $j = p + q + 1 - i$、条件 $0 \le j \le \min(p, q)$ と $\max(p, q) + 1 \le i \le n$）で整理することで得られる：
+\[
+  c_{p,q} = \sum_{i = \max(p,q)+1}^{\min(n,\, p+q+1)} (a_i b_{p+q+1-i} - a_{p+q+1-i} b_i) \qquad (0 \le p, q \le n - 1).
+\]
+
+\subsection{終結式および判別式のベズー行列式表示}
+
+\begin{thmblock}{定理 4.2（終結式と判別式のベズー行列表示）}
+$n = \deg f \ge \deg g = m \ge 1$ に対して次が成り立つ。
+\[
+  \det C(f, g) = (-1)^{\frac{n(n-1)}{2}} a_n^{n - m} \Res(f, g), \qquad \Res(f, g) = \frac{(-1)^{\frac{n(n-1)}{2}}}{a_n^{n - m}} \det C(f, g).
+\]
+特に $g = f'$（$\ch(K) \nmid n,\ m = n - 1$）とおくと、定理 2.3 より符号因子 $(-1)^{\frac{n(n-1)}{2}}$ が完全に相殺し、判別式の $n \times n$ 対称行列式表示が得られる：
+\[
+  \Disc(f) = \frac{1}{a_n^2} \det C(f, f').
+\]
+\end{thmblock}
+
+この定理には、純線形代数的な「ブロック消去による証明」と、根の対称性を用いた「ファンデルモンド対角化による証明」の 2 通りの美しい証明がある。後者は第 5 章のエルミート・シルベスターの定理の伏線にもなるため、両方を与える。
+
+\begin{myproof}[証明 1（シルベスター行列のブロック消去とシューア補行列）]
+\textbf{ステップ 1：} $g$ の上位に $0$ を補った $2n \times 2n$ シルベスター行列 $S_{n,n}(f, g)$ を作る。上側 $n$ 行のうち最初の $n - m$ 行は、第 $1$〜$(n - m)$ 列において対角成分 $a_n$ の上三角ブロックをなし、残りの $(n+m) \times (n+m)$ 部分行列が元の $S(f, g)$ に一致する。よって余因子展開により $\det S_{n,n}(f, g) = a_n^{n - m} \Res(f, g)$。
+
+\textbf{ステップ 2：} $S_{n,n}(f, g)$ を $n \times n$ ブロックに $S_{n,n}(f, g) = \begin{pmatrix} A_1 & A_0 \\ B_1 & B_0 \end{pmatrix}$ と分割する。ここで
+\[
+  A_1 = \begin{pmatrix} a_n & a_{n-1} & \cdots & a_1 \\ 0 & a_n & \cdots & a_2 \\ \vdots & & \ddots & \vdots \\ 0 & 0 & \cdots & a_n \end{pmatrix}, \qquad A_0 = \begin{pmatrix} a_0 & 0 & \cdots & 0 \\ a_1 & a_0 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ a_{n-1} & a_{n-2} & \cdots & a_0 \end{pmatrix}
+\]
+であり、$B_1, B_0$ も $a_i$ を $b_i$ に置き換えた同形の行列である。上三角シフト行列 $N$（超対角成分のみ $1$、他は $0$）を用いると $A_1 = \sum_{k=0}^{n-1} a_{n-k} N^k,\ B_1 = \sum_{k=0}^{n-1} b_{n-k} N^k$ と同じ行列 $N$ の多項式で書けるため、\textbf{$A_1 B_1 = B_1 A_1$（可換性）}が成り立つ。
+
+\textbf{ステップ 3：} 多項式環 $\mathbb{Z}[a_0, \dots, a_n, b_0, \dots, b_n]$ 上で左からブロック下三角行列を掛けると、$A_1 B_1 = B_1 A_1$ より
+\[
+  \begin{pmatrix} I_n & 0 \\ -B_1 & A_1 \end{pmatrix} \begin{pmatrix} A_1 & A_0 \\ B_1 & B_0 \end{pmatrix} = \begin{pmatrix} A_1 & A_0 \\ 0 & A_1 B_0 - B_1 A_0 \end{pmatrix}.
+\]
+右下ブロック $M := A_1 B_0 - B_1 A_0$ の $(r, s)$ 成分（$1 \le r, s \le n$）を計算する。$(A_1)_{r, k} = a_{n - k + r}$（$k \ge r$）、$(B_0)_{k, s} = b_{k - s}$（$k \ge s$）より、
+\[
+  M_{r, s} = \sum_{k = \max(r, s)}^n (a_{n-k+r} b_{k-s} - b_{n-k+r} a_{k-s}).
+\]
+$q := r - 1,\ p := n - s \in \{0, \dots, n - 1\}$ とおき、和の変数を $i := n - k + r$（すると $k - s = p + q + 1 - i$）に置換する。$k$ が $\max(r, s)$ から $n$ まで動くとき、$i$ は $r = q + 1$ から $n + r - \max(r, s) = \min(n, p + q + 1)$ まで動く：
+\[
+  M_{r, s} = \sum_{i = q + 1}^{\min(n, p + q + 1)} (a_i b_{p+q+1-i} - b_i a_{p+q+1-i}).
+\]
+もし $p \le q$ ならば下限 $q + 1 = \max(p, q) + 1$ なのでそのまま $c_{p, q}$ に一致する。もし $p > q$ ならば、区間 $q + 1 \le i \le p$ において $i' := p + q + 1 - i$ も同じ区間 $q + 1 \le i' \le p$ を動き、被加数 $a_i b_{i'} - b_i a_{i'}$ は $i \leftrightarrow i'$ の入れ替えで符号が反転するため和は $0$ になる！よっていずれの場合も下限を $\max(p, q) + 1$ に変更でき、$M_{r, s} = c_{p, q} = c_{q, p} = c_{r-1, n-s}$ を得る。反転行列 $J_n = (\delta_{r+s, n+1})$ を用いれば $A_1 B_0 - B_1 A_0 = C J_n$ である。
+
+\textbf{ステップ 4：} 両辺の行列式をとり、$\det A_1 = a_n^n$ および $\det J_n = (-1)^{\frac{n(n-1)}{2}}$（$n$ 行を逆順にするための行交換回数が $\lfloor n/2 \rfloor \equiv \frac{n(n-1)}{2} \pmod 2$ 回）を用いると、
+\[
+  a_n^n \det S_{n,n}(f, g) = a_n^n (-1)^{\frac{n(n-1)}{2}} \det C.
+\]
+多項式環上の非零因子 $a_n^n$ を約分すれば $\det C = (-1)^{\frac{n(n-1)}{2}} a_n^{n-m} \Res(f, g)$ が得られる。
+\end{myproof}
+
+\begin{myproof}[証明 2（ファンデルモンド行列による対角化）]
+まず係数 $a_i, b_j$ を不定元とみなし、$f(x) = a_n \prod_{i=1}^n (x - \alpha_i)$ の根 $\alpha_1, \dots, \alpha_n$ がすべて相異なるとする（すなわち $\det V \neq 0$）。$B(x, y) = \frac{f(x)g(y) - f(y)g(x)}{x - y}$ に $x = \alpha_i,\ y = \alpha_j$ を代入すると：
+\begin{itemize}
+  \item $i \neq j$ のとき：$f(\alpha_i) = f(\alpha_j) = 0$ かつ $\alpha_i - \alpha_j \neq 0$ より $B(\alpha_i, \alpha_j) = 0$。
+  \item $i = j$ のとき：$B(x, \alpha_i) = \frac{f(x)g(\alpha_i) - 0}{x - \alpha_i} = g(\alpha_i) \frac{f(x) - f(\alpha_i)}{x - \alpha_i}$ に $x = \alpha_i$ を代入して $B(\alpha_i, \alpha_i) = f'(\alpha_i) g(\alpha_i)$。
+\end{itemize}
+列ベクトル $\mathbf{v}_i = (1, \alpha_i, \dots, \alpha_i^{n-1})^T$ を並べたファンデルモンド行列の転置 $W = (\alpha_j^{i-1})_{1 \le i,j \le n}$ を用いると、$(W^T C W)_{i, j} = \mathbf{v}_i^T C \mathbf{v}_j = B(\alpha_i, \alpha_j)$ であるから、
+\[
+  W^T C W = \diag\bigl(f'(\alpha_1) g(\alpha_1), \dots, f'(\alpha_n) g(\alpha_n)\bigr).
+\]
+両辺の行列式をとると $(\det W)^2 \det C = \left(\prod_{i=1}^n f'(\alpha_i)\right) \left(\prod_{i=1}^n g(\alpha_i)\right)$ である。ここで定理 1.2 と 1.2 節より $\prod_{i=1}^n f'(\alpha_i) = (-1)^{\frac{n(n-1)}{2}} a_n^n (\det W)^2$ であり、定理 2.2 (2) より $\prod_{i=1}^n g(\alpha_i) = a_n^{-m} \Res(f, g)$ であるから、非零元 $(\det W)^2$ で両辺を割れば $\det C = (-1)^{\frac{n(n-1)}{2}} a_n^{n-m} \Res(f, g)$ が得られる。両辺は係数の整数係数多項式なので、重根をもつ場合や任意の体上でも特殊化により成立する。
+\end{myproof}
+
+\begin{exblock}{具体計算例：2次・3次多項式の判別式を $C(f, f')$ から求める}
+\begin{enumerate}
+  \item \textbf{2次多項式 $f(x) = a x^2 + b x + c$（$f'(x) = 2ax + b$）：}
+  \[
+    B(x, y) = \frac{(ax^2+bx+c)(2ay+b) - (ay^2+by+c)(2ax+b)}{x - y} = (b^2 - 2ac) + ab(x + y) + 2a^2 xy.
+  \]
+  よって
+  \[
+    C(f, f') = \begin{pmatrix} b^2 - 2ac & ab \\ ab & 2a^2 \end{pmatrix} \implies \frac{1}{a^2} \det C(f, f') = \frac{2a^2(b^2 - 2ac) - a^2 b^2}{a^2} = b^2 - 4ac.
+  \]
+  \item \textbf{3次多項式 $f(x) = a x^3 + b x^2 + c x + d$（$f'(x) = 3ax^2 + 2bx + c$）：}
+  成分公式 $c_{p,q} = \sum_{i = \max(p,q)+1}^{\min(3, p+q+1)} (a_i b_{p+q+1-i} - a_{p+q+1-i} b_i)$（ここで $(a_3, a_2, a_1, a_0) = (a, b, c, d),\ (b_3, b_2, b_1, b_0) = (0, 3a, 2b, c)$）を厳密に計算すると：
+  \begin{itemize}
+    \item $c_{0,0} = (a_1 b_0 - a_0 b_1) = c^2 - 2bd$
+    \item $c_{0,1} = c_{1,0} = (a_2 b_0 - a_0 b_2) = bc - 3ad$
+    \item $c_{0,2} = c_{2,0} = (a_3 b_0 - a_0 b_3) = ac$
+    \item $c_{1,1} = (a_2 b_1 - a_1 b_2) + (a_3 b_0 - a_0 b_3) = (2b^2 - 3ac) + ac = 2b^2 - 2ac$
+    \item $c_{1,2} = c_{2,1} = (a_3 b_1 - a_1 b_3) = 2ab$
+    \item $c_{2,2} = (a_3 b_2 - a_2 b_3) = 3a^2$
+  \end{itemize}
+  よって、$5 \times 5$ のシルベスター行列の代わりに、次の $3 \times 3$ 対称行列の行列式を計算するだけでよい：
+  \[
+    C(f, f') = \begin{pmatrix}
+    c^2 - 2bd & bc - 3ad & ac \\
+    bc - 3ad & 2b^2 - 2ac & 2ab \\
+    ac & 2ab & 3a^2
+    \end{pmatrix}.
+  \]
+  実際、$f(x) = x^3 + px + q$（$a=1, b=0, c=p, d=q$）を代入すると
+  \[
+    C(f, f') = \begin{pmatrix} p^2 & -3q & p \\ -3q & -2p & 0 \\ p & 0 & 3 \end{pmatrix} \implies \det C(f, f') = p^2(-6p) - (-3q)(-9q) + p(2p^2) = -4p^3 - 27q^2 = \Disc(x^3+px+q).
+  \]
+\end{enumerate}
+\end{exblock}
+
+% ==================== 第5章 ====================
+\section{実係数多項式の判別式の符号法則と実根分布}
+
+実係数多項式 $f(x) \in \mathbb{R}[x]$ の判別式は実数であり、その\textbf{符号}は根の実・虚の分布に関する重要な情報をもつ。本章では、エルミート・シルベスターの定理を自己完結的に証明し、そこから判別式の符号法則 $\sgn(\Disc(f)) = (-1)^c$、全実根の必要十分条件、およびスツルムの定理との関係を導く。
+
+\subsection{エルミート・シルベスターの定理}
+
+実対称行列 $M \in \mathbb{R}^{n \times n}$ の固有値はすべて実数である。重複度を込めた正の固有値の個数を $n_+(M)$、負の固有値の個数を $n_-(M)$ とし、\textbf{符号数（signature）}を $\sigma(M) := n_+(M) - n_-(M)$ と定義する。
+
+\begin{noteblock}{前提定理（シルベスターの慣性法則, Sylvester's Law of Inertia）}
+実対称行列 $M \in \mathbb{R}^{n \times n}$ と任意の正則実行列 $P \in \operatorname{GL}_n(\mathbb{R})$ に対し、合同変換 $P^T M P$ は $M$ と同じ正・負・零の固有値の個数 $(n_+, n_-, n_0)$ をもつ。特に、1 次独立な実ベクトル $\mathbf{u}_1, \dots, \mathbf{u}_p, \mathbf{v}_1, \dots, \mathbf{v}_q \in \mathbb{R}^n$ と正の実数 $\lambda_i, \mu_j > 0$ によって $M = \sum_{i=1}^p \lambda_i \mathbf{u}_i \mathbf{u}_i^T - \sum_{j=1}^q \mu_j \mathbf{v}_j \mathbf{v}_j^T$ と表せるとき、$n_+(M) = p,\ n_-(M) = q$ である。
+\end{noteblock}
+
+\begin{thmblock}{定理 5.1（エルミート・シルベスターの定理）}
+実係数 $n$ 次多項式 $f(x) \in \mathbb{R}[x]$ の $\mathbb{C}$ 上の相異なる実根の個数を $r$、相異なる非実複素共役根の対の個数を $c$ とする。このとき、重根の有無にかかわらず、実対称ベズー行列 $C := C(f, f') \in \mathbb{R}^{n \times n}$ について次が成り立つ。
+\[
+  \rank(C) = n_+(C) + n_-(C) = r + 2c, \qquad \sigma(C) = n_+(C) - n_-(C) = r.
+\]
+すなわち、$r = \sigma(C)$ および $c = n_-(C)$ が成立する。
+\end{thmblock}
+
+\begin{myproof}[証明（対数微分によるランク 1 分解と一次独立性の厳密証明）]
+$f(x)$ の $\mathbb{C}$ 上の相異なる根を $\alpha_1, \dots, \alpha_d$（$d = r + 2c$）、それぞれの重複度を $m_1, \dots, m_d \ge 1$ とすると、$f(x) = a_n \prod_{i=1}^d (x - \alpha_i)^{m_i}$ である。対数微分をとると
+\[
+  \frac{f'(x)}{f(x)} = \sum_{i=1}^d \frac{m_i}{x - \alpha_i}.
+\]
+これをケイリー・ベズー多項式 $B(x, y)$ に代入する：
+\begin{align*}
+  B(x, y) &= \frac{f(x)f'(y) - f(y)f'(x)}{x - y} = f(x)f(y) \frac{\frac{f'(y)}{f(y)} - \frac{f'(x)}{f(x)}}{x - y} \\
+  &= f(x)f(y) \sum_{i=1}^d \frac{m_i}{x - y} \left(\frac{1}{y - \alpha_i} - \frac{1}{x - \alpha_i}\right) = \sum_{i=1}^d m_i \frac{f(x)}{x - \alpha_i} \cdot \frac{f(y)}{y - \alpha_i}.
+\end{align*}
+ここで $P_i(x) := \frac{f(x)}{x - \alpha_i} \in \mathbb{C}[x]_{< n}$ とおき、その係数ベクトルを $\mathbf{p}_i \in \mathbb{C}^n$（すなわち $P_i(x) = \mathbf{x}^T \mathbf{p}_i,\ \mathbf{x} = (1, x, \dots, x^{n-1})^T$）とする。すると
+\[
+  \mathbf{x}^T C \mathbf{y} = B(x, y) = \mathbf{x}^T \left(\sum_{i=1}^d m_i \mathbf{p}_i \mathbf{p}_i^T\right) \mathbf{y} \implies C = \sum_{i=1}^d m_i \mathbf{p}_i \mathbf{p}_i^T.
+\]
+\textbf{一次独立性の証明：} $\{\mathbf{p}_1, \dots, \mathbf{p}_d\} \subset \mathbb{C}^n$ が $\mathbb{C}$ 上一次独立であることを示す。$\sum_{i=1}^d \gamma_i \mathbf{p}_i = \mathbf{0}$（$\gamma_i \in \mathbb{C}$）と仮定すると、多項式として $\sum_{i=1}^d \gamma_i P_i(x) \equiv 0$ である。両辺を $f(x)$ で割れば有理関数として $\sum_{i=1}^d \frac{\gamma_i}{x - \alpha_i} \equiv 0$ を得る。任意の $k \in \{1, \dots, d\}$ に対し両辺に $(x - \alpha_k)$ を掛けて $x \to \alpha_k$ の極限をとると（$\alpha_1, \dots, \alpha_d$ は相異なるため $i \neq k$ の項は $0$ になる）、$\gamma_k = 0$ が従う。よって $\{\mathbf{p}_1, \dots, \mathbf{p}_d\}$ は $\mathbb{C}$ 上一次独立である。
+
+\textbf{実ベクトルへの分解：} $f(x) \in \mathbb{R}[x]$ より、非実根は共役対 $\{\zeta_k, \overline{\zeta_k}\}$（$k = 1, \dots, c$、同じ重複度 $\mu_k$）として現れる。実根を $\rho_1, \dots, \rho_r$（重複度 $m_1, \dots, m_r$）とする。
+\begin{itemize}
+  \item 実根 $\rho_j$ に対し、$\mathbf{p}_{\rho_j} \in \mathbb{R}^n$ である。
+  \item 複素共役対 $\{\zeta_k, \overline{\zeta_k}\}$ に対し、$\mathbf{p}_{\zeta_k} = \mathbf{a}_k + i \mathbf{b}_k$（$\mathbf{a}_k, \mathbf{b}_k \in \mathbb{R}^n$）とおくと $\mathbf{p}_{\overline{\zeta_k}} = \overline{\mathbf{p}_{\zeta_k}} = \mathbf{a}_k - i \mathbf{b}_k$ であり、
+  \[
+    \mathbf{p}_{\zeta_k} \mathbf{p}_{\zeta_k}^T + \mathbf{p}_{\overline{\zeta_k}} \mathbf{p}_{\overline{\zeta_k}}^T = (\mathbf{a}_k + i\mathbf{b}_k)(\mathbf{a}_k + i\mathbf{b}_k)^T + (\mathbf{a}_k - i\mathbf{b}_k)(\mathbf{a}_k - i\mathbf{b}_k)^T = 2(\mathbf{a}_k \mathbf{a}_k^T - \mathbf{b}_k \mathbf{b}_k^T).
+  \]
+\end{itemize}
+よって $C$ は実ベクトルの外積和として
+\[
+  C = \sum_{j=1}^r m_j \, \mathbf{p}_{\rho_j} \mathbf{p}_{\rho_j}^T + \sum_{k=1}^c 2\mu_k \, \mathbf{a}_k \mathbf{a}_k^T - \sum_{k=1}^c 2\mu_k \, \mathbf{b}_k \mathbf{b}_k^T
+\]
+と表される。各対 $(\mathbf{a}_k, \mathbf{b}_k)$ は $(\mathbf{p}_{\zeta_k}, \mathbf{p}_{\overline{\zeta_k}})$ から正則変換 $\mathbf{a}_k = \frac{1}{2}(\mathbf{p}_{\zeta_k} + \mathbf{p}_{\overline{\zeta_k}}),\ \mathbf{b}_k = \frac{1}{2i}(\mathbf{p}_{\zeta_k} - \mathbf{p}_{\overline{\zeta_k}})$ で得られるため、$\{\mathbf{p}_{\rho_1}, \dots, \mathbf{p}_{\rho_r}, \mathbf{a}_1, \mathbf{b}_1, \dots, \mathbf{a}_c, \mathbf{b}_c\}$ は $\mathbb{C}$ 上（したがって $\mathbb{R}$ 上）一次独立である。シルベスターの慣性法則より、$n_+(C) = r + c$ および $n_-(C) = c$ が直ちに従う。
+\end{myproof}
+
+\subsection{判別式の符号法則と低次数での実根分類}
+
+\begin{thmblock}{系 5.2（判別式の符号法則）}
+重根をもたない実係数 $n$ 次多項式 $f(x) \in \mathbb{R}[x]$（すなわち $\Disc(f) \neq 0$）において、非実複素共役根の対の個数を $c$ とすると（$n = r + 2c$）、次が成り立つ。
+\[
+  \sgn\bigl(\Disc(f)\bigr) = (-1)^c.
+\]
+\end{thmblock}
+
+\begin{myproof}[2 通りの証明]
+\textbf{証明 1（エルミート・シルベスターの定理より）：} 重根がないので $C = C(f, f')$ は正則であり、$\det C = a_n^2 \Disc(f)$ は $C$ の全固有値の積である。$a_n^2 > 0$ であり、定理 5.1 より負の固有値はちょうど $c$ 個、正の固有値は $r + c$ 個であるから、$\sgn(\Disc(f)) = \sgn(\det C) = (-1)^c$。
+
+\textbf{証明 2（定義 1.1 からの直接証明）：} 差積 $\delta = a_n^{n-1} \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j) \in \mathbb{C}$ に複素共役 $\tau$ を作用させると、$\tau$ は $r$ 個の実根を固定し、$c$ 組の共役複素根の対をそれぞれ互換する置換として働く。すなわち $\tau$ は $c$ 個の互いに素な互換の積なので置換の符号は $(-1)^c$ であり、$\overline{\delta} = (-1)^c \delta$ を得る。よって：
+\begin{itemize}
+  \item $c$ が偶数のとき $\overline{\delta} = \delta$ より $\delta \in \mathbb{R}^\times$、したがって $\Disc(f) = \delta^2 > 0$。
+  \item $c$ が奇数のとき $\overline{\delta} = -\delta$ より $\delta \in i\mathbb{R}^\times$（純虚数）、したがって $\Disc(f) = \delta^2 < 0$。
+\end{itemize}
+\end{myproof}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+  \toprule
+  次数 $n$ & \textbf{$\Disc(f) > 0$（$c$ 偶数）} & \textbf{$\Disc(f) < 0$（$c$ 奇数）} & \textbf{$\Disc(f) = 0$} \\
+  \midrule
+  $n = 2$ & 相異なる実根 $2$ 個（$c = 0$） & 共役虚根 $1$ 対（$c = 1$） & 重実根 $1$ 個 \\
+  \addlinespace[0.3em]
+  $n = 3$ & 相異なる実根 $3$ 個（$c = 0$） & 実根 $1$ 個・共役虚根 $1$ 対（$c = 1$） & 重根をもつ（すべて実根） \\
+  \addlinespace[0.3em]
+  $n = 4$ & 実根 $4$ 個（$c = 0$）\textbf{または} 共役虚根 $2$ 対（$c = 2$） & 実根 $2$ 個・共役虚根 $1$ 対（$c = 1$） & 重根をもつ \\
+  \addlinespace[0.3em]
+  $n = 5$ & 実根 $5$ 個（$c = 0$）\textbf{または} 実根 $1$ 個・虚根 $2$ 対（$c = 2$） & 実根 $3$ 個・共役虚根 $1$ 対（$c = 1$） & 重根をもつ \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+この表から明らかなように、\textbf{$n = 2, 3$ では「$\Disc(f) > 0 \iff$ すべての根が相異なる実数」が成り立つが、$n \ge 4$ では $c = 2, 4, \dots$ の可能性が生じるため判別式の符号だけでは全実根を判定できない}。全実根を判定するには、次に述べるベズー行列の正定値性（すべての首座主小行列式が正であること）が必要となる。
+
+\subsection{スツルムの定理・首座主小行列式との対応と全実根判定}
+
+降順基底 $(x^{n-1}, \dots, x, 1)$ に関するベズー行列を $\widetilde{C}(f, g) := J_n C(f, g) J_n$ とおく（合同変換なので符号数と行列式は $C(f, g)$ と一致する）。$f_0 = f,\ f_1 = f'$ から始めて、\textbf{負の剰余} $f_{i+1} := -\rem(f_{i-1}, f_i)$ を繰り返す列を\textbf{スツルム列（Sturm sequence）}と呼ぶ。
+
+負の剰余による除算 $f(x) = q(x) g(x) - r(x)$（$\delta = \deg q = n - m$）をケイリー・ベズー多項式に代入すると、
+\[
+  B_{f, g}(x, y) = \frac{(q(x)g(x)-r(x))g(y) - (q(y)g(y)-r(y))g(x)}{x - y} = B_{q, 1}(x, y) g(x) g(y) + B_{g, r}(x, y)
+\]
+となる。これを降順基底の行列で書き直すと、ある正則上三角行列 $T$ が存在してブロック直和分解
+\[
+  T^T \widetilde{C}(f, g) T = \begin{pmatrix} H_\delta & 0 \\ 0 & \widetilde{C}(g, r) \end{pmatrix}
+\]
+が得られる。ここで負の剰余をとる本質的理由は、右下ブロックが $-\widetilde{C}(g, r)$ ではなく $+\widetilde{C}(g, r)$ として引き継がれ、符号数が加法的に $\sigma(\widetilde{C}(f, g)) = \sigma(H_\delta) + \sigma(\widetilde{C}(g, r))$ と保存される点にある。
+
+特に、スツルム列が各ステップで次数が $1$ ずつ下がる正規列 $f_0, f_1, \dots, f_n$（$\deg f_k = n - k$、最高次係数 $c_k = \lc(f_k)$）のとき、$\widetilde{C}(f, f')$ の左上 $k \times k$ 首座主小行列式 $\Delta_k$ に対して次の恒等式が成り立つ：
+\[
+  \Delta_k = c_0 c_k \prod_{j=1}^{k-1} c_j^2 \qquad (k = 1, 2, \dots, n).
+\]
+（特に $k = n$ のとき $\Delta_n = \det C(f, f') = a_n^2 \Disc(f)$ である。）この式から $\sgn(\Delta_{k-1} \Delta_k) = \sgn(c_{k-1} c_k)$ となり、ヤコビ・シルベスターの符号数公式 $r = n - 2 V(1, \Delta_1, \dots, \Delta_n)$ とスツルムの定理 $r = V(-\infty) - V(+\infty) = n - 2 V(c_0, c_1, \dots, c_n)$ が 1 対 1 に一致する。また、\textbf{$f(x) \in \mathbb{R}[x]$ の根がすべて相異なる実数であるための必要十分条件は、実対称行列 $\widetilde{C}(f, f')$ が正定値であること、すなわちシルベスターの判定法よりすべての首座主小行列式が正（$\Delta_1 > 0,\ \Delta_2 > 0, \dots,\ \Delta_n = a_n^2 \Disc(f) > 0$）であること}である。
+
+\begin{exblock}{具体例 1（重根と複素根を含む4次式）：$f(x) = (x - 1)^2 (x^2 + 1) = x^4 - 2x^3 + 2x^2 - 2x + 1$}
+$f'(x) = 4x^3 - 6x^2 + 4x - 2$ に対してベズー行列 $C(f, f')$ を計算し、対称合同変換で対角化すると、
+\[
+  C(f, f') = \begin{pmatrix} 0 & 2 & 0 & -2 \\ 2 & -4 & -2 & 4 \\ 0 & -2 & 8 & -6 \\ -2 & 4 & -6 & 4 \end{pmatrix} \xrightarrow{\text{合同変換}} \diag(-4,\ 1,\ 8,\ 0).
+\]
+固有値の符号の個数は $n_+ = 2,\ n_- = 1,\ n_0 = 1$ であり、$\det C = 0$（重根あり）、$\rank(C) = 3 = r + 2c$、符号数 $\sigma(C) = 2 - 1 = 1 = r$、$n_- = 1 = c$ となる。これにより、相異なる実根は $1$ 個（$x = 1$）、非実複素共役対は $1$ 対（$x = \pm i$）であることが係数のみから完全に決定される。
+\end{exblock}
+
+\begin{exblock}{具体例 2（次数飛びと重根の対応）：$f(x) = x^4 - 4x + 3 = (x - 1)^2 (x^2 + 2x + 3)$}
+スツルム列は $f_0 = x^4 - 4x + 3,\ f_1 = 4x^3 - 4,\ f_2 = 3x - 3$（次数が $3 \to 1$ と 2 飛ぶ：$\delta_2 = 2$）、$f_3 = 0$（重根 $x = 1$ により停止）となる。一方、降順ベズー行列 $\widetilde{C}(f_0, f_1)$ の合同変換によるブロック対角化は
+\[
+  \widetilde{C}(f_0, f_1) = \begin{pmatrix} 4 & 0 & 0 & -4 \\ 0 & 0 & 12 & -12 \\ 0 & 12 & -12 & 0 \\ -4 & -12 & 0 & 16 \end{pmatrix} \xrightarrow{\text{合同変換}} \diag\left(4,\ \begin{pmatrix} 0 & 12 \\ 12 & -12 \end{pmatrix},\ 0\right)
+\]
+となり、$H_1 = (4)$（符号数 $+1$）、$2 \times 2$ 反対角ハンケルブロック $H_2 = \begin{pmatrix} 0 & 12 \\ 12 & -12 \end{pmatrix}$（行列式 $-144 < 0$ より固有値は正負 1 つずつ、符号数 $0$、次数飛び $\delta_2 = 2$ に対応）、$(0)$（重根による停止）へと 1 対 1 に対応する。総符号数は $1 + 0 + 0 = 1$（実根 $x = 1$ のみ）、負の固有値は $1$ 個（共役虚根 $-1 \pm i\sqrt{2}$ の 1 対）である。
+\end{exblock}
+
+% ==================== 第6章 ====================
+\section{ガロア理論における判別式（3次・4次・5次既約多項式の完全分類）}
+
+体 $K$ 上の分離多項式 $f(x) \in K[x]$（すなわち $\Disc(f) \neq 0$）の最小分解体 $L = K(\alpha_1, \dots, \alpha_n)$ のガロア群 $G = \Gal(L / K)$ は、根の集合 $\{\alpha_1, \dots, \alpha_n\}$ への忠実な作用により対称群 $S_n$ の部分群とみなせる（さらに $f(x)$ が $K$ 上既約なら $G$ は推移的部分群である）。判別式が基礎体 $K$ で平方数かどうかは、$G$ の構造を分類する最初の最も強力な不変量となる。
+
+\subsection{差積 \texorpdfstring{$\delta$}{delta} と交代群 \texorpdfstring{$A_n$}{A\_n} への帰属判定}
+
+\begin{thmblock}{定理 6.1（交代群 $A_n$ への帰属判定）}
+$\ch(K) \neq 2$ とし、$f(x) \in K[x]$ を重根をもたない $n$ 次多項式とする。\textbf{差積}を $\delta := a_n^{n-1} \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j) \in L$ とおくと、$\delta^2 = \Disc(f) \neq 0$ であり、次が成り立つ。
+\[
+  \Gal(f / K) \subseteq A_n \iff \delta \in K \iff \Disc(f) \in (K^\times)^2.
+\]
+\end{thmblock}
+
+\begin{myproof}
+任意の $\sigma \in G = \Gal(f / K)$ を $S_n$ の元とみなす。$\sigma$ を $\delta$ に作用させると、各因子 $(\alpha_i - \alpha_j)$ は $(\alpha_{\sigma(i)} - \alpha_{\sigma(j)})$ に移る。これは $i < j$ に対して $\sigma(i) > \sigma(j)$ となる転倒（inversion）の個数だけ符号が反転するため、置換の符号 $\sgn(\sigma) \in \{+1, -1\}$ を用いて
+\[
+  \sigma(\delta) = \sgn(\sigma)\, \delta
+\]
+が成り立つ。$\ch(K) \neq 2$ かつ $\delta \neq 0$ であるから、$\delta \neq -\delta$ である。したがってガロア理論の基本定理より、
+\[
+  \delta \in K \iff \forall \sigma \in G,\ \sigma(\delta) = \delta \iff \forall \sigma \in G,\ \sgn(\sigma) = +1 \iff G \subseteq A_n.
+\]
+また $\delta^2 = \Disc(f) \in K^\times$ より、$\delta \in K \iff \Disc(f) \in (K^\times)^2$ である。
+\end{myproof}
+
+\begin{noteblock}{補足：なぜ $\ch(K) \neq 2$ が必要なのか？}
+標数 $2$ の体では $+1 = -1$ であるため、すべての置換 $\sigma \in S_n$ に対して $\sigma(\delta) = \delta$ となり、常に $\delta \in K$（$\Disc(f)$ は常に平方元）となってしまう。したがって標数 $2$ では判別式によって $G \subseteq A_n$ かどうかを判定できず、代わりにベルレカンプ不変量（アルフ不変量）を用いる必要がある。
+\end{noteblock}
+
+\begin{exblock}{3次既約多項式のガロア群の完全分類（$\ch(K) \neq 2$）}
+$S_3$ の推移的部分群は $S_3$（位数 6）と $A_3 \cong C_3$（位数 3）の 2 種類のみであるため、判別式だけでガロア群が完全に決定される：
+\[
+  \Gal(f / K) \cong \begin{cases} A_3 \cong C_3 & (\Disc(f) \in (K^\times)^2), \\ S_3 & (\Disc(f) \notin (K^\times)^2). \end{cases}
+\]
+\begin{itemize}
+  \item $f(x) = x^3 - 3x + 1 \in \mathbb{Q}[x]$（既約）：$\Disc(f) = -4(-3)^3 - 27(1)^2 = 108 - 27 = 81 = 9^2 \in (\mathbb{Q}^\times)^2 \implies G \cong A_3 \cong C_3$。
+  \item $f(x) = x^3 - 2 \in \mathbb{Q}[x]$（既約）：$\Disc(f) = -27(-2)^2 = -108 \notin (\mathbb{Q}^\times)^2 \implies G \cong S_3$。
+\end{itemize}
+\end{exblock}
+
+\subsection{4次既約多項式の分解三次式と \texorpdfstring{$\Disc(R) = \Disc(f)$}{Disc(R) = Disc(f)}}
+
+体 $K$（$\ch(K) \neq 2$）上のモニック 4 次既約多項式 $f(x) = x^4 + a x^3 + b x^2 + c x + d \in K[x]$ のガロア群 $G \le S_4$ は推移的部分群であり、共役を除いて $S_4$（位数 24）、$A_4$（位数 12）、$D_4$（位数 8）、$V_4$（位数 4）、$C_4$（位数 4）の 5 種類に限られる。
+
+$f(x)$ の根を $\alpha_1, \alpha_2, \alpha_3, \alpha_4$ とし、クラインの四元群 $V_4 = \{1, (12)(34), (13)(24), (14)(23)\} \trianglelefteq S_4$ で不変な 3 つの元
+\[
+  y_1 := \alpha_1 \alpha_2 + \alpha_3 \alpha_4, \qquad y_2 := \alpha_1 \alpha_3 + \alpha_2 \alpha_4, \qquad y_3 := \alpha_1 \alpha_4 + \alpha_2 \alpha_3
+\]
+を根にもつモニック 3 次多項式 $R(y) := (y - y_1)(y - y_2)(y - y_3)$ を\textbf{分解三次式（resolvent cubic）}と呼ぶ。$y_1, y_2, y_3$ の基本対称式を $\alpha_1, \dots, \alpha_4$ の基本対称式（$e_1 = -a,\ e_2 = b,\ e_3 = -c,\ e_4 = d$）で表すと：
+\begin{itemize}
+  \item $y_1 + y_2 + y_3 = \sum_{1 \le i < j \le 4} \alpha_i \alpha_j = e_2 = b$
+  \item $y_1 y_2 + y_2 y_3 + y_3 y_1 = e_1 e_3 - 4 e_4 = ac - 4d$
+  \item $y_1 y_2 y_3 = e_1^2 e_4 - 4 e_2 e_4 + e_3^2 = a^2 d - 4bd + c^2$
+\end{itemize}
+したがって次が得られる：
+\[
+  R(y) = y^3 - b y^2 + (ac - 4d)y - (a^2 d - 4bd + c^2) \in K[y].
+\]
+
+\begin{thmblock}{定理 6.2（分解三次式と元の4次式の判別式の一致）}
+\[
+  \Disc(R) = \Disc(f) =: \Delta.
+\]
+\end{thmblock}
+
+\begin{myproof}
+3 つの根の差を直接因数分解すると、
+\begin{align*}
+  y_1 - y_2 &= (\alpha_1\alpha_2 + \alpha_3\alpha_4) - (\alpha_1\alpha_3 + \alpha_2\alpha_4) = \alpha_1(\alpha_2 - \alpha_3) - \alpha_4(\alpha_2 - \alpha_3) = (\alpha_1 - \alpha_4)(\alpha_2 - \alpha_3), \\
+  y_2 - y_3 &= (\alpha_1\alpha_3 + \alpha_2\alpha_4) - (\alpha_1\alpha_4 + \alpha_2\alpha_3) = (\alpha_1 - \alpha_2)(\alpha_3 - \alpha_4), \\
+  y_3 - y_1 &= (\alpha_1\alpha_4 + \alpha_2\alpha_3) - (\alpha_1\alpha_2 + \alpha_3\alpha_4) = (\alpha_1 - \alpha_3)(\alpha_4 - \alpha_2).
+\end{align*}
+これら 3 式の積をとって 2 乗すると、6 つの差の 2 乗すべてがちょうど 1 回ずつ現れるため、
+\[
+  \Disc(R) = (y_1 - y_2)^2 (y_2 - y_3)^2 (y_3 - y_1)^2 = \prod_{1 \le i < j \le 4} (\alpha_i - \alpha_j)^2 = \Disc(f).
+\]
+\end{myproof}
+
+$S_4$ の $\{y_1, y_2, y_3\}$ への作用の核は $V_4$ であるため、$R(y)$ のガロア群は $\Gal(R / K) \cong G / (G \cap V_4) \hookrightarrow S_3$ である。これと $\Delta \in (K^\times)^2 \iff G \subseteq A_4$ を組み合わせると、5 つのガロア群のうち $D_4$ と $C_4$ 以外は即座に分離される。残る $D_4$ と $C_4$ の区別には、$R(y)$ の唯一の $K$-有理根 $y_1 = \alpha_1\alpha_2 + \alpha_3\alpha_4 \in K$ に対して次の 2 つの量を考える：
+\[
+  w_1 := \alpha_1\alpha_2 - \alpha_3\alpha_4, \qquad v_1 := (\alpha_1 + \alpha_2) - (\alpha_3 + \alpha_4).
+\]
+これらを 2 乗すると $K$ の元になる：
+\[
+  w_1^2 = (\alpha_1\alpha_2 + \alpha_3\alpha_4)^2 - 4\alpha_1\alpha_2\alpha_3\alpha_4 = y_1^2 - 4d \in K,
+\]
+\[
+  v_1^2 = (\alpha_1 + \alpha_2 + \alpha_3 + \alpha_4)^2 - 4(\alpha_1+\alpha_2)(\alpha_3+\alpha_4) = a^2 - 4(b - y_1) = a^2 - 4b + 4y_1 \in K.
+\]
+もし $w_1 = 0$ かつ $v_1 = 0$ ならば、$\alpha_1\alpha_2 = \alpha_3\alpha_4$ かつ $\alpha_1 + \alpha_2 = \alpha_3 + \alpha_4$ となり、$\{\alpha_1, \alpha_2\}$ と $\{\alpha_3, \alpha_4\}$ が同じ 2 次方程式の根になってしまい、$f(x)$ が重根をもつことに矛盾する。よって $w_1^2, v_1^2$ の少なくとも一方は非零であり、非零である方を $M \in K^\times$ とおく。
+
+このとき $K(\sqrt{M}) \subset L$ は $K$ 上の 2 次拡大体である（$f$ の既約性より $G$ は推移的なので $\alpha_1\alpha_2$ や $\alpha_1+\alpha_2$ を移す元が存在し、$w_1, v_1$ は符号を反転されるため $M \notin (K^\times)^2$）。一方 $K(\sqrt{\Delta})$ も 2 次中間体である。
+\begin{itemize}
+  \item $G \cong C_4$ のとき：巡回群 $C_4$ は指数 2 の部分群を\textbf{唯一つ}しかもたないため、2 次中間体は一意であり $K(\sqrt{M}) = K(\sqrt{\Delta})$、すなわち \textbf{$M \cdot \Delta \in (K^\times)^2$} である。
+  \item $G \cong D_4$ のとき：$K(\sqrt{M})$ を固定する部分群は $\langle (12), (34), (13)(24) \rangle$ ではなく $\langle (12), (34) \rangle \cong V_4$ であり（$w_1, v_1$ を固定し、かつ偶置換の群 $D_4 \cap A_4$ とは異なる）、$K(\sqrt{\Delta})$ を固定する部分群 $D_4 \cap A_4$ と一致しない。よって $K(\sqrt{M}) \neq K(\sqrt{\Delta})$、すなわち \textbf{$M \cdot \Delta \notin (K^\times)^2$} である。
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l l l X X}
+  \toprule
+  ガロア群 $G$ & \textbf{位数 $|G|$} & \textbf{$\Delta \in (K^\times)^2$?} & \textbf{$R(y)$ の $K$ 上での因数分解} & \textbf{$D_4$ と $C_4$ の識別条件} \\
+  \midrule
+  $S_4$ & $24$ & No & 既約（有理根 $0$ 個） & --- \\
+  $A_4$ & $12$ & Yes & 既約（有理根 $0$ 個） & --- \\
+  $D_4$ & $8$ & No & $1\text{次} \times \text{既約}2\text{次}$（有理根 $y_1$ のみ） & $M \cdot \Delta \notin (K^\times)^2$ \\
+  $C_4$ & $4$ & No & $1\text{次} \times \text{既約}2\text{次}$（有理根 $y_1$ のみ） & $M \cdot \Delta \in (K^\times)^2$ \\
+  $V_4$ & $4$ & Yes & $3$ つの $1$ 次式の積（有理根 $3$ 個） & --- \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{exblock}{4次既約多項式の全5種類のガロア群の具体例（$K = \mathbb{Q}$）}
+\begin{enumerate}
+  \item \textbf{$G \cong S_4$：$f(x) = x^4 - x - 1$}\\
+  例 1（$n=4, p=-1, q=-1$）より $\Delta = 256(-1)^3 - 27(-1)^4 = -283 \notin (\mathbb{Q}^\times)^2$。また $R(y) = y^3 + 4y - 1$ は有理根候補 $\pm 1$ が根でないため $\mathbb{Q}$ 上既約。よって $G \cong S_4$。
+  \item \textbf{$G \cong A_4$：$f(x) = x^4 + 8x + 12$}\\
+  例 1（$n=4, p=8, q=12$）より $\Delta = 256 \cdot 12^3 - 27 \cdot 8^4 = 442368 - 110592 = 331776 = 576^2 \in (\mathbb{Q}^\times)^2$。また $R(y) = y^3 - 48y - 64$ は $y = 4t$ とおくと $64(t^3 - 3t - 1)$ となり有理根 $\pm 1$ をもたないため既約。よって $G \cong A_4$。
+  \item \textbf{$G \cong D_4$：$f(x) = x^4 - 2$}\\
+  例 1（$n=4, p=0, q=-2$）より $\Delta = 256(-2)^3 = -2048 \notin (\mathbb{Q}^\times)^2$。また $R(y) = y^3 + 8y = y(y^2 + 8)$ より唯一の有理根は $y_1 = 0$。$M = y_1^2 - 4d = 0 - 4(-2) = 8 \neq 0$ をとると $M \cdot \Delta = 8 \cdot (-2048) = -16384 = -(128)^2 \notin (\mathbb{Q}^\times)^2$。よって $G \cong D_4$。
+  \item \textbf{$G \cong C_4$：$f(x) = \Phi_5(x) = x^4 + x^3 + x^2 + x + 1$}\\
+  第 3 章 例 5 より $\Delta = 5^3 = 125 \notin (\mathbb{Q}^\times)^2$。$R(y) = y^3 - y^2 - 3y + 2 = (y - 2)(y^2 + y - 1)$ より唯一の有理根は $y_1 = 2$。$y_1^2 - 4d = 4 - 4 = 0$ となるためもう一方の $M = a^2 - 4b + 4y_1 = 1 - 4 + 8 = 5 \neq 0$ をとると、$M \cdot \Delta = 5 \cdot 125 = 625 = 25^2 \in (\mathbb{Q}^\times)^2$。よって $G \cong C_4$。
+  \item \textbf{$G \cong V_4$：$f(x) = x^4 + 1$}\\
+  例 1（$n=4, p=0, q=1$）より $\Delta = 256 \cdot 1^3 = 256 = 16^2 \in (\mathbb{Q}^\times)^2$。$R(y) = y^3 - 4y = y(y - 2)(y + 2)$ は 3 つの有理根をもつため $G \cong V_4$。
+\end{enumerate}
+\end{exblock}
+
+\subsection{5次既約多項式のガロア群と判別式・6次分解多項式}
+
+体 $K$（$\ch(K) \neq 2, 5$）上のモニック 5 次既約多項式 $f(x)$ のガロア群 $G \le S_5$ の推移的部分群は、共役を除いて $S_5$（位数 120）、$A_5$（位数 60）、フロベニウス群 $F_{20} = N_{S_5}(\langle (12345) \rangle) \cong C_5 \rtimes C_4$（位数 20）、二面体群 $D_5$（位数 10）、巡回群 $C_5$（位数 5）の 5 種類に限られる。このうち可解群は $F_{20}, D_5, C_5$（すなわち $F_{20}$ の共役に含まれるもの）であり、非可解群は $S_5, A_5$ である。
+
+指数 $[S_5 : F_{20}] = 6$ に対応する 6 次分解多項式 $R_6(y) \in K[y]$（完全グラフ $K_5$ の 2 つの補 5 サイクルの積和の差の 2 乗 $\theta_1 = \frac{1}{4}(C(E_1) - C(E_2))^2$ の 6 個の $S_5$-共役を根にもつ多項式；偶然に重根をもつ場合は他の $F_{20}$ 不変量との線形結合で無平方化できる）が $K$ に有理根をもつかどうかで「可解か非可解か」が判定され、さらに\textbf{判別式 $\Delta = \Disc(f)$ が平方元かどうか}で $S_5$ と $A_5$、および $F_{20}$ と $\{D_5, C_5\}$ が完全に分離される。
+
+特にブリング・ジェラード標準形 $f(x) = x^5 + px + q$ では、$\Delta = 3125 q^4 + 256 p^5$ であり、$R_6(y)$ は次の明示公式で与えられる：
+\[
+  R_6(y) = y^6 - 10p y^5 + 55p^2 y^4 - 140p^3 y^3 + 175p^4 y^2 - (106p^5 + 3125 q^4) y + 25p^6.
+\]
+（なお $D_5$ と $C_5$ の識別には、有向 5 サイクル不変量 $\eta_5 := (\alpha_1-\alpha_2)(\alpha_2-\alpha_3)(\alpha_3-\alpha_4)(\alpha_4-\alpha_5)(\alpha_5-\alpha_1)$ に対する $\eta_5^2 \in (K^\times)^2 \iff G \cong C_5$、あるいは $K(\alpha_1)$ 上での完全分解判定を用いる。）
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l l l l X l}
+  \toprule
+  ガロア群 $G$ & \textbf{位数} & \textbf{可解性} & \textbf{$\Delta \in (K^\times)^2$?} & \textbf{$R_6(y)$ の $K$ 上の有理根} & \textbf{$S_5 / F_{20}$ 軌道} \\
+  \midrule
+  $S_5$ & $120$ & 非可解 & No & $0$ 個（既約） & $(6)$ \\
+  $A_5$ & $60$ & 非可解 & Yes & $0$ 個（既約） & $(6)$ \\
+  $F_{20}$ & $20$ & 可解 & No & $1$ 個（$1\text{次}\times\text{既約}5\text{次}$） & $(1, 5)$ \\
+  $D_5$ & $10$ & 可解 & Yes & $1$ 個（$1\text{次}\times\text{既約}5\text{次}$） & $(1, 5)$ \\
+  $C_5$ & $5$ & 可解 & Yes & $1$ 個（$1\text{次}\times\text{既約}5\text{次}$） & $(1, 5)$ \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{exblock}{5次既約多項式の全5種類のガロア群の具体例（$K = \mathbb{Q}$）}
+\begin{enumerate}
+  \item \textbf{$G \cong S_5$：$f(x) = x^5 - x - 1$}\\
+  $\Delta = 3125(-1)^4 + 256(-1)^5 = 3125 - 256 = 2869 = 19 \times 151 \notin (\mathbb{Q}^\times)^2$。$R_6(y) = y^6 + 10y^5 + 55y^4 + 140y^3 + 175y^2 - 3019y + 25$ は $\mathbb{Q}$ 上既約。
+  \item \textbf{$G \cong A_5$：$f(x) = x^5 + 20x + 16$}\\
+  $\Delta = 3125 \cdot 16^4 + 256 \cdot 20^5 = 204800000 + 819200000 = 1024000000 = 32000^2 \in (\mathbb{Q}^\times)^2$。$R_6(20z) = 20^6(z^6 - 10z^5 + 55z^4 - 140z^3 + 175z^2 - 170z + 25)$ は既約。
+  \item \textbf{$G \cong F_{20}$：$f(x) = x^5 - 2$}\\
+  $\Delta = 3125(-2)^4 = 50000 = 5 \cdot 100^2 \notin (\mathbb{Q}^\times)^2$。$R_6(y) = y(y^5 - 50000)$ は有理根 $y_0 = 0$ をもつ。
+  \item \textbf{$G \cong D_5$：$f(x) = x^5 - 5x + 12$}\\
+  $\Delta = 3125 \cdot 12^4 + 256(-5)^5 = 64800000 - 800000 = 64000000 = 8000^2 \in (\mathbb{Q}^\times)^2$。$R_6(y)$ は唯一の有理根 $y_0 = 25$ をもつ。さらに $\bmod 13$ で $(x-9)(x^2+3x+5)(x^2+6x+11)$ と $(1, 2, 2)$ 型に分解するため、フロベニウスの密度定理（デデキントの定理）より $G$ に位数 $2$ の元が存在し、$G \cong D_5$ が確定する。
+  \item \textbf{$G \cong C_5$：$f(x) = x^5 + x^4 - 4x^3 - 3x^2 + 3x + 1$（$\alpha = 2\cos\frac{2\pi}{11}$ の最小多項式）}\\
+  $\Delta = 11^4 = 121^2 \in (\mathbb{Q}^\times)^2$。$R_6(y)$ は有理根をもち、$\mathbb{Q}(\alpha)$ は円分体 $\mathbb{Q}(\zeta_{11})$ の最大実部分体なのでガロア拡大であり、$f(x)$ は $\mathbb{Q}(\alpha)$ 上で 5 つの 1 次式に完全分解する。
+\end{enumerate}
+\end{exblock}
+
+% ==================== 第7章 ====================
+\section{判別式の分野横断的応用}
+
+多項式の判別式は、単なる「重根の有無の判定式」にとどまらず、代数的整数論、代数幾何学、力学系、計算機代数、暗号理論、さらには量子情報理論に至るまで、現代数学と数理科学の根幹を貫く基本不変量である。
+
+\subsection{代数的整数論への応用}
+
+\begin{itemize}
+  \item \textbf{代数体の判別式と整数環の基底（単生性）：}
+  $n$ 次代数体 $K = \mathbb{Q}(\alpha)$（$\alpha$ は代数的整数、最小多項式を $f(x) \in \mathbb{Z}[x]$ とする）の整数環を $\mathcal{O}_K$ とする。$\mathcal{O}_K$ の $\mathbb{Z}$-基底 $\omega_1, \dots, \omega_n$ と $K$ の $\mathbb{C}$ への $n$ 個の埋め込み $\sigma_1, \dots, \sigma_n$ に対し、\textbf{体判別式（field discriminant）}を
+  \[
+    d_K := \bigl(\det(\sigma_i(\omega_j))_{1 \le i,j \le n}\bigr)^2 = \det\bigl(\Tr_{K/\mathbb{Q}}(\omega_i \omega_j)\bigr) \in \mathbb{Z} \setminus \{0\}
+  \]
+  と定義する（基底の取り替えは $\operatorname{GL}_n(\mathbb{Z})$ 行列（行列式 $\pm 1$）なので 2 乗は基底によらない）。一方、部分環 $\mathbb{Z}[\alpha]$ の基底 $1, \alpha, \dots, \alpha^{n-1}$ に対する行列 $(\sigma_i(\alpha^{j-1}))$ はまさにファンデルモンド行列であるため、その行列式の 2 乗は $\Disc(f)$ に等しい。基底変換行列の行列式の絶対値は指数 $[\mathcal{O}_K : \mathbb{Z}[\alpha]]$ に等しいため、次が成り立つ：
+  \[
+    \Disc(f) = [\mathcal{O}_K : \mathbb{Z}[\alpha]]^2 \, d_K.
+  \]
+  特に、\textbf{$\Disc(f)$ が無平方（square-free、すなわち $1$ より大きい平方数で割り切れない）ならば、直ちに $[\mathcal{O}_K : \mathbb{Z}[\alpha]] = 1$、すなわち $\mathcal{O}_K = \mathbb{Z}[\alpha]$ が確定する}。
+
+  \item \textbf{デデキントの分岐定理：}
+  有理素数 $p$ が $\mathcal{O}_K$ において分岐する（すなわち $p\mathcal{O}_K = \mathfrak{p}_1^{e_1} \cdots \mathfrak{p}_g^{e_g}$ でいずれかの分岐指数 $e_i \ge 2$ となる）ための必要十分条件は、$p \mid d_K$ である。特に、分岐する素数は有限個しか存在しない。
+
+  \item \textbf{ミンコフスキー境界・類数の有限性・エルミートの定理：}
+  $K$ の実埋め込みの個数を $r_1$、非実複素共役埋め込みの対の個数を $r_2$（$n = r_1 + 2r_2$）とする。数の幾何（ミンコフスキーの凸体定理）により、$K$ の任意のイデアル類にはノルムが\textbf{ミンコフスキー境界}
+  \[
+    M_K := \frac{n!}{n^n} \left(\frac{4}{\pi}\right)^{r_2} \sqrt{|d_K|}
+  \]
+  以下の整イデアルが存在する。これより次の 3 つの大定理が導かれる：
+  \begin{enumerate}
+    \item \textbf{類数の有限性：} 与えられた定数以下のノルムをもつ整イデアルは有限個しかないので、イデアル類群の位数（類数 $h_K$）は常に有限である。
+    \item \textbf{ミンコフスキーの判別式定理：} 整イデアルのノルムは $1$ 以上なので $M_K \ge 1$ であり、$n \ge 2$ のとき $|d_K| \ge \left(\frac{n^n}{n!}\right)^2 \left(\frac{\pi}{4}\right)^{2r_2} > 1$ が従う。デデキントの分岐定理と合わせると、\textbf{有理数体 $\mathbb{Q}$ 上に真の不分岐有限次拡大は存在しない}。
+    \item \textbf{エルミートの定理：} 任意の定数 $B > 0$ に対し、$|d_K| \le B$ を満たす代数体 $K$（同型を除く）は有限個しか存在しない。
+  \end{enumerate}
+
+  \item \textbf{平方剰余の相互法則の判別式による証明：}
+  相異なる奇素数 $p, q$ に対し、第 3 章 例 5 より $\Disc(\Phi_p) = (-1)^{\frac{p-1}{2}} p^{p-2} =: p^* \cdot p^{p-3}$（ここで $p^* := (-1)^{\frac{p-1}{2}} p$）である。$p - 3$ は偶数なので、差積 $\delta = \prod_{1 \le i < j \le p-1} (\zeta_p^i - \zeta_p^j) \in \mathbb{Z}[\zeta_p]$ は $\delta^2 = p^* (p^{(p-3)/2})^2$ を満たし、2 次体 $\mathbb{Q}(\sqrt{p^*})$ が円分体 $\mathbb{Q}(\zeta_p)$ の部分体として含まれる。
+
+  ここでガロア群 $\Gal(\mathbb{Q}(\zeta_p)/\mathbb{Q}) \cong (\mathbb{Z}/p\mathbb{Z})^\times$ の元 $\sigma_q(\zeta_p) := \zeta_p^q$ の $\delta$ への作用を 2 通りに計算する：
+  \begin{enumerate}
+    \item \textbf{$\bmod q$ のフロベニウスによる計算：} $\mathbb{Z}[\zeta_p]/q\mathbb{Z}[\zeta_p]$ 上では $(a + b)^q \equiv a^q + b^q \pmod q$ より $\sigma_q(\delta) \equiv \delta^q = \delta \cdot (\delta^2)^{\frac{q-1}{2}} \equiv \delta \cdot (p^*)^{\frac{q-1}{2}} \equiv \left(\frac{p^*}{q}\right) \delta \pmod q$（オイラーの規準）。
+    \item \textbf{置換の符号による計算：} $\sigma_q$ は集合 $\{1, 2, \dots, p-1\}$ に「$q$ 倍 $\bmod p$」という置換として作用する。$\mathbb{Z}/p\mathbb{Z}$ の原始根 $g$ を用いて $q \equiv g^k \pmod p$ と書けば、$g$ 倍の置換は $(p-1)$ サイクル（奇置換、符号 $-1$）なので、$q$ 倍の置換の符号は $(-1)^k = \left(\frac{q}{p}\right)$ である。よって定理 6.1 の証明と同様に $\sigma_q(\delta) = \left(\frac{q}{p}\right) \delta$。
+  \end{enumerate}
+  両式を比較し $\delta \not\equiv 0 \pmod q$（$\delta^2 = \pm p^{p-2}$ は $q$ で割り切れない）を用いると、\textbf{ガウスの平方剰余の相互法則 $\left(\frac{p^*}{q}\right) = \left(\frac{q}{p}\right)$} が一挙に証明される。
+\end{itemize}
+
+\begin{exblock}{具体例：2次体 $\mathbb{Q}(\sqrt{m})$（$m \neq 0, 1$ は無平方整数）の体判別式}
+$f(x) = x^2 - m$ の判別式は $\Disc(f) = 4m$ である。$m \equiv 2, 3 \pmod 4$ のときは $\mathcal{O}_K = \mathbb{Z}[\sqrt{m}]$ なので $d_K = 4m$。一方 $m \equiv 1 \pmod 4$ のときは $\omega = \frac{1 + \sqrt{m}}{2}$ が $x^2 - x + \frac{1-m}{4} = 0$ の根（代数的整数）であり $[\mathcal{O}_K : \mathbb{Z}[\sqrt{m}]] = 2$ となるため、$d_K = \frac{4m}{2^2} = m$ となる。
+\end{exblock}
+
+\subsection{代数幾何学・微分幾何学・特異点論への応用}
+
+\begin{itemize}
+  \item \textbf{分岐因子（Branch Locus）：}
+  代数多様体の射影 $\pi : X \to Y$ において、点 $y \in Y$ 上のファイバー $\pi^{-1}(y)$ が 1 変数多項式 $f_y(x) = 0$ で定義されているとき、判別式零点集合 $\Disc_x(f_y) = 0$ はファイバーの点の個数が退化する\textbf{分岐因子（臨界値集合・特異点の射影）}を切り出す。
+
+  \item \textbf{楕円曲線の判別式・$j$-不変量・モジュラー判別式：}
+  ワイエルシュトラス標準形 $E : F(x, y) := y^2 - (x^3 + ax + b) = 0$（$\ch(K) \neq 2, 3$）が特異点 $(x_0, y_0)$ をもつ条件は $F = \partial_x F = \partial_y F = 0$、すなわち $y_0 = 0$ かつ $x_0$ が 3 次式 $x^3 + ax + b$ の重根であることである。よって $E$ が非特異 $\iff \Disc(x^3 + ax + b) = -4a^3 - 27b^2 \neq 0$ である。楕円曲線論では一般ワイエルシュトラス形との整合性のため係数 $16$ を掛けて
+  \[
+    \Delta := -16(4a^3 + 27b^2)
+  \]
+  を楕円曲線の判別式と定義する。さらに $\overline{K}$ 上の同型類を完全に決定する\textbf{$j$-不変量}は
+  \[
+    j(E) := -1728 \frac{(4a)^3}{\Delta} = 1728 \frac{4a^3}{4a^3 + 27b^2}
+  \]
+  で与えられる。複素上半平面 $\mathbb{H} = \{\tau \in \mathbb{C} \mid \operatorname{Im}\tau > 0\}$ 上の格子 $\Lambda_\tau = \mathbb{Z} + \mathbb{Z}\tau$ に対応する楕円曲線では、$q = e^{2\pi i \tau}$ として、重さ $12$ の尖点形式（\textbf{デデキント・モジュラー判別式}）
+  \[
+    \Delta(\tau) = (2\pi)^{12} q \prod_{n=1}^\infty (1 - q^n)^{24}
+  \]
+  を与える。
+
+  \item \textbf{曲線族の包絡線（Envelope）と幾何光学の火線（Caustics）：}
+  パラメータ $t$ をもつ平面曲線族 $F(x, y, t) = 0$ の包絡線は、$F(x, y, t) = 0$ と $\frac{\partial F}{\partial t}(x, y, t) = 0$ を連立して $t$ を消去した曲線、すなわち $t$ に関する判別式 $\Disc_t(F(x, y, t)) = 0$ として代数的に求まる。
+\end{itemize}
+
+\begin{exblock}{具体例：直線族の包絡線（放物線の導出）}
+直線族 $F(x, y, t) := t^2 - 2tx + y = 0$（傾き $2t$、切片 $-t^2$ の直線群）を考える。$t$ の 2 次式とみなした判別式をとると
+\[
+  \Disc_t(t^2 - 2tx + y) = (-2x)^2 - 4(1)(y) = 4(x^2 - y) = 0 \iff y = x^2.
+\]
+実際、各直線 $y = 2tx - t^2$ は放物線 $y = x^2$ の点 $(t, t^2)$ における接線であり、判別式零点が包絡線 $y = x^2$ を一発で切り出している。
+\end{exblock}
+
+\subsection{線形代数・微分方程式・力学系への応用}
+
+\begin{itemize}
+  \item \textbf{固有値合流点（例外点, Exceptional Points）：}
+  $n \times n$ 行列 $A$ の固有多項式 $\chi_A(\lambda) = \det(\lambda I - A)$ について、$\Disc(\chi_A) \neq 0$ ならばすべての固有値が相異なるため $A$ は $\mathbb{C}$ 上必ず対角化可能である。パラメータ $\mu$ に依存する非エルミート行列（例：開放量子系の有効ハミルトニアン $H(\mu)$）では、$\Disc_\lambda(\chi_{H(\mu)}(\lambda)) = 0$ となるパラメータ値において固有値と固有ベクトルが同時に合流してジョルダン細胞を生じる\textbf{例外点（EP）}が現れる。
+
+  \textit{具体例：} $H(\mu) = \begin{pmatrix} i\mu & 1 \\ 1 & -i\mu \end{pmatrix}$ では $\chi_H(\lambda) = \lambda^2 + (\mu^2 - 1)$、$\Disc_\lambda(\chi_H) = -4(\mu^2 - 1) = 0 \iff \mu = \pm 1$ が例外点（ジョルダン標準形 $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ に相似）。
+
+  \item \textbf{定数係数線形常微分方程式の共振解（臨界減衰）：}
+  微分方程式 $a y'' + b y' + c y = 0$ の特性多項式 $P(\lambda) = a\lambda^2 + b\lambda + c$ の判別式 $\Disc(P) = b^2 - 4ac$ は、減衰振動（$< 0$）、過減衰（$> 0$）、および重根が生じて $t e^{\lambda t}$ 型の解が現れる臨界減衰（$= 0$）の境界を与える。高階方程式でも $\Disc(P) = 0$ が多項式因子 $t^k e^{\lambda t}$ を伴う共振境界である。
+
+  \item \textbf{力学系の分岐理論とカタストロフィー集合：}
+  1 次元勾配力学系 $\dot{x} = -V'(x) = -(x^3 + ax + b)$（ポテンシャル $V(x) = \frac{1}{4}x^4 + \frac{a}{2}x^2 + bx$）の平衡点は $f_{a,b}(x) = x^3 + ax + b = 0$ の実根である。$\Disc_x(f_{a,b}) = -4a^3 - 27b^2$ の符号により：
+  \begin{itemize}
+    \item $4a^3 + 27b^2 < 0$（$\Disc > 0$）：平衡点が 3 個（安定 2 個、不安定 1 個；双安定状態）。
+    \item $4a^3 + 27b^2 > 0$（$\Disc < 0$）：平衡点が 1 個（安定 1 個；単安定状態）。
+    \item $4a^3 + 27b^2 = 0$（$\Disc = 0$）：サドルノード分岐が起こり平衡点が急激に生成・消滅する境界（\textbf{カスプ・カタストロフィー集合}）。
+  \end{itemize}
+\end{itemize}
+
+\subsection{計算機代数・暗号理論・量子情報理論への応用}
+
+\begin{itemize}
+  \item \textbf{円筒代数分解（CAD）と実量化子消去：}
+  実閉体上の1階述語論理の決定可能性（タルスキの定理）を実装するアルゴリズムである円筒代数分解（Cylindrical Algebraic Decomposition）では、多変数多項式系から変数を 1 つずつ射影消去する際、実根の個数や配置（トポロジー）が変化する臨界境界を完全に捉える核として判別式（自己交差・極値）と終結式（2 曲線の交点）が用いられる。
+
+  \item \textbf{楕円曲線暗号（ECC）と虚数乗法（CM法）：}
+  有限体 $\mathbb{F}_p$ 上の楕円曲線 $y^2 = x^3 + ax + b$ が特異曲線へ退化すると、曲線上の群構造が $\mathbb{F}_p^+$（カスプ特異点）または $\mathbb{F}_p^\times$（ノード特異点）に同型になり離散対数問題が容易に解かれてしまうため、必ず $\Delta = -16(4a^3 + 27b^2) \not\equiv 0 \pmod p$ を検証する。またペアリング暗号に適した曲線の構成（CM法）では、虚2次体 $\mathbb{Q}(\sqrt{-D})$ の基本判別式 $-D$ からヒルベルト類多項式を構成する。
+
+  \item \textbf{古典不変式論と 3 量子ビットエンタングルメント（3-タングル）：}
+  2 元 $n$ 次同次形式 $F(x, y) = \sum_{k=0}^n a_k x^k y^{n-k} = y^n f(x/y)$ の判別式を $\Disc(F) := \Disc(f)$ と定義する。行列 $M = \begin{pmatrix} p & q \\ r & s \end{pmatrix} \in \operatorname{GL}_2(K)$ による変数変換 $(F \circ M)(x, y) := F(px + qy, rx + sy)$ に対して、$F$ の 1 次因数分解 $F(x, y) = \prod_{i=1}^n (\beta_i x - \alpha_i y)$ を用いると、変換後の各根のペア $(\alpha'_i, \beta'_i)$ は $\alpha'_i \beta'_j - \alpha'_j \beta'_i = (\det M)(\alpha_i \beta_j - \alpha_j \beta_i)$ と変換される。対の総数は $\binom{n}{2} = \frac{n(n-1)}{2}$ 個なので、2 乗して次が成り立つ：
+  \[
+    \Disc(F \circ M) = (\det M)^{n(n-1)} \Disc(F).
+  \]
+  すなわち判別式は $\operatorname{SL}_2(K)$ の下で完全に不変な基本不変式である。
+
+  この性質は量子情報理論において驚くべき応用をもつ。3 量子ビット純粋状態 $|\psi\rangle = \sum_{i,j,k \in \{0,1\}} a_{ijk} |ijk\rangle \in (\mathbb{C}^2)^{\otimes 3}$ に対し、2 次形式
+  \[
+    F(x, y) := \det(A_0 x + A_1 y) \qquad \left(A_0 = \begin{pmatrix} a_{000} & a_{001} \\ a_{100} & a_{101} \end{pmatrix},\ A_1 = \begin{pmatrix} a_{010} & a_{011} \\ a_{110} & a_{111} \end{pmatrix}\right)
+  \]
+  の判別式（\textbf{ケイリーの $2 \times 2 \times 2$ 超行列式} $\Det(A) := \Disc(F)$）は、局所可逆操作 $\operatorname{SL}_2(\mathbb{C})^{\otimes 3}$ の下で完全に不変であり、3 体系固有の量子もつれを測る\textbf{3-タングル（3-tangle）} $\tau_{ABC} := 4|\Det(A)| = 4|\Disc(F)|$ を定義する。
+\end{itemize}
+
+\begin{exblock}{具体計算例：GHZ状態とW状態の 3-タングル（エンタングルメントの識別）}
+\begin{itemize}
+  \item \textbf{GHZ 状態 $|\mathrm{GHZ}\rangle = \frac{1}{\sqrt{2}}(|000\rangle + |111\rangle)$：}
+  $a_{000} = a_{111} = \frac{1}{\sqrt{2}}$（他は $0$）より $A_0 x + A_1 y = \begin{pmatrix} x/\sqrt{2} & 0 \\ 0 & y/\sqrt{2} \end{pmatrix}$。よって $F(x, y) = \frac{1}{2} xy$（2 次形式 $0\cdot x^2 + \frac{1}{2}xy + 0\cdot y^2$）。その判別式は $\Disc(F) = (\frac{1}{2})^2 - 4(0)(0) = \frac{1}{4}$ であるため、\textbf{$\tau_{ABC}(\mathrm{GHZ}) = 4|\Disc(F)| = 1$}（最大の 3 体もつれ）となる。
+  \item \textbf{W 状態 $|\mathrm{W}\rangle = \frac{1}{\sqrt{3}}(|001\rangle + |010\rangle + |100\rangle)$：}
+  $a_{001} = a_{010} = a_{100} = \frac{1}{\sqrt{3}}$（他は $0$）より $A_0 x + A_1 y = \frac{1}{\sqrt{3}}\begin{pmatrix} y & x \\ x & 0 \end{pmatrix}$。よって $F(x, y) = -\frac{1}{3} x^2$（重根をもつ！）。したがって $\Disc(F) = 0$、すなわち \textbf{$\tau_{ABC}(\mathrm{W}) = 0$}。これにより、GHZ 状態と W 状態は局所操作（SLOCC）によって互いに変換不可能な異なるエンタングルメント類に属することが判別式の消滅の有無から即座に証明される。
+\end{itemize}
+\end{exblock}
+
+% ==================== 第8章 ====================
+\section{解析的方程式論における判別式（超幾何級数の収束境界と分岐点）}
+
+代数方程式の根をパラメータ $a$（あるいは $p, q$）の解析関数とみなすと、根のべき級数展開（一般化超幾何級数）の\textbf{収束半径（収束境界）}や、根が満たす\textbf{線形常微分方程式の特異点（分岐点）}は、すべて多項式の判別式 $\Delta = 0$ によって支配される。
+
+\subsection{ブリング根の \texorpdfstring{${}_4F_3$}{4F3} 級数表示と 4 階微分方程式における判別式}
+
+ブリング・ジェラード標準形 $x^5 + x - a = 0$（$a \in \mathbb{C}$）において、$a = 0$ で $x = 0$ を通る解析的分枝 $x(a)$（\textbf{ブリング根}）を考える。逆関数 $a = x(1 + x^4)$ にラグランジュ反転公式を適用すると、
+\[
+  x(a) = \sum_{k=0}^\infty (-1)^k \frac{(5k)!}{k!\,(4k+1)!} a^{4k+1} = a \, {}_4F_3 \left( \begin{matrix} \frac{1}{5},\, \frac{2}{5},\, \frac{3}{5},\, \frac{4}{5} \\[4pt] \frac{1}{2},\, \frac{3}{4},\, \frac{5}{4} \end{matrix} \;\middle|\; -\frac{3125}{256} a^4 \right)
+\]
+が得られる。一般化超幾何関数 ${}_p F_{p-1}(\dots \mid z)$ の収束円は $|z| < 1$ であるから、この級数の収束条件は
+\[
+  \left|-\frac{3125}{256} a^4\right| < 1 \iff |a| < \frac{4}{5^{5/4}} \approx 0.53499.
+\]
+一方、第 3 章 例 1（$n = 5,\ p = 1,\ q = -a$）より、方程式 $x^5 + x - a = 0$ の判別式は
+\[
+  \Delta(a) = \Disc_x(x^5 + x - a) = 3125 a^4 + 256
+\]
+である。すなわち、\textbf{超幾何級数の引数 $z = -\frac{3125}{256} a^4$ が $z = 1$ に達する点（$3125 a^4 + 256 = 0$）はちょうど判別式 $\Delta(a) = 0$ の零点（2 根が合流する分岐点）に一致する}。収束円の境界に判別式の零点が並ぶため、それ以上収束半径が広がらないのである。
+
+さらに、5 つの根の和が恒等的に $x_1(a) + \dots + x_5(a) \equiv 0$ であるため、ブリング根は 4 階のフックス型線形常微分方程式を満たす：
+\[
+  (256 + 3125 a^4)\, x^{(4)}(a) + 31250 a^3\, x^{(3)}(a) + 73125 a^2\, x''(a) + 31875 a\, x'(a) - 1155\, x(a) = 0.
+\]
+最高階微分の係数に\textbf{判別式 $\Delta(a) = 256 + 3125 a^4$ そのもの}が現れており、リーマン球面上の特異点とモノドロミー（特異点の周りを 1 周したときの根の置換）が次のように完全に記述される。
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X l l}
+  \toprule
+  \textbf{リーマン球面上の特異点} & \textbf{判別式・幾何学的意味} & \textbf{インディシャル指数} & \textbf{局所モノドロミー} \\
+  \midrule
+  $a = 0$ & 見かけの特異点（$\Delta(0) = 256 \neq 0$、5 根すべて正則） & $\{0,\, 1,\, 2,\, 3\}$ & 自明群 $\{1\}$ \\
+  \addlinespace[0.3em]
+  $a^4 = -\frac{256}{3125}$（4 点） & \textbf{判別式 $\Delta(a) = 0$ の分岐点（2 根が合流）} & $\{0,\, 1,\, 2,\, \frac{1}{2}\}$ & 互換（位数 $2$） \\
+  \addlinespace[0.3em]
+  $a = \infty$ & 無限遠点（$x \sim a^{1/5}$ の 5 重点分岐） & $\{-\frac{1}{5},\, \frac{3}{5},\, \frac{7}{5},\, \frac{11}{5}\}$ & 5 サイクル（位数 $5$） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{一般の三項方程式 \texorpdfstring{$x^n + px^k + q = 0$}{x\textasciicircum n + px\textasciicircum k + q = 0} とスワンの公式の対応}
+
+一般の三項方程式 $x^n + p x^k + q = 0$（$1 \le k < n,\ \gcd(n, k) = 1,\ p, q \in \mathbb{C} \setminus \{0\}$；$\gcd(n, k) = d > 1$ のときは $X = x^d$ で互いに素な場合に帰着できる）において、無次元パラメータを
+\[
+  Z := (-1)^n \frac{n^n}{k^k (n - k)^{n - k}} \frac{q^{n - k}}{p^n}
+\]
+と定義する。第 3 章 例 3 で証明した\textbf{スワンの公式}（$d = 1,\ n_1 = n,\ k_1 = k$）によれば、この三項式の判別式は
+\[
+  \Disc(x^n + p x^k + q) = (-1)^{\frac{n(n-1)}{2}} q^{k-1} \left[ n^n q^{n-k} + (-1)^{n-1} k^k (n - k)^{n - k} p^n \right]
+\]
+である。$p, q \neq 0$ のとき、括弧内を $(-1)^{n-1} k^k (n - k)^{n - k} p^n$ で括り出すと、$-(-1)^{-(n-1)} = (-1)^n$ より
+\[
+  \Disc(x^n + p x^k + q) = (-1)^{\frac{n(n-1)}{2} + n - 1} k^k (n - k)^{n - k} p^n q^{k-1} (1 - Z)
+\]
+という驚くほど簡潔な因数分解表示が得られる。すなわち、
+\[
+  \Disc(x^n + p x^k + q) = 0 \iff Z = 1.
+\]
+ラグランジュ反転と多重分割法により得られる原点近傍の $k$ 個の根および無限遠側の $n - k$ 個の根の ${}_n F_{n-1}(\dots \mid Z)$ 超幾何級数表示は、まさに $|Z| < 1$ で絶対収束し、\textbf{収束境界 $|Z| = 1$ 上の点 $Z = 1$ が判別式零点（重根発生点・分岐点）に厳密に一致する}。
+
+\begin{exblock}{特殊ケースでの $Z = 1 \iff \Disc = 0$ の検算}
+\begin{itemize}
+  \item \textbf{2次方程式（$n = 2,\ k = 1$：$x^2 + px + q = 0$）：}
+  $Z = (-1)^2 \frac{2^2}{1^1 \cdot 1^1} \frac{q}{p^2} = \frac{4q}{p^2}$。$1 - Z = \frac{p^2 - 4q}{p^2}$ より $Z = 1 \iff p^2 - 4q = 0$。実際、根の級数表示は $x_0 = -\frac{q}{p} {}_1 F_0(\frac{1}{2}; - \mid Z) = -\frac{q}{p}(1 - Z)^{-1/2} = \frac{-p + \sqrt{p^2 - 4q}}{2}$ であり、$Z = 1$ が平方根の分岐点である。
+  \item \textbf{3次方程式（$n = 3,\ k = 1$：$x^3 + px + q = 0$）：}
+  $Z = (-1)^3 \frac{27}{4} \frac{q^2}{p^3} = -\frac{27 q^2}{4 p^3}$。$1 - Z = \frac{4p^3 + 27q^2}{4p^3}$ より $Z = 1 \iff -4p^3 - 27q^2 = 0$。
+  \item \textbf{ブリング・ジェラード5次方程式（$n = 5,\ k = 1$：$x^5 + x - a = 0$）：}
+  $p = 1,\ q = -a$ を代入すると $Z = (-1)^5 \frac{5^5}{1^1 \cdot 4^4} \frac{(-a)^4}{1^5} = -\frac{3125}{256} a^4$。これは 8.1 節の ${}_4 F_3$ の引数そのものであり、$Z = 1 \iff 3125 a^4 + 256 = 0$ である。
+\end{itemize}
+\end{exblock}
+
+\end{document}
