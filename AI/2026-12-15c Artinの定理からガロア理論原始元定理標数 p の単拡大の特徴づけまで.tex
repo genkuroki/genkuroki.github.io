@@ -1,0 +1,891 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1E3A5F}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={Artinの定理からガロア理論・原始元定理、標数 p の単拡大の特徴づけまで}
+}
+
+\theoremstyle{definition}
+\newtheorem*{mydef}{定義}
+\newtheorem*{myprop}{命題}
+\newtheorem*{mylem}{補題}
+\newtheorem*{mythm}{定理}
+\newtheorem*{mycor}{系}
+\newtheorem*{myex}{具体例}
+
+\renewcommand{\contentsname}{目次}
+\renewcommand{\proofname}{証明}
+
+\title{\textbf{Artinの定理からガロア理論・原始元定理、\\そして標数 $p$ における単拡大の完全な特徴づけまで}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本稿は、体の自己同型群の有限部分群 $H \le \operatorname{Aut}(L)$ とその不変体 $L^H$ の分析を出発点とし、\textbf{Artin の定理}、\textbf{ガロア理論の基本定理}、\textbf{原始元定理および Steinitz の定理}を経て、正標数における非分離拡大の反例 $\mathbb{F}_p(s,t)/\mathbb{F}_p(s^p,t^p)$ と「すべての有限次拡大が単拡大になるための必要十分条件 $[K:K^p] \le p$」（特に有限体上の 1 変数有理関数体 $k(t)$ の場合）までを、外部の大きな定理に依存せず\textbf{完全に自己完結（self-contained）}な形で体系的に証明・解説したものである。各章には計算を追える具体例と整理表を付している。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section*{全体の見取り図}
+\addcontentsline{toc}{section}{全体の見取り図}
+
+ガロア理論の構築には大きく分けて2つのアプローチがある。1つは多項式の分解体から出発する古典的方法、もう1つは体の自己同型群の有限部分群 $H \le \operatorname{Aut}(L)$ とその不変体 $L^H$ を主役に据える \textbf{Emil Artin のアプローチ}である。本稿では Artin のアプローチを採用し、ラグランジュ補間を用いて $L^H(\theta) = L^{H_\theta}$ を直接示すことで、線形独立性（Dedekind の補題）を経由せずに $|H|$ の帰納法で Artin の定理を一気に証明する。さらにガロア理論の基本定理をテコとして原始元定理を導き、最後に「分離性」の仮定がいつ外せるのかという問いを標数 $p$ の体論へ展開する。
+
+\begin{table}[h]
+\centering
+\caption{本稿で証明する主要定理の論理的依存関係}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{段階} & \textbf{主要定理とその役割} \\
+\midrule
+第 1 章 & \textbf{定理 1.1（軌道多項式）}：$F(x) = \prod_{\beta \in H\alpha}(x - \beta)$ は $\alpha$ の $L^H$ 上の最小多項式。 \\
+        & \textbf{定理 1.2（固定部分群）}：ラグランジュ補間により $L^H(\theta) = L^{H_\theta}$ を直接証明。 \\
+\addlinespace
+第 2 章 & \textbf{定理 2.1（Artin の定理）}：定理 1.1・1.2 と $|H|$ の帰納法から、$L/L^H$ が有限次ガロア拡大であり $[L:L^H] = |H|$、$\operatorname{Gal}(L/L^H) = H$ を導く。 \\
+\addlinespace
+第 3 章 & \textbf{定理 3.2（ガロア理論の基本定理）}：補題 3.1 と Artin の定理により、中間体と部分群の 1 対 1 対応、正規拡大と正規部分群の対応、商群同型を確立。 \\
+\addlinespace
+第 4 章 & \textbf{定理 4.1・4.2（原始元定理・Steinitz の定理）}：有限次分離拡大 $\implies$ 中間体有限個 $\iff$ 単拡大 $E = K(\theta)$。 \\
+        & \textbf{定理 4.3（反例）}：$\mathbb{F}_p(s,t)/\mathbb{F}_p(s^p,t^p)$ は非単拡大であり無限個の中間体をもつ。 \\
+\addlinespace
+第 5 章 & \textbf{定理 5.3・系 5.4（標数 $p$ の単拡大の特徴づけ）}：「$K$ のすべての有限次拡大が単拡大」$\iff$「$[K:K^p] \le p$」。有限体上の 1 変数有理関数体 $k(t)$ では非分離拡大も常に単拡大になる。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{第 0 章　準備：体拡大と群作用の基礎}
+\addcontentsline{toc}{section}{第 0 章　準備：体拡大と群作用の基礎}
+
+本稿を自己完結させるために、以降で繰り返し用いる体論・群論の基本定義と標準的事実を簡潔に整理する。以下、すべての環は単位元 $1 \neq 0$ をもつ可換環とし、体の準同型は常に $1$ を $1$ に写すものとする（したがって体の準同型は自動的に単射である）。
+
+\subsection*{0.1　体の拡大、最小多項式、拡大次数の乗法性}
+\addcontentsline{toc}{subsection}{0.1　体の拡大、最小多項式、拡大次数の乗法性}
+
+\begin{mydef}[0.1：体の拡大・拡大次数・単拡大]
+\begin{itemize}
+  \item 体 $K$ が体 $L$ の部分体であるとき、組 $L/K$ を\textbf{体の拡大}（field extension）という。$L$ は自然に $K$-ベクトル空間とみなせ、その次元 $\dim_K L$ を拡大 $L/K$ の\textbf{拡大次数}と呼び $[L : K]$ で表す。$[L : K] < \infty$ のとき\textbf{有限次拡大}という。
+  \item 拡大 $L/K$ と部分集合 $S \subseteq L$ に対し、$K$ と $S$ を含む $L$ の最小の部分体を $K(S)$ で表す。特に $S = \{\alpha_1, \dots, \alpha_r\}$ のとき $K(\alpha_1, \dots, \alpha_r)$ と書く。ある 1 元 $\theta \in L$ により $L = K(\theta)$ と表せるとき、$L/K$ を\textbf{単拡大}（simple extension）、$\theta$ を\textbf{原始元}（primitive element）という。
+  \item 元 $\alpha \in L$ に対し、$f(\alpha) = 0$ を満たす零でない多項式 $f(x) \in K[x]$ が存在するとき、$\alpha$ は $K$ 上\textbf{代数的}（algebraic）であるという。$L$ のすべての元が $K$ 上代数的であるとき、$L/K$ を\textbf{代数拡大}という。
+\end{itemize}
+\end{mydef}
+
+\begin{myprop}[0.2：拡大次数の乗法性（塔の法則）と最小多項式]
+\begin{enumerate}
+  \item \textbf{拡大次数の乗法性}：体の拡大列 $K \subseteq M \subseteq L$ において、$[L : K] < \infty$ であるための必要十分条件は $[L : M] < \infty$ かつ $[M : K] < \infty$ であり、このとき
+  \[
+    [L : K] = [L : M] \cdot [M : K]
+  \]
+  が成り立つ。
+  \item \textbf{最小多項式}：$\alpha \in L$ が $K$ 上代数的であるとき、$\alpha$ を根にもつ $K[x]$ のモニック（最高次係数が $1$）な多項式のうち次数最小のものが一意に存在する。これを $\alpha$ の $K$ 上の\textbf{最小多項式}（minimal polynomial）といい $m_{\alpha, K}(x)$ などと表す。$m(x) = m_{\alpha, K}(x)$ は $K[x]$ で既約であり、任意の $g(x) \in K[x]$ に対して
+  \[
+    g(\alpha) = 0 \iff m(x) \mid g(x) \text{ in } K[x]
+  \]
+  を満たす。さらに $K[\alpha] = K(\alpha) \cong K[x]/(m(x))$ であり、$[K(\alpha) : K] = \deg m(x)$ である。
+  \item 有限次拡大 $L/K$ は代数拡大であり、逆に有限個の代数的元で生成される拡大 $K(\alpha_1, \dots, \alpha_r)/K$ は有限次拡大である。
+\end{enumerate}
+\end{myprop}
+
+\begin{proof}[証明の要点]
+1. $\{u_1, \dots, u_m\}$ を $M$ の $K$-基底、$\{v_1, \dots, v_n\}$ を $L$ の $M$-基底とすると、積の族 $\{u_i v_j\}_{1 \le i \le m,\, 1 \le j \le n}$ は $L$ の $K$-基底をなす（線形独立性と生成性は係数を $M$ にまとめることで直ちに確認できる）。よって $[L : K] = mn$ である。
+
+2. 代入準同型 $\mathrm{ev}_\alpha : K[x] \to L,\ f(x) \mapsto f(\alpha)$ を考える。$K[x]$ は単項イデアル整域（PID）であり、$\alpha$ の代数性より $\ker(\mathrm{ev}_\alpha) \neq (0)$ なので、モニックな生成元 $m(x)$ が一意に定まり $\ker(\mathrm{ev}_\alpha) = (m(x))$ となる。像 $K[\alpha] \cong K[x]/(m(x))$ は体 $L$ の部分環（整域）なので $(m(x))$ は素イデアルであり、PID の非零素イデアルは極大イデアルであるため $m(x)$ は既約、かつ $K[\alpha]$ は体となる。よって $K(\alpha) = K[\alpha]$ であり、$\{1, \alpha, \dots, \alpha^{d-1}\}$（$d = \deg m$）が $K$-基底をなす。
+
+3. $[L : K] = n < \infty$ ならば、任意の $\alpha \in L$ に対し $n + 1$ 個の元 $1, \alpha, \dots, \alpha^n$ は $K$ 上線形従属なので $\alpha$ は代数的である。逆は 1 と 2 の帰納法による。
+\end{proof}
+
+\subsection*{0.2　体の自己同型群・不変体・軌道と固定部分群}
+\addcontentsline{toc}{subsection}{0.2　体の自己同型群・不変体・軌道と固定部分群}
+
+\begin{mydef}[0.3：自己同型群と不変体]
+\begin{itemize}
+  \item 体 $L$ から $L$ 自身への環同型写像全体のなす群（演算は写像の合成）を $\operatorname{Aut}(L)$ で表す。
+  \item 拡大 $L/K$ に対し、$K$ のすべての元を固定する $L$ の自己同型全体のなす部分群を
+  \[
+    \operatorname{Aut}(L/K) = \{\sigma \in \operatorname{Aut}(L) \mid \forall c \in K,\ \sigma(c) = c\}
+  \]
+  と表す。
+  \item 部分群 $H \le \operatorname{Aut}(L)$ に対し、$H$ のすべての元によって固定される $L$ の元全体の集合を
+  \[
+    L^H = \{x \in L \mid \forall \sigma \in H,\ \sigma(x) = x\}
+  \]
+  とおく。これは $L$ の部分体であり、$H$ の\textbf{不変体}（fixed field）と呼ばれる。
+\end{itemize}
+\end{mydef}
+
+$L^H$ が実際に $L$ の部分体であることは、任意の $\sigma \in H$ が体準同型であることから、$x, y \in L^H$ に対し $\sigma(x \pm y) = \sigma(x) \pm \sigma(y) = x \pm y$、$\sigma(xy) = xy$、および $x \neq 0$ のとき $\sigma(x^{-1}) = \sigma(x)^{-1} = x^{-1}$ が成り立つことで確認できる。
+
+\begin{myprop}[0.4：軌道・固定部分群定理（Orbit-Stabilizer Theorem）]
+有限群 $H \le \operatorname{Aut}(L)$ と元 $\alpha \in L$ に対し、$\alpha$ の\textbf{軌道}（orbit）を $H\alpha = \{\sigma(\alpha) \mid \sigma \in H\}$、\textbf{固定部分群}（stabilizer）を $H_\alpha = \{\sigma \in H \mid \sigma(\alpha) = \alpha\}$ とおく。このとき、左剰余類の集合 $H/H_\alpha$ から $H\alpha$ への写像 $\sigma H_\alpha \mapsto \sigma(\alpha)$ は well-defined な全単射であり、
+\[
+  |H\alpha| = [H : H_\alpha] = \frac{|H|}{|H_\alpha|}
+\]
+が成り立つ。
+\end{myprop}
+
+\begin{proof}
+任意の $\sigma, \tau \in H$ に対し、
+\[
+  \sigma(\alpha) = \tau(\alpha) \iff (\tau^{-1}\sigma)(\alpha) = \alpha \iff \tau^{-1}\sigma \in H_\alpha \iff \sigma H_\alpha = \tau H_\alpha
+\]
+が成り立つ。左から右が単射性、右から左が well-defined 性を保証し、全射性は $H\alpha$ の定義より明らかである。さらにラグランジュの定理より $[H : H_\alpha] = |H| / |H_\alpha|$ である。
+\end{proof}
+
+\subsection*{0.3　分離拡大・正規拡大・ガロア拡大}
+\addcontentsline{toc}{subsection}{0.3　分離拡大・正規拡大・ガロア拡大}
+
+\begin{mydef}[0.5：分離性・正規性・ガロア拡大]
+\begin{itemize}
+  \item 体 $K$ 上の非零多項式 $f(x) \in K[x]$ が、$K$ の代数閉包 $\overline{K}$ において重根をもたないとき、$f(x)$ は\textbf{分離多項式}（separable polynomial）であるという。
+  \item 代数拡大 $L/K$ において、元 $\alpha \in L$ の $K$ 上の最小多項式が分離多項式であるとき、$\alpha$ は $K$ 上\textbf{分離的}であるという。すべての $\alpha \in L$ が $K$ 上分離的であるとき、$L/K$ を\textbf{分離拡大}（separable extension）という。
+  \item 代数拡大 $L/K$ において、任意の $\alpha \in L$ の $K$ 上の最小多項式が $L[x]$ において一次式の積に完全に分解するとき、$L/K$ を\textbf{正規拡大}（normal extension）という。
+  \item 有限次拡大 $L/K$ が分離拡大かつ正規拡大であるとき、$L/K$ を\textbf{有限次ガロア拡大}（finite Galois extension）といい、$\operatorname{Aut}(L/K)$ を $L/K$ の\textbf{ガロア群}と呼んで $\operatorname{Gal}(L/K)$ と記す。
+\end{itemize}
+\end{mydef}
+
+\begin{myprop}[0.6：形式的微分による重根・分離性の判定]
+多項式 $f(x) = \sum_{i=0}^{n} a_i x^i \in K[x]$ の形式的微分を $f'(x) = \sum_{i=1}^{n} i a_i x^{i-1} \in K[x]$ と定める。
+\begin{enumerate}
+  \item $f(x)$ が拡大体 $\overline{K}$ に重根をもつ $\iff \gcd(f(x), f'(x)) \neq 1$（共通根をもつ）。
+  \item 特に $f(x) \in K[x]$ が\textbf{既約多項式}であるとき、$f(x)$ が分離多項式であるための必要十分条件は $f'(x) \neq 0$ である。
+  \item $\operatorname{char}(K) = 0$ のとき、すべての既約多項式は $f'(x) \neq 0$ を満たすため、任意の代数拡大は自動的に分離拡大である。一方 $\operatorname{char}(K) = p > 0$ のとき、既約多項式 $f(x)$ が非分離（$f'(x) = 0$）となるのは、$f(x)$ が $x^p$ の多項式（すなわち $f(x) = g(x^p)$ の形）であるときに限る。
+\end{enumerate}
+\end{myprop}
+
+\begin{proof}
+1. $\overline{K}[x]$ において $f(x) = (x - \alpha)q(x)$ と書けたとすると、積の微分法則より $f'(x) = q(x) + (x - \alpha)q'(x)$ となり $f'(\alpha) = q(\alpha)$ を得る。よって $\alpha$ が重根（$(x - \alpha) \mid q(x)$）であることと $f(\alpha) = f'(\alpha) = 0$ であることは同値である。ユークリッドの互除法で計算されるモニック最大公約多項式は係数体の拡大で不変なので、$\overline{K}[x]$ で共通根をもつことと $K[x]$ で $\gcd(f, f') \neq 1$ であることは同値である。
+
+2. $f(x)$ が既約かつ $\deg f' < \deg f$ なので、$K[x]$ において $\gcd(f, f') \neq 1 \iff f \mid f' \iff f' = 0$ である。
+
+3. $f(x) = \sum_{i=0}^{n} a_i x^i$ の微分 $f'(x) = \sum_{i=1}^{n} i a_i x^{i-1}$ が零多項式になるのは、$a_i \neq 0$ となるすべての $i$ について体 $K$ で $i = 0$ となるとき、すなわち $\operatorname{char}(K) = p > 0$ かつ $p \mid i$ となるときに限る。
+\end{proof}
+
+\subsection*{0.4　標数 $p$ の体と既約性判定の道具}
+\addcontentsline{toc}{subsection}{0.4　標数 $p$ の体と既約性判定の道具}
+
+第 4 章・第 5 章では標数 $p > 0$ の体と多項式環を扱う。次の事実を準備しておく。
+\begin{itemize}
+  \item \textbf{フロベニウス準同型}：$\operatorname{char}(F) = p > 0$ の体 $F$ において、$1 \le k \le p - 1$ に対する二項係数 $\binom{p}{k} = \frac{p!}{k!(p-k)!}$ はすべて $p$ の倍数であるため、$(a + b)^p = a^p + b^p$ および $(ab)^p = a^p b^p$ が成り立つ。よって写像 $\Phi : F \to F,\ z \mapsto z^p$ は単射な体準同型であり、像 $F^p = \{z^p \mid z \in F\}$ は $F$ の部分体である。
+  \item \textbf{完全体}：$\operatorname{char}(F) = p > 0$ の体 $F$ が $F^p = F$（すなわち $\Phi$ が全射）を満たすとき、$F$ を\textbf{完全体}という。たとえばすべての\textbf{有限体}は、単射写像 $F \to F$ が自動的に全射となるため完全体であり、またすべての\textbf{代数閉体}も任意の元が $p$ 乗根をもつため完全体である。
+  \item \textbf{アイゼンシュタインの既約判定法とガウスの補題}：$R$ を一意分解整域（UFD）、$K$ をその商体とし、$\pi \in R$ を素元とする。モニック多項式 $f(x) = x^n + a_{n-1}x^{n-1} + \cdots + a_0 \in R[x]$ が「すべての $0 \le i \le n - 1$ で $\pi \mid a_i$、かつ $\pi^2 \nmid a_0$」を満たすとき、$f(x)$ は $R[x]$ で既約であり、さらにガウスの補題より $K[x]$ でも既約である。
+\end{itemize}
+
+\section*{第 1 章　軌道多項式と固定部分群の不変体}
+\addcontentsline{toc}{section}{第 1 章　軌道多項式と固定部分群の不変体}
+
+以下、本章と第 2 章を通じて、$L$ を体、$H$ を $\operatorname{Aut}(L)$ の\textbf{有限部分群}とし、その不変体を $K = L^H$ とおく。まず、群 $H$ の作用から直接作られる 2 つの基本構造（軌道多項式と固定部分群の不変体）を完全に決定する。
+
+\subsection*{定理 1.1：軌道多項式は最小多項式である}
+\addcontentsline{toc}{subsection}{定理 1.1：軌道多項式は最小多項式である}
+
+\begin{mythm}[1.1：軌道多項式＝最小多項式]
+$L$ を体、$H$ を $\operatorname{Aut}(L)$ の有限部分群とし、$K = L^H$ とおく。任意の $\alpha \in L$ に対し、軌道 $H\alpha = \{\sigma(\alpha) \mid \sigma \in H\}$ のすべての元に渡る積
+\[
+  F(x) = \prod_{\beta \in H\alpha} (x - \beta)
+\]
+は、$\alpha$ の $K$ 上での最小多項式である。
+\end{mythm}
+
+\begin{proof}
+$H$ は有限群であるため軌道 $H\alpha$ は $L$ の有限部分集合であり、$F(x)$ は $L[x]$ の次数 $|H\alpha|$ のモニック多項式として定まる。
+
+\medskip\noindent\textbf{ステップ 1：$F(x) \in K[x]$ であること}\quad
+任意の $\sigma \in H$ に対し、多項式の各係数に $\sigma$ を作用させる $L[x]$ の環自己同型を同じ記号 $\sigma$ で表す。すると、
+\[
+  \sigma(F)(x) = \prod_{\beta \in H\alpha} \bigl(x - \sigma(\beta)\bigr)
+\]
+となる。$H$ は群であるため、写像 $H\alpha \to H\alpha,\ \beta \mapsto \sigma(\beta)$ は逆写像 $\beta \mapsto \sigma^{-1}(\beta)$ をもつ全単射である。したがって上式の右辺は $F(x)$ の因子の積の順序を入れ替えたものにすぎず、
+\[
+  \sigma(F)(x) = \prod_{\gamma \in H\alpha} (x - \gamma) = F(x)
+\]
+が成り立つ。係数を比較すると、$F(x)$ のすべての係数は任意の $\sigma \in H$ で不変（すなわち $L^H = K$ の元）であるため、$F(x) \in K[x]$ である。
+
+\medskip\noindent\textbf{ステップ 2：最小多項式 $m(x)$ の存在と $m(x) \mid F(x)$ であること}\quad
+$H$ は部分群なので恒等写像 $\mathrm{id}_L \in H$ を含み、$\alpha = \mathrm{id}_L(\alpha) \in H\alpha$ である。よって $x - \alpha$ は $F(x)$ の因子であり $F(\alpha) = 0$ が成り立つ。$F(x) \in K[x]$ は非零多項式なので $\alpha$ は $K$ 上代数的である。$\alpha$ の $K$ 上の最小多項式を $m(x) \in K[x]$ とおくと、命題 0.2 より $m(x)$ はモニックであり $K[x]$ において $m(x) \mid F(x)$ を満たす。特に
+\[
+  \deg m(x) \le \deg F(x) = |H\alpha|
+\]
+である。
+
+\medskip\noindent\textbf{ステップ 3：$\deg m(x) \ge |H\alpha|$ であり $F(x) = m(x)$ となること}\quad
+任意の $\beta \in H\alpha$ をとると、ある $\sigma \in H$ を用いて $\beta = \sigma(\alpha)$ と書ける。$m(x) = \sum_{i=0}^{n} c_i x^i$（$c_i \in K = L^H$）とおくと、$\sigma$ は体の自己同型であり $K$ の各元を固定するため、
+\[
+  m(\beta) = m\bigl(\sigma(\alpha)\bigr) = \sum_{i=0}^{n} c_i \sigma(\alpha)^i = \sum_{i=0}^{n} \sigma(c_i)\sigma(\alpha)^i = \sigma\!\left(\sum_{i=0}^{n} c_i \alpha^i\right) = \sigma\bigl(m(\alpha)\bigr) = \sigma(0) = 0
+\]
+が成り立つ。ゆえに軌道 $H\alpha$ のすべての元は $L$ における $m(x)$ の根である。
+
+$L$ は体であり、$H\alpha$ の元は互いに異なるため、$m(x)$ は $L$ 内に少なくとも $|H\alpha|$ 個の相異なる根をもつ。体上の非零多項式の相異なる根の個数は次数以下であるため、
+\[
+  \deg m(x) \ge |H\alpha| = \deg F(x)
+\]
+を得る。ステップ 2・3 より $\deg m(x) = \deg F(x)$ であり、$m(x) \mid F(x)$ かつ両者ともモニック多項式なので $F(x) = m(x)$ が従う。
+\end{proof}
+
+\begin{myex}[1.1：$\mathbb{Q}(\sqrt{2}, \sqrt{3})$ における軌道と最小多項式]
+体 $L = \mathbb{Q}(\sqrt{2}, \sqrt{3})$ に対し、$\mathbb{Q}$-自己同型からなる位数 $4$ の群 $H = \{\mathrm{id}, \sigma_1, \sigma_2, \sigma_3\}$ を次表で定める。
+
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+$\sigma \in H$ & $\sigma(\sqrt{2})$ & $\sigma(\sqrt{3})$ & $\sigma(\sqrt{2})$（軌道1） & $\sigma(\sqrt{2}+\sqrt{3})$（軌道2） \\
+\midrule
+$\mathrm{id}$ & $\sqrt{2}$ & $\sqrt{3}$ & $\sqrt{2}$ & $\sqrt{2}+\sqrt{3}$ \\
+$\sigma_1$ & $-\sqrt{2}$ & $\sqrt{3}$ & $-\sqrt{2}$ & $-\sqrt{2}+\sqrt{3}$ \\
+$\sigma_2$ & $\sqrt{2}$ & $-\sqrt{3}$ & $\sqrt{2}$ & $\sqrt{2}-\sqrt{3}$ \\
+$\sigma_3 = \sigma_1\sigma_2$ & $-\sqrt{2}$ & $-\sqrt{3}$ & $-\sqrt{2}$ & $-\sqrt{2}-\sqrt{3}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+ここで不変体は $K = L^H = \mathbb{Q}$ である（$a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}$ に $\sigma_1, \sigma_2$ を施せば $b=c=d=0$ が直ちにわかる）。
+\begin{itemize}
+  \item $\alpha_1 = \sqrt{2}$ の軌道は重複を除いた集合 $H\alpha_1 = \{\sqrt{2}, -\sqrt{2}\}$（要素数 $2$）なので、
+  \[
+    F_1(x) = (x - \sqrt{2})(x + \sqrt{2}) = x^2 - 2
+  \]
+  が $\sqrt{2}$ の $\mathbb{Q}$ 上の最小多項式になる。なお、もし軌道ではなく群 $H$ 全体に渡る積 $\prod_{\sigma \in H}(x - \sigma(\sqrt{2})) = (x^2 - 2)^2$ をとってしまうと重複度 $|H_{\alpha_1}| = 2$ が乗ってしまい既約でなくなる点に注意。
+  \item $\alpha_2 = \sqrt{2} + \sqrt{3}$ の軌道は $4$ 個の異なる元 $\{\pm\sqrt{2} \pm \sqrt{3}\}$ なので、
+  \[
+    F_2(x) = \bigl((x - \sqrt{2})^2 - 3\bigr)\bigl((x + \sqrt{2})^2 - 3\bigr) = (x^2 - 1)^2 - 8x^2 = x^4 - 10x^2 + 1
+  \]
+  が $\sqrt{2} + \sqrt{3}$ の $\mathbb{Q}$ 上の最小多項式となる。
+\end{itemize}
+\end{myex}
+
+\subsection*{定理 1.2：$L^H(\theta) = L^{H_\theta}$}
+\addcontentsline{toc}{subsection}{定理 1.2：$L^H(\theta) = L^{H_\theta}$}
+
+次に、元 $\theta \in L$ の固定部分群 $H_\theta$ に対応する不変体 $L^{H_\theta}$ が、実は $L^H$ に $\theta$ を添加した単拡大 $L^H(\theta)$ に一致することを示す。重要なのは、ここで \textbf{Artin の定理を一切使わずに直接証明できる}ことである。これにより、第 2 章で Artin の定理そのものを帰納法で美しく導く道が開かれる。
+
+\begin{mythm}[1.2：固定部分群の不変体と単拡大の一致]
+$L$ を体、$H$ を $\operatorname{Aut}(L)$ の有限部分群とする。任意の $\theta \in L$ に対し、$H_\theta = \{\sigma \in H \mid \sigma(\theta) = \theta\}$ とおくと、
+\[
+  L^H(\theta) = L^{H_\theta}
+\]
+が成り立つ。
+\end{mythm}
+
+\begin{proof}[証明（ラグランジュ補間による直接証明）]
+$H_\theta$ は $H$ の部分群なので、その不変体 $L^{H_\theta}$ は $L$ の部分体である。
+
+\medskip\noindent\textbf{ステップ 1：$L^H(\theta) \subseteq L^{H_\theta}$ であること}\quad
+$H_\theta \subseteq H$ より $L^H \subseteq L^{H_\theta}$ であり、また $H_\theta$ の定義より $\theta \in L^{H_\theta}$ である。$L^{H_\theta}$ は $L^H$ と $\theta$ を含む体なので、$L^H(\theta) \subseteq L^{H_\theta}$ が成り立つ。
+
+\medskip\noindent\textbf{ステップ 2：$L^{H_\theta} \subseteq L^H(\theta)$ であること}\quad
+$H$ は有限群なので指数 $r = [H : H_\theta]$ は有限の正整数である。$H$ の $H_\theta$ による左剰余類分解を
+\[
+  H = \bigsqcup_{i=1}^{r} \sigma_i H_\theta \qquad (\sigma_1 = \mathrm{id}_L)
+\]
+とし、$\theta_i = \sigma_i(\theta)$（$i = 1, \dots, r$）とおく。命題 0.4 の証明と同じく $\theta_1, \dots, \theta_r$ は互いに異なる（$\sigma_i(\theta) = \sigma_j(\theta) \implies \sigma_j^{-1}\sigma_i \in H_\theta \implies \sigma_i H_\theta = \sigma_j H_\theta \implies i = j$）。特に $\theta_1 = \theta$ である。
+
+ここで任意の $\alpha \in L^{H_\theta}$ をとり、ラグランジュ補間多項式
+\[
+  P(x) = \sum_{i=1}^{r} \sigma_i(\alpha) \prod_{\substack{1 \le j \le r \\ j \neq i}} \frac{x - \theta_j}{\theta_i - \theta_j} \in L[x]
+\]
+を定義する（$j \neq i$ なら $\theta_i - \theta_j \neq 0$ であり、$r = 1$ のときは空積を $1$ とみなす）。
+
+まず $x = \theta = \theta_1$ を代入すると、$i = 1$ の項は $\sigma_1(\alpha) \cdot 1 = \alpha$ となり、$i \neq 1$ の項は $j = 1$ の因子 $\frac{\theta_1 - \theta_1}{\theta_i - \theta_1} = 0$ を含むためすべて消える。ゆえに $P(\theta) = \alpha$ が成り立つ。
+
+次に $P(x) \in L^H[x]$ を示す。任意の $\tau \in H$ をとると、$\tau$ の左からの乗法は左剰余類の集合 $H/H_\theta$ 上の全単射を引き起こすため、$\{1, \dots, r\}$ の置換 $\pi$ と元 $h_1, \dots, h_r \in H_\theta$ が存在して
+\[
+  \tau \sigma_i = \sigma_{\pi(i)} h_i \qquad (i = 1, \dots, r)
+\]
+と表せる。各 $h_i \in H_\theta$ は $\theta$ および $\alpha \in L^{H_\theta}$ をともに固定するため、
+\[
+  \tau(\theta_i) = (\tau\sigma_i)(\theta) = \sigma_{\pi(i)}\bigl(h_i(\theta)\bigr) = \sigma_{\pi(i)}(\theta) = \theta_{\pi(i)},
+\]
+\[
+  \tau\bigl(\sigma_i(\alpha)\bigr) = (\tau\sigma_i)(\alpha) = \sigma_{\pi(i)}\bigl(h_i(\alpha)\bigr) = \sigma_{\pi(i)}(\alpha)
+\]
+が成り立つ。多項式の係数に $\tau$ を作用させると、$\tau$ は体自己同型なので
+\[
+  \tau(P)(x) = \sum_{i=1}^{r} \tau\bigl(\sigma_i(\alpha)\bigr) \prod_{j \neq i} \frac{x - \tau(\theta_j)}{\tau(\theta_i) - \tau(\theta_j)} = \sum_{i=1}^{r} \sigma_{\pi(i)}(\alpha) \prod_{j \neq i} \frac{x - \theta_{\pi(j)}}{\theta_{\pi(i)} - \theta_{\pi(j)}}
+\]
+となる。$\pi$ は $\{1, \dots, r\}$ の全単射なので添字を $k = \pi(i),\ \ell = \pi(j)$ と書き換えることで
+\[
+  \tau(P)(x) = \sum_{k=1}^{r} \sigma_k(\alpha) \prod_{\ell \neq k} \frac{x - \theta_\ell}{\theta_k - \theta_\ell} = P(x)
+\]
+を得る。これは任意の $\tau \in H$ で成り立つため $P(x) \in L^H[x]$ である。したがって $\alpha = P(\theta) \in L^H[\theta] \subseteq L^H(\theta)$ となり、$L^{H_\theta} \subseteq L^H(\theta)$ が示された。
+\end{proof}
+
+\begin{myex}[{1.2：ラグランジュ補間が $L^H[x]$ の多項式を生む様子を実測する}]
+$L = \mathbb{Q}(\sqrt[3]{2}, \omega)$（$\omega = \frac{-1 + \sqrt{-3}}{2}$ は $1$ の原始 $3$ 乗根、$\omega^2 + \omega + 1 = 0$）とし、$H = \operatorname{Aut}(L/\mathbb{Q}) \cong S_3$（位数 $6$）をとる（$L^H = \mathbb{Q}$）。$\theta = \sqrt[3]{2}$ を選ぶと、$\theta$ を固定する元は恒等写像 $\mathrm{id}$ と複素共役 $\tau$（$\sqrt[3]{2} \mapsto \sqrt[3]{2},\ \omega \mapsto \omega^2$）の $2$ 個のみであり、$H_\theta = \{\mathrm{id}, \tau\}$ である。
+
+左剰余類代表として $\sigma_1 = \mathrm{id}$、$\sigma_2(\theta) = \omega\theta$、$\sigma_3(\theta) = \omega^2\theta$ をとると、$\theta_1 = \theta,\ \theta_2 = \omega\theta,\ \theta_3 = \omega^2\theta$ である。いま $\alpha = \sqrt[3]{4} = \theta^2 \in L^{H_\theta}$ に対してラグランジュ補間多項式 $P(x)$ を実際に組み立ててみよう。
+
+まず各 $i = 1, 2, 3$ の分母を計算すると、$(1 - \omega)(1 - \omega^2) = 1 - \omega - \omega^2 + \omega^3 = 3$ なので、
+\[
+  \prod_{j \neq i} (\theta_i - \theta_j) = 3\theta_i^2
+\]
+となる。一方 $\sigma_i(\alpha) = \sigma_i(\theta^2) = \theta_i^2$ なので、各係数は $\frac{\sigma_i(\alpha)}{3\theta_i^2} = \frac{1}{3}$ に約分される。したがって $P(x)$ の $3$ つの項は（$\omega^2 + \omega = -1$ に注意して）：
+\begin{itemize}
+  \item $i = 1$：$\frac{1}{3}(x - \omega\theta)(x - \omega^2\theta) = \frac{1}{3}\bigl(x^2 + \theta x + \theta^2\bigr)$
+  \item $i = 2$：$\frac{1}{3}(x - \theta)(x - \omega^2\theta) = \frac{1}{3}\bigl(x^2 + \omega\theta x + \omega^2\theta^2\bigr)$
+  \item $i = 3$：$\frac{1}{3}(x - \theta)(x - \omega\theta) = \frac{1}{3}\bigl(x^2 + \omega^2\theta x + \omega\theta^2\bigr)$
+\end{itemize}
+個々の項には無理数 $\theta$ や虚数 $\omega$ がふんだんに含まれているが、$3$ つを足し合わせると $1 + \omega + \omega^2 = 0$ によって $x$ の項と定数項がすべて相殺し、
+\[
+  P(x) = \frac{1}{3}\Bigl(3x^2 + (1 + \omega + \omega^2)\theta x + (1 + \omega^2 + \omega)\theta^2\Bigr) = x^2 \in \mathbb{Q}[x]
+\]
+と\textbf{有理数係数多項式に劇的に簡約され}、たしかに $P(\theta) = \theta^2 = \alpha \in \mathbb{Q}(\theta)$ を与える。これが定理 1.2 の証明の核心メカニズムである。
+\end{myex}
+
+\section*{第 2 章　Artin の定理}
+\addcontentsline{toc}{section}{第 2 章　Artin の定理}
+
+第 1 章の 2 つの定理を合わせると、ガロア理論の心臓部である Artin の定理が、群の位数 $|H|$ に関する明快な帰納法によって証明できる。
+
+\subsection*{定理 2.1：Artin の定理の証明}
+\addcontentsline{toc}{subsection}{定理 2.1：Artin の定理の証明}
+
+\begin{mythm}[2.1：Artin の定理]
+$L$ を体、$H$ を $\operatorname{Aut}(L)$ の有限部分群とし、$K = L^H$ とおく。このとき、拡大 $L/K$ は有限次ガロア拡大であり、
+\[
+  [L : K] = |H| \qquad \text{かつ} \qquad \operatorname{Gal}(L/K) = H
+\]
+が成り立つ。
+\end{mythm}
+
+\begin{proof}
+\textbf{ステップ 1：$[L : L^H] = |H|$ であること}\quad
+$\operatorname{Aut}(L)$ の任意の有限部分群 $H$ について $[L : L^H] = |H|$ であることを、位数 $|H|$ に関する完全帰納法で示す。
+\begin{itemize}
+  \item \textbf{基底ステップ（$|H| = 1$）}：$H = \{\mathrm{id}_L\}$ より $L^H = L$ なので、$[L : L^H] = [L : L] = 1 = |H|$ である。
+  \item \textbf{帰納ステップ（$|H| > 1$）}：位数が $|H|$ 未満の任意の有限部分群 $H' \le \operatorname{Aut}(L)$ について $[L : L^{H'}] = |H'|$ が成り立つと仮定する。$|H| > 1$ より恒等写像でない元 $\sigma \in H \setminus \{\mathrm{id}_L\}$ が存在し、$\sigma(\theta) \neq \theta$ となる元 $\theta \in L$ がとれる。固定部分群 $H_\theta = \{\tau \in H \mid \tau(\theta) = \theta\}$ は $\sigma$ を含まないため $H$ の真部分群であり、$|H_\theta| < |H|$ を満たす。
+  \begin{enumerate}
+    \item 帰納法の仮定を $H_\theta$ に適用すると $[L : L^{H_\theta}] = |H_\theta|$。
+    \item \textbf{定理 1.2} より $L^H(\theta) = L^{H_\theta}$。
+    \item \textbf{定理 1.1} と\textbf{命題 0.4} より $[L^H(\theta) : L^H] = \deg F(x) = |H\theta| = |H| / |H_\theta|$。
+  \end{enumerate}
+  体の列 $L^H \subseteq L^H(\theta) = L^{H_\theta} \subseteq L$ に拡大次数の乗法性（命題 0.2）を適用すると、
+  \[
+    [L : L^H] = [L : L^{H_\theta}] \cdot [L^{H_\theta} : L^H] = |H_\theta| \cdot \frac{|H|}{|H_\theta|} = |H|
+  \]
+  を得る。よってすべての有限部分群 $H \le \operatorname{Aut}(L)$ について $[L : L^H] = |H|$ が成り立つ。
+\end{itemize}
+
+\medskip\noindent\textbf{ステップ 2：$L/K$ が有限次ガロア拡大であること}\quad
+ステップ 1 より $[L : K] = |H| < \infty$ なので $L/K$ は有限次（よって代数）拡大である。任意の $\alpha \in L$ をとると、\textbf{定理 1.1} より $\alpha$ の $K$ 上の最小多項式は
+\[
+  F(x) = \prod_{\beta \in H\alpha} (x - \beta)
+\]
+である。$H\alpha$ の元は $L$ 内の互いに異なる元であるため、$F(x)$ は $L[x]$ において重根をもたず一次式の積に分解する。したがって $L/K$ は分離拡大かつ正規拡大、すなわち有限次ガロア拡大である。
+
+\medskip\noindent\textbf{ステップ 3：$\operatorname{Gal}(L/K) = H$ であること}\quad
+$G = \operatorname{Gal}(L/K) = \operatorname{Aut}(L/K)$ とおく。$K = L^H$ の定義より $H$ の元はすべて $K$ を固定するので $H \subseteq G$ である。
+
+まず $G$ が有限群であることを確かめる。$[L : K] = n < \infty$ より $L$ の $K$-基底 $\{e_1, \dots, e_n\}$ がとれる。任意の $\tau \in G$ は $K$-線形写像なので値 $(\tau(e_1), \dots, \tau(e_n))$ によって一意に定まる。さらに各 $e_i$ の $K$ 上の最小多項式を $m_i(x) \in K[x]$ とすると $m_i(\tau(e_i)) = \tau(m_i(e_i)) = 0$ より $\tau(e_i)$ は $m_i(x)$ の根（高々 $\deg m_i$ 個）に限られる。したがって写像
+\[
+  G \longrightarrow \prod_{i=1}^{n} \{\beta \in L \mid m_i(\beta) = 0\}, \qquad \tau \longmapsto \bigl(\tau(e_1), \dots, \tau(e_n)\bigr)
+\]
+は単射であり、$G$ は有限群である。
+
+次に不変体 $L^G$ を考える。$H \subseteq G$ より $L^G \subseteq L^H = K$ であり、一方で $G = \operatorname{Aut}(L/K)$ の元はすべて $K$ を固定するので $K \subseteq L^G$ である。ゆえに $L^G = K$ である。有限部分群 $G \le \operatorname{Aut}(L)$ にステップ 1 を適用すると、
+\[
+  |G| = [L : L^G] = [L : K] = |H|
+\]
+となる。$H \subseteq G$ かつ同じ有限位数をもつため、$\operatorname{Gal}(L/K) = G = H$ が従う。
+\end{proof}
+
+\subsection*{具体例 2.1：有理関数体 $\mathbb{C}(t)$ の不変体}
+\addcontentsline{toc}{subsection}{具体例 2.1：有理関数体 $\mathbb{C}(t)$ の不変体}
+
+\begin{myex}[2.1：有理関数体 $\mathbb{C}(t)$ に対する有限群の作用と不変体の決定]
+Artin の定理の威力は、\textbf{「最初から不変体 $L^H$ の正体がわかっていなくても、次数 $[L : L^H] = |H|$ を使って不変体を特定できる」}点にある。複素数体上の 1 変数有理関数体 $L = \mathbb{C}(t)$ を考え、$\mathbb{C}$-自己同型からなる位数 $4$ の部分群 $H = \{\sigma_1, \sigma_2, \sigma_3, \sigma_4\} \cong V_4$（クラインの四元群）を次で定める。
+\[
+  \sigma_1(t) = t, \qquad \sigma_2(t) = -t, \qquad \sigma_3(t) = \frac{1}{t}, \qquad \sigma_4(t) = -\frac{1}{t}
+\]
+有理関数 $u = t^2 + t^{-2} \in L$ を考えると、$4$ つの変換すべてに対して $u$ は不変（たとえば $\sigma_4(u) = (-t^{-1})^2 + (-t)^2 = t^{-2} + t^2 = u$）なので、$\mathbb{C}(u) \subseteq L^H \subseteq L$ が成り立つ。
+
+ここで $t$ は $\mathbb{C}(u)[x]$ の $4$ 次多項式 $x^4 - u x^2 + 1$ の根（$t^4 - (t^2 + t^{-2})t^2 + 1 = 0$）であるため、$[L : \mathbb{C}(u)] = [\mathbb{C}(u)(t) : \mathbb{C}(u)] \le 4$ である。一方、\textbf{Artin の定理}より $[L : L^H] = |H| = 4$ なので、
+\[
+  4 = [L : L^H] \le [L : L^H] \cdot [L^H : \mathbb{C}(u)] = [L : \mathbb{C}(u)] \le 4
+\]
+が成り立ち、$[L^H : \mathbb{C}(u)] = 1$、すなわち不変体がちょうど
+\[
+  L^H = \mathbb{C}(t^2 + t^{-2})
+\]
+であることが一撃で確定する。さらに $t$ の軌道は $\{t, -t, t^{-1}, -t^{-1}\}$ なので、定理 1.1 より
+\[
+  (x - t)(x + t)(x - t^{-1})(x + t^{-1}) = (x^2 - t^2)(x^2 - t^{-2}) = x^4 - (t^2 + t^{-2})x^2 + 1 = x^4 - ux^2 + 1
+\]
+が $t$ の $\mathbb{C}(u)$ 上での最小多項式（特に既約多項式）であることも同時にわかる。
+\end{myex}
+
+\section*{第 3 章　ガロア理論の基本定理}
+\addcontentsline{toc}{section}{第 3 章　ガロア理論の基本定理}
+
+Artin の定理は「有限群 $H$ から出発して $L/L^H$ がガロア拡大になり $\operatorname{Gal}(L/L^H) = H$ となる」ことを与えた。逆に「有限次ガロア拡大 $L/K$ から出発したとき、$L^{\operatorname{Gal}(L/K)} = K$ が成り立つか」を保証するのが次の補題であり、この両輪が噛み合うことでガロア理論の基本定理が完成する。
+
+\subsection*{補題 3.1：埋め込みの延長と位数}
+\addcontentsline{toc}{subsection}{補題 3.1：埋め込みの延長と位数}
+
+\begin{mylem}[3.1：ガロア拡大における埋め込みの延長個数と Artin の定理との接続]
+任意の有限次ガロア拡大 $L/F$ に対し、$G_F = \operatorname{Gal}(L/F)$ は有限群であり、
+\[
+  |G_F| = [L : F] \qquad \text{かつ} \qquad L^{G_F} = F
+\]
+が成り立つ。
+\end{mylem}
+
+\begin{proof}
+中間体 $F \subseteq E \subseteq L$ に対し、$F$ の各元を固定する体の準同型（$F$-埋め込み）$E \hookrightarrow L$ 全体の集合を $\operatorname{Emb}_F(E, L)$ とおく。
+
+まず、任意の中間体 $E_1$（$F \subseteq E_1 \subseteq L$）と任意の $\alpha \in L$ に対し、各 $\tau \in \operatorname{Emb}_F(E_1, L)$ の $E_1(\alpha) \hookrightarrow L$ への延長の個数が $[E_1(\alpha) : E_1]$ に等しいことを示す。
+
+$\alpha$ の $E_1$ 上の最小多項式を $p(x) \in E_1[x]$、$F$ 上の最小多項式を $f(x) \in F[x]$ とおく。$F \subseteq E_1$ より $E_1[x]$ において $p(x) \mid f(x)$ である。多項式の係数に $\tau$ を施すと、$\tau$ は $F$ を固定するため $L[x]$ において
+\[
+  \tau(p)(x) \mid \tau(f)(x) = f(x)
+\]
+が成り立つ。$L/F$ は分離かつ正規なので $f(x)$ は $L[x]$ で互いに異なる一次式の積に分解し、したがってその約多項式 $\tau(p)(x)$ も $L$ 内にちょうど $\deg p = [E_1(\alpha) : E_1]$ 個の相異なる根をもつ。
+
+一方、$\tau$ の延長 $\tilde{\tau} : E_1(\alpha) \hookrightarrow L$ は値 $\beta = \tilde{\tau}(\alpha)$ によって一意に定まり、$\tau(p)(\beta) = \tilde{\tau}(p(\alpha)) = 0$ を満たす。逆に $\tau(p)(\beta) = 0$ となる任意の $\beta \in L$ に対し、環準同型 $\psi : E_1[x] \to L,\ \sum c_i x^i \mapsto \sum \tau(c_i)\beta^i$ は $p(x)$ の既約性より $\ker\psi = (p(x))$ を満たすため、同型 $E_1(\alpha) \cong E_1[x]/(p(x))$ を経由して $\tau$ の延長 $\tilde{\tau} : E_1(\alpha) \hookrightarrow L$（$\tilde{\tau}(\alpha) = \beta$）を一意に定める。よって延長の個数はちょうど $[E_1(\alpha) : E_1]$ 個である。
+
+$[L : F] < \infty$ より $L = F(\alpha_1, \dots, \alpha_r)$ と有限生成できる。$E_0 = F,\ E_k = F(\alpha_1, \dots, \alpha_k)$ とおくと、$|\operatorname{Emb}_F(F, L)| = 1$ から始めて延長の個数を順に掛けることで
+\[
+  |\operatorname{Emb}_F(L, L)| = \prod_{k=1}^{r} [E_k : E_{k-1}] = [L : F]
+\]
+を得る。任意の $\sigma \in \operatorname{Emb}_F(L, L)$ は有限次元 $F$-ベクトル空間 $L$ から自身への単射 $F$-線形写像なので全単射であり、$\operatorname{Emb}_F(L, L) = \operatorname{Gal}(L/F) = G_F$ である。ゆえに $|G_F| = [L : F] < \infty$ である。
+
+ここで有限部分群 $G_F \le \operatorname{Aut}(L)$ に \textbf{Artin の定理}を適用すると $[L : L^{G_F}] = |G_F|$ を得る。明らかに $F \subseteq L^{G_F} \subseteq L$ なので、拡大次数の乗法性より
+\[
+  [L^{G_F} : F] = \frac{[L : F]}{[L : L^{G_F}]} = \frac{|G_F|}{|G_F|} = 1
+\]
+となり、$L^{G_F} = F$ が従う。
+\end{proof}
+
+\subsection*{定理 3.2：ガロア理論の基本定理}
+\addcontentsline{toc}{subsection}{定理 3.2：ガロア理論の基本定理}
+
+\begin{mythm}[3.2：ガロア理論の基本定理]
+$L/K$ を有限次ガロア拡大、$G = \operatorname{Gal}(L/K)$ とおく。中間体の集合 $\mathcal{F} = \{M \mid K \subseteq M \subseteq L\}$ と $G$ の部分群の集合 $\mathcal{H} = \{H \mid H \le G\}$ の間に、2 つの写像
+\[
+  \Phi : \mathcal{F} \longrightarrow \mathcal{H}, \quad M \longmapsto \operatorname{Gal}(L/M), \qquad \Psi : \mathcal{H} \longrightarrow \mathcal{F}, \quad H \longmapsto L^H
+\]
+を定める。このとき以下が成り立つ。
+\begin{enumerate}
+  \item \textbf{1 対 1 対応と包含関係の逆転}：$\Phi$ と $\Psi$ は互いに逆写像（全単射）であり、$M_1 \subseteq M_2 \iff \Phi(M_2) \subseteq \Phi(M_1)$ と包含関係を逆転させる。
+  \item \textbf{次数と指数の対応}：$M \in \mathcal{F}$ と $H = \Phi(M)$ に対し、$[L : M] = |H|$ および $[M : K] = [G : H]$ が成り立つ。
+  \item \textbf{共役・正規性・商群の対応}：
+  \begin{itemize}
+    \item 任意の $\sigma \in G$ に対し $\operatorname{Gal}\bigl(L/\sigma(M)\bigr) = \sigma \operatorname{Gal}(L/M)\sigma^{-1}$。
+    \item $M/K$ が正規拡大（したがってガロア拡大）であるための必要十分条件は $H \trianglelefteq G$ である。
+    \item $H \trianglelefteq G$ のとき、制限写像 $\sigma \mapsto \sigma|_M$ は群同型 $G/H \cong \operatorname{Gal}(M/K)$ を誘導する。
+  \end{itemize}
+\end{enumerate}
+\end{mythm}
+
+\begin{proof}
+$\Phi, \Psi$ が well-defined であることは定義より明らか（$M \supseteq K$ を固定する元は $K$ も固定するため $\operatorname{Gal}(L/M) \le G$ であり、$H \le G$ の元はすべて $K$ を固定するため $K \subseteq L^H \subseteq L$）。
+
+\medskip\noindent\textbf{1. 1 対 1 対応と包含関係の逆転}\quad
+\begin{itemize}
+  \item \textbf{$\Phi \circ \Psi = \mathrm{id}_{\mathcal{H}}$}：補題 3.1 より $G$ は有限群なので任意の部分群 $H \le G$ は $\operatorname{Aut}(L)$ の有限部分群である。\textbf{Artin の定理}を $H$ に適用すると $\Phi(\Psi(H)) = \operatorname{Gal}(L/L^H) = H$ を得る。
+  \item \textbf{$\Psi \circ \Phi = \mathrm{id}_{\mathcal{F}}$}：任意の中間体 $M \in \mathcal{F}$ に対し、$[L : M] \le [L : K] < \infty$ であり、任意の $\alpha \in L$ の $M$ 上の最小多項式は $K$ 上の最小多項式を割り切るため $L[x]$ で互いに異なる一次式の積に分解する。よって $L/M$ も有限次ガロア拡大であり、補題 3.1 を $L/M$ に適用すると $\Psi(\Phi(M)) = L^{\operatorname{Gal}(L/M)} = M$ を得る。
+\end{itemize}
+包含関係については、$M_1 \subseteq M_2 \implies \operatorname{Gal}(L/M_2) \subseteq \operatorname{Gal}(L/M_1)$ および $H_1 \subseteq H_2 \implies L^{H_2} \subseteq L^{H_1}$ が定義より直ちに従い、$\Phi, \Psi$ が逆写像なので同値性も成り立つ。
+
+\medskip\noindent\textbf{2. 次数と指数の対応}\quad
+$M \in \mathcal{F},\ H = \Phi(M)$ とすると 1 より $M = L^H,\ K = L^G$ である。Artin の定理より $[L : M] = |H|$ および $[L : K] = |G|$ なので、拡大次数の乗法性とラグランジュの定理から
+\[
+  [M : K] = \frac{[L : K]}{[L : M]} = \frac{|G|}{|H|} = [G : H]
+\]
+が成り立つ。
+
+\medskip\noindent\textbf{3. 共役・正規性・商群の対応}\quad
+\textbf{共役対応}：$H = \operatorname{Gal}(L/M)$ とおくと、任意の $\sigma, \tau \in G$ に対し
+\[
+  \tau \in \operatorname{Gal}\bigl(L/\sigma(M)\bigr) \iff \forall x \in M,\ \tau(\sigma(x)) = \sigma(x) \iff \forall x \in M,\ (\sigma^{-1}\tau\sigma)(x) = x \iff \tau \in \sigma H \sigma^{-1}
+\]
+であるから $\operatorname{Gal}(L/\sigma(M)) = \sigma H \sigma^{-1}$ を得る。
+
+\textbf{正規性の同値}：$L/K$ が有限次分離拡大なので中間拡大 $M/K$ も自動的に有限次分離拡大であり、$M/K$ のガロア拡大性と正規拡大性は同値である。まず「$M/K$ が正規拡大 $\iff \forall \sigma \in G,\ \sigma(M) = M$」を示す。
+\begin{itemize}
+  \item ($\Rightarrow$) $M/K$ が正規拡大とする。任意の $\sigma \in G,\ \alpha \in M$ をとり $\alpha$ の $K$ 上の最小多項式を $f(x) \in K[x]$ とすると、$f(\sigma(\alpha)) = \sigma(f(\alpha)) = 0$ より $\sigma(\alpha)$ は $f(x)$ の根である。正規性より $f(x)$ の根はすべて $M$ に属するため $\sigma(\alpha) \in M$、すなわち $\sigma(M) \subseteq M$。有限次元 $K$-線形空間 $M$ への単射 $K$-線形写像は全射なので $\sigma(M) = M$ である。
+  \item ($\Leftarrow$) すべての $\sigma \in G$ で $\sigma(M) = M$ とする。$K = L^G$ より、任意の $\alpha \in M$ の $K$ 上の最小多項式は\textbf{定理 1.1} から $f(x) = \prod_{\beta \in G\alpha}(x - \beta)$ である。任意の $\beta = \sigma(\alpha) \in G\alpha$ は $\sigma(M) = M$ に属するため $f(x)$ は $M[x]$ で一次式の積に分解する。よって $M/K$ は正規拡大である。
+\end{itemize}
+これと $\Phi$ の全単射性および共役対応を合わせると、
+\[
+  M/K \text{ が正規拡大} \iff \forall \sigma \in G,\ \sigma(M) = M \iff \forall \sigma \in G,\ \sigma H \sigma^{-1} = H \iff H \trianglelefteq G
+\]
+が従う。
+
+\textbf{商群との同型}：$H \trianglelefteq G$ とする。すべての $\sigma \in G$ について $\sigma(M) = M$ なので、制限写像
+\[
+  \varphi : G \longrightarrow \operatorname{Gal}(M/K), \qquad \sigma \longmapsto \sigma|_M
+\]
+が群準同型として定まる。その核は $\ker\varphi = \{\sigma \in G \mid \sigma|_M = \mathrm{id}_M\} = \operatorname{Gal}(L/M) = H$ である。準同型定理と 2 より $|\operatorname{Im}\varphi| = [G : H] = [M : K]$ となる。一方 $M/K$ は有限次ガロア拡大なので補題 3.1 より $|\operatorname{Gal}(M/K)| = [M : K]$ である。よって $\operatorname{Im}\varphi = \operatorname{Gal}(M/K)$（$\varphi$ は全射）となり、準同型定理から $G/H \cong \operatorname{Gal}(M/K)$ を得る。
+\end{proof}
+
+\subsection*{具体例 3.1：$\mathbb{Q}(\sqrt[3]{2},\omega)/\mathbb{Q}$ の対応}
+\addcontentsline{toc}{subsection}{具体例 3.1：$\mathbb{Q}(\sqrt[3]{2},\omega)/\mathbb{Q}$ の対応}
+
+\begin{myex}[{3.1：$L = \mathbb{Q}(\sqrt[3]{2}, \omega) / \mathbb{Q}$ におけるガロア対応の完全な構造}]
+$x^3 - 2 \in \mathbb{Q}[x]$ の最小分解体 $L = \mathbb{Q}(\sqrt[3]{2}, \omega)$ を考える（$\omega = e^{2\pi i/3}$）。$x^3 - 2$ はアイゼンシュタインの判定法より $\mathbb{Q}$ 上既約で $[\mathbb{Q}(\sqrt[3]{2}) : \mathbb{Q}] = 3$ であり、$\omega \notin \mathbb{R}$ かつ $\omega^2 + \omega + 1 = 0$ より $[L : \mathbb{Q}(\sqrt[3]{2})] = 2$、ゆえに $[L : \mathbb{Q}] = 6$ である。ガロア群 $G = \operatorname{Gal}(L/\mathbb{Q})$ は $3$ 根 $\sqrt[3]{2}, \omega\sqrt[3]{2}, \omega^2\sqrt[3]{2}$ の置換群 $S_3$ に同型であり、次の $2$ 元で生成される。
+\[
+  \rho : \begin{cases} \sqrt[3]{2} \mapsto \omega\sqrt[3]{2} \\ \omega \mapsto \omega \end{cases} \quad (\text{位数 } 3), \qquad \tau : \begin{cases} \sqrt[3]{2} \mapsto \sqrt[3]{2} \\ \omega \mapsto \omega^2 \end{cases} \quad (\text{位数 } 2,\ \tau\rho\tau^{-1} = \rho^2)
+\]
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l l c c c >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{中間体 $M$} & \textbf{対応部分群 $H$} & $[M:\mathbb{Q}]$ & $|H|$ & \textbf{正規？} & \textbf{備考} \\
+\midrule
+$L = \mathbb{Q}(\sqrt[3]{2}, \omega)$ & $\{\mathrm{id}\}$ & $6$ & $1$ & はい & $G / \{\mathrm{id}\} \cong S_3$ \\
+$\mathbb{Q}(\sqrt[3]{2})$ & $\langle \tau \rangle$ & $3$ & $2$ & いいえ & 互いに共役な 3 つの部分体 \\
+$\mathbb{Q}(\omega\sqrt[3]{2})$ & $\langle \rho^2\tau \rangle$ & $3$ & $2$ & いいえ & $\rho(\mathbb{Q}(\sqrt[3]{2}))$ \\
+$\mathbb{Q}(\omega^2\sqrt[3]{2})$ & $\langle \rho\tau \rangle$ & $3$ & $2$ & いいえ & $\rho^2(\mathbb{Q}(\sqrt[3]{2}))$ \\
+$\mathbb{Q}(\omega)$ & $\langle \rho \rangle \cong A_3$ & $2$ & $3$ & \textbf{はい} & $S_3 / \langle \rho \rangle \cong \mathbb{Z}/2\mathbb{Z}$ \\
+$K = \mathbb{Q}$ & $G = S_3$ & $1$ & $6$ & はい & 基礎体 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{共役対応の確認}：$\rho(\mathbb{Q}(\sqrt[3]{2})) = \mathbb{Q}(\omega\sqrt[3]{2})$ であり、対応する部分群は $\rho\langle\tau\rangle\rho^{-1} = \langle\rho\tau\rho^{-1}\rangle = \langle\rho^2\tau\rangle$ となって一致する。$\langle\tau\rangle$ は $S_3$ の正規部分群ではないため、$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ は正規拡大ではない（実際 $x^3 - 2$ の他の $2$ 根 $\omega\sqrt[3]{2}, \omega^2\sqrt[3]{2}$ は実体 $\mathbb{Q}(\sqrt[3]{2})$ に含まれない）。
+  \item \textbf{正規拡大と商群の確認}：$\langle\rho\rangle \trianglelefteq S_3$（指数 $2$）に対応する中間体は $\mathbb{Q}(\omega)$ であり、$\mathbb{Q}(\omega)/\mathbb{Q}$ は $2$ 次ガロア拡大である。商群 $S_3/\langle\rho\rangle = \{\langle\rho\rangle, \tau\langle\rho\rangle\} \cong \mathbb{Z}/2\mathbb{Z}$ は、制限写像 $\tau \mapsto \tau|_{\mathbb{Q}(\omega)}$（複素共役）により $\operatorname{Gal}(\mathbb{Q}(\omega)/\mathbb{Q})$ と同型になる。
+\end{itemize}
+\end{myex}
+
+\section*{第 4 章　原始元定理、Steinitz の定理、および非分離拡大の反例}
+\addcontentsline{toc}{section}{第 4 章　原始元定理、Steinitz の定理、および非分離拡大の反例}
+
+ガロア理論の基本定理から得られる最も強力な帰結の 1 つが「有限次ガロア拡大の中間体は有限個しかない」という事実であり、これにより有限次分離拡大が必ず 1 元で生成されること（原始元定理）が証明される。
+
+\subsection*{定理 4.1：原始元定理}
+\addcontentsline{toc}{subsection}{定理 4.1：原始元定理}
+
+\begin{mythm}[4.1：原始元定理（Primitive Element Theorem）]
+$E/K$ を有限次分離拡大とする。このとき、ある元 $\theta \in E$ が存在して $E = K(\theta)$ が成り立つ（すなわち $E/K$ は単拡大である）。
+\end{mythm}
+
+\begin{proof}
+\textbf{ステップ 1：$E/K$ の中間体が有限個であること}\quad
+$E/K$ は有限次拡大なので有限個の元 $\alpha_1, \dots, \alpha_r \in E$ により $E = K(\alpha_1, \dots, \alpha_r)$ と書ける。各 $\alpha_i$ の $K$ 上の最小多項式を $f_i(x) \in K[x]$ とおくと、$E/K$ の分離性より各 $f_i(x)$ は分離多項式である。
+
+多項式 $f(x) = \prod_{i=1}^{r} f_i(x) \in K[x]$ の $E$ 上の最小分解体を $L$ とおく（$K \subseteq E \subseteq L$）。$\alpha_1, \dots, \alpha_r$ 自身が $f(x)$ の根なので、$L$ は $f(x)$ の $L$ におけるすべての根 $\gamma_1, \dots, \gamma_m$ を $K$ に添加して得られる体 $K(\gamma_1, \dots, \gamma_m)$ に一致する。
+
+$L/K$ が有限次ガロア拡大であることを確認する。$E_0 = K,\ E_k = K(\gamma_1, \dots, \gamma_k)$ とおき、$\gamma_k$ の $E_{k-1}$ 上の最小多項式を $p_k(x) \in E_{k-1}[x]$ とする。各 $\gamma_k$ はある $f_i(x)$ の根なので $p_k(x) \mid f_i(x)$ であり、任意の $K$-埋め込み $\tau : E_{k-1} \hookrightarrow L$ に対し $\tau(p_k)(x) \mid f_i(x)$ である。$f_i(x)$ は $L[x]$ で互いに異なる一次式の積に分解するので、$\tau(p_k)(x)$ も $L$ 内にちょうど $\deg p_k = [E_k : E_{k-1}]$ 個の相異なる根をもつ。補題 3.1 の証明と同じく、延長個数を順に掛けると
+\[
+  |\operatorname{Emb}_K(L, L)| = \prod_{k=1}^{m} [E_k : E_{k-1}] = [L : K] < \infty
+\]
+を得る。有限次元 $K$-線形空間 $L$ の単射 $K$-自己準同型は全単射なので $G = \operatorname{Aut}(L/K) = \operatorname{Emb}_K(L, L)$ は位数 $[L : K]$ の有限群である。$G$ に \textbf{Artin の定理}を適用すると $L/L^G$ は有限次ガロア拡大で $[L : L^G] = |G| = [L : K]$ となり、$K \subseteq L^G \subseteq L$ より $L^G = K$ を得る。ゆえに $L/K$ は有限次ガロア拡大である。
+
+$G = \operatorname{Gal}(L/K)$ は有限群なので部分群の個数は有限である。\textbf{ガロア理論の基本定理}より $L/K$ の中間体の個数は有限であり、したがってその部分集合である $E/K$ の中間体も有限個しか存在しない。
+
+\medskip\noindent\textbf{ステップ 2：中間体が有限個しかない有限次拡大は単拡大であること}\quad
+\textbf{場合 1：$K$ が有限体のとき。}
+$[E : K] < \infty$ より $E$ も有限体であり、乗法群 $E^\times = E \setminus \{0\}$ は有限アーベル群である。$E^\times$ が巡回群であることを示す。
+
+$E^\times$ の元の位数のうち最大のものを $m$ とし、位数 $m$ の元 $a \in E^\times$ をとる。任意の $b \in E^\times$ の位数 $d$ が $m$ を割り切ることを背理法で示す。もし $d \nmid m$ ならば、ある素数 $p$ に対して $d$ を割る $p$ の最大べき $p^s$ が $m$ を割る最大べき $p^t$ より真に大きい（$s > t$）。このとき $a^{p^t}$ の位数は $m / p^t$、$b^{d/p^s}$ の位数は $p^s$ であり両者は互いに素なので、アーベル群における積 $a^{p^t} b^{d/p^s}$ の位数は $(m/p^t)p^s = m p^{s-t} > m$ となり $m$ の最大性に矛盾する。よってすべての $b \in E^\times$ が $b^m = 1$（$m$ 次多項式 $x^m - 1$ の根）を満たすため $|E^\times| \le m$。一方ラグランジュの定理より $m \le |E^\times|$ なので $m = |E^\times|$、すなわち $E^\times = \langle a \rangle$ である。$\theta = a$ とおけば $E = \{0\} \cup E^\times \subseteq K(\theta) \subseteq E$ より $E = K(\theta)$ を得る。
+
+\textbf{場合 2：$K$ が無限体のとき。}
+まず 2 元生成の拡大 $K(\alpha, \beta)/K$ の中間体が有限個ならば単拡大になることを示す。各 $c \in K$ に中間体 $M_c = K(\alpha + c\beta)$ を対応させる。$K$ は無限集合だが中間体は有限個なので、鳩の巣原理より異なる 2 元 $c_1, c_2 \in K$ が存在して $M_{c_1} = M_{c_2}$ となる。この体を $M$ とおくと $\alpha + c_1\beta,\ \alpha + c_2\beta \in M$ であり、$c_1 - c_2 \in K^\times$ なので
+\[
+  \beta = (c_1 - c_2)^{-1}\bigl((\alpha + c_1\beta) - (\alpha + c_2\beta)\bigr) \in M, \qquad \alpha = (\alpha + c_1\beta) - c_1\beta \in M
+\]
+が成り立つ。よって $K(\alpha, \beta) = M = K(\alpha + c_1\beta)$ である。一般の $E = K(\alpha_1, \dots, \alpha_r)$ は $r$ に関する帰納法で直ちに従う（$K(\alpha_1, \dots, \alpha_{r-1}) = K(\gamma)$ として $E = K(\gamma, \alpha_r)$ に 2 元の場合を適用すればよい）。
+\end{proof}
+
+\subsection*{定理 4.2：Steinitz の定理}
+\addcontentsline{toc}{subsection}{定理 4.2：Steinitz の定理}
+
+上のステップ 2 の逆も成り立つため、単拡大であることの完全な特徴づけ（Steinitz の定理）が得られる。
+
+\begin{mythm}[4.2：Steinitz の定理]
+有限次拡大 $E/K$ に対し、次の 2 条件は同値である。
+\begin{enumerate}
+  \item $E/K$ は単拡大である。
+  \item $E/K$ の中間体の個数は有限である。
+\end{enumerate}
+\end{mythm}
+
+\begin{proof}
+$(2) \implies (1)$ は定理 4.1 のステップ 2 そのものである。$(1) \implies (2)$ を示す。$E = K(\theta)$ とし、$\theta$ の $K$ 上の最小多項式を $f(x) \in K[x]$ とおく。任意の中間体 $M$（$K \subseteq M \subseteq E$）に対し、$\theta$ の $M$ 上の最小多項式を $g_M(x) = \sum_{i=0}^{d} a_i x^i \in M[x]$（モニック）とおく。
+
+$g_M(x)$ の係数を $K$ に添加して得られる中間体を $M_0 = K(a_0, \dots, a_d) \subseteq M$ とおくと、$g_M(x) \in M_0[x]$ であり $E = M(\theta) = M_0(\theta)$ なので、
+\[
+  [E : M_0] \le \deg g_M = [E : M] \le [E : M_0]
+\]
+が成り立つ。よって $[M : M_0] = 1$、すなわち $M = M_0$ である。すなわち中間体 $M$ は多項式 $g_M(x) \in E[x]$ によって一意に決定される（写像 $M \mapsto g_M(x)$ は単射）。
+
+ところが $f(x) \in K[x] \subseteq M[x]$ かつ $f(\theta) = 0$ なので $E[x]$ において $g_M(x) \mid f(x)$ である。体 $E$ 上の多項式環 $E[x]$ は UFD であるため、$f(x)$ のモニックな約多項式は有限個しか存在しない。したがって中間体 $M$ の個数も有限である。
+\end{proof}
+
+\begin{myex}[4.1：原始元の明示的構成（無限体と有限体）]
+\begin{itemize}
+  \item \textbf{無限体の例：$\mathbb{Q}(\sqrt{2}, \sqrt{3}) = \mathbb{Q}(\sqrt{2} + \sqrt{3})$} \\
+  $\theta = \sqrt{2} + \sqrt{3}$ とおくと、$\theta^2 = 5 + 2\sqrt{6}$、$\theta^3 = (\sqrt{2}+\sqrt{3})(5+2\sqrt{6}) = 11\sqrt{2} + 9\sqrt{3}$ である。したがって
+  \[
+    \theta^3 - 9\theta = 2\sqrt{2} \implies \sqrt{2} = \frac{\theta^3 - 9\theta}{2} \in \mathbb{Q}(\theta), \qquad \sqrt{3} = \theta - \sqrt{2} = \frac{11\theta - \theta^3}{2} \in \mathbb{Q}(\theta)
+  \]
+  となり、たしかに $\mathbb{Q}(\sqrt{2}, \sqrt{3}) = \mathbb{Q}(\theta)$ である。
+  \item \textbf{有限体の例：$\mathbb{F}_9 / \mathbb{F}_3$} \\
+  $x^2 + 1 \in \mathbb{F}_3[x]$ は $\mathbb{F}_3$ に根をもたないため既約であり、根 $i$ を添加すると $\mathbb{F}_9 = \mathbb{F}_3(i)$ が得られる。しかし $i^4 = 1$ なので $i$ は乗法群 $\mathbb{F}_9^\times$（位数 $8$）の生成元ではない。一方 $\theta = 1 + i$ をとると、$\theta^2 = 2i = -i$、$\theta^4 = -1 \neq 1$ なので $\theta$ の位数は $8$ であり、$\mathbb{F}_9^\times = \langle 1 + i \rangle$ となって定理 4.1 の証明（場合 1）の通りの原始元を与える。
+\end{itemize}
+\end{myex}
+
+\subsection*{定理 4.3：非分離拡大における反例}
+\addcontentsline{toc}{subsection}{定理 4.3：非分離拡大における反例}
+
+では、原始元定理における\textbf{「分離拡大」}という仮定を外すことはできるだろうか？ 実は標数 $p > 0$ において 2 変数の有理関数体を用いると、有限次拡大でありながら単拡大にならない反例が存在する。
+
+\begin{mythm}[4.3：非分離拡大における非単拡大の反例]
+素数 $p$ と $\mathbb{F}_p$ 上代数的に独立な 2 つの不定元 $s, t$ に対し、有理関数体 $E = \mathbb{F}_p(s, t)$ とその部分体 $K = \mathbb{F}_p(s^p, t^p)$ を考える。このとき次が成り立つ。
+\begin{enumerate}
+  \item $[E : K] = p^2$（有限次拡大である）。
+  \item 任意の $\alpha \in E$ に対し $\alpha^p \in K$ であり $[K(\alpha) : K] \le p < p^2$ となる。したがって $E/K$ は\textbf{単拡大ではない}。
+  \item 各 $c \in K$ に対する中間体 $M_c = K(s + ct)$ は互いに相異なり、$E/K$ は\textbf{無限個の中間体}をもつ。
+\end{enumerate}
+\end{mythm}
+
+\begin{proof}
+\textbf{1. $[E : K] = p^2$ であること}\quad
+$u = s^p,\ v = t^p$ とおくと $u, v$ も $\mathbb{F}_p$ 上代数的に独立であり $K = \mathbb{F}_p(u, v)$、$E = K(s, t)$ である。
+\begin{itemize}
+  \item 多項式環 $R = \mathbb{F}_p[u, v]$ は UFD であり、$R/(u) \cong \mathbb{F}_p[v]$ が整域なので $u$ は $R$ の素元である。モニック多項式 $x^p - u \in R[x]$ はアイゼンシュタインの既約判定法とガウスの補題より $K[x]$ で既約である。$s$ はその根なので $[K(s) : K] = p$ である。
+  \item 同様に $K(s) = \mathbb{F}_p(s, v)$ は UFD である $R' = \mathbb{F}_p[s, v]$ の商体であり、$v$ は $R'$ の素元なので $x^p - v$ は $K(s)[x]$ で既約である。よって $[E : K(s)] = [K(s)(t) : K(s)] = p$ である。
+\end{itemize}
+拡大次数の乗法性より $[E : K] = [E : K(s)] \cdot [K(s) : K] = p^2$ を得る。
+
+\medskip\noindent\textbf{2. $E/K$ が単拡大でないこと}\quad
+任意の $\alpha \in E = \mathbb{F}_p(s, t)$ は 2 変数多項式 $f(s, t) = \sum a_{ij} s^i t^j,\ g(s, t) = \sum b_{ij} s^i t^j \in \mathbb{F}_p[s, t]$（$g \neq 0$）を用いて $\alpha = f(s, t) / g(s, t)$ と書ける。標数 $p$ のフロベニウス準同型とフェルマーの小定理（$a_{ij}^p = a_{ij}$）より、
+\[
+  f(s, t)^p = \sum a_{ij}^p (s^p)^i (t^p)^j = f(s^p, t^p) \in \mathbb{F}_p[s^p, t^p]
+\]
+であり $g(s, t)^p = g(s^p, t^p)$ も同様である。よって
+\[
+  \alpha^p = \frac{f(s^p, t^p)}{g(s^p, t^p)} \in \mathbb{F}_p(s^p, t^p) = K
+\]
+が成り立つ。したがって $\alpha$ は $K[x]$ の $p$ 次多項式 $x^p - \alpha^p$ の根であり、$[K(\alpha) : K] \le p < p^2 = [E : K]$ となる。ゆえに $E = K(\alpha)$ となる元は存在しない。
+
+\medskip\noindent\textbf{3. 無限個の中間体 $M_c = K(s + ct)$ の存在}\quad
+$K = \mathbb{F}_p(u, v)$ は無限体（$u, u^2, u^3, \dots$ を含む）である。もし異なる 2 元 $c_1, c_2 \in K$ に対して $M_{c_1} = M_{c_2} = M$ となったとすると、$s + c_1 t,\ s + c_2 t \in M$ より
+\[
+  t = (c_1 - c_2)^{-1}\bigl((s + c_1 t) - (s + c_2 t)\bigr) \in M, \qquad s = (s + c_1 t) - c_1 t \in M
+\]
+となって $M = K(s, t) = E$ を得る。しかし $M = K(s + c_1 t)$ は 1 元生成なので 2 より $[M : K] \le p < p^2 = [E : K]$ となり矛盾する。したがって $c_1 \neq c_2 \implies M_{c_1} \neq M_{c_2}$ であり、$E/K$ は無限個の中間体をもつ（Steinitz の定理と完全に整合する）。
+\end{proof}
+
+\begin{myex}[4.2：$p = 2$ の場合：$E = \mathbb{F}_2(s, t) / \mathbb{F}_2(s^2, t^2)$ での実測]
+$[E : K] = 4$ であり、$E$ の $K$-基底は $\{1, s, t, st\}$ である。たとえばランダムに見える元
+\[
+  \alpha = \frac{s + t + st}{1 + s} \in E
+\]
+を $2$ 乗すると、標数 $2$ では交差項 $2xy = 0$ がすべて消えるため、
+\[
+  \alpha^2 = \frac{s^2 + t^2 + s^2 t^2}{1 + s^2} \in \mathbb{F}_2(s^2, t^2) = K
+\]
+と強制的に $K$ に落ちてしまい、$K(\alpha)$ は絶対に $4$ 次拡大には到達できない。また $c = 0, 1, s^2, s^4, \dots \in K$ を動かすと、$K(s),\ K(s+t),\ K(s + s^2 t),\ K(s + s^4 t), \dots$ はすべて相異なる $2$ 次中間体となる。
+\end{myex}
+
+\section*{第 5 章　標数 $p$ における単拡大の完全な特徴づけと 1 変数有理関数体}
+\addcontentsline{toc}{section}{第 5 章　標数 $p$ における単拡大の完全な特徴づけと 1 変数有理関数体}
+
+第 4 章の反例 $E = \mathbb{F}_p(s, t) / \mathbb{F}_p(s^p, t^p)$ では変数が $2$ つ必要であった。では、変数が $1$ つだけの有理関数体 $k(t)$（$k$ は有限体）の有限次拡大はどうだろうか？ 実は $k(t)$ の有限次拡大は、非分離であっても\textbf{常に単拡大になる}。より一般に、標数 $p > 0$ の体 $K$ について「すべての有限次拡大が単拡大になる」という性質は、不変量 $[K : K^p]$ によって完全に特徴づけられる。
+
+\subsection*{補題 5.1・5.2：純非分離分解}
+\addcontentsline{toc}{subsection}{補題 5.1・5.2：純非分離分解}
+
+\begin{mylem}[5.1：$x^p - c$ の既約性]
+標数 $p > 0$ の体 $F$ と元 $c \in F \setminus F^p$ に対し、多項式 $x^p - c$ は $F[x]$ において既約である。
+\end{mylem}
+
+\begin{proof}
+$F$ の代数閉包 $\overline{F}$ において $x^p - c$ の根 $\gamma$ をとると、標数 $p$ より $x^p - c = (x - \gamma)^p$ と分解する。$\gamma$ の $F$ 上の最小多項式を $m(x) \in F[x]$、その次数を $d$（$1 \le d \le p$）とおく。$\overline{F}[x]$ で $m(x) \mid (x - \gamma)^p$ なので、
+\[
+  m(x) = (x - \gamma)^d = x^d - d\gamma x^{d-1} + \cdots + (-\gamma)^d
+\]
+である。もし $d < p$ ならば $F$ において $d \neq 0$ となるため、$x^{d-1}$ の係数 $-d\gamma \in F$ より $\gamma \in F$、よって $c = \gamma^p \in F^p$ となり仮定に反する。ゆえに $d = p$ であり、$x^p - c = m(x)$ は $F[x]$ で既約である。
+\end{proof}
+
+\begin{mylem}[5.2：分離閉包と純非分離拡大への分解]
+$\operatorname{char}(K) = p > 0$ とし、$E/K$ を有限次拡大とする。$E$ 内の $K$ 上分離的な元全体の集合を
+\[
+  E_s = \{x \in E \mid x \text{ は } K \text{ 上分離的}\}
+\]
+とおく。このとき次が成り立つ。
+\begin{enumerate}
+  \item $E_s$ は $E/K$ の中間体であり、$E_s / K$ は有限次分離拡大である。
+  \item ある整数 $n \ge 0$ が存在して $E^{p^n} \subseteq E_s$ が成り立つ（すなわち $E/E_s$ は純非分離拡大である）。
+  \item すべての整数 $n \ge 0$ に対し $E_s = K \cdot E_s^{p^n}$ が成り立つ（ここで $K \cdot E_s^{p^n}$ は $K$ と $E_s^{p^n}$ が生成する $E_s$ の部分体）。
+\end{enumerate}
+\end{mylem}
+
+\begin{proof}
+\textbf{1.} 任意の $x, y \in E_s$ をとり、それぞれの $K$ 上の最小多項式を $f_x, f_y \in K[x]$ とすると両者は分離多項式である。定理 4.1 のステップ 1 とまったく同じ議論により、$f_x f_y$ の最小分解体 $L$ は $K$ 上の有限次ガロア拡大であり、部分体 $K(x, y) \subseteq L$ は $K$ 上の分離拡大である。よって $x \pm y,\ xy,\ x^{-1}$（$x \neq 0$）はすべて $K$ 上分離的であり $E_s$ に属する。ゆえに $E_s$ は中間体で $E_s / K$ は有限次分離拡大である。
+
+\textbf{2.} 任意の $\gamma \in E$ の $K$ 上の最小多項式を $q(x) \in K[x]$ とおく。もし $q'(x) = 0$ ならば命題 0.6 より $q(x) = q_1(x^p)$ と書け、$q_1(x) \in K[x]$ も既約である。次数が $1/p$ 倍されるためこの操作を有限回繰り返すと、ある $e \ge 0$ と既約多項式 $r(x) \in K[x]$（$r'(x) \neq 0$）を用いて $q(x) = r(x^{p^e})$ と表せる。$r(x)$ は分離既約多項式かつ $r(\gamma^{p^e}) = q(\gamma) = 0$ なので $\gamma^{p^e} \in E_s$ である。$E/E_s$ は有限次代数拡大なので $E = E_s[\gamma_1, \dots, \gamma_\ell]$ と書け、各 $\gamma_i$ に対し $\gamma_i^{p^{e_i}} \in E_s$ となる $e_i \ge 0$ をとって $n = \max_i e_i$ とおけば、$z \mapsto z^{p^n}$ の準同型性から任意の $x \in E$ について $x^{p^n} \in E_s^{p^n}[\gamma_1^{p^n}, \dots, \gamma_\ell^{p^n}] \subseteq E_s$ となる。
+
+\textbf{3.} まず $n = 1$ の場合 $E_s = K \cdot E_s^p$ を示す。中間体 $K \subseteq K \cdot E_s^p \subseteq E_s$ において、任意の $x \in E_s$ は $x^p \in E_s^p \subseteq K \cdot E_s^p$ を満たすため $(T - x)^p = T^p - x^p \in (K \cdot E_s^p)[T]$ の根である。一方 $x$ は $K$ 上分離的なので $K \cdot E_s^p$ 上でも分離的であり、最小多項式は重根をもたない。$(T - x)^p$ の約多項式で重根をもたないモニック多項式は $T - x$ のみなので $x \in K \cdot E_s^p$、すなわち $E_s = K \cdot E_s^p$ を得る。一般の $n$ は帰納法で示される：$E_s = K \cdot E_s^{p^{n-1}}$ の両辺を $p$ 乗すると $E_s^p = K^p \cdot E_s^{p^n}$ となり、$K^p \subseteq K$ より $E_s = K \cdot E_s^p = K \cdot E_s^{p^n}$ が従う（$n = 0$ は自明）。
+\end{proof}
+
+\subsection*{定理 5.3：全有限次拡大が単拡大 $\iff [K:K^p] \le p$}
+\addcontentsline{toc}{subsection}{定理 5.3：全有限次拡大が単拡大 $\iff [K:K^p] \le p$}
+
+以上で主定理の証明に必要な道具はすべて揃った。
+
+\begin{mythm}[5.3：標数 $p$ における単拡大の完全な特徴づけ]
+標数 $p > 0$ の体 $K$ に対し、次の 2 条件は同値である。
+\begin{enumerate}
+  \item $K$ のすべての有限次拡大は単拡大である。
+  \item $[K : K^p] \le p$ である。
+\end{enumerate}
+\end{mythm}
+
+\begin{proof}
+\textbf{$(1) \implies (2)$ の証明（対偶）}\quad
+$[K : K^p] > p$（無限大の場合も含む）と仮定し、単拡大でない有限次拡大 $E/K$ を構成する。
+
+$K \neq K^p$ なので $a \in K \setminus K^p$ がとれる。$a$ は $K^p[x]$ の $p$ 次多項式 $x^p - a^p$ の根なので $[K^p(a) : K^p] \le p$ である。仮定より $[K : K^p] > p \ge [K^p(a) : K^p]$ なので $K^p(a) \subsetneq K$ であり、元 $b \in K \setminus K^p(a)$ がとれる。
+
+$K$ の代数閉包 $\overline{K}$ 内で $\alpha^p = a,\ \beta^p = b$ を満たす元 $\alpha, \beta$ をとり、$E = K(\alpha, \beta)$ とおく。
+\begin{itemize}
+  \item $a \in K \setminus K^p$ より、\textbf{補題 5.1} から $x^p - a$ は $K[x]$ で既約であり $[K(\alpha) : K] = p$ である。
+  \item $\alpha$ は $K$ 上代数的なので $K(\alpha) = K[\alpha]$ であり、フロベニウス準同型の像は $K(\alpha)^p = K^p[\alpha^p] = K^p[a] = K^p(a)$ である。
+  \item $b \in K \subseteq K(\alpha)$ かつ $b \notin K^p(a) = K(\alpha)^p$ なので、補題 5.1 を $F = K(\alpha),\ c = b$ に適用すると $x^p - b$ は $K(\alpha)[x]$ で既約となり $[E : K(\alpha)] = p$ を得る。
+\end{itemize}
+よって $[E : K] = p^2$ である。一方 $E = K[\alpha, \beta]$ より任意の $\gamma \in E$ に対し $\gamma^p \in K^p[\alpha^p, \beta^p] = K^p[a, b] \subseteq K$ となるため、$[K(\gamma) : K] \le p < p^2 = [E : K]$ である。ゆえに $E/K$ は単拡大でない有限次拡大である。
+
+\medskip\noindent\textbf{$(2) \implies (1)$ の証明}\quad
+$[K : K^p] \le p$ と仮定し、任意の有限次拡大 $E/K$ を $\overline{K}$ の中でとる。
+
+\textbf{場合 1：$[K : K^p] = 1$（すなわち $K = K^p$、完全体）のとき。}
+任意の既約多項式 $q(x) \in K[x]$ について、もし $q'(x) = 0$ ならば命題 0.6 より $q(x) = \sum c_i x^{pi}$ の形である。$K = K^p$ より各 $c_i = d_i^p$（$d_i \in K$）と書けるため $q(x) = (\sum d_i x^i)^p$ となり既約性に反する。よって $E/K$ は有限次分離拡大であり、\textbf{原始元定理（定理 4.1）}より単拡大である。
+
+\textbf{場合 2：$[K : K^p] = p$ のとき。}
+$t \in K \setminus K^p$ を 1 つとる。拡大列 $K^p \subsetneq K^p(t) \subseteq K$ において $[K : K^p] = p$ は素数なので $K = K^p(t)$ が成り立つ。$\overline{K}$ は代数閉体なのでフロベニウス写像 $\Phi : \overline{K} \to \overline{K},\ z \mapsto z^p$ は全単射な体自己同型である。部分体 $F \subseteq \overline{K}$ と整数 $n \ge 0$ に対し $F^{p^{-n}} = \Phi^{-n}(F)$、$t^{1/p^n} = \Phi^{-n}(t)$ とおく。
+
+\emph{(i) すべての $n \ge 0$ に対し $K^{p^{-n}} = K(t^{1/p^n})$ であること：}
+$n$ に関する帰納法で示す。$n = 0$ は自明。$n = 1$ は $K = K^p(t)$ の両辺に $\Phi^{-1}$ を施して $K^{p^{-1}} = \Phi^{-1}(K^p)(\Phi^{-1}(t)) = K(t^{1/p})$。帰納ステップでは $K^{p^{-n}} = K(t^{1/p^n})$ の両辺に $\Phi^{-1}$ を施すと
+\[
+  K^{p^{-(n+1)}} = K^{p^{-1}}(t^{1/p^{n+1}}) = K(t^{1/p}, t^{1/p^{n+1}}) = K(t^{1/p^{n+1}})
+\]
+を得る（$(t^{1/p^{n+1}})^{p^n} = t^{1/p}$ より）。
+
+\emph{(ii) $E = E_s(t^{1/p^m})$ の形であること：}
+補題 5.2 より分離閉包 $E_s$ と整数 $n \ge 0$ が存在して $E^{p^n} \subseteq E_s$ かつ $E_s = K \cdot E_s^{p^n}$ を満たす。後者に $\Phi^{-n}$ を施し (i) を用いると、
+\[
+  E_s^{p^{-n}} = K^{p^{-n}} \cdot E_s = K(t^{1/p^n}) \cdot E_s = E_s(t^{1/p^n})
+\]
+となる。$\tau = t^{1/p^n}$ とおくと $E^{p^n} \subseteq E_s$ より
+\[
+  E_s \subseteq E \subseteq E_s^{p^{-n}} = E_s(\tau)
+\]
+である。$\tau$ の $E$ 上の最小多項式を $u(x) \in E[x]$、次数を $d = [E_s(\tau) : E]$ とおく。$\tau^{p^n} = t \in K \subseteq E$ なので $u(x) \mid x^{p^n} - t = (x - \tau)^{p^n}$ であり、$\overline{K}[x]$ での一意分解より $u(x) = (x - \tau)^d$ である。$d = p^r q$（$r \ge 0,\ p \nmid q$）と書くと
+\[
+  u(x) = (x^{p^r} - \tau^{p^r})^q = x^{p^r q} - q \tau^{p^r} x^{p^r(q-1)} + \cdots \in E[x]
+\]
+であり、$E$ で $q \neq 0$ なので $x^{p^r(q-1)}$ の係数から $\tau^{p^r} \in E$ を得る。よって $\tau$ は $E[x]$ の $p^r$ 次多項式 $x^{p^r} - \tau^{p^r}$ の根であり $d \le p^r$、したがって $q = 1,\ d = p^r$ である。ここで $m = n - r$（$0 \le m \le n$）、$\beta = \tau^{p^r} = t^{1/p^m} \in E$ とおくと $E_s(\beta) \subseteq E \subseteq E_s(\tau)$ かつ $[E_s(\tau) : E_s(\beta)] \le p^r = d = [E_s(\tau) : E]$ なので $[E : E_s(\beta)] = 1$、すなわち
+\[
+  E = E_s(\beta) = E_s(t^{1/p^m})
+\]
+が従う。
+
+\emph{(iii) 原始元 $\theta = \alpha + \beta$ の構成：}
+$E_s / K$ は有限次分離拡大なので、\textbf{原始元定理（定理 4.1）}よりある $\alpha \in E_s$ に対し $E_s = K(\alpha)$ となる。よって $E = K(\alpha, \beta)$ である。ここで $\theta = \alpha + \beta \in E$ とおき、$\alpha$ の $K$ 上の最小多項式を $f(x) \in K[x]$ とする。$K(\theta)[x]$ の 2 つの多項式
+\[
+  g(x) = x^{p^m} - t = (x - \beta)^{p^m}, \qquad h(x) = f(\theta - x)
+\]
+を考えると、$\alpha$ の分離性より $h(\beta) = f(\alpha) = 0$ かつ $h'(\beta) = -f'(\alpha) \neq 0$ である。したがって $\overline{K}[x]$ において $h(x)$ は $x - \beta$ でちょうど 1 回だけ割り切れる。一方 $g(x) = (x - \beta)^{p^m}$ の根は $\beta$ のみなので、$\overline{K}[x]$ における $g(x)$ と $h(x)$ のモニック最大公約多項式は $x - \beta$ である。モニック最大公約多項式は係数体の拡大で不変なので $x - \beta \in K(\theta)[x]$、すなわち $\beta \in K(\theta)$ を得る。ゆえに $\alpha = \theta - \beta \in K(\theta)$ となり、$E = K(\alpha, \beta) = K(\theta)$ が証明された。
+\end{proof}
+
+\begin{table}[h]
+\centering
+\caption{不変量 $[K : K^p]$ による体拡大の構造的分岐}
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{$[K : K^p] = p$ の世界（例：$K = k(t)$）} & \textbf{$[K : K^p] \ge p^2$ の世界（例：$K = \mathbb{F}_p(s^p, t^p)$）} \\
+\midrule
+純非分離方向は $t^{1/p^n}$ の「1本道」に潰れる。 & 独立な 2 方向 $s, t$ があり中間体が無限個に枝分かれする。 \\
+$K = K^p(t) \subseteq E_s = K(\alpha) \subseteq E = E_s(t^{1/p^m}) = K(\alpha + \beta) \subseteq E_s(t^{1/p^n})$。 & $K = \mathbb{F}_p(s^p, t^p)$ と $E = \mathbb{F}_p(s, t)$ の間に $K(s), K(s+t), K(s+ct), \dots, K(t)$ が無限に並ぶ。 \\
+すべての有限次拡大が単拡大になる。 & 単拡大にならない有限次拡大が存在する。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{系 5.4：1変数有理関数体 $k(t)$}
+\addcontentsline{toc}{subsection}{系 5.4：1変数有理関数体 $k(t)$}
+
+\begin{mycor}[5.4：有限体上の 1 変数有理関数体の有限次拡大]
+有限体 $k$ 上の 1 変数有理関数体 $K = k(t)$ の任意の有限次拡大 $E/K$ は、非分離拡大であっても\textbf{常に単拡大}である。
+\end{mycor}
+
+\begin{proof}
+$k$ の標数を $p > 0$ とする。$k$ は有限体なので完全体（$k^p = k$）であり、任意の有理関数 $f(t)/g(t) \in k(t)$ に対して $(f(t)/g(t))^p = f^{(p)}(t^p)/g^{(p)}(t^p) \in k(t^p)$（ここで係数を $p$ 乗しても $k$ 全体を動く）が成り立つため、$K^p = k(t^p)$ である。多項式環 $k[t^p]$ は UFD で $t^p$ は素元なので、$x^p - t^p$ はアイゼンシュタインの判定法とガウスの補題より $k(t^p)[x]$ で既約である。よって $[K : K^p] = [k(t) : k(t^p)] = p$ となり、\textbf{定理 5.3} より $K$ のすべての有限次拡大は単拡大である。
+\end{proof}
+
+\subsection*{具体例 5.1：$\mathbb{F}_2(t)$ 上の混合4次拡大}
+\addcontentsline{toc}{subsection}{具体例 5.1：$\mathbb{F}_2(t)$ 上の混合4次拡大}
+
+\begin{myex}[5.1：$K = \mathbb{F}_2(t)$ 上の「分離＋非分離」混合 4 次拡大での原始元計算]
+定理 5.3（系 5.4）の証明ステップ (iii) で用いた「ユークリッドの互除法による $\theta = \alpha + \beta$ の原始元性」を、具体的な 4 次非分離拡大で実際に検算してみよう。
+
+$K = \mathbb{F}_2(t)$（$\operatorname{char}(K) = 2$）上で、次の 2 つの元 $\alpha, \beta$ を添加した拡大 $E = K(\alpha, \beta)$ を考える。
+\begin{itemize}
+  \item $\alpha$ は \textbf{Artin-Schreier 型多項式} $f(x) = x^2 + x + t \in K[x]$ の根（すなわち $\alpha^2 + \alpha = t$）。$f'(x) = 1 \neq 0$ なので分離的であり、$K[x]$ で既約である（もし根 $r = a(t)/b(t) \in K$ があれば $a^2 + ab = t b^2$ で $a, b$ 互いに素より $b \in \mathbb{F}_2^\times = \{1\}$ となるが、$\deg(a^2 + a)$ は偶数または $0$ であり $\deg t = 1$ に一致しえない）。よって $E_s = K(\alpha)$ は $2$ 次分離拡大。
+  \item $\beta$ は $x^2 - t = x^2 + t \in K[x]$ の根（すなわち $\beta^2 = t$）。補題 5.1 より $x^2 + t$ は $K(\alpha)$ 上でも既約である（実際、もし $\beta \in K(\alpha)$ とすると、分離拡大 $K(\alpha)/K$ の元である $\beta$ は $K$ 上分離的でなければならないが、$t \notin K^2$ より $\beta$ の $K$ 上の最小多項式は重根をもつ $x^2 + t = (x + \beta)^2$ であるため矛盾する）。よって $[E : E_s] = 2$、$[E : K] = 4$ であり、$E/K$ は分離拡大ではない。
+\end{itemize}
+定理 5.3 の処方箋どおり $\theta = \alpha + \beta \in E$ とおき、$K(\theta)[x]$ の 2 つの多項式 $g(x) = x^2 + t$ と $h(x) = f(\theta - x) = f(\theta + x)$（標数 $2$ では $-1 = 1$）の最大公約多項式をユークリッドの互除法で計算する：
+\[
+  h(x) = (\theta + x)^2 + (\theta + x) + t = x^2 + x + (\theta^2 + \theta + t)
+\]
+$h(x)$ と $g(x) = x^2 + t$ の差（標数 $2$ では和）をとると、
+\[
+  h(x) + g(x) = x + (\theta^2 + \theta)
+\]
+と \textbf{1 回の減算で 1 次式}が得られる。実際に $\theta^2 + \theta$ を展開して確認すると、
+\[
+  \theta^2 + \theta = (\alpha^2 + \beta^2) + (\alpha + \beta) = (\alpha^2 + \alpha) + \beta^2 + \beta = t + t + \beta = \beta
+\]
+となっており（標数 $2$ なので $t + t = 0$）、まさに $h(x) + g(x) = x + \beta = x - \beta$ が $\gcd(g, h)$ である。したがって
+\[
+  \beta = \theta^2 + \theta \in K(\theta), \qquad \alpha = \theta + \beta = \theta^2 \in K(\theta)
+\]
+となり、$E = K(\alpha, \beta) = K(\theta)$ が明示的に確認できた。さらに $\alpha = \theta^2$ を $\alpha^2 + \alpha + t = 0$ に代入すれば、$\theta$ の $K$ 上の最小多項式は
+\[
+  x^4 + x^2 + t \in \mathbb{F}_2(t)[x]
+\]
+（アイゼンシュタインの判定法より既約、かつ $x^2$ の多項式なので非分離）であることも直ちにわかる。
+\end{myex}
+
+\subsection*{まとめ：基礎体 $K$ の不変量 $[K : K^p]$ による体拡大の分類}
+\addcontentsline{toc}{subsection}{まとめ：基礎体 $K$ の不変量 $[K : K^p]$ による体拡大の分類}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} c >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{基礎体 $K$ のクラス} & $[K : K^p]$ & \textbf{典型例} & \textbf{全有限次拡大は分離的？} & \textbf{全有限次拡大は単拡大？} \\
+\midrule
+標数 $0$ の体 & --- & $\mathbb{Q},\ \mathbb{R},\ \mathbb{C},\ \mathbb{Q}(t)$ & \textbf{はい}（常に分離的） & \textbf{はい}（原始元定理） \\
+標数 $p$ の完全体 & $1$ & 有限体 $\mathbb{F}_q$、代数閉体 $\overline{\mathbb{F}_p}$ & \textbf{はい}（常に分離的） & \textbf{はい}（原始元定理） \\
+標数 $p$・非完全（1 次元） & $p$ & $k(t)$、ローラン級数体 $k((t))$ & いいえ（純非分離拡大あり） & \textbf{はい}（定理 5.3・系 5.4） \\
+標数 $p$・非完全（2 次元以上） & $\ge p^2$（$\infty$ 含む） & $\mathbb{F}_p(s, t)$、$\mathbb{F}_p(t_1, t_2, \dots)$ & いいえ & \textbf{いいえ}（定理 4.3・定理 5.3） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
