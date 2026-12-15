@@ -1018,9 +1018,14 @@
 
         <!-- 手数（番号）表示 -->
         <div class="card">
-          <div class="section-title">手数（番号）表示</div>
+          <div class="section-title">
+            <span>盤上の手数番号</span>
+            <label class="checkbox-label" style="font-size: 11px; text-transform: none; letter-spacing: 0;">
+              <input type="checkbox" id="chkMoveNumbers" checked />
+              <span>表示</span>
+            </label>
+          </div>
           <select id="moveNumMode" style="width: 100%; margin-bottom: 8px;">
-            <option value="none">非表示</option>
             <option value="all" selected>すべて表示</option>
             <option value="last">最終手のみ</option>
             <option value="recent10">直近10手</option>
@@ -1037,8 +1042,18 @@
           <div class="section-title" style="margin-bottom: 2px;">表示設定</div>
           <label class="checkbox-label">
             <input type="checkbox" id="chkCoords" checked />
-            <span>国際標準座標を表示 (A-Z[I抜], 1-Y)</span>
+            <span>盤面に座標を表示</span>
           </label>
+          <div class="row-between" style="gap: 6px;">
+            <label for="coordStyle" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap;">座標スタイル:</label>
+            <select id="coordStyle" style="flex: 1; min-width: 0;">
+              <option value="intl" selected>国際標準 (A-Z[I抜], 下から1-Y)</option>
+              <option value="jp_kanji">日本式・漢数字 (1-X, 上から一-十九)</option>
+              <option value="jp_num">日本式・数字 (1-X, 上から1-Y)</option>
+              <option value="alpha_top">英数字・上から (A-Z[I抜], 上から1-Y)</option>
+              <option value="sgf">SGF座標 (a-y, 上からa-y)</option>
+            </select>
+          </div>
           <label class="checkbox-label">
             <input type="checkbox" id="chkVarGuide" checked />
             <span>変化候補を盤面に表示</span>
@@ -1341,9 +1356,36 @@ PL[B]TR[fc]
         return { x, y };
       }
 
-      function toIntlCoord(x, y, height) {
-        const col = COORD_LETTERS[x] || '?';
-        const row = height - y;
+      function toKanjiNumber(n) {
+        const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        if (n <= 0) return String(n);
+        if (n < 10) return digits[n];
+        if (n === 10) return '十';
+        if (n < 20) return '十' + digits[n - 10];
+        if (n === 20) return '二十';
+        if (n < 30) return '二十' + digits[n - 20];
+        return String(n);
+      }
+
+      function getCoordLabels(x, y, height, style = 'intl') {
+        switch (style) {
+          case 'jp_kanji':
+            return { col: String(x + 1), row: toKanjiNumber(y + 1) };
+          case 'jp_num':
+            return { col: String(x + 1), row: String(y + 1) };
+          case 'alpha_top':
+            return { col: COORD_LETTERS[x] || '?', row: String(y + 1) };
+          case 'sgf':
+            return { col: String.fromCharCode(97 + x), row: String.fromCharCode(97 + y) };
+          case 'intl':
+          default:
+            return { col: COORD_LETTERS[x] || '?', row: String(height - y) };
+        }
+      }
+
+      function formatCoord(x, y, height, style = 'intl') {
+        const { col, row } = getCoordLabels(x, y, height, style);
+        if (style === 'jp_num') return `${col}-${row}`;
         return `${col}${row}`;
       }
 
@@ -1976,8 +2018,10 @@ PL[B]TR[fc]
           this.currentFileName = null;
 
           this.tool = 'play';
+          this.showMoveNumbers = true;
           this.moveNumMode = 'all';
           this.showCoords = true;
+          this.coordStyle = 'intl';
           this.showVarGuide = true;
           this.hoverPos = null;
 
@@ -2059,7 +2103,7 @@ PL[B]TR[fc]
             lastMoveEl.style.display = 'inline-flex';
             const lmColor = st.lastMove.color === 'B' ? '黒' : '白';
             const lmDot = st.lastMove.color === 'B' ? 'black' : 'white';
-            const lmCoord = st.lastMove.isPass ? 'パス' : toIntlCoord(st.lastMove.x, st.lastMove.y, st.height);
+            const lmCoord = st.lastMove.isPass ? 'パス' : formatCoord(st.lastMove.x, st.lastMove.y, st.height, this.coordStyle);
             lastMoveEl.innerHTML = `<span class="stone-dot ${lmDot}"></span> ${lmColor} ${lmCoord}`;
           } else {
             lastMoveEl.style.display = 'none';
@@ -2235,26 +2279,32 @@ PL[B]TR[fc]
             ctx.fill();
           }
 
-          // 国際標準座標（A-Z[I抜], 下から 1-Y）
+          // 座標描画（選択中の座標スタイルに従う）
           if (this.showCoords) {
-            const fontSize = Math.max(9, Math.min(14, Math.floor(cell * 0.34)));
+            const baseFontSize = Math.max(9, Math.min(14, Math.floor(cell * 0.34)));
             ctx.fillStyle = '#42270c';
-            ctx.font = `700 ${fontSize}px var(--font-sans), sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             const offset = pad * 0.48;
 
+            ctx.font = `700 ${baseFontSize}px var(--font-sans), sans-serif`;
             for (let x = 0; x < width; x++) {
               const cx = pad + x * cell;
-              const letter = COORD_LETTERS[x] || '';
-              ctx.fillText(letter, cx, y0 - offset);
-              ctx.fillText(letter, cx, y1 + offset);
+              const colLabel = getCoordLabels(x, 0, height, this.coordStyle).col;
+              ctx.fillText(colLabel, cx, y0 - offset);
+              ctx.fillText(colLabel, cx, y1 + offset);
             }
             for (let y = 0; y < height; y++) {
               const cy = pad + y * cell;
-              const numStr = String(height - y);
-              ctx.fillText(numStr, x0 - offset, cy);
-              ctx.fillText(numStr, x1 + offset, cy);
+              const rowLabel = getCoordLabels(0, y, height, this.coordStyle).row;
+              const rowFontSize = rowLabel.length >= 3
+                ? Math.max(7, Math.floor(baseFontSize * 0.72))
+                : rowLabel.length === 2 && this.coordStyle === 'jp_kanji'
+                  ? Math.max(8, Math.floor(baseFontSize * 0.85))
+                  : baseFontSize;
+              ctx.font = `700 ${rowFontSize}px var(--font-sans), sans-serif`;
+              ctx.fillText(rowLabel, x0 - offset, cy);
+              ctx.fillText(rowLabel, x1 + offset, cy);
             }
           }
 
@@ -2348,14 +2398,16 @@ PL[B]TR[fc]
 
                 const isLast = st.lastMove && !st.lastMove.isPass && st.lastMove.x === x && st.lastMove.y === y;
                 let displayNum = null;
-                if (this.moveNumMode === 'all') {
-                  displayNum = info.num;
-                } else if (this.moveNumMode === 'last' && isLast) {
-                  displayNum = info.num;
-                } else if (this.moveNumMode === 'recent10' && info.num > st.moveNumber - 10) {
-                  displayNum = info.num;
-                } else if (this.moveNumMode === 'branch' && info.branchNum !== null) {
-                  displayNum = info.branchNum;
+                if (this.showMoveNumbers) {
+                  if (this.moveNumMode === 'all') {
+                    displayNum = info.num;
+                  } else if (this.moveNumMode === 'last' && isLast) {
+                    displayNum = info.num;
+                  } else if (this.moveNumMode === 'recent10' && info.num > st.moveNumber - 10) {
+                    displayNum = info.num;
+                  } else if (this.moveNumMode === 'branch' && info.branchNum !== null) {
+                    displayNum = info.branchNum;
+                  }
                 }
 
                 const cx = pad + x * cell;
@@ -2545,7 +2597,7 @@ PL[B]TR[fc]
         }
 
         /* =========================================================================
-         * 7. 変化図ツリー Canvas 描画（手数番号付き）
+         * 7. 変化図ツリー Canvas 描画（手数番号付き・常に表示）
          * ========================================================================= */
         renderTree() {
           const canvas = this.treeCanvas;
@@ -2674,7 +2726,7 @@ PL[B]TR[fc]
               ctx.stroke();
             }
 
-            // 手数番号を表示
+            // 手数番号を常に表示
             if (p.moveNum !== null) {
               const numText = String(p.moveNum);
               ctx.fillStyle = isB ? '#f8fafc' : '#0f172a';
@@ -3258,18 +3310,29 @@ PL[B]TR[fc]
             showToast('現在ノードの記号を消去しました', 'info');
           });
 
-          // PLプロパティ切替
+          // 手番指定 (PL)
           document.querySelectorAll('#plControl button').forEach(btn => {
             btn.addEventListener('click', () => {
-              const val = btn.dataset.pl;
-              if (val === 'auto') this.currentNode.deleteProp('PL');
-              else this.currentNode.setProp('PL', val);
+              const pl = btn.dataset.pl;
+              if (pl === 'auto') {
+                this.currentNode.deleteProp('PL');
+              } else {
+                this.currentNode.setProp('PL', pl);
+              }
               this.updateAll();
             });
           });
 
-          // 手数表示・MN入力
-          document.getElementById('moveNumMode').addEventListener('change', (e) => {
+          // 手数表示オン/オフ・モード・MN入力
+          const chkMoveNumbers = document.getElementById('chkMoveNumbers');
+          const moveNumModeSelect = document.getElementById('moveNumMode');
+          chkMoveNumbers.addEventListener('change', (e) => {
+            this.showMoveNumbers = e.target.checked;
+            moveNumModeSelect.disabled = !this.showMoveNumbers;
+            this.renderBoard();
+          });
+
+          moveNumModeSelect.addEventListener('change', (e) => {
             this.moveNumMode = e.target.value;
             this.renderBoard();
           });
@@ -3285,11 +3348,19 @@ PL[B]TR[fc]
             this.updateAll();
           });
 
-          // 表示設定チェックボックス
+          // 表示設定チェックボックス・座標スタイル
+          const coordStyleSelect = document.getElementById('coordStyle');
           document.getElementById('chkCoords').addEventListener('change', (e) => {
             this.showCoords = e.target.checked;
+            coordStyleSelect.disabled = !this.showCoords;
             this.resizeBoardCanvas();
             this.renderBoard();
+          });
+
+          coordStyleSelect.addEventListener('change', (e) => {
+            this.coordStyle = e.target.value;
+            this.renderBoard();
+            this.updateUI();
           });
 
           document.getElementById('chkVarGuide').addEventListener('change', (e) => {
@@ -3359,7 +3430,7 @@ PL[B]TR[fc]
             if (changed) {
               this.hoverPos = pt;
               document.getElementById('statusHover').textContent = pt
-                ? `座標: ${toIntlCoord(pt.x, pt.y, this.state.height)}`
+                ? `座標: ${formatCoord(pt.x, pt.y, this.state.height, this.coordStyle)}`
                 : '座標: --';
               this.renderBoard();
             }
