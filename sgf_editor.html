@@ -1420,6 +1420,64 @@ PL[B]TR[fc]
         }, 10000);
       }
 
+      /**
+       * 前回保存したファイルハンドルを IndexedDB に永続化するヘルパー
+       * （File System Access API の startIn に渡すことで前回の保存フォルダを初期表示する）
+       */
+      const HANDLE_DB_NAME = 'igo_sgf_editor_handles_db';
+      const HANDLE_STORE_NAME = 'handles';
+      const LAST_SAVE_HANDLE_KEY = 'lastSaveFileHandle';
+
+      function openHandleDb() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined') {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(HANDLE_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(HANDLE_STORE_NAME)) {
+              db.createObjectStore(HANDLE_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveLastFileHandle(handle) {
+        if (!handle) return;
+        try {
+          const db = await openHandleDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+            tx.objectStore(HANDLE_STORE_NAME).put(handle, LAST_SAVE_HANDLE_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch (e) {
+          // プライベートブラウジング等での保存失敗は無視
+        }
+      }
+
+      async function loadLastFileHandle() {
+        try {
+          const db = await openHandleDb();
+          const handle = await new Promise((resolve, reject) => {
+            const tx = db.transaction(HANDLE_STORE_NAME, 'readonly');
+            const req = tx.objectStore(HANDLE_STORE_NAME).get(LAST_SAVE_HANDLE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return handle;
+        } catch (e) {
+          return null;
+        }
+      }
+
       /* =========================================================================
        * 2. Web Audio API 打ち音シンセサイザー
        * ========================================================================= */
@@ -1702,6 +1760,7 @@ PL[B]TR[fc]
           });
 
           for (const k of keys) {
+            if (k === 'AE') continue;
             const vals = node.props[k];
             if (!vals || vals.length === 0) continue;
             out += k;
@@ -2016,6 +2075,7 @@ PL[B]TR[fc]
           this.state = null;
           this.currentFileHandle = null;
           this.currentFileName = null;
+          this.lastSaveHandle = null;
 
           this.tool = 'play';
           this.showMoveNumbers = true;
@@ -2039,7 +2099,15 @@ PL[B]TR[fc]
 
           this.bindEvents();
           this.restoreFromStorage();
+          this.restoreLastSaveHandle();
           this.updateAll();
+        }
+
+        async restoreLastSaveHandle() {
+          const saved = await loadLastFileHandle();
+          if (saved) {
+            this.lastSaveHandle = saved;
+          }
         }
 
         createEmptyRoot(width, height = width) {
@@ -2839,18 +2907,31 @@ PL[B]TR[fc]
             const hasMoveProp = node.props['B'] !== undefined || node.props['W'] !== undefined;
             const targetNode = hasMoveProp ? this.ensureSetupChild(node) : node;
 
+            const baseBoard = targetNode.parent
+              ? GoEngine.computeState(this.root, targetNode.parent).board
+              : GoEngine.createEmptyBoard(st.width, st.height);
+            const baseStone = baseBoard[y][x];
+
             targetNode.removePropValue('AB', sgfCoord);
             targetNode.removePropValue('AW', sgfCoord);
             targetNode.removePropValue('AE', sgfCoord);
 
             if (this.tool === 'AB') {
-              if (currentStone !== 'B') targetNode.addPropValue('AB', sgfCoord);
-              else targetNode.addPropValue('AE', sgfCoord);
+              if (currentStone !== 'B') {
+                if (baseStone !== 'B') targetNode.addPropValue('AB', sgfCoord);
+              } else if (baseStone !== null) {
+                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+              }
             } else if (this.tool === 'AW') {
-              if (currentStone !== 'W') targetNode.addPropValue('AW', sgfCoord);
-              else targetNode.addPropValue('AE', sgfCoord);
+              if (currentStone !== 'W') {
+                if (baseStone !== 'W') targetNode.addPropValue('AW', sgfCoord);
+              } else if (baseStone !== null) {
+                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+              }
             } else if (this.tool === 'AE') {
-              if (currentStone !== null) targetNode.addPropValue('AE', sgfCoord);
+              if (baseStone !== null) {
+                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+              }
             }
 
             this.currentNode = targetNode;
@@ -2899,26 +2980,16 @@ PL[B]TR[fc]
           return child;
         }
 
-        getNextAutoLabel(node, kind) {
-          const used = new Set(
-            node.getPropList('LB')
-              .map(v => {
-                const idx = v.indexOf(':');
-                return idx >= 2 ? v.slice(idx + 1) : '';
-              })
-          );
-          if (kind === 'alpha') {
-            for (let i = 0; i < 26; i++) {
-              const ch = String.fromCharCode(65 + i);
-              if (!used.has(ch)) return ch;
+        removeStoneFromAncestorSetup(startNode, sgfCoord) {
+          let cur = startNode;
+          while (cur) {
+            cur.removePropValue('AB', sgfCoord);
+            cur.removePropValue('AW', sgfCoord);
+            cur.removePropValue('AE', sgfCoord);
+            if (cur.props['B'] !== undefined || cur.props['W'] !== undefined) {
+              break;
             }
-            return 'A';
-          } else {
-            for (let i = 1; i <= 99; i++) {
-              const s = String(i);
-              if (!used.has(s)) return s;
-            }
-            return '1';
+            cur = cur.parent;
           }
         }
 
@@ -3071,6 +3142,8 @@ PL[B]TR[fc]
               const writable = await this.currentFileHandle.createWritable();
               await writable.write(sgf);
               await writable.close();
+              this.lastSaveHandle = this.currentFileHandle;
+              saveLastFileHandle(this.currentFileHandle);
               showToast(`${filename} に上書き保存しました`, 'success');
               return;
             } catch (err) {
@@ -3089,24 +3162,49 @@ PL[B]TR[fc]
           const filename = this.getSuggestedFileName();
 
           // 1. PC版 Chrome / Edge 等: File System Access API で保存場所を指定
+          //    前回保存したファイルハンドルを startIn に渡し、同じフォルダを初期候補にする
           if (typeof window.showSaveFilePicker === 'function') {
+            const baseOptions = {
+              id: 'igo-sgf-save-dir',
+              suggestedName: filename,
+              types: [{
+                description: 'SGF 棋譜ファイル',
+                accept: { 'application/x-go-sgf': ['.sgf'], 'text/plain': ['.sgf'] }
+              }]
+            };
+            const startHandle = this.lastSaveHandle || this.currentFileHandle;
+
+            let handle = null;
             try {
-              const handle = await window.showSaveFilePicker({
-                suggestedName: filename,
-                types: [{
-                  description: 'SGF 棋譜ファイル',
-                  accept: { 'application/x-go-sgf': ['.sgf'], 'text/plain': ['.sgf'] }
-                }]
-              });
-              const writable = await handle.createWritable();
-              await writable.write(sgf);
-              await writable.close();
-              this.currentFileHandle = handle;
-              this.currentFileName = handle.name || filename;
-              showToast(`${this.currentFileName} を保存しました`, 'success');
-              return;
+              handle = await window.showSaveFilePicker(
+                startHandle ? { ...baseOptions, startIn: startHandle } : baseOptions
+              );
             } catch (err) {
               if (err && err.name === 'AbortError') return;
+              // 前回の保存先フォルダが削除・移動等で無効になっていた場合は startIn なしで再試行
+              if (startHandle) {
+                try {
+                  handle = await window.showSaveFilePicker(baseOptions);
+                } catch (retryErr) {
+                  if (retryErr && retryErr.name === 'AbortError') return;
+                }
+              }
+            }
+
+            if (handle) {
+              try {
+                const writable = await handle.createWritable();
+                await writable.write(sgf);
+                await writable.close();
+                this.currentFileHandle = handle;
+                this.currentFileName = handle.name || filename;
+                this.lastSaveHandle = handle;
+                saveLastFileHandle(handle);
+                showToast(`${this.currentFileName} を保存しました`, 'success');
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
             }
           }
 
@@ -3133,20 +3231,37 @@ PL[B]TR[fc]
 
         async openSgfWithPicker() {
           if (typeof window.showOpenFilePicker === 'function') {
+            const baseOptions = {
+              id: 'igo-sgf-save-dir',
+              multiple: false,
+              types: [{
+                description: 'SGF 棋譜ファイル',
+                accept: { 'application/x-go-sgf': ['.sgf'], 'text/plain': ['.sgf', '.txt'] }
+              }]
+            };
+            const startHandle = this.lastSaveHandle || this.currentFileHandle;
+
             try {
-              const [handle] = await window.showOpenFilePicker({
-                multiple: false,
-                types: [{
-                  description: 'SGF 棋譜ファイル',
-                  accept: { 'application/x-go-sgf': ['.sgf'], 'text/plain': ['.sgf', '.txt'] }
-                }]
-              });
+              const [handle] = await window.showOpenFilePicker(
+                startHandle ? { ...baseOptions, startIn: startHandle } : baseOptions
+              );
               const file = await handle.getFile();
               const text = await file.text();
               this.loadSgfText(text, file.name, handle);
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
+              if (startHandle) {
+                try {
+                  const [handle] = await window.showOpenFilePicker(baseOptions);
+                  const file = await handle.getFile();
+                  const text = await file.text();
+                  this.loadSgfText(text, file.name, handle);
+                  return;
+                } catch (retryErr) {
+                  if (retryErr && retryErr.name === 'AbortError') return;
+                }
+              }
             }
           }
           const input = document.getElementById('fileInput');
