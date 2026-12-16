@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>高機能 囲碁SGFエディター 仕様書</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-card: #243247;
+      --bg-code: #0b1220;
+      --border: #334155;
+      --border-light: #475569;
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-card: #f1f5f9;
+      --bg-code: #e2e8f0;
+      --border: #cbd5e1;
+      --border-light: #94a3b8;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.7;
+      min-height: 100dvh;
+    }
+
+    /* トップヘッダー */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #cbd5e1 45%, #0f172a 48%, #020617 100%);
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      width: 210px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 目立つエディター起動リンク（CTA） */
+    .btn-cta {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      border: 1px solid #7dd3fc;
+      color: #082f49;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+    }
+
+    body.light .btn-cta {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-cta:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      color: #082f49;
+      border-color: #bae6fd;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.45);
+    }
+
+    body.light .btn-cta:hover {
+      color: #ffffff;
+      border-color: #0369a1;
+    }
+
+    .btn-cta:active {
+      transform: translateY(0);
+    }
+
+    .btn-cta-lg {
+      padding: 11px 22px;
+      font-size: 15px;
+      border-radius: 8px;
+    }
+
+    .hero-cta-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .hero-cta-note {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-left: auto;
+    }
+
+    /* レイアウト */
+    .layout {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 24px;
+      padding: 20px;
+      align-items: start;
+    }
+
+    /* サイドバー目次 */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      max-height: calc(100dvh - 96px);
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 13px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-list a:hover,
+    .toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sidebar-cta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-cta .btn {
+      width: 100%;
+    }
+
+    /* メインコンテンツ */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--bg-surface), var(--bg-card));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .hero h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+      border: none;
+      padding: 0;
+    }
+
+    .hero p {
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pill.green {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .pill.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    /* セクションカード */
+    section.spec-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      scroll-margin-top: 76px;
+    }
+
+    section.spec-section.hidden-by-search {
+      display: none;
+    }
+
+    section.spec-section h2 {
+      font-size: 18px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      color: var(--text-main);
+    }
+
+    h3:first-of-type {
+      margin-top: 6px;
+    }
+
+    p {
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+      color: var(--text-sub);
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    li strong, p strong {
+      color: var(--text-main);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-code);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 0 var(--border);
+      display: inline-block;
+    }
+
+    /* テーブル */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      color: var(--text-sub);
+    }
+
+    /* コールアウト・式ボックス */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-main);
+      font-size: 13.5px;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+
+    .mini-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .mini-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .mini-card p, .mini-card ul {
+      font-size: 12.8px;
+      margin-bottom: 0;
+    }
+
+    .formula {
+      font-family: var(--font-mono);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin: 6px 0 10px;
+      font-size: 12.8px;
+      color: var(--text-main);
+      overflow-x: auto;
+    }
+
+    .search-status {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* レスポンシブ */
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+      .toc-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .hero-cta-note {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .toc-list {
+        grid-template-columns: 1fr;
+      }
+      .search-box {
+        width: 150px;
+      }
+      section.spec-section {
+        padding: 16px;
+      }
+      .btn-cta-lg {
+        width: 100%;
+      }
+    }
+
+    /* 印刷用スタイル */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .top-header, .sidebar, .search-status, .hero-cta-bar, .footer-cta {
+        display: none !important;
+      }
+      .layout {
+        display: block;
+        padding: 0;
+        max-width: none;
+      }
+      section.spec-section, .hero, .mini-card {
+        break-inside: avoid;
+        border-color: #cccccc;
+        background: #ffffff;
+        color: #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-icon"></div>
+      <div>
+        <h1>高機能 囲碁SGFエディター 仕様書</h1>
+        <div class="brand-sub">対象ファイル: <a href="./sgf_editor.html" style="color: var(--accent); font-weight: 600;">sgf_editor.html</a> ／ SGF FF[4]・オフライン単一HTML構成</div>
+      </div>
+    </div>
+    <div class="header-tools">
+      <a href="./sgf_editor.html" class="btn btn-cta" title="囲碁SGFエディターを開く">▶ SGFエディターを開く</a>
+      <input type="search" id="searchInput" class="search-box" placeholder="仕様をキーワード検索..." aria-label="仕様を検索" />
+      <button class="btn" id="btnTheme" title="ライト／ダーク表示を切替">☀ ライト表示</button>
+      <button class="btn" id="btnPrint" title="仕様書を印刷／PDF保存">🖨 印刷</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- サイドバー目次 -->
+    <nav class="sidebar" aria-label="目次">
+      <div class="toc-title">目次</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#sec-overview">1. 概要・アーキテクチャ</a></li>
+        <li><a href="#sec-board">2. 盤面サイズ・サンプル棋譜</a></li>
+        <li><a href="#sec-rules">3. 着手・劫・自殺手・パス</a></li>
+        <li><a href="#sec-setup">4. 置き石・石削除・手番指定</a></li>
+        <li><a href="#sec-marks">5. 記号・ラベル・専用カウンター</a></li>
+        <li><a href="#sec-scoring">6. 整地計算（日本/中国/新中国）</a></li>
+        <li><a href="#sec-display">7. 表示設定・座標・手数番号</a></li>
+        <li><a href="#sec-tree">8. 変化図ツリー・評価・コメント</a></li>
+        <li><a href="#sec-nav">9. ナビゲーション・自動再生・操作</a></li>
+        <li><a href="#sec-io">10. ファイル入出力・保存先記憶</a></li>
+        <li><a href="#sec-responsive">11. レスポンシブ表示設計</a></li>
+        <li><a href="#sec-sgf">12. 対応SGFプロパティ一覧</a></li>
+      </ul>
+      <div class="sidebar-cta">
+        <a href="./sgf_editor.html" class="btn btn-cta">▶ エディターを起動</a>
+      </div>
+    </nav>
+
+    <!-- 本文 -->
+    <main class="content">
+      <div class="hero">
+        <h2>高機能 囲碁SGFエディター 機能・仕様一覧</h2>
+        <p>
+          本ドキュメントは、単一HTMLファイル（<code>sgf_editor.html</code>）で動作する囲碁SGFエディターの現行仕様を網羅的にまとめたものです。
+          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、および日本・中国・新中国の3ルール対応整地計算を備えています。
+        </p>
+
+        <!-- 目立つエディター起動エリア -->
+        <div class="hero-cta-bar">
+          <a href="./sgf_editor.html" class="btn btn-cta btn-cta-lg">▶ 囲碁SGFエディターを開く</a>
+          <a href="./sgf_editor.html" target="_blank" rel="noopener noreferrer" class="btn">↗ 新しいタブで開く</a>
+          <span class="hero-cta-note">リンク先: <code>./sgf_editor.html</code>（同ディレクトリ）</span>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">単一HTML・完全オフライン動作</span>
+          <span class="pill">SGF FF[4] 準拠</span>
+          <span class="pill green">2×2〜25×25 任意盤面対応</span>
+          <span class="pill green">日本 / 中国 / 新中国ルール整地</span>
+          <span class="pill warn">PC・横置きiPad・iPhone対応</span>
+        </div>
+      </div>
+
+      <div class="search-status" id="searchStatus"></div>
+
+      <!-- 1. 概要 -->
+      <section class="spec-section" id="sec-overview">
+        <h2><span class="sec-num">1</span> 概要・アーキテクチャ</h2>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h4>完全クライアントサイド</h4>
+            <p>HTML・CSS・JavaScript を単一ファイルに統合。外部ライブラリやサーバー通信を一切行わず、すべての棋譜データは端末内で完結して処理されます。</p>
+          </div>
+          <div class="mini-card">
+            <h4>Canvas 2D 高精細描画</h4>
+            <p>碁盤（<code>#goCanvas</code>）と変化図ツリー（<code>#treeCanvas</code>）はいずれも <code>devicePixelRatio</code>（最大2倍）に対応した高精細描画を行います。</p>
+          </div>
+          <div class="mini-card">
+            <h4>Web Audio 打ち音合成</h4>
+            <p>音声ファイルを必要とせず、Web Audio API で「パチッ」とした高音アタック・石の芯・榧盤の木胴の響きをリアルタイム合成します（ヘッダーからON/OFF可能）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 盤面サイズ・サンプル棋譜 -->
+      <section class="spec-section" id="sec-board">
+        <h2><span class="sec-num">2</span> 盤面サイズ・サンプル棋譜</h2>
+        <h3>対応盤面サイズ（新規作成・読み込み）</h3>
+        <ul>
+          <li><strong>定型サイズプリセット</strong>：<code>19×19</code>、<code>13×13</code>、<code>11×11</code>、<code>9×9</code>、<code>8×8</code>、<code>7×7</code>、<code>6×6</code>、<code>5×5</code>、<code>4×4</code></li>
+          <li><strong>カスタム長方形サイズ（<code>X×Y</code>）</strong>：横幅 <code>2〜25</code> × 縦幅 <code>2〜25</code> の任意の盤面を作成・編集可能。</li>
+          <li><strong>SGF 記録形式</strong>：正方形は <code>SZ[19]</code> のように単一数値、長方形は SGF FF[4] 準拠の <code>SZ[横:縦]</code>（例：<code>SZ[11:7]</code>）で読み書きします。</li>
+          <li><strong>星（ホシ）の自動描画</strong>：定型正方形（5・7・9・11・13・19路）は標準位置、その他の長方形盤面は天元（縦横とも奇数かつ5以上）および四隅の星（7以上）を自動配置します。</li>
+        </ul>
+
+        <h3>内蔵サンプル棋譜（3種）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>サンプル名</th>
+                <th>サイズ</th>
+                <th>主な収録内容・確認できる機能</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>19路 変化図付き布石サンプル</td>
+                <td>19×19</td>
+                <td>分岐（変化図）、コメント、評価記号（<code>TE</code>/<code>IT</code>）、記号（<code>TR</code>/<code>LB</code>）</td>
+              </tr>
+              <tr>
+                <td>9路 白先詰碁サンプル</td>
+                <td>9×9</td>
+                <td>初期配置（<code>AB</code>/<code>AW</code>）、白番強制指定（<code>PL[W]</code>）、正解図・失敗図</td>
+              </tr>
+              <tr>
+                <td>11×7 長方形 辺の詰碁サンプル</td>
+                <td>11×7</td>
+                <td>長方形盤面（<code>SZ[11:7]</code>）、黒先指定（<code>PL[B]</code>）、国際標準座標</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. 着手・劫・自殺手・パス -->
+      <section class="spec-section" id="sec-rules">
+        <h2><span class="sec-num">3</span> 囲碁ルールエンジン（着手・劫・自殺手・パス）</h2>
+
+        <h3>通常着手と変化の自動分岐</h3>
+        <ul>
+          <li>「着手」モードで空点をクリックすると、現在の手番（<code>nextTurn</code>）の石が打たれ、現在ノードの子ノードとして追加されます。</li>
+          <li>すでに同じ手番・同じ座標の子ノードが存在する場合は、重複作成せずその既存ノードへ移動します。</li>
+          <li>呼吸点が 0 になった相手の石の連は自動的に打ち上げられ、手番側のアゲハマ（<code>captures</code>）に加算されます。打ち上げられた座標の手数番号も自動で消去されます。</li>
+        </ul>
+
+        <h3>劫と配置的スーパー劫（表示のみ）</h3>
+        <div class="callout">
+          <span class="callout-title">着手制限なし＋配置的スーパー劫の視覚警告</span>
+          シンプル劫による「直後に取り返せない」着手制限は設けておらず、劫であってもいつでもクリックして取り返せます。その代わり、<strong>配置的スーパー劫（Positional Superko）</strong>を盤面上に視覚表示します。
+        </div>
+        <ul>
+          <li><strong>判定ロジック</strong>：ルートノードの初期配置（および途中の配置ノード）から現在ノードまでのすべての盤面配置ハッシュ（<code>historyHashes</code>）を記録します。</li>
+          <li><strong>赤×マーカー表示</strong>：次の手番の石を打った結果（打ち上げおよび自殺手による連除去後）の盤面配置が過去履歴と一致する空点に対し、<strong>白縁取り付きの赤バツ印（×）</strong>を描画します。</li>
+          <li>単劫だけでなく、長生・三劫などの複数手前の同形再現にも対応します。左パネル「表示設定」のチェックボックスで表示の ON/OFF が可能です（整地モード中は自動非表示）。</li>
+        </ul>
+
+        <h3>自殺手の仕様</h3>
+        <ul>
+          <li>自殺手の着手禁止はありません。</li>
+          <li>相手の石を打ち上げた後に自分の連の呼吸点が 0 となる自殺手を打った場合、<strong>着手点を含む自分の石の連がすべて盤上から除去</strong>され、<strong>相手側のアゲハマ</strong>に加算されます。</li>
+          <li>ステータスバーの最終手表示には <code>(自殺)</code> と併記され、除去数とアゲハマ移動のトースト通知が表示されます。</li>
+          <li>自殺手によって盤面配置が過去局面と一致する空点も、配置的スーパー劫の赤×表示対象となります。</li>
+        </ul>
+
+        <h3>パス（<code>B[]</code> / <code>W[]</code>）</h3>
+        <ul>
+          <li>左パネルの「⏭ パス」ボタンを押すと、手番側のパスノード（<code>B[]</code> または <code>W[]</code>）を作成します。</li>
+          <li>読み込み時は空文字 <code>[]</code> に加え、19路以下での旧SGFパス記法 <code>[tt]</code> もパスとして解釈します。</li>
+        </ul>
+      </section>
+
+      <!-- 4. 置き石・石削除・手番指定 -->
+      <section class="spec-section" id="sec-setup">
+        <h2><span class="sec-num">4</span> 置き石・石削除・手番指定（PLプロパティ）</h2>
+
+        <h3>黒配置（<code>AB</code>）・白配置（<code>AW</code>）・石削除</h3>
+        <ul>
+          <li>ルートノードや配置専用ノードで石を配置・消去できます。着手（<code>B</code>/<code>W</code>）を含むノード上で配置ツールを使った場合は、自動的に子として配置専用ノードを生成して記録します。</li>
+          <li><strong><code>AE</code> タグを出力しない仕様</strong>：配置した石を取り消したり「石削除」ツールで削除したりしても、SGFに <code>AE</code> プロパティは追加せず、現在ノード（および直前の祖先配置ノード）の <code>AB</code>/<code>AW</code> から該当座標を除去します。シリアライズ時にも <code>AE</code> タグは除外されます。</li>
+          <li>着手（<code>B</code>/<code>W</code>）によって打たれた石は「石削除」では消せない仕様となっており、クリック時には手戻し・変化削除の利用を促す通知を表示します。</li>
+          <li>外部SGF読み込み時の矩形圧縮記法（例：<code>AB[aa:cc]</code>）を展開して表示・編集できます。</li>
+        </ul>
+
+        <h3>手番指定（<code>PL[B]</code> / <code>PL[W]</code> / 自動）</h3>
+        <ul>
+          <li>左パネルのセグメントボタンで、現在ノードからの次の手番を <strong>自動 / 黒番 <code>PL[B]</code> / 白番 <code>PL[W]</code></strong> から選択できます。</li>
+          <li>「自動」時は直前の着手色と逆の手番になり、初手以前で <code>HA &gt;= 2</code>（置き碁）の場合は白番、それ以外は黒番となります。</li>
+          <li><code>PL[B]</code> または <code>PL[W]</code> が指定されているノードでは、ステータスバーにオレンジ色のバッジ（例：<code>PL[W] 指定中</code>）が表示されます。</li>
+        </ul>
+      </section>
+
+      <!-- 5. 記号・ラベル・専用カウンター -->
+      <section class="spec-section" id="sec-marks">
+        <h2><span class="sec-num">5</span> 記号・ラベル・専用カウンター</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ツール</th>
+                <th>SGFプロパティ</th>
+                <th>動作・仕様</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>△ 三角 / □ 四角 / ○ 丸 / × バツ</td>
+                <td><code>TR</code> / <code>SQ</code> / <code>CR</code> / <code>MA</code></td>
+                <td>クリックで現在ノードにトグル配置・消去。黒石上は白線、白石上は黒線、空点上は濃紺線で視認性を確保。</td>
+              </tr>
+              <tr>
+                <td>A 英字</td>
+                <td><code>LB[xy:A]</code> 等</td>
+                <td>内部専用カウンター（<code>alphaCounter</code>）の値（<code>A〜Z, AA〜ZZZ</code>）を配置し、直後に +1 インクリメント。</td>
+              </tr>
+              <tr>
+                <td>1 数字</td>
+                <td><code>LB[xy:1]</code> 等</td>
+                <td>内部専用カウンター（<code>numCounter</code>）の値（<code>1〜9999</code>）を配置し、直後に +1 インクリメント。</td>
+              </tr>
+              <tr>
+                <td>T 自由文字 ＋ 入力欄（初期値「急」）</td>
+                <td><code>LB[xy:文字]</code></td>
+                <td>入力欄の文字（最大4文字、空白のみなら <code>A</code>）をそのまま配置。入力欄にフォーカス／入力すると自動で「T 自由文字」が選択されます。</td>
+              </tr>
+              <tr>
+                <td>全消去ボタン</td>
+                <td>全記号削除</td>
+                <td>現在ノードの <code>TR</code> / <code>SQ</code> / <code>CR</code> / <code>MA</code> / <code>LB</code> を一括消去します（カウンター値は維持）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>専用カウンター（英: / 数: / ↺）の仕様</h3>
+        <ul>
+          <li><strong>手動設定</strong>：「英:」入力欄（例：<code>D</code>, <code>AA</code>、小文字も自動大文字化）および「数:」入力欄（<code>1〜9999</code>）から次に配置する値をいつでも自由に変更できます。フォーカス時に対応するツールが自動選択されます。</li>
+          <li><strong>トグル消去時の挙動</strong>：すでにラベルがある交点をクリックするとラベルを削除しますが、カウンターは進みません。</li>
+          <li><strong>維持とリセット</strong>：ノード移動・ラベル削除・記号全消去ではカウンター値を<strong>維持</strong>します。<strong>「↺」リセットボタン</strong>押下時、または<strong>新規作成／SGF読み込み時</strong>に <code>A</code>・<code>1</code> へリセットされます。</li>
+          <li><strong>描画優先順位</strong>：空点上のラベルは盤面色の円を下地に描画します。手数番号がある石にラベルを置いた場合はラベルが優先表示されます。</li>
+        </ul>
+      </section>
+
+      <!-- 6. 整地計算 -->
+      <section class="spec-section" id="sec-scoring">
+        <h2><span class="sec-num">6</span> 整地計算（日本ルール・中国ルール・新中国ルール）</h2>
+        <p>
+          左パネルの「🧮 整地計算」を押すと、盤面上部に整地バナーが表示され、リアルタイムに地と勝敗を計算します。
+          勝敗表示の単位はすべてのルールで一貫して <strong>「目」</strong> を使用します。
+        </p>
+
+        <h3>盤面クリックによる手動調整</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>① 死石の指定（石をクリック）</h4>
+            <p>石をクリックすると、上下左右に連結した同色の連全体が一括で死石にトグル切替されます。死石は <strong>半透明＋赤バツ（×）</strong> で表示されます。</p>
+          </div>
+          <div class="mini-card">
+            <h4>② 地にならない空点の除外（空点をクリック）</h4>
+            <p>セキの眼など、地として数えない空点をクリックするとトグルで地から除外されます（<strong>濃スレート丸＋オレンジ枠・黄×</strong> で表示）。すでにダメの空点では案内を表示します。</p>
+          </div>
+        </div>
+
+        <h3>3ルールの計算式</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ルール</th>
+                <th>黒の合計点</th>
+                <th>白の合計点</th>
+                <th>補足</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>日本ルール</strong></td>
+                <td>黒地 ＋ 黒アゲハマ ＋ 白死石</td>
+                <td>白地 ＋ 白アゲハマ ＋ 黒死石 ＋ コミ</td>
+                <td>地計算（アゲハマ・盤上死石を使用）</td>
+              </tr>
+              <tr>
+                <td><strong>中国ルール</strong></td>
+                <td>黒生き石 ＋ 黒地</td>
+                <td>白生き石 ＋ 白地 ＋ コミ</td>
+                <td>数子法（アゲハマ不使用、単位は「目」）</td>
+              </tr>
+              <tr>
+                <td><strong>新中国ルール</strong></td>
+                <td>黒生き石 ＋ 黒地 ＋ (ボーナス)</td>
+                <td>白生き石 ＋ 白地 ＋ コミ ＋ (ボーナス)</td>
+                <td>下記条件を満たす側へ <code>+0.5目</code> 加算</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li><strong>新中国ルールの +0.5目ボーナス判定</strong>：
+            <ul>
+              <li>現在ノード末尾に連続パスがある場合：<strong>先にパスした側</strong>に <code>+0.5目</code>（内訳に <code>(先パス)</code> と表示）</li>
+              <li>どちらもまだパスしていない局面の場合：<strong>その次の手番の側</strong>に <code>+0.5目</code>（内訳に <code>(次手番)</code> と表示）</li>
+            </ul>
+          </li>
+          <li><strong>初期選択ルールの自動判定</strong>：ルートノードの <code>RU</code> プロパティに <code>New Chinese / 新中国</code> が含まれれば新中国ルール、<code>Chinese / 中国 / area</code> が含まれれば中国ルール、それ以外は日本ルールが初期選択されます。</li>
+        </ul>
+
+        <h3>実効コミの自動補正と手動変更</h3>
+        <p>
+          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>日本</code> 等）に設定されている状態で、中国ルールまたは新中国ルールで整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> を加味して実効コミを自動計算します。
+        </p>
+        <div class="formula">
+          日本ルール設定時・中国ルール実効コミ　 ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 1<br />
+          日本ルール設定時・新中国ルール実効コミ ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 0.5
+        </div>
+        <ul>
+          <li><strong>コミの手動変更</strong>：整地バナー上の「<strong>コミ:</strong>」数値入力欄（<code>0.5</code> 刻み・負数可）から、SGFの <code>KM</code> タグを書き換えることなく任意のコミ値で即座に再計算できます（内訳に <code>(手動)</code> と表示）。</li>
+          <li><strong>リセット動作</strong>：「自動」ボタンでコミのみ自動算出値に戻ります。「指定リセット」で死石・除外空点・手動コミをすべて解除します。整地モード中に別ノードへ移動した場合は、死石と除外空点のみ自動クリアされます。</li>
+          <li><strong>表示・保存上の仕様</strong>：整地モード中は手数番号・最終手マーカー・変化候補ガイド・スーパー劫赤×・ホバープレビューが一時非表示になります。また整地結果は画面確認専用であり、SGFファイルには保存されません。</li>
+        </ul>
+      </section>
+
+      <!-- 7. 表示設定 -->
+      <section class="spec-section" id="sec-display">
+        <h2><span class="sec-num">7</span> 表示設定・座標スタイル・手数番号</h2>
+
+        <h3>盤上の手数番号</h3>
+        <ul>
+          <li><strong>表示 ON / OFF</strong>：チェックボックスで盤面上の着手番号表示を切り替えられます。OFF にすると番号を隠し、最終手には青い丸マーカーのみを表示します（変化図ツリーの手数番号は常に表示されたまま維持されます）。</li>
+          <li><strong>表示モード（ON時）</strong>：「すべて表示」「最終手のみ」「直近10手」「変化開始から」の4モードから選択可能。</li>
+          <li><strong>開始手数リセット（<code>MN[]</code>）</strong>：現在ノードに <code>1〜999</code> の数値を指定すると、そのノードの手数番号を任意の番号から振り直せます。</li>
+        </ul>
+
+        <h3>座標スタイル（5種類）</h3>
+        <p>盤面4辺の座標表示、ステータスバーの最終手座標、マウスホバー座標のすべてが選択スタイルに連動します（表示の ON/OFF 切替も可能）。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>スタイル名</th>
+                <th>横軸（列）</th>
+                <th>縦軸（行）</th>
+                <th>表示例（19路 右上星）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>国際標準（デフォルト）</td>
+                <td><code>A〜Z</code>（I抜き）</td>
+                <td>下から <code>1〜Y</code></td>
+                <td><code>Q16</code></td>
+              </tr>
+              <tr>
+                <td>日本式・漢数字</td>
+                <td>左から <code>1〜X</code></td>
+                <td>上から <code>一〜二十五</code></td>
+                <td><code>16四</code></td>
+              </tr>
+              <tr>
+                <td>日本式・数字</td>
+                <td>左から <code>1〜X</code></td>
+                <td>上から <code>1〜Y</code></td>
+                <td><code>16-4</code></td>
+              </tr>
+              <tr>
+                <td>英数字・上から</td>
+                <td><code>A〜Z</code>（I抜き）</td>
+                <td>上から <code>1〜Y</code></td>
+                <td><code>Q4</code></td>
+              </tr>
+              <tr>
+                <td>SGF座標</td>
+                <td><code>a〜y</code></td>
+                <td>上から <code>a〜y</code></td>
+                <td><code>pd</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>その他の盤面表示オプション</h3>
+        <ul>
+          <li><strong>変化候補を盤面に表示</strong>：子ノードが2つ以上ある分岐点において、記号と重複しない空点に <code>A, B, C...</code> の円ガイドを描画します（本譜は青系、変化図はオレンジ系）。</li>
+          <li><strong>配置的スーパー劫を赤×表示</strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します。</li>
+        </ul>
+      </section>
+
+      <!-- 8. 変化図ツリー・評価・コメント -->
+      <section class="spec-section" id="sec-tree">
+        <h2><span class="sec-num">8</span> 変化図ツリー・評価記号・コメント</h2>
+        <ul>
+          <li><strong>変化図ツリー（<code>#treeCanvas</code>）</strong>：
+            <ul>
+              <li>分岐構造を視覚的に表示し、ノードクリックで任意の局面へ即座にジャンプします。</li>
+              <li>現在のノードおよびルートからの経路は水色でハイライトされ、現在ノードが見えるよう自動スクロールします。</li>
+              <li><strong>手数番号の常時表示</strong>：盤面側の番号表示設定に関わらず、ツリー上の各着手ノードには常に手数番号を表示します（ルートは <code>R</code>）。</li>
+              <li>コメント（<code>C</code>）が入力されているノードには右上に小さな緑ドットを表示します。</li>
+            </ul>
+          </li>
+          <li><strong>分岐操作</strong>：「本譜へ昇格」（兄弟配列の先頭へ移動しメインライン化）、「変化削除」（確認ダイアログ後に現在ノード以降を削除）。</li>
+          <li><strong>評価記号（2グループ併用可能）</strong>：
+            <ul>
+              <li>着手評価グループ（グループ内排他）：<code>! 好手 (TE)</code>、<code>? 悪手 (BM)</code>、<code>?! 疑問 (DO)</code>、<code>!? 興味 (IT)</code></li>
+              <li>形勢評価グループ（グループ内排他）：<code>●有利 (GB)</code>、<code>○有利 (GW)</code>、<code>＝互角 (DM)</code></li>
+            </ul>
+          </li>
+          <li><strong>ノード名（<code>N</code>）・コメント（<code>C</code>）</strong>：入力と同時に現在ノードへ即時反映・自動保存されます。</li>
+        </ul>
+      </section>
+
+      <!-- 9. ナビゲーション・自動再生・操作 -->
+      <section class="spec-section" id="sec-nav">
+        <h2><span class="sec-num">9</span> ナビゲーション・自動再生・ショートカット</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>操作 / キー</th>
+                <th>機能</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><kbd>←</kbd> / <kbd>→</kbd> または 盤面ホイール上下</td>
+                <td>1手戻る / 1手進む（本譜方向）</td>
+              </tr>
+              <tr>
+                <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+                <td>同じ親を持つ兄弟変化（別変化図）への切替</td>
+              </tr>
+              <tr>
+                <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+                <td>初手（ルート）へ移動 / 最終手へ移動</td>
+              </tr>
+              <tr>
+                <td><kbd>Space</kbd></td>
+                <td>自動再生の開始 / 一時停止（再生速度 <code>0.3s〜3.0s</code> をスライダー調整可能）</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>開いているモーダルダイアログを閉じる</td>
+              </tr>
+              <tr>
+                <td>ナビバー <code>&lt;&lt;</code> / <code>&gt;&gt;</code></td>
+                <td>10手戻る / 10手進む</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-muted);">※ テキスト入力欄・セレクトボックスにフォーカス中はキーボードショートカットが誤爆しないよう自動無効化されます。</p>
+      </section>
+
+      <!-- 10. ファイル入出力・保存先記憶 -->
+      <section class="spec-section" id="sec-io">
+        <h2><span class="sec-num">10</span> ファイル入出力・保存場所/ファイル名記憶・自動保存</h2>
+
+        <h3>読み込み方法</h3>
+        <ul>
+          <li><strong>開く（.sgf）ボタン</strong>：File System Access API（<code>showOpenFilePicker</code>）対応ブラウザでは前回の保存/参照フォルダを初期候補として開きます。非対応環境では標準のファイル選択ダイアログへ自動フォールバックします。</li>
+          <li><strong>ドラッグ＆ドロップ</strong>：画面全体へ <code>.sgf</code> ファイルをドロップして即座に読み込めます。</li>
+          <li><strong>SGFテキストモーダル</strong>：SGF生テキストの閲覧・クリップボードコピー・直接貼り付けによる読み込みに対応。</li>
+        </ul>
+
+        <h3>保存方法と前回フォルダ・ファイル名の記憶</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>機能 / 環境</th>
+                <th>動作仕様</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>保存 (.sgf)</strong></td>
+                <td>開いた/保存したファイルハンドルがあればそのまま上書き保存。ハンドルがなければデフォルト名でダウンロード保存。</td>
+              </tr>
+              <tr>
+                <td><strong>場所を指定して保存</strong><br />（PC版 Chrome / Edge 等）</td>
+                <td><code>showSaveFilePicker</code> を使用。保存したファイルハンドルを <strong>IndexedDB</strong> に永続化し、次回保存時は <code>startIn</code> と <code>id</code> により<strong>前回保存したフォルダ</strong>を初期候補として開きます。</td>
+              </tr>
+              <tr>
+                <td><strong>場所を指定して保存</strong><br />（iPad / iPhone / 非対応環境）</td>
+                <td><strong>「保存ファイル名を指定」モーダル</strong>を表示。前回のファイル名が拡張子手前まで選択された状態で初期入力され、<strong>Web Share API（共有シート）</strong>またはダウンロード保存を選択してファイル名を記憶します。</td>
+              </tr>
+              <tr>
+                <td><strong>デフォルトファイル名の優先順位</strong></td>
+                <td>① 現在開いている・保存したファイル名 → ② <code>localStorage</code> に記憶した前回保存ファイル名 → ③ 対局名（<code>GN</code>） → ④ <code>kifu.sgf</code></td>
+              </tr>
+              <tr>
+                <td><strong>PNG保存</strong></td>
+                <td>現在の盤面Canvasを <code>{ファイル名}_{手数}手目.png</code> として画像保存。</td>
+              </tr>
+              <tr>
+                <td><strong>自動保存</strong></td>
+                <td>編集のたびに <code>localStorage</code>（キー: <code>igo_sgf_editor_autosave_v1</code>）へ自動保存し、次回ページを開いた際に自動復元します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>対局情報（ルートプロパティ）モーダル</h3>
+        <p>
+          対局名（<code>GN</code>）、棋戦（<code>EV</code>）、黒/白対局者（<code>PB</code>/<code>PW</code>）、段級位（<code>BR</code>/<code>WR</code>）、日付（<code>DT</code>）、コミ（<code>KM</code>）、置き石（<code>HA</code>）、結果（<code>RE</code>）、ルール（<code>RU</code>）をフォームから編集できます。保存すると整地計算の初期ルールおよびコミ自動計算も連動して更新されます。
+        </p>
+      </section>
+
+      <!-- 11. レスポンシブ設計 -->
+      <section class="spec-section" id="sec-responsive">
+        <h2><span class="sec-num">11</span> レスポンシブ表示設計（PC・iPad・iPhone）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>画面幅・端末帯</th>
+                <th>レイアウト構成と最適化内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>900px 以上</strong><br />（PC・横置きiPad）</td>
+                <td><code>100dvh</code>＋縦スクロールなしの<strong>3カラム1画面フィット表示</strong>。盤面Canvasは中央空き領域へ絶対配置＆自動スケール（1マス最大 <code>110px</code>）し、小路盤でも大きく見やすく表示します。<code>900〜1220px</code> または高さ <code>820px</code> 以下ではパネル・ボタンをコンパクト化。</td>
+              </tr>
+              <tr>
+                <td><strong>768px〜899px</strong><br />（縦置きiPad・小型タブレット）</td>
+                <td>碁盤を上部全幅に配置し、その下に左パネル（編集）と右パネル（ツリー・コメント）を2カラムで並列表示。</td>
+              </tr>
+              <tr>
+                <td><strong>767px 以下</strong><br />（iPhone・スマートフォン）</td>
+                <td><strong>碁盤とナビゲーションを最上部</strong>に配置。ヘッダーは「開く」「保存」「☰ メニュー（展開式）」の1行に集約し、盤面下にモバイル専用タブ（<strong>「編集・記号・PL」／「変化図・コメント」</strong>）を設けて縦スクロールを最小限に抑えます。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>画面回転（<code>orientationchange</code>）およびモバイルブラウザのアドレスバー伸縮（<code>visualViewport</code> のリサイズ）を検知し、盤面とツリーを自動で再計算・再描画します。上部ノッチ・ステータスバーとの重なりを防ぐため <code>env(safe-area-inset-top)</code> にも対応しています。</p>
+      </section>
+
+      <!-- 12. 対応SGFプロパティ一覧 -->
+      <section class="spec-section" id="sec-sgf">
+        <h2><span class="sec-num">12</span> 対応SGFプロパティ一覧</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>カテゴリ</th>
+                <th>プロパティ</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ルート・対局情報</td>
+                <td><code>GM</code> <code>FF</code> <code>CA</code> <code>AP</code> <code>SZ</code> <code>KM</code> <code>HA</code> <code>GN</code> <code>EV</code> <code>DT</code> <code>PB</code> <code>BR</code> <code>PW</code> <code>WR</code> <code>RE</code> <code>RU</code></td>
+                <td>棋譜フォーマット・盤面サイズ（長方形 <code>X:Y</code> 含む）・コミ・置き石・対局者・ルール等</td>
+              </tr>
+              <tr>
+                <td>着手・配置・手番</td>
+                <td><code>B</code> <code>W</code> <code>AB</code> <code>AW</code> <code>PL</code></td>
+                <td>着手（パス含む）、置き石（矩形圧縮記法読み込み対応）、手番指定。※<code>AE</code> は読み込み時のみ解釈し出力からは除外</td>
+              </tr>
+              <tr>
+                <td>記号・ラベル</td>
+                <td><code>TR</code> <code>SQ</code> <code>CR</code> <code>MA</code> <code>LB</code></td>
+                <td>三角・四角・丸・バツ（矩形圧縮記法読み込み対応）、文字ラベル</td>
+              </tr>
+              <tr>
+                <td>手数・注釈・評価</td>
+                <td><code>MN</code> <code>N</code> <code>C</code> <code>TE</code> <code>BM</code> <code>DO</code> <code>IT</code> <code>GB</code> <code>GW</code> <code>DM</code></td>
+                <td>開始手数リセット、ノード名、コメント、着手評価、形勢評価</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-cta">
+          <a href="./sgf_editor.html" class="btn btn-cta btn-cta-lg">▶ 囲碁SGFエディター（sgf_editor.html）を開く</a>
+        </div>
+        <div>高機能 囲碁SGFエディター 仕様書（<code>sgf_editor.html</code> 現行実装ベース）</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // テーマ切替
+      const btnTheme = document.getElementById('btnTheme');
+      btnTheme.addEventListener('click', () => {
+        const isLight = document.body.classList.toggle('light');
+        btnTheme.textContent = isLight ? '🌙 ダーク表示' : '☀ ライト表示';
+      });
+
+      // 印刷
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      // セクション絞り込み検索
+      const searchInput = document.getElementById('searchInput');
+      const searchStatus = document.getElementById('searchStatus');
+      const sections = Array.from(document.querySelectorAll('section.spec-section'));
+      const tocLinks = Array.from(document.querySelectorAll('#tocList a'));
+
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          sections.forEach(s => s.classList.remove('hidden-by-search'));
+          searchStatus.style.display = 'none';
+          return;
+        }
+        let hit = 0;
+        sections.forEach(s => {
+          const matched = s.textContent.toLowerCase().includes(q);
+          s.classList.toggle('hidden-by-search', !matched);
+          if (matched) hit++;
+        });
+        searchStatus.style.display = 'block';
+        searchStatus.textContent = hit > 0
+          ? `「${searchInput.value.trim()}」に一致するセクション: ${hit} / ${sections.length} 件`
+          : `「${searchInput.value.trim()}」に一致する仕様項目は見つかりませんでした。`;
+      });
+
+      // スクロール連動の目次アクティブ表示
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              tocLinks.forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+              });
+            }
+          }
+        }, { rootMargin: '-20% 0px -70% 0px' });
+
+        sections.forEach(s => observer.observe(s));
+      }
+    })();
+  </script>
+</body>
+</html>
