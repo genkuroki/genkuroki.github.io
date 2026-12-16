@@ -472,6 +472,23 @@
       padding: 3px 8px;
       font-size: 11px;
     }
+    .score-komi-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .score-komi-label {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .score-komi-input {
+      width: 68px;
+      padding: 3px 6px !important;
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
     .score-hint {
       font-size: 11px;
       color: #cbd5e1;
@@ -1122,6 +1139,10 @@
             <input type="checkbox" id="chkVarGuide" checked />
             <span>変化候補を盤面に表示</span>
           </label>
+          <label class="checkbox-label" title="石の配置が過去と一致する空点に赤の×を表示します（着手自体はいつでも可能）">
+            <input type="checkbox" id="chkSuperko" checked />
+            <span>配置的スーパー劫を赤×表示</span>
+          </label>
         </div>
       </div>
     </aside>
@@ -1160,10 +1181,15 @@
               <button data-rule="chinese">中国ルール</button>
               <button data-rule="new_chinese">新中国ルール</button>
             </div>
+            <div class="score-komi-control" title="整地計算で使用するコミを手動で変更できます">
+              <label for="scoreKomiInput" class="score-komi-label">コミ:</label>
+              <input type="number" id="scoreKomiInput" class="score-komi-input" step="0.5" placeholder="自動" />
+              <button class="btn btn-sm" id="btnResetScoreKomi" title="コミを自動計算値に戻す">自動</button>
+            </div>
             <span class="score-hint">石クリック: 死石切替 ／ 地クリック: 地から除外（セキ等）</span>
           </div>
           <div class="row">
-            <button class="btn btn-sm" id="btnResetScore" title="死石と除外空点の指定をすべて解除">指定リセット</button>
+            <button class="btn btn-sm" id="btnResetScore" title="死石・除外空点・手動コミの指定をすべてリセット">指定リセット</button>
             <button class="btn btn-sm" id="btnExitScore">整地終了</button>
           </div>
         </div>
@@ -1318,6 +1344,32 @@
     </div>
   </div>
 
+  <!-- 保存ファイル名指定モーダル（showSaveFilePicker非対応環境向け） -->
+  <div class="modal-backdrop" id="saveNameModal">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <span>保存ファイル名を指定</span>
+        <button class="btn btn-sm" data-close="saveNameModal">✕</button>
+      </div>
+      <form id="saveNameForm">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="saveFileNameInput">ファイル名（拡張子 .sgf は自動補完されます）</label>
+            <input type="text" id="saveFileNameInput" autocomplete="off" placeholder="kifu.sgf" />
+          </div>
+          <p style="font-size: 11.5px; color: var(--text-muted);">
+            入力したファイル名は記憶され、次回の「保存」「場所を指定して保存」のデフォルト候補になります。
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="saveNameModal">キャンセル</button>
+          <button type="button" class="btn" id="btnModalDownload">ダウンロード保存</button>
+          <button type="submit" class="btn btn-primary" id="btnModalShareSave">場所を指定して保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ドラッグ＆ドロップオーバーレイ -->
   <div class="drop-overlay" id="dropOverlay">ここに .sgf ファイルをドロップして読み込み</div>
 
@@ -1332,6 +1384,7 @@
        * 1. 定数・ユーティリティ
        * ========================================================================= */
       const STORAGE_KEY = 'igo_sgf_editor_autosave_v1';
+      const LAST_FILENAME_KEY = 'igo_sgf_editor_last_filename_v1';
       // 国際標準座標（GTP / KGS / OGS標準: I抜き25文字）
       const COORD_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
       const MIN_BOARD_SIZE = 2;
@@ -1403,20 +1456,20 @@
 
       // 内蔵サンプル棋譜
       const SAMPLES = {
-        fuseki: `(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[6.5]GN[布石と変化図サンプル]PB[黒番]PW[白番]DT[2026-12-16]C[星と小目の基本的な布石サンプルです。\n右の変化図ツリーや盤面のガイドから分岐を確認できます。]
+        fuseki: `(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[6.5]RU[Japanese]GN[布石と変化図サンプル]PB[黒番]PW[白番]DT[2026-12-16]C[星と小目の基本的な布石サンプルです。\n右の変化図ツリーや盤面のガイドから分岐を確認できます。]
 ;B[pd]C[黒1は右上の星（Q16）。];W[dp]C[白2も左下の星（D4）。];B[pp]C[黒3は右下の星（Q4）。];W[dd]C[白4は左上の星（D16）。]
 ;B[fq]N[カカリ]C[黒5（F3）と左下にカカリ。ここから変化が分かれます。]
 (;W[cn]TE[1]C[本譜：白6（C6）と一間に受ける穏やかな手。];B[jp]C[黒7（K4）とヒラキ。];W[qf]C[白8（R14）と右上にカカリ。];B[nd]C[黒9（O16）と一間に受けます。])
 (;W[hq]IT[1]N[ハサミ変化]C[変化図：白6（H3）と三間低バサミにする積極策。]TR[fq]LB[dq:A][dn:B]
 ;B[dq]C[黒7（D3）と三々に入るのが簡明な打ち方です。];W[cq]C[白8（C3）と押さえ。];B[cr]C[黒9（C2）とハネて定石へ。]))`,
-        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
+        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]RU[Japanese]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
 AB[bb][cb][db][eb][fb][bc][fc][bd][cd][dd][ed][fd]
 AW[ba][ca][da][ea][fa][ga][gb][gc][gd][ge][fe][ee][de][ce][be][ae][ad][ac][ab]
 PL[W]TR[dc]
 (;W[dc]TE[1]N[正解図]C[白1（D7）の急所（三目中手）が正解です！\n黒はどこに打っても二眼できません。]
 ;B[ec];W[cc]C[黒は欠け眼になり死にです。])
 (;W[cc]BM[1]N[失敗図]C[白1（C7）と端から詰めるのは失敗です。];B[dc]C[黒2（D7）と急所に打たれて生きられます。]))`,
-        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7]）を使った辺の黒先詰碁です。\n国際標準座標（A〜L[I抜き]、1〜7）で確認できます。]
+        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]RU[Japanese]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7]）を使った辺の黒先詰碁です。\n国際標準座標（A〜L[I抜き]、1〜7）で確認できます。]
 AB[cb][db][eb][fb][gb][hb][ib][cc][ic][cd][id]
 AW[ba][ca][da][ea][fa][ga][ha][ia][ja][jb][jc][jd][je][ie][he][ge][fe][ee][de][ce][be][bd][bc][bb]
 PL[B]TR[fc]
@@ -1529,6 +1582,7 @@ PL[B]TR[fc]
 
       function showToast(message, type = 'info') {
         const container = document.getElementById('toastContainer');
+        if (!container) return;
         const el = document.createElement('div');
         el.className = `toast ${type}`;
         el.textContent = message;
@@ -1925,11 +1979,37 @@ PL[B]TR[fc]
       }
 
       /* =========================================================================
-       * 4. 囲碁ルールエンジン（盤面計算・打ち上げ・コウ・手番判定・整地）
+       * 4. 囲碁ルールエンジン（盤面計算・打ち上げ・配置的スーパー劫判定・整地）
        * ========================================================================= */
       class GoEngine {
         static createEmptyBoard(width, height) {
           return Array.from({ length: height }, () => Array(width).fill(null));
+        }
+
+        /**
+         * ルートノード（初期盤面）に配置されている黒石・白石の数と差（黒石数 - 白石数）を算出する
+         */
+        static countInitialStones(root) {
+          const { width, height } = parseSzProp(root.getProp('SZ'));
+          const board = this.createEmptyBoard(width, height);
+          for (const pt of expandSgfCoords(root.getPropList('AB'), width, height)) {
+            board[pt.y][pt.x] = 'B';
+          }
+          for (const pt of expandSgfCoords(root.getPropList('AW'), width, height)) {
+            board[pt.y][pt.x] = 'W';
+          }
+          for (const pt of expandSgfCoords(root.getPropList('AE'), width, height)) {
+            board[pt.y][pt.x] = null;
+          }
+          let black = 0;
+          let white = 0;
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (board[y][x] === 'B') black++;
+              else if (board[y][x] === 'W') white++;
+            }
+          }
+          return { black, white, diff: black - white };
         }
 
         static cloneBoard(board) {
@@ -1978,14 +2058,19 @@ PL[B]TR[fc]
           return { stones, liberties: libSet.size };
         }
 
-        static applyMove(board, x, y, color, prevBoardHash = null) {
+        /**
+         * 着手を盤面へ適用する
+         * ※劫および自殺手も着手可能（着手制限は盤外・既存石のみ）
+         * ※自殺手の場合は着手点を含む自分の石の連を除去し、相手のアゲハマ(selfCaptured)として返す
+         */
+        static applyMove(board, x, y, color) {
           const height = board.length;
           const width = board[0].length;
           if (x < 0 || y < 0 || x >= width || y >= height) {
-            return { valid: false, reason: '盤外です', captured: 0, capturedCoords: [], board };
+            return { valid: false, reason: '盤外です', captured: 0, selfCaptured: 0, capturedCoords: [], selfCapturedCoords: [], board };
           }
           if (board[y][x] !== null) {
-            return { valid: false, reason: 'すでに石があります', captured: 0, capturedCoords: [], board };
+            return { valid: false, reason: 'すでに石があります', captured: 0, selfCaptured: 0, capturedCoords: [], selfCapturedCoords: [], board };
           }
 
           const next = this.cloneBoard(board);
@@ -2007,16 +2092,42 @@ PL[B]TR[fc]
             }
           }
 
+          // 自殺手の場合は着手点を含む自分の石の連をすべて盤上から除去する
+          let selfCaptured = 0;
+          const selfCapturedCoords = [];
           const selfGrp = this.getGroupAndLiberties(next, x, y);
           if (selfGrp.liberties === 0) {
-            return { valid: false, reason: '自殺手は打てません', captured: 0, capturedCoords: [], board };
+            for (const [sx, sy] of selfGrp.stones) {
+              next[sy][sx] = null;
+              selfCaptured++;
+              selfCapturedCoords.push([sx, sy]);
+            }
           }
 
-          if (prevBoardHash && this.boardHash(next) === prevBoardHash) {
-            return { valid: false, reason: 'コウのためすぐには取り返せません', captured: 0, capturedCoords: [], board };
-          }
+          return { valid: true, captured, selfCaptured, capturedCoords, selfCapturedCoords, board: next };
+        }
 
-          return { valid: true, captured, capturedCoords, board: next };
+        /**
+         * 配置的スーパー劫（Positional Superko）の表示用判定
+         * 次の手番の石を打ったときに過去の盤面配置が再現される空点集合 ("x,y") を返す
+         * ※自殺手による連除去後の盤面が過去配置と一致する空点も自動的に含まれる
+         */
+        static computeSuperkoPoints(board, nextTurn, historyHashes) {
+          const superkoPoints = new Set();
+          if (!historyHashes || historyHashes.size === 0) return superkoPoints;
+          const height = board.length;
+          const width = board[0].length;
+
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (board[y][x] !== null) continue;
+              const res = this.applyMove(board, x, y, nextTurn);
+              if (res.valid && historyHashes.has(this.boardHash(res.board))) {
+                superkoPoints.add(`${x},${y}`);
+              }
+            }
+          }
+          return superkoPoints;
         }
 
         static computeState(root, targetNode) {
@@ -2031,12 +2142,13 @@ PL[B]TR[fc]
           path.reverse();
 
           let board = this.createEmptyBoard(width, height);
-          let prevHash = null;
+          const historyHashes = new Set();
           let captures = { B: 0, W: 0 };
           let moveNumber = 0;
           let lastMove = null;
           let moveNumbers = new Map();
           let branchStartDepth = 0;
+          let lastTurnHint = null;
 
           for (let i = path.length - 1; i >= 1; i--) {
             if (path[i].parent && path[i].parent.children.length > 1) {
@@ -2056,17 +2168,26 @@ PL[B]TR[fc]
             }
 
             // 置き石・消去（矩形圧縮記法 aa:cc にも対応）
+            let hasSetup = false;
             for (const pt of expandSgfCoords(node.getPropList('AB'), width, height)) {
               board[pt.y][pt.x] = 'B';
               moveNumbers.delete(`${pt.x},${pt.y}`);
+              hasSetup = true;
             }
             for (const pt of expandSgfCoords(node.getPropList('AW'), width, height)) {
               board[pt.y][pt.x] = 'W';
               moveNumbers.delete(`${pt.x},${pt.y}`);
+              hasSetup = true;
             }
             for (const pt of expandSgfCoords(node.getPropList('AE'), width, height)) {
               board[pt.y][pt.x] = null;
               moveNumbers.delete(`${pt.x},${pt.y}`);
+              hasSetup = true;
+            }
+
+            // ルートノードの初期配置（および途中の配置ノード）を履歴に登録
+            if (idx === 0 || hasSetup) {
+              historyHashes.add(this.boardHash(board));
             }
 
             const hasB = node.props['B'] !== undefined;
@@ -2076,72 +2197,74 @@ PL[B]TR[fc]
               const raw = node.getProp(color) || '';
               moveNumber++;
               if (idx >= branchStartDepth) branchCounter++;
+              lastTurnHint = color === 'B' ? 'W' : 'B';
 
               if (isSgfPass(raw, width, height)) {
-                lastMove = { x: -1, y: -1, color, isPass: true };
-                prevHash = null;
+                lastMove = { x: -1, y: -1, color, isPass: true, isSuicide: false };
               } else {
                 const pt = fromSgfCoord(raw, width, height);
                 if (pt) {
-                  const beforeHash = this.boardHash(board);
-                  const res = this.applyMove(board, pt.x, pt.y, color, null);
+                  const res = this.applyMove(board, pt.x, pt.y, color);
                   if (res.valid) {
-                    prevHash = beforeHash;
                     board = res.board;
+                    historyHashes.add(this.boardHash(board));
                     captures[color] += res.captured;
+                    const opp = color === 'B' ? 'W' : 'B';
+                    if (res.selfCaptured > 0) {
+                      captures[opp] += res.selfCaptured;
+                    }
                     for (const [cx, cy] of res.capturedCoords) {
                       moveNumbers.delete(`${cx},${cy}`);
                     }
-                    lastMove = { x: pt.x, y: pt.y, color, isPass: false };
-                    moveNumbers.set(`${pt.x},${pt.y}`, {
-                      num: moveNumber,
-                      branchNum: idx >= branchStartDepth ? branchCounter : null
-                    });
+                    for (const [cx, cy] of res.selfCapturedCoords) {
+                      moveNumbers.delete(`${cx},${cy}`);
+                    }
+                    lastMove = { x: pt.x, y: pt.y, color, isPass: false, isSuicide: res.selfCaptured > 0 };
+                    if (res.selfCaptured === 0) {
+                      moveNumbers.set(`${pt.x},${pt.y}`, {
+                        num: moveNumber,
+                        branchNum: idx >= branchStartDepth ? branchCounter : null
+                      });
+                    }
                   }
                 }
               }
             }
+
+            // PLプロパティによる明示的な手番指定
+            const pl = node.getProp('PL');
+            if (pl === 'B' || pl === 'W') {
+              lastTurnHint = pl;
+            }
           }
 
-          const nextTurn = this.determineNextTurn(root, path);
+          let nextTurn = lastTurnHint;
+          if (!nextTurn) {
+            const ha = parseInt(root.getProp('HA'), 10);
+            nextTurn = (!isNaN(ha) && ha >= 2) ? 'W' : 'B';
+          }
+
+          const superkoPoints = this.computeSuperkoPoints(board, nextTurn, historyHashes);
 
           return {
             width,
             height,
             board,
-            prevHash,
             captures,
             moveNumber,
             lastMove,
             moveNumbers,
             nextTurn,
-            path
+            path,
+            historyHashes,
+            superkoPoints
           };
         }
 
-        static determineNextTurn(root, path) {
-          const current = path[path.length - 1];
-          const pl = current.getProp('PL');
-          if (pl === 'W' || pl === 'B') return pl;
-
-          for (let i = path.length - 1; i >= 0; i--) {
-            const n = path[i];
-            if (n.props['B'] !== undefined) return 'W';
-            if (n.props['W'] !== undefined) return 'B';
-            const npl = n.getProp('PL');
-            if (npl === 'W' || npl === 'B') return npl;
-          }
-
-          const ha = parseInt(root.getProp('HA') || '0', 10);
-          if (ha >= 2) return 'W';
-
-          return 'B';
-        }
-
         /**
-         * 新中国ルールの 0.5目ボーナス対象側を判定する
-         * - 現在局面までの末尾に連続パスがある場合：先にパスした側
-         * - どちらもまだパスしていない局面の場合：その次の手番の側 (nextTurn)
+         * 新中国ルールの 0.5目ボーナス付与先を判定する
+         * - 末尾に連続パスがある場合: 先にパスした側へ +0.5目
+         * - どちらもまだパスしていない局面: 次の手番の側へ +0.5目
          */
         static determineNewChineseBonus(path, width, height, nextTurn) {
           let firstPassColor = null;
@@ -2149,8 +2272,7 @@ PL[B]TR[fc]
             const node = path[i];
             const hasB = node.props['B'] !== undefined;
             const hasW = node.props['W'] !== undefined;
-            if (!hasB && !hasW) continue;
-
+            if (!hasB && !hasW) break;
             const color = hasB ? 'B' : 'W';
             const raw = node.getProp(color) || '';
             if (isSgfPass(raw, width, height)) {
@@ -2166,67 +2288,62 @@ PL[B]TR[fc]
         }
 
         /**
-         * 日本ルール / 中国ルール / 新中国ルール対応の整地計算
-         * - deadSet: 死石として指定された交点 ("x,y")
-         * - neutralSet: セキの眼など、地から除外する空点 ("x,y")
-         * - rule: 'japanese' | 'chinese' | 'new_chinese'
-         * - bonusSide: 新中国ルールで 0.5目を追加する側 ('B' | 'W' | null)
+         * 地計算・整地計算（日本ルール / 中国ルール / 新中国ルール）
          */
-        static computeScore(board, captures, deadSet, komi, neutralSet = new Set(), rule = 'japanese', bonusSide = null) {
+        static computeScore(board, captures, deadSet, komi, neutralSet, rule = 'japanese', bonusSide = null) {
           const height = board.length;
           const width = board[0].length;
           const work = this.cloneBoard(board);
+
           let deadB = 0;
           let deadW = 0;
+          let stonesB = 0;
+          let stonesW = 0;
 
-          for (const key of deadSet) {
-            const [x, y] = key.split(',').map(Number);
-            if (y >= 0 && y < height && x >= 0 && x < width) {
-              if (work[y][x] === 'B') {
-                deadB++;
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const c = work[y][x];
+              if (!c) continue;
+              const key = `${x},${y}`;
+              if (deadSet && deadSet.has(key)) {
+                if (c === 'B') deadB++;
+                else deadW++;
                 work[y][x] = null;
-              } else if (work[y][x] === 'W') {
-                deadW++;
-                work[y][x] = null;
+              } else {
+                if (c === 'B') stonesB++;
+                else stonesW++;
               }
             }
           }
 
-          // 盤上に残っている生きた石の数（中国・新中国ルール用）
-          let stonesB = 0;
-          let stonesW = 0;
-          for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-              if (work[y][x] === 'B') stonesB++;
-              else if (work[y][x] === 'W') stonesW++;
-            }
-          }
-
           const visited = new Set();
-          const territoryMap = new Map();
-          const excludedPoints = new Set();
           let terrB = 0;
           let terrW = 0;
+          const territoryMap = new Map();
+          const excludedPoints = new Set();
 
           for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
-              const key = `${x},${y}`;
-              if (work[y][x] !== null || visited.has(key)) continue;
+              if (work[y][x] !== null) continue;
+              const startKey = `${x},${y}`;
+              if (visited.has(startKey)) continue;
 
-              const stack = [[x, y]];
               const region = [];
+              const stack = [[x, y]];
+              visited.add(startKey);
               let touchesB = false;
               let touchesW = false;
-              visited.add(key);
 
               while (stack.length > 0) {
                 const [cx, cy] = stack.pop();
                 region.push([cx, cy]);
                 for (const [nx, ny] of this.getNeighbors(cx, cy, width, height)) {
-                  const c = work[ny][nx];
-                  if (c === 'B') touchesB = true;
-                  else if (c === 'W') touchesW = true;
-                  else {
+                  const nc = work[ny][nx];
+                  if (nc === 'B') {
+                    touchesB = true;
+                  } else if (nc === 'W') {
+                    touchesW = true;
+                  } else {
                     const nkey = `${nx},${ny}`;
                     if (!visited.has(nkey)) {
                       visited.add(nkey);
@@ -2308,6 +2425,7 @@ PL[B]TR[fc]
           this.currentFileHandle = null;
           this.currentFileName = null;
           this.lastSaveHandle = null;
+          this.lastSavedFileName = this.loadLastSavedFileName();
 
           this.tool = 'play';
           // 英字・数字ラベル専用の内部カウンター
@@ -2319,6 +2437,7 @@ PL[B]TR[fc]
           this.showCoords = true;
           this.coordStyle = 'intl';
           this.showVarGuide = true;
+          this.showSuperko = true;
           this.hoverPos = null;
 
           this.autoPlayTimer = null;
@@ -2328,6 +2447,7 @@ PL[B]TR[fc]
           this.deadStones = new Set();
           this.neutralPoints = new Set();
           this.scoreRule = 'japanese';
+          this.scoreKomiOverride = null;
           this.scoreNodeId = null;
 
           this.treeNodePositions = [];
@@ -2346,6 +2466,59 @@ PL[B]TR[fc]
           this.updateAll();
         }
 
+        createEmptyRoot(width = 19, height = 19) {
+          const root = new SgfNode(null);
+          root.setProp('GM', '1');
+          root.setProp('FF', '4');
+          root.setProp('CA', 'UTF-8');
+          root.setProp('AP', 'IgoSgfEditor:1.0');
+          root.setProp('SZ', formatSzProp(width, height));
+          root.setProp('KM', '6.5');
+          root.setProp('RU', 'Japanese');
+          const d = new Date();
+          const dt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          root.setProp('DT', dt);
+          return root;
+        }
+
+        syncLabelCounterUI() {
+          const alphaEl = document.getElementById('alphaCounterInput');
+          const numEl = document.getElementById('numCounterInput');
+          if (alphaEl) alphaEl.value = indexToAlpha(this.alphaCounter);
+          if (numEl) numEl.value = String(this.numCounter);
+        }
+
+        resetLabelCounters(notify = false) {
+          this.alphaCounter = 0;
+          this.numCounter = 1;
+          this.syncLabelCounterUI();
+          if (notify) {
+            showToast('英字(A)・数字(1)カウンターをリセットしました', 'info');
+          }
+        }
+
+        saveToStorage() {
+          try {
+            const sgf = serializeSgf(this.root);
+            localStorage.setItem(STORAGE_KEY, sgf);
+          } catch (e) {
+            // ストレージ容量超過・プライベートモード等は無視
+          }
+        }
+
+        restoreFromStorage() {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = parseSgf(saved);
+              this.root = parsed;
+              this.currentNode = this.root;
+            }
+          } catch (e) {
+            // 破損データ時は初期盤面のまま続行
+          }
+        }
+
         getKomi() {
           const raw = this.root.getProp('KM');
           if (raw === null || raw === '') return 6.5;
@@ -2361,20 +2534,25 @@ PL[B]TR[fc]
         /**
          * 整地ルールに応じた実効コミを算出する
          * - 設定が日本ルール(RU[Japanese]等)の場合:
-         *   ・中国ルール: KM + 1
-         *   ・新中国ルール: KM + 0.5
+         *   ・中国ルール: KM + 初期盤面の(黒石数 - 白石数) + 1
+         *   ・新中国ルール: KM + 初期盤面の(黒石数 - 白石数) + 0.5
+         * - 整地バナーで手動変更されている場合はその値を優先する
          */
         getEffectiveKomiInfo(rule = this.scoreRule) {
           const baseKomi = this.getKomi();
           const isJp = this.isJapaneseRuleProp();
           let adjust = 0;
-          if (isJp && rule === 'chinese') {
-            adjust = 1;
-          } else if (isJp && rule === 'new_chinese') {
-            adjust = 0.5;
+          let initDiff = 0;
+          if (isJp && (rule === 'chinese' || rule === 'new_chinese')) {
+            adjust = rule === 'chinese' ? 1 : 0.5;
+            initDiff = GoEngine.countInitialStones(this.root).diff;
           }
-          const effectiveKomi = Math.round((baseKomi + adjust) * 100) / 100;
-          return { baseKomi, adjust, effectiveKomi };
+          const autoKomi = Math.round((baseKomi + initDiff + adjust) * 100) / 100;
+          const isManual = this.scoreKomiOverride !== null && !isNaN(this.scoreKomiOverride);
+          const effectiveKomi = isManual
+            ? Math.round(this.scoreKomiOverride * 100) / 100
+            : autoKomi;
+          return { baseKomi, initDiff, adjust, autoKomi, effectiveKomi, isManual };
         }
 
         detectDefaultScoreRule() {
@@ -2393,159 +2571,154 @@ PL[B]TR[fc]
           this.neutralPoints.clear();
         }
 
+        sanitizeFileName(raw) {
+          let name = String(raw || '').trim().replace(/[\\/:*?"<>|]/g, '_');
+          if (!name) name = 'kifu';
+          if (!name.toLowerCase().endsWith('.sgf')) name += '.sgf';
+          return name;
+        }
+
+        loadLastSavedFileName() {
+          try {
+            const saved = localStorage.getItem(LAST_FILENAME_KEY);
+            return saved ? this.sanitizeFileName(saved) : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        rememberSavedFileName(name) {
+          const clean = this.sanitizeFileName(name);
+          this.lastSavedFileName = clean;
+          try {
+            localStorage.setItem(LAST_FILENAME_KEY, clean);
+          } catch (e) {
+            // ストレージ書き込み不可時は無視
+          }
+          return clean;
+        }
+
         async restoreLastSaveHandle() {
           const saved = await loadLastFileHandle();
           if (saved) {
             this.lastSaveHandle = saved;
-          }
-        }
-
-        syncLabelCounterUI() {
-          const alphaEl = document.getElementById('alphaCounterInput');
-          const numEl = document.getElementById('numCounterInput');
-          if (alphaEl) alphaEl.value = indexToAlpha(this.alphaCounter);
-          if (numEl) numEl.value = String(this.numCounter);
-        }
-
-        resetLabelCounters(notify = false) {
-          this.alphaCounter = 0;
-          this.numCounter = 1;
-          this.syncLabelCounterUI();
-          if (notify) {
-            showToast('ラベルカウンターを A / 1 にリセットしました', 'info');
-          }
-        }
-
-        createEmptyRoot(width, height = width) {
-          const w = clampSize(width);
-          const h = clampSize(height);
-          const root = new SgfNode(null);
-          root.setProp('GM', '1');
-          root.setProp('FF', '4');
-          root.setProp('CA', 'UTF-8');
-          root.setProp('AP', 'IgoSgfEditor:1.6');
-          root.setProp('SZ', formatSzProp(w, h));
-          root.setProp('KM', '6.5');
-          root.setProp('RU', 'Japanese');
-          return root;
-        }
-
-        /* ----- 永続化 ----- */
-        saveToStorage() {
-          try {
-            const sgf = serializeSgf(this.root);
-            localStorage.setItem(STORAGE_KEY, sgf);
-          } catch (e) {
-            // ストレージ容量超過などは無視
-          }
-        }
-
-        restoreFromStorage() {
-          try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved && saved.trim().startsWith('(')) {
-              this.root = parseSgf(saved);
-              this.currentNode = this.root;
-              return;
+            if (!this.lastSavedFileName && saved.name) {
+              this.rememberSavedFileName(saved.name);
             }
-          } catch (e) {
-            // 破損時は新規作成
           }
-          this.root = this.createEmptyRoot(19, 19);
-          this.currentNode = this.root;
         }
 
-        /* ----- 全体更新 ----- */
+        /* =========================================================================
+         * 6. 状態更新・UI同期・碁盤Canvas描画
+         * ========================================================================= */
         updateAll(save = true) {
           if (this.tool === 'score' && this.scoreNodeId !== this.currentNode.id) {
             this.clearScoreMarks();
             this.scoreNodeId = this.currentNode.id;
           }
           this.state = GoEngine.computeState(this.root, this.currentNode);
+          this.updateUI();
           this.resizeBoardCanvas();
           this.renderBoard();
           this.renderTree();
-          this.updateUI();
           if (save) this.saveToStorage();
         }
 
-        /* ----- UI同期 ----- */
         updateUI() {
+          if (!this.state) return;
           const st = this.state;
           const node = this.currentNode;
 
+          // 手数・最終手・手番
           document.getElementById('statusMove').textContent = `${st.moveNumber} 手目`;
 
-          const lastMoveEl = document.getElementById('statusLastMove');
+          const lastEl = document.getElementById('statusLastMove');
           if (st.lastMove) {
-            lastMoveEl.style.display = 'inline-flex';
-            const lmColor = st.lastMove.color === 'B' ? '黒' : '白';
-            const lmDot = st.lastMove.color === 'B' ? 'black' : 'white';
-            const lmCoord = st.lastMove.isPass ? 'パス' : formatCoord(st.lastMove.x, st.lastMove.y, st.height, this.coordStyle);
-            lastMoveEl.innerHTML = `<span class="stone-dot ${lmDot}"></span> ${lmColor} ${lmCoord}`;
+            const cLabel = st.lastMove.color === 'B' ? '黒' : '白';
+            const posLabel = st.lastMove.isPass
+              ? 'パス'
+              : formatCoord(st.lastMove.x, st.lastMove.y, st.height, this.coordStyle) + (st.lastMove.isSuicide ? ' (自殺)' : '');
+            lastEl.textContent = `${cLabel}: ${posLabel}`;
+            lastEl.style.display = '';
           } else {
-            lastMoveEl.style.display = 'none';
+            lastEl.style.display = 'none';
           }
 
           const turnEl = document.getElementById('statusTurn');
-          const turnDot = st.nextTurn === 'B' ? 'black' : 'white';
-          const turnText = st.nextTurn === 'B' ? '黒番' : '白番';
-          turnEl.innerHTML = `<span class="stone-dot ${turnDot}"></span> 次: ${turnText}`;
+          turnEl.innerHTML = `<span class="stone-dot ${st.nextTurn === 'B' ? 'black' : 'white'}"></span> 次: ${st.nextTurn === 'B' ? '黒番' : '白番'}`;
 
-          const plProp = node.getProp('PL');
+          const pl = node.getProp('PL');
           const plBadge = document.getElementById('statusPlBadge');
-          if (plProp === 'B' || plProp === 'W') {
-            plBadge.style.display = 'inline-flex';
-            plBadge.textContent = `PL[${plProp}] 指定中`;
+          if (pl === 'B' || pl === 'W') {
+            plBadge.textContent = `PL[${pl}] 指定中`;
+            plBadge.style.display = '';
           } else {
             plBadge.style.display = 'none';
           }
 
-          document.getElementById('capB').textContent = st.captures.B;
-          document.getElementById('capW').textContent = st.captures.W;
+          // アゲハマ・対局メタ情報
+          document.getElementById('capB').textContent = String(st.captures.B);
+          document.getElementById('capW').textContent = String(st.captures.W);
 
+          const sizeText = st.width === st.height ? `${st.width}路盤` : `${st.width}×${st.height}盤`;
           const pb = this.root.getProp('PB') || '黒';
           const pw = this.root.getProp('PW') || '白';
-          const km = this.root.getProp('KM') || '6.5';
-          const szLabel = st.width === st.height ? `${st.width}路盤` : `${st.width}×${st.height}盤`;
-          document.getElementById('statusMeta').textContent = `${szLabel} / ${pb} vs ${pw} / コミ ${km}`;
+          document.getElementById('statusMeta').textContent = `${sizeText} / ${pb} vs ${pw} / コミ ${formatScoreNum(this.getKomi())}`;
 
-          // PLコントロール同期
-          const currentPl = plProp === 'B' || plProp === 'W' ? plProp : 'auto';
+          // PLコントロール
+          const plMode = (pl === 'B' || pl === 'W') ? pl : 'auto';
           document.querySelectorAll('#plControl button').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.pl === currentPl);
+            btn.classList.toggle('active', btn.dataset.pl === plMode);
           });
 
-          // MN入力同期
+          // MN入力
           document.getElementById('mnInput').value = node.getProp('MN') || '';
 
+          // 評価記号
+          document.querySelectorAll('#evalGrid button').forEach(btn => {
+            btn.classList.toggle('btn-active', node.props[btn.dataset.eval] !== undefined);
+          });
+
+          // ノード名・コメント
           document.getElementById('nodeNameInput').value = node.getProp('N') || '';
           document.getElementById('commentInput').value = node.getProp('C') || '';
 
-          // 評価記号ボタン
-          document.querySelectorAll('#evalGrid button').forEach(btn => {
-            const key = btn.dataset.eval;
-            btn.classList.toggle('btn-active', node.props[key] !== undefined);
-          });
+          // 分岐・ナビボタン状態
+          document.getElementById('btnPromote').disabled = !node.parent || node.parent.children.indexOf(node) <= 0;
+          document.getElementById('btnDeleteBranch').disabled = !node.parent;
 
-          // 分岐操作ボタンの有効/無効
-          document.getElementById('btnDeleteBranch').disabled = (node === this.root);
-          document.getElementById('btnPromote').disabled = (!node.parent || node.parent.children[0] === node);
+          const atStart = !node.parent;
+          const atEnd = node.children.length === 0;
+          document.getElementById('navStart').disabled = atStart;
+          document.getElementById('navBack10').disabled = atStart;
+          document.getElementById('navBack1').disabled = atStart;
+          document.getElementById('navFwd1').disabled = atEnd;
+          document.getElementById('navFwd10').disabled = atEnd;
+          document.getElementById('navEnd').disabled = atEnd;
 
-          // 整地ルール切替ボタン同期
+          // 整地計算バナー
+          const scoreBanner = document.getElementById('scoreBanner');
+          const isScore = this.tool === 'score';
+          scoreBanner.classList.toggle('show', isScore);
+
           document.querySelectorAll('#scoreRuleControl button').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.rule === this.scoreRule);
           });
 
-          // 整地バナー
-          const scoreBanner = document.getElementById('scoreBanner');
-          if (this.tool === 'score') {
-            scoreBanner.classList.add('show');
+          if (isScore) {
             const komiInfo = this.getEffectiveKomiInfo(this.scoreRule);
-            const bonusInfo = this.scoreRule === 'new_chinese'
+            const scoreKomiInput = document.getElementById('scoreKomiInput');
+            const btnResetScoreKomi = document.getElementById('btnResetScoreKomi');
+            if (scoreKomiInput && document.activeElement !== scoreKomiInput) {
+              scoreKomiInput.value = formatScoreNum(komiInfo.effectiveKomi);
+            }
+            if (btnResetScoreKomi) {
+              btnResetScoreKomi.disabled = !komiInfo.isManual;
+            }
+
+            const ncBonus = this.scoreRule === 'new_chinese'
               ? GoEngine.determineNewChineseBonus(st.path, st.width, st.height, st.nextTurn)
               : null;
-
             const sc = GoEngine.computeScore(
               st.board,
               st.captures,
@@ -2553,77 +2726,70 @@ PL[B]TR[fc]
               komiInfo.effectiveKomi,
               this.neutralPoints,
               this.scoreRule,
-              bonusInfo ? bonusInfo.side : null
+              ncBonus ? ncBonus.side : null
             );
 
             const diff = Math.round((sc.totalB - sc.totalW) * 100) / 100;
-            // 勝敗単位はすべてのルールで一貫して「目」を使用
-            const winner = diff > 0
-              ? `黒 ${formatScoreNum(diff)}目勝ち`
-              : diff < 0
-                ? `白 ${formatScoreNum(Math.abs(diff))}目勝ち`
-                : '持碁（引き分け）';
+            let resultStr = '持碁（引き分け）';
+            if (diff > 0) resultStr = `黒 ${formatScoreNum(diff)}目勝ち`;
+            else if (diff < 0) resultStr = `白 ${formatScoreNum(-diff)}目勝ち`;
 
-            const komiLabel = komiInfo.adjust > 0
-              ? `コミ${formatScoreNum(komiInfo.effectiveKomi)}<span style="color:var(--text-muted);">(KM${formatScoreNum(komiInfo.baseKomi)}+${formatScoreNum(komiInfo.adjust)})</span>`
-              : `コミ${formatScoreNum(komiInfo.effectiveKomi)}`;
-
-            const exclInfo = sc.excludedPoints.size > 0
-              ? ` <span style="color:var(--text-muted);">(除外空点:${sc.excludedPoints.size})</span>`
-              : '';
-
-            if (this.scoreRule === 'chinese') {
-              document.getElementById('scoreDetail').innerHTML =
-                `黒: 石${sc.stonesB} + 地${sc.terrB} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
-                `白: 石${sc.stonesW} + 地${sc.terrW} + ${komiLabel} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
-            } else if (this.scoreRule === 'new_chinese') {
-              const bonusBStr = sc.bonusB > 0 ? ` + 0.5<span style="color:#fde68a;">(${bonusInfo.reason})</span>` : '';
-              const bonusWStr = sc.bonusW > 0 ? ` + 0.5<span style="color:#fde68a;">(${bonusInfo.reason})</span>` : '';
-              document.getElementById('scoreDetail').innerHTML =
-                `黒: 石${sc.stonesB} + 地${sc.terrB}${bonusBStr} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
-                `白: 石${sc.stonesW} + 地${sc.terrW} + ${komiLabel}${bonusWStr} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
-            } else {
-              document.getElementById('scoreDetail').innerHTML =
-                `黒: 地${sc.terrB} + 浜${st.captures.B + sc.deadW} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
-                `白: 地${sc.terrW} + 浜${st.captures.W + sc.deadB} + ${komiLabel} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
+            let komiLabel = `コミ${formatScoreNum(komiInfo.effectiveKomi)}`;
+            if (komiInfo.isManual) {
+              komiLabel += '(手動)';
+            } else if (komiInfo.adjust > 0 || komiInfo.initDiff !== 0) {
+              const parts = [`KM${formatScoreNum(komiInfo.baseKomi)}`];
+              if (komiInfo.initDiff > 0) parts.push(`+石差${komiInfo.initDiff}`);
+              else if (komiInfo.initDiff < 0) parts.push(`-石差${-komiInfo.initDiff}`);
+              if (komiInfo.adjust > 0) parts.push(`+${formatScoreNum(komiInfo.adjust)}`);
+              komiLabel += `(${parts.join('')})`;
             }
-          } else {
-            scoreBanner.classList.remove('show');
+
+            let detailHtml = '';
+            if (this.scoreRule === 'japanese') {
+              detailHtml = `黒 <strong>${formatScoreNum(sc.totalB)}目</strong> (地${sc.terrB}+アゲ${st.captures.B}+死石${sc.deadW}) ／ 白 <strong>${formatScoreNum(sc.totalW)}目</strong> (地${sc.terrW}+アゲ${st.captures.W}+死石${sc.deadB}+${komiLabel}) → <strong>${resultStr}</strong>`;
+            } else if (this.scoreRule === 'chinese') {
+              detailHtml = `黒 <strong>${formatScoreNum(sc.totalB)}目</strong> (石${sc.stonesB}+地${sc.terrB}) ／ 白 <strong>${formatScoreNum(sc.totalW)}目</strong> (石${sc.stonesW}+地${sc.terrW}+${komiLabel}) → <strong>${resultStr}</strong>`;
+            } else {
+              const bBonusStr = sc.bonusB > 0 ? `+${formatScoreNum(sc.bonusB)}(${ncBonus.reason})` : '';
+              const wBonusStr = sc.bonusW > 0 ? `+${formatScoreNum(sc.bonusW)}(${ncBonus.reason})` : '';
+              detailHtml = `黒 <strong>${formatScoreNum(sc.totalB)}目</strong> (石${sc.stonesB}+地${sc.terrB}${bBonusStr}) ／ 白 <strong>${formatScoreNum(sc.totalW)}目</strong> (石${sc.stonesW}+地${sc.terrW}+${komiLabel}${wBonusStr}) → <strong>${resultStr}</strong>`;
+            }
+            if (sc.excludedPoints.size > 0) {
+              detailHtml += ` <span style="color:#fbbf24;">[除外空点: ${sc.excludedPoints.size}]</span>`;
+            }
+            document.getElementById('scoreDetail').innerHTML = detailHtml;
           }
         }
 
-        /* =========================================================================
-         * 6. 碁盤 Canvas 描画
-         * ========================================================================= */
         resizeBoardCanvas() {
+          if (!this.state) return;
           const stage = document.getElementById('boardStage');
-          const rect = stage.getBoundingClientRect();
-          const isDesktopFit = window.innerWidth >= 900;
+          const { width, height } = this.state;
+          const stageRect = stage.getBoundingClientRect();
 
-          const width = this.state ? this.state.width : 19;
-          const height = this.state ? this.state.height : 19;
-          const padRatio = this.showCoords ? 1.15 : 0.72;
+          const isWideLayout = window.innerWidth >= 900;
+          const padRatio = this.showCoords ? 1.15 : 0.65;
+          const unitsX = (width - 1) + padRatio * 2;
+          const unitsY = (height - 1) + padRatio * 2;
 
           let availW, availH;
-          if (isDesktopFit) {
-            stage.style.height = '';
-            availW = Math.max(160, rect.width - 16);
-            availH = Math.max(160, rect.height - 16);
+          if (isWideLayout) {
+            availW = Math.max(160, stageRect.width - 16);
+            availH = Math.max(160, stageRect.height - 16);
           } else {
-            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-            availW = Math.max(220, rect.width - 10);
-            availH = Math.max(220, Math.min(availW * 1.15, vh * 0.56));
+            availW = Math.max(200, stageRect.width - 12);
+            const maxMobH = Math.max(240, window.innerHeight * 0.66);
+            availH = Math.min(maxMobH, availW * (unitsY / unitsX) + 4);
           }
 
-          const cellW = availW / (Math.max(1, width - 1) + padRatio * 2);
-          const cellH = availH / (Math.max(1, height - 1) + padRatio * 2);
-          const cell = Math.max(10, Math.min(cellW, cellH, 110));
-          const pad = Math.max(this.showCoords ? 22 : 12, cell * padRatio);
+          let cell = Math.min(availW / unitsX, availH / unitsY);
+          cell = Math.max(12, Math.min(110, cell));
+          const pad = Math.round(cell * padRatio);
+          const pxW = Math.round(pad * 2 + (width - 1) * cell);
+          const pxH = Math.round(pad * 2 + (height - 1) * cell);
 
-          const pxW = Math.round(pad * 2 + cell * (width - 1));
-          const pxH = Math.round(pad * 2 + cell * (height - 1));
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
           this.canvas.width = Math.round(pxW * dpr);
           this.canvas.height = Math.round(pxH * dpr);
           this.canvas.style.width = `${pxW}px`;
@@ -2634,152 +2800,249 @@ PL[B]TR[fc]
         }
 
         renderBoard() {
+          if (!this.state) return;
           const ctx = this.ctx;
           const st = this.state;
           const node = this.currentNode;
           const { pad, cell, width, height, pxW, pxH } = this.boardMetrics;
+          const isScore = this.tool === 'score';
 
-          // 木目風盤面背景
-          const grad = ctx.createLinearGradient(0, 0, pxW, pxH);
-          grad.addColorStop(0, '#e2b66d');
-          grad.addColorStop(0.5, '#d6a456');
-          grad.addColorStop(1, '#c69043');
-          ctx.fillStyle = grad;
+          ctx.clearRect(0, 0, pxW, pxH);
+
+          // 1. 榧盤の背景グラデーション＆木目
+          const bgGrad = ctx.createLinearGradient(0, 0, pxW, pxH);
+          bgGrad.addColorStop(0, '#e3b86d');
+          bgGrad.addColorStop(0.5, '#d6a456');
+          bgGrad.addColorStop(1, '#c7903f');
+          ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, pxW, pxH);
 
-          // 微細な木目ライン
           ctx.save();
-          ctx.strokeStyle = 'rgba(120, 72, 18, 0.06)';
+          ctx.strokeStyle = 'rgba(120, 72, 18, 0.07)';
           ctx.lineWidth = 1;
-          for (let y = 3; y < pxH; y += 6) {
+          for (let y = 6; y < pxH; y += 7) {
             ctx.beginPath();
             ctx.moveTo(0, y);
-            ctx.lineTo(pxW, y + Math.sin(y * 0.05) * 2);
+            ctx.bezierCurveTo(pxW * 0.33, y + Math.sin(y * 0.1) * 2, pxW * 0.66, y - Math.cos(y * 0.08) * 2, pxW, y);
             ctx.stroke();
           }
           ctx.restore();
 
-          // 外枠の立体感
-          ctx.strokeStyle = 'rgba(70, 40, 10, 0.45)';
+          // 外枠シャドウライン
+          ctx.strokeStyle = 'rgba(69, 39, 10, 0.45)';
           ctx.lineWidth = 2;
           ctx.strokeRect(1, 1, pxW - 2, pxH - 2);
 
-          // 罫線
-          ctx.strokeStyle = '#3b240b';
-          ctx.lineWidth = Math.max(1, cell * 0.036);
-          const x0 = pad;
-          const y0 = pad;
-          const x1 = pad + cell * (width - 1);
-          const y1 = pad + cell * (height - 1);
+          // 2. 罫線
+          const xStart = pad;
+          const xEnd = pad + (width - 1) * cell;
+          const yStart = pad;
+          const yEnd = pad + (height - 1) * cell;
 
-          for (let i = 0; i < width; i++) {
-            const x = pad + i * cell;
-            ctx.beginPath();
-            ctx.moveTo(x, y0);
-            ctx.lineTo(x, y1);
-            ctx.stroke();
+          ctx.strokeStyle = '#3b240c';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0; x < width; x++) {
+            const gx = Math.round(pad + x * cell) + 0.5;
+            ctx.moveTo(gx, yStart);
+            ctx.lineTo(gx, yEnd);
           }
-          for (let j = 0; j < height; j++) {
-            const y = pad + j * cell;
-            ctx.beginPath();
-            ctx.moveTo(x0, y);
-            ctx.lineTo(x1, y);
-            ctx.stroke();
+          for (let y = 0; y < height; y++) {
+            const gy = Math.round(pad + y * cell) + 0.5;
+            ctx.moveTo(xStart, gy);
+            ctx.lineTo(xEnd, gy);
           }
+          ctx.stroke();
 
-          // 外周線をやや太く
-          ctx.lineWidth = Math.max(1.4, cell * 0.055);
-          ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+          // 外周の罫線をわずかに太く
+          ctx.strokeStyle = '#2a1806';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(xStart, yStart, xEnd - xStart, yEnd - yStart);
 
-          // 星（ホシ）
-          const stars = getStarPoints(width, height);
-          const starR = Math.max(2.2, cell * 0.11);
-          ctx.fillStyle = '#2b1806';
-          for (const [sx, sy] of stars) {
+          // 3. 星（ホシ）
+          const starR = Math.max(2.4, Math.min(4.8, cell * 0.115));
+          ctx.fillStyle = '#2a1806';
+          for (const [sx, sy] of getStarPoints(width, height)) {
             ctx.beginPath();
             ctx.arc(pad + sx * cell, pad + sy * cell, starR, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // 座標描画（選択中の座標スタイルに従う）
+          // 4. 座標（4辺）
           if (this.showCoords) {
-            const baseFontSize = Math.max(9, Math.min(14, Math.floor(cell * 0.34)));
-            ctx.fillStyle = '#42270c';
+            const fontSize = Math.max(9, Math.min(15, Math.floor(cell * 0.36)));
+            const offset = pad * 0.52;
+            ctx.fillStyle = '#3b240c';
+            ctx.font = `700 ${fontSize}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            const offset = pad * 0.48;
 
-            ctx.font = `700 ${baseFontSize}px var(--font-sans), sans-serif`;
             for (let x = 0; x < width; x++) {
-              const cx = pad + x * cell;
-              const colLabel = getCoordLabels(x, 0, height, this.coordStyle).col;
-              ctx.fillText(colLabel, cx, y0 - offset);
-              ctx.fillText(colLabel, cx, y1 + offset);
+              const { col } = getCoordLabels(x, 0, height, this.coordStyle);
+              const gx = pad + x * cell;
+              ctx.fillText(col, gx, yStart - offset);
+              ctx.fillText(col, gx, yEnd + offset);
             }
             for (let y = 0; y < height; y++) {
-              const cy = pad + y * cell;
-              const rowLabel = getCoordLabels(0, y, height, this.coordStyle).row;
-              const rowFontSize = rowLabel.length >= 3
-                ? Math.max(7, Math.floor(baseFontSize * 0.72))
-                : rowLabel.length === 2 && this.coordStyle === 'jp_kanji'
-                  ? Math.max(8, Math.floor(baseFontSize * 0.85))
-                  : baseFontSize;
-              ctx.font = `700 ${rowFontSize}px var(--font-sans), sans-serif`;
-              ctx.fillText(rowLabel, x0 - offset, cy);
-              ctx.fillText(rowLabel, x1 + offset, cy);
+              const { row } = getCoordLabels(0, y, height, this.coordStyle);
+              const gy = pad + y * cell;
+              ctx.fillText(row, xStart - offset, gy);
+              ctx.fillText(row, xEnd + offset, gy);
             }
           }
 
-          // 現在ノードに記号・ラベルがある座標セット（手数や変化ガイドとの重複回避用）
-          const markedCoords = this.getMarkedCoordSet(node, width, height);
-
-          // 整地モード：地および地から除外した空点の表示
-          if (this.tool === 'score') {
+          // 整地計算データ（整地モード時のみ）
+          let scoreData = null;
+          if (isScore) {
             const komiInfo = this.getEffectiveKomiInfo(this.scoreRule);
-            const bonusInfo = this.scoreRule === 'new_chinese'
+            const ncBonus = this.scoreRule === 'new_chinese'
               ? GoEngine.determineNewChineseBonus(st.path, st.width, st.height, st.nextTurn)
               : null;
-            const scoreInfo = GoEngine.computeScore(
+            scoreData = GoEngine.computeScore(
               st.board,
               st.captures,
               this.deadStones,
               komiInfo.effectiveKomi,
               this.neutralPoints,
               this.scoreRule,
-              bonusInfo ? bonusInfo.side : null
+              ncBonus ? ncBonus.side : null
             );
-            const sq = cell * 0.34;
-            for (const [key, owner] of scoreInfo.territoryMap.entries()) {
+          }
+
+          const markedSet = this.getMarkedCoordSet(node, width, height);
+          const stoneR = cell * 0.47;
+
+          // 5. 配置的スーパー劫の赤×表示（通常モード時・空点のみ）
+          if (!isScore && this.showSuperko && st.superkoPoints && st.superkoPoints.size > 0) {
+            for (const key of st.superkoPoints) {
+              const [sx, sy] = key.split(',').map(Number);
+              if (st.board[sy][sx] !== null) continue;
+              const cx = pad + sx * cell;
+              const cy = pad + sy * cell;
+              const r = cell * 0.24;
+
+              ctx.save();
+              ctx.lineCap = 'round';
+              // 白縁取り
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.lineWidth = Math.max(3.6, cell * 0.14);
+              ctx.beginPath();
+              ctx.moveTo(cx - r, cy - r);
+              ctx.lineTo(cx + r, cy + r);
+              ctx.moveTo(cx + r, cy - r);
+              ctx.lineTo(cx - r, cy + r);
+              ctx.stroke();
+              // 赤バツ本体
+              ctx.strokeStyle = '#ef4444';
+              ctx.lineWidth = Math.max(2.0, cell * 0.08);
+              ctx.beginPath();
+              ctx.moveTo(cx - r, cy - r);
+              ctx.lineTo(cx + r, cy + r);
+              ctx.moveTo(cx + r, cy - r);
+              ctx.lineTo(cx - r, cy + r);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // 6. 変化候補ガイド（分岐点のみ・整地モード外）
+          if (!isScore && this.showVarGuide && node.children.length > 1) {
+            node.children.forEach((child, idx) => {
+              const color = child.props['B'] !== undefined ? 'B' : (child.props['W'] !== undefined ? 'W' : null);
+              if (!color) return;
+              const raw = child.getProp(color) || '';
+              if (isSgfPass(raw, width, height)) return;
+              const pt = fromSgfCoord(raw, width, height);
+              if (!pt || st.board[pt.y][pt.x] !== null) return;
+              if (markedSet.has(raw)) return;
+
+              const cx = pad + pt.x * cell;
+              const cy = pad + pt.y * cell;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(cx, cy, cell * 0.34, 0, Math.PI * 2);
+              ctx.fillStyle = idx === 0 ? 'rgba(56, 189, 248, 0.26)' : 'rgba(245, 158, 11, 0.24)';
+              ctx.fill();
+              ctx.strokeStyle = idx === 0 ? '#0284c7' : '#d97706';
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `700 ${Math.max(9, Math.floor(cell * 0.36))}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(indexToAlpha(idx), cx, cy + 0.5);
+              ctx.restore();
+            });
+          }
+
+          // 7. 碁石の描画
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const color = st.board[y][x];
+              if (!color) continue;
+              const cx = pad + x * cell;
+              const cy = pad + y * cell;
+              const key = `${x},${y}`;
+              const isDead = isScore && this.deadStones.has(key);
+
+              ctx.save();
+              if (isDead) ctx.globalAlpha = 0.45;
+              this.drawStone(ctx, cx, cy, stoneR, color);
+              ctx.restore();
+
+              // 死石の赤×マーカー
+              if (isDead) {
+                const xr = cell * 0.22;
+                ctx.save();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = Math.max(2, cell * 0.09);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(cx - xr, cy - xr);
+                ctx.lineTo(cx + xr, cy + xr);
+                ctx.moveTo(cx + xr, cy - xr);
+                ctx.lineTo(cx - xr, cy + xr);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+          }
+
+          // 8. 整地モード時の地マーカー＆除外空点マーカー
+          if (isScore && scoreData) {
+            const sqSize = Math.max(5, cell * 0.28);
+            for (const [key, owner] of scoreData.territoryMap.entries()) {
               const [tx, ty] = key.split(',').map(Number);
               const cx = pad + tx * cell;
               const cy = pad + ty * cell;
-              ctx.fillStyle = owner === 'B' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(248, 250, 252, 0.9)';
-              ctx.strokeStyle = owner === 'B' ? '#ffffff' : '#334155';
-              ctx.lineWidth = 1;
-              ctx.fillRect(cx - sq / 2, cy - sq / 2, sq, sq);
-              ctx.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
+              ctx.save();
+              ctx.fillStyle = owner === 'B' ? '#0f172a' : '#f8fafc';
+              ctx.strokeStyle = owner === 'B' ? '#f8fafc' : '#475569';
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(cx - sqSize / 2, cy - sqSize / 2, sqSize, sqSize);
+              ctx.strokeRect(cx - sqSize / 2, cy - sqSize / 2, sqSize, sqSize);
+              ctx.restore();
             }
 
-            // 地から除外された空点マーカー（セキの眼など）
-            for (const key of this.neutralPoints) {
-              const [nx, ny] = key.split(',').map(Number);
-              if (ny < 0 || ny >= height || nx < 0 || nx >= width) continue;
-              if (st.board[ny][nx] !== null) continue;
-              const cx = pad + nx * cell;
-              const cy = pad + ny * cell;
-              const mr = Math.max(4, cell * 0.22);
-              const xr = mr * 0.55;
+            for (const key of scoreData.excludedPoints) {
+              const [ex, ey] = key.split(',').map(Number);
+              const cx = pad + ex * cell;
+              const cy = pad + ey * cell;
+              const er = Math.max(5, cell * 0.24);
               ctx.save();
               ctx.beginPath();
-              ctx.arc(cx, cy, mr, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+              ctx.arc(cx, cy, er, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
               ctx.fill();
               ctx.strokeStyle = '#f59e0b';
-              ctx.lineWidth = 1.4;
+              ctx.lineWidth = 1.6;
               ctx.stroke();
 
-              ctx.strokeStyle = '#fde68a';
-              ctx.lineWidth = 1.6;
+              const xr = er * 0.52;
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = Math.max(1.5, cell * 0.06);
+              ctx.lineCap = 'round';
               ctx.beginPath();
               ctx.moveTo(cx - xr, cy - xr);
               ctx.lineTo(cx + xr, cy + xr);
@@ -2790,139 +3053,100 @@ PL[B]TR[fc]
             }
           }
 
-          // 変化候補ガイド（分岐点：現在ノードに複数の変化があるときのみ表示）
-          if (this.showVarGuide && this.tool !== 'score' && node.children.length > 1) {
-            node.children.forEach((child, idx) => {
-              const raw = child.getProp('B') ?? child.getProp('W');
-              if (!raw || isSgfPass(raw, width, height)) return;
-              const pt = fromSgfCoord(raw, width, height);
-              if (!pt || st.board[pt.y][pt.x] !== null) return;
-              const coordKey = toSgfCoord(pt.x, pt.y);
-              if (markedCoords.has(coordKey)) return;
+          // 9. 手数番号＆最終手マーカー（整地モード外）
+          if (!isScore) {
+            let lastMoveNumberDrawn = false;
+            if (this.showMoveNumbers) {
+              for (const [key, info] of st.moveNumbers.entries()) {
+                const [mx, my] = key.split(',').map(Number);
+                const stone = st.board[my][mx];
+                if (!stone) continue;
+                if (markedSet.has(toSgfCoord(mx, my))) continue;
 
-              const cx = pad + pt.x * cell;
-              const cy = pad + pt.y * cell;
-              const r = cell * 0.36;
-              ctx.save();
-              ctx.beginPath();
-              ctx.arc(cx, cy, r, 0, Math.PI * 2);
-              ctx.fillStyle = idx === 0 ? 'rgba(56, 189, 248, 0.28)' : 'rgba(245, 158, 11, 0.28)';
-              ctx.fill();
-              ctx.lineWidth = 1.6;
-              ctx.strokeStyle = idx === 0 ? '#0284c7' : '#d97706';
-              ctx.stroke();
-
-              ctx.fillStyle = '#0f172a';
-              ctx.font = `700 ${Math.max(10, Math.floor(cell * 0.34))}px sans-serif`;
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(String.fromCharCode(65 + (idx % 26)), cx, cy + 0.5);
-              ctx.restore();
-            });
-          }
-
-          // 碁石の描画
-          const stoneR = cell * 0.465;
-          for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-              const color = st.board[y][x];
-              if (!color) continue;
-              const cx = pad + x * cell;
-              const cy = pad + y * cell;
-              const isDead = this.tool === 'score' && this.deadStones.has(`${x},${y}`);
-
-              ctx.save();
-              if (isDead) ctx.globalAlpha = 0.42;
-              this.drawStone(ctx, cx, cy, stoneR, color);
-              ctx.restore();
-
-              if (isDead) {
-                const xr = cell * 0.22;
-                ctx.strokeStyle = '#ef4444';
-                ctx.lineWidth = 2.2;
-                ctx.beginPath();
-                ctx.moveTo(cx - xr, cy - xr);
-                ctx.lineTo(cx + xr, cy + xr);
-                ctx.moveTo(cx + xr, cy - xr);
-                ctx.lineTo(cx - xr, cy + xr);
-                ctx.stroke();
-              }
-            }
-          }
-
-          // 手数（番号）および最終手マーカー
-          if (this.tool !== 'score') {
-            for (let y = 0; y < height; y++) {
-              for (let x = 0; x < width; x++) {
-                const color = st.board[y][x];
-                if (!color) continue;
-                const key = `${x},${y}`;
-                const info = st.moveNumbers.get(key);
-                if (!info) continue;
-
-                const isLast = st.lastMove && !st.lastMove.isPass && st.lastMove.x === x && st.lastMove.y === y;
+                const isLast = st.lastMove && !st.lastMove.isPass && st.lastMove.x === mx && st.lastMove.y === my;
                 let displayNum = null;
-                if (this.showMoveNumbers) {
-                  if (this.moveNumMode === 'all') {
-                    displayNum = info.num;
-                  } else if (this.moveNumMode === 'last' && isLast) {
-                    displayNum = info.num;
-                  } else if (this.moveNumMode === 'recent10' && info.num > st.moveNumber - 10) {
-                    displayNum = info.num;
-                  } else if (this.moveNumMode === 'branch' && info.branchNum !== null) {
-                    displayNum = info.branchNum;
-                  }
+                if (this.moveNumMode === 'all') {
+                  displayNum = info.num;
+                } else if (this.moveNumMode === 'last') {
+                  if (isLast) displayNum = info.num;
+                } else if (this.moveNumMode === 'recent10') {
+                  if (info.num > st.moveNumber - 10) displayNum = info.num;
+                } else if (this.moveNumMode === 'branch') {
+                  if (info.branchNum !== null) displayNum = info.branchNum;
                 }
 
-                const cx = pad + x * cell;
-                const cy = pad + y * cell;
-                const coordKey = toSgfCoord(x, y);
+                if (displayNum === null) continue;
+                if (isLast) lastMoveNumberDrawn = true;
 
-                if (displayNum !== null && !markedCoords.has(coordKey)) {
-                  const textStr = String(displayNum);
-                  const scale = textStr.length >= 3 ? 0.34 : textStr.length === 2 ? 0.41 : 0.46;
-                  ctx.fillStyle = isLast
-                    ? (color === 'B' ? '#38bdf8' : '#0284c7')
-                    : (color === 'B' ? '#f8fafc' : '#0f172a');
-                  ctx.font = `700 ${Math.max(8, Math.floor(cell * scale))}px sans-serif`;
-                  ctx.textAlign = 'center';
-                  ctx.textBaseline = 'middle';
-                  ctx.fillText(textStr, cx, cy + 0.5);
-                } else if (isLast && !markedCoords.has(coordKey)) {
+                const cx = pad + mx * cell;
+                const cy = pad + my * cell;
+                const txt = String(displayNum);
+
+                ctx.save();
+                if (isLast) {
                   ctx.beginPath();
-                  ctx.arc(cx, cy, stoneR * 0.44, 0, Math.PI * 2);
-                  ctx.strokeStyle = color === 'B' ? '#38bdf8' : '#0284c7';
-                  ctx.lineWidth = Math.max(1.8, cell * 0.08);
+                  ctx.arc(cx, cy, stoneR * 0.88, 0, Math.PI * 2);
+                  ctx.strokeStyle = '#38bdf8';
+                  ctx.lineWidth = Math.max(1.6, cell * 0.07);
                   ctx.stroke();
                 }
+                ctx.fillStyle = isLast
+                  ? (stone === 'B' ? '#7dd3fc' : '#0369a1')
+                  : (stone === 'B' ? '#f8fafc' : '#0f172a');
+                const scale = txt.length >= 3 ? 0.32 : txt.length === 2 ? 0.39 : 0.45;
+                ctx.font = `700 ${Math.max(8, Math.floor(cell * scale))}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(txt, cx, cy + 0.5);
+                ctx.restore();
+              }
+            }
+
+            // 最終手マーカー（番号非表示またはラベル優先時）
+            if (st.lastMove && !st.lastMove.isPass && !lastMoveNumberDrawn) {
+              const { x: lx, y: ly } = st.lastMove;
+              if (st.board[ly] && st.board[ly][lx] !== null && !markedSet.has(toSgfCoord(lx, ly))) {
+                const cx = pad + lx * cell;
+                const cy = pad + ly * cell;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, cell * 0.22, 0, Math.PI * 2);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = Math.max(2, cell * 0.08);
+                ctx.stroke();
+                ctx.restore();
               }
             }
           }
 
-          // 記号・ラベルの描画 (TR, SQ, CR, MA, LB)
+          // 10. 記号・ラベルの描画
           this.renderMarks(ctx, node, st, pad, cell);
 
-          // ホバープレビュー
-          if (this.hoverPos && this.tool !== 'score') {
-            const { x, y } = this.hoverPos;
-            if (x >= 0 && y >= 0 && x < width && y < height) {
-              const cx = pad + x * cell;
-              const cy = pad + y * cell;
-              if (this.tool === 'play' && st.board[y][x] === null) {
+          // 11. マウスホバープレビュー（整地モード外）
+          if (!isScore && this.hoverPos) {
+            const { x: hx, y: hy } = this.hoverPos;
+            if (hx >= 0 && hy >= 0 && hx < width && hy < height) {
+              const cx = pad + hx * cell;
+              const cy = pad + hy * cell;
+              const empty = st.board[hy][hx] === null;
+
+              if (this.tool === 'play' && empty) {
                 ctx.save();
                 ctx.globalAlpha = 0.42;
                 this.drawStone(ctx, cx, cy, stoneR, st.nextTurn);
                 ctx.restore();
-              } else if (this.tool === 'AB' || this.tool === 'AW') {
+              } else if ((this.tool === 'AB' || this.tool === 'AW') && empty) {
                 ctx.save();
                 ctx.globalAlpha = 0.42;
                 this.drawStone(ctx, cx, cy, stoneR, this.tool === 'AB' ? 'B' : 'W');
                 ctx.restore();
               } else {
                 ctx.save();
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(cx - cell * 0.36, cy - cell * 0.36, cell * 0.72, cell * 0.72);
+                ctx.beginPath();
+                ctx.arc(cx, cy, cell * 0.34, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
                 ctx.restore();
               }
             }
@@ -3065,6 +3289,7 @@ PL[B]TR[fc]
          * 7. 変化図ツリー Canvas 描画（手数番号付き・常に表示）
          * ========================================================================= */
         renderTree() {
+          if (!this.state) return;
           const canvas = this.treeCanvas;
           const ctx = this.treeCtx;
           const container = document.getElementById('treeContainer');
@@ -3304,7 +3529,7 @@ PL[B]TR[fc]
             return;
           }
 
-          // 2. 通常着手モード
+          // 2. 通常着手モード（劫・自殺手も着手可能）
           if (this.tool === 'play') {
             const color = st.nextTurn;
             const existing = node.children.find(ch => ch.getProp(color) === sgfCoord);
@@ -3315,7 +3540,7 @@ PL[B]TR[fc]
               return;
             }
 
-            const res = GoEngine.applyMove(st.board, x, y, color, st.prevHash);
+            const res = GoEngine.applyMove(st.board, x, y, color);
             if (!res.valid) {
               showToast(res.reason, 'warn');
               return;
@@ -3326,6 +3551,10 @@ PL[B]TR[fc]
             node.children.push(child);
             this.currentNode = child;
             this.sound.playStone();
+            if (res.selfCaptured > 0) {
+              const oppLabel = color === 'B' ? '白' : '黒';
+              showToast(`自殺手により${res.selfCaptured}子が除去され、${oppLabel}のアゲハマになりました`, 'info');
+            }
             this.updateAll();
             return;
           }
@@ -3333,6 +3562,9 @@ PL[B]TR[fc]
           // 3. 置き石・石削除 (AB / AW / AE) ※AEタグは残さず配置情報のみ編集
           if (this.tool === 'AB' || this.tool === 'AW' || this.tool === 'AE') {
             const hasMoveProp = node.props['B'] !== undefined || node.props['W'] !== undefined;
+            const existingSetupChild = hasMoveProp
+              ? node.children.find(ch => ch.props['B'] === undefined && ch.props['W'] === undefined)
+              : null;
             const targetNode = hasMoveProp ? this.ensureSetupChild(node) : node;
 
             const targetBoard = (targetNode === node)
@@ -3377,24 +3609,27 @@ PL[B]TR[fc]
             }
 
             if (couldNotRemove) {
-              showToast('着手済みの石は石削除できません（手数を戻るか変化削除してください）', 'warn');
+              showToast('着手された石は「石削除」で消せません（手戻し・変化削除を使用してください）', 'warn');
             }
 
-            this.currentNode = targetNode;
+            if (targetNode !== node) {
+              if (!existingSetupChild && Object.keys(targetNode.props).length === 0 && targetNode.children.length === 0) {
+                node.children = node.children.filter(c => c !== targetNode);
+              } else {
+                this.currentNode = targetNode;
+              }
+            }
+
             this.updateAll();
             return;
           }
 
-          // 4. 記号 (TR, SQ, CR, MA)
+          // 4. 記号マーク (TR, SQ, CR, MA)
           if (['TR', 'SQ', 'CR', 'MA'].includes(this.tool)) {
-            for (const p of ['TR', 'SQ', 'CR', 'MA']) {
-              this.normalizePointListProp(node, p, st.width, st.height);
-            }
-            const exists = node.getPropList(this.tool).includes(sgfCoord);
-            for (const p of ['TR', 'SQ', 'CR', 'MA']) {
-              node.removePropValue(p, sgfCoord);
-            }
-            if (!exists) {
+            this.normalizePointListProp(node, this.tool, st.width, st.height);
+            if (node.getPropList(this.tool).includes(sgfCoord)) {
+              node.removePropValue(this.tool, sgfCoord);
+            } else {
               node.addPropValue(this.tool, sgfCoord);
             }
             this.updateAll();
@@ -3593,10 +3828,13 @@ PL[B]TR[fc]
          * ========================================================================= */
         getSuggestedFileName() {
           if (this.currentFileName) {
-            return this.currentFileName.endsWith('.sgf') ? this.currentFileName : `${this.currentFileName}.sgf`;
+            return this.sanitizeFileName(this.currentFileName);
+          }
+          if (this.lastSavedFileName) {
+            return this.sanitizeFileName(this.lastSavedFileName);
           }
           const gn = (this.root.getProp('GN') || 'kifu').replace(/[\\/:*?"<>|]/g, '_').trim() || 'kifu';
-          return `${gn}.sgf`;
+          return this.sanitizeFileName(gn);
         }
 
         async saveSgf() {
@@ -3609,8 +3847,10 @@ PL[B]TR[fc]
               await writable.write(sgf);
               await writable.close();
               this.lastSaveHandle = this.currentFileHandle;
+              const savedName = this.rememberSavedFileName(this.currentFileHandle.name || filename);
+              this.currentFileName = savedName;
               saveLastFileHandle(this.currentFileHandle);
-              showToast(`${filename} に上書き保存しました`, 'success');
+              showToast(`${savedName} に上書き保存しました`, 'success');
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
@@ -3618,16 +3858,18 @@ PL[B]TR[fc]
             }
           }
 
+          const savedName = this.rememberSavedFileName(filename);
+          this.currentFileName = savedName;
           const blob = new Blob([sgf], { type: 'application/x-go-sgf;charset=utf-8' });
-          triggerDownload(blob, filename);
-          showToast(`${filename} をダウンロードしました`, 'success');
+          triggerDownload(blob, savedName);
+          showToast(`${savedName} をダウンロードしました`, 'success');
         }
 
         async saveSgfAs() {
           const sgf = serializeSgf(this.root);
           const filename = this.getSuggestedFileName();
 
-          // 1. PC版 Chrome / Edge 等: File System Access API で保存場所を指定
+          // 1. PC版 Chrome / Edge 等: File System Access API で保存場所とファイル名を指定
           if (typeof window.showSaveFilePicker === 'function') {
             const baseOptions = {
               id: 'igo-sgf-save-dir',
@@ -3661,10 +3903,11 @@ PL[B]TR[fc]
                 await writable.write(sgf);
                 await writable.close();
                 this.currentFileHandle = handle;
-                this.currentFileName = handle.name || filename;
+                const savedName = this.rememberSavedFileName(handle.name || filename);
+                this.currentFileName = savedName;
                 this.lastSaveHandle = handle;
                 saveLastFileHandle(handle);
-                showToast(`${this.currentFileName} を保存しました`, 'success');
+                showToast(`${savedName} を保存しました`, 'success');
                 return;
               } catch (err) {
                 if (err && err.name === 'AbortError') return;
@@ -3672,22 +3915,65 @@ PL[B]TR[fc]
             }
           }
 
-          // 2. iPad / iPhone 等: Web Share API で共有シート（「"ファイル"に保存」）を開く
-          const file = new File([sgf], filename, { type: 'text/plain;charset=utf-8' });
-          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: filename
-              });
-              showToast('共有シートから保存を実行しました', 'success');
-              return;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return;
+          // 2. iPad / iPhone / Firefox 等: ファイル名指定モーダルを開き、入力名を記憶して共有またはダウンロード
+          this.openSaveNameModal(filename);
+        }
+
+        canShareSgfFile(filename) {
+          try {
+            if (!navigator.share || !navigator.canShare) return false;
+            const probe = new File(['(;GM[1])'], filename, { type: 'text/plain;charset=utf-8' });
+            return navigator.canShare({ files: [probe] });
+          } catch (e) {
+            return false;
+          }
+        }
+
+        openSaveNameModal(defaultName) {
+          const input = document.getElementById('saveFileNameInput');
+          const btnShare = document.getElementById('btnModalShareSave');
+          const btnDl = document.getElementById('btnModalDownload');
+          const canShare = this.canShareSgfFile(defaultName);
+
+          input.value = defaultName;
+          btnShare.style.display = canShare ? '' : 'none';
+          btnDl.classList.toggle('btn-primary', !canShare);
+
+          this.openModal('saveNameModal');
+          setTimeout(() => {
+            input.focus();
+            const dotIdx = defaultName.toLowerCase().lastIndexOf('.sgf');
+            if (dotIdx > 0) {
+              input.setSelectionRange(0, dotIdx);
+            } else {
+              input.select();
+            }
+          }, 30);
+        }
+
+        async executeModalSave(useShare) {
+          const input = document.getElementById('saveFileNameInput');
+          const filename = this.rememberSavedFileName(input.value);
+          this.currentFileName = filename;
+          this.closeModal('saveNameModal');
+
+          const sgf = serializeSgf(this.root);
+          if (useShare && navigator.share && navigator.canShare) {
+            const file = new File([sgf], filename, { type: 'text/plain;charset=utf-8' });
+            if (navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({
+                  files: [file],
+                  title: filename
+                });
+                showToast(`${filename} を共有シートから保存しました`, 'success');
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
             }
           }
 
-          // 3. フォールバック：通常のダウンロード
           const blob = new Blob([sgf], { type: 'application/x-go-sgf;charset=utf-8' });
           triggerDownload(blob, filename);
           showToast(`${filename} をダウンロードしました`, 'success');
@@ -3741,6 +4027,7 @@ PL[B]TR[fc]
             this.currentNode = this.root;
             this.clearScoreMarks();
             this.scoreNodeId = null;
+            this.scoreKomiOverride = null;
             this.scoreRule = this.detectDefaultScoreRule();
             if (this.tool === 'score') this.setTool('play');
             this.currentFileHandle = fileHandle;
@@ -3778,10 +4065,12 @@ PL[B]TR[fc]
           if (tool === 'score') {
             if (!wasScore) {
               this.clearScoreMarks();
+              this.scoreKomiOverride = null;
               this.scoreNodeId = this.currentNode.id;
             }
           } else {
             this.clearScoreMarks();
+            this.scoreKomiOverride = null;
             this.scoreNodeId = null;
           }
           document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
@@ -3829,6 +4118,7 @@ PL[B]TR[fc]
             this.currentNode = this.root;
             this.clearScoreMarks();
             this.scoreNodeId = null;
+            this.scoreKomiOverride = null;
             this.scoreRule = this.detectDefaultScoreRule();
             if (this.tool === 'score') this.setTool('play');
             this.currentFileHandle = null;
@@ -3903,18 +4193,44 @@ PL[B]TR[fc]
               const rule = btn.dataset.rule;
               if (rule === 'japanese' || rule === 'chinese' || rule === 'new_chinese') {
                 this.scoreRule = rule;
+                this.scoreKomiOverride = null;
                 this.renderBoard();
                 this.updateUI();
               }
             });
           });
 
-          // 整地の死石・除外空点リセット
+          // 整地計算用コミの手動変更・自動リセット
+          const scoreKomiInput = document.getElementById('scoreKomiInput');
+          scoreKomiInput.addEventListener('input', () => {
+            const raw = scoreKomiInput.value.trim();
+            if (raw === '') {
+              this.scoreKomiOverride = null;
+              this.updateUI();
+              return;
+            }
+            const val = parseFloat(raw);
+            if (!isNaN(val)) {
+              this.scoreKomiOverride = val;
+              this.updateUI();
+            }
+          });
+          scoreKomiInput.addEventListener('blur', () => {
+            this.updateUI();
+          });
+          document.getElementById('btnResetScoreKomi').addEventListener('click', () => {
+            this.scoreKomiOverride = null;
+            this.updateUI();
+            showToast('整地計算のコミを自動計算値に戻しました', 'info');
+          });
+
+          // 整地の死石・除外空点・手動コミリセット
           document.getElementById('btnResetScore').addEventListener('click', () => {
             this.clearScoreMarks();
+            this.scoreKomiOverride = null;
             this.renderBoard();
             this.updateUI();
-            showToast('死石と除外空点の指定をリセットしました', 'info');
+            showToast('死石・除外空点・手動コミの指定をリセットしました', 'info');
           });
 
           // 整地終了ボタン
@@ -4040,6 +4356,11 @@ PL[B]TR[fc]
 
           document.getElementById('chkVarGuide').addEventListener('change', (e) => {
             this.showVarGuide = e.target.checked;
+            this.renderBoard();
+          });
+
+          document.getElementById('chkSuperko').addEventListener('change', (e) => {
+            this.showSuperko = e.target.checked;
             this.renderBoard();
           });
 
@@ -4189,10 +4510,22 @@ PL[B]TR[fc]
             for (const f of infoFields) {
               this.root.setProp(f, document.getElementById(`info${f}`).value.trim());
             }
+            this.scoreKomiOverride = null;
             this.scoreRule = this.detectDefaultScoreRule();
             this.closeModal('infoModal');
             this.updateAll();
             showToast('対局情報を保存しました', 'success');
+          });
+
+          // 保存ファイル名指定モーダル
+          document.getElementById('saveNameForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const canShare = document.getElementById('btnModalShareSave').style.display !== 'none';
+            this.executeModalSave(canShare);
+          });
+
+          document.getElementById('btnModalDownload').addEventListener('click', () => {
+            this.executeModalSave(false);
           });
 
           // モーダル閉じる
