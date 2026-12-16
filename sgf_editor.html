@@ -2310,7 +2310,7 @@ PL[B]TR[fc]
         }
 
         /**
-         * 地計算・整地計算（日本 / 準日本 / 中国 / 新中国）
+         * 地計算・整地計算（日本 / 拡張日本 / 中国 / 新中国）
          */
         static computeScore(board, captures, deadSet, komi, neutralSet, rule = 'japanese', bonusSide = null, postPassMoves = null) {
           const height = board.length;
@@ -3238,7 +3238,6 @@ PL[B]TR[fc]
               ctx.stroke();
             } else if (type === 'MA') {
               const s = r * 0.82;
-              ctx.beginPath();
               ctx.moveTo(cx - s, cy - s);
               ctx.lineTo(cx + s, cy + s);
               ctx.moveTo(cx + s, cy - s);
@@ -3585,6 +3584,18 @@ PL[B]TR[fc]
           return this.currentNode;
         }
 
+        hasEditableSetupStone(sgfCoord) {
+          let cur = this.currentNode;
+          while (cur) {
+            if (cur.getPropList('AB').includes(sgfCoord) || cur.getPropList('AW').includes(sgfCoord)) {
+              return true;
+            }
+            if (cur.props['B'] !== undefined || cur.props['W'] !== undefined) break;
+            cur = cur.parent;
+          }
+          return false;
+        }
+
         removeSetupStoneFromAncestors(sgfCoord) {
           let cur = this.currentNode;
           while (cur) {
@@ -3670,21 +3681,21 @@ PL[B]TR[fc]
 
           // 3. 置き石（AB / AW）
           if (this.tool === 'AB' || this.tool === 'AW') {
-            const node = this.ensureSetupNode();
-            const curStone = this.state.board[y][x];
-            if (curStone === this.tool[1]) {
-              // 同じ色の置き石ならトグル解除（AEは出力しない）
-              this.removeSetupStoneFromAncestors(sgfCoord);
-            } else {
-              if (curStone !== null) {
-                // 既存の着手石を上書きする場合は警告
-                const isSetupHere = node.getPropList('AB').includes(sgfCoord) || node.getPropList('AW').includes(sgfCoord);
-                if (!isSetupHere && (this.currentNode.props['B'] !== undefined || this.currentNode.props['W'] !== undefined)) {
-                  showToast('着手済みの石の上には直接配置できません', 'warn');
-                  return;
-                }
-                this.removeSetupStoneFromAncestors(sgfCoord);
+            const curStone = board[y][x];
+            if (curStone !== null) {
+              // 現在の配置階層で編集可能な石のみ解除・上書き可能（空ノード生成防止）
+              if (!this.hasEditableSetupStone(sgfCoord)) {
+                showToast('着手済みの石や前段階の石の上には直接配置・解除できません', 'warn');
+                return;
               }
+              this.removeSetupStoneFromAncestors(sgfCoord);
+              if (curStone !== this.tool[1]) {
+                const node = this.ensureSetupNode();
+                node.addPropValue(this.tool, sgfCoord);
+                this.sound.playStone();
+              }
+            } else {
+              const node = this.ensureSetupNode();
               node.addPropValue(this.tool, sgfCoord);
               this.sound.playStone();
             }
@@ -3696,13 +3707,11 @@ PL[B]TR[fc]
           if (this.tool === 'AE') {
             const curStone = board[y][x];
             if (!curStone) return;
-            const beforeState = GoEngine.computeState(this.root, this.currentNode);
-            this.removeSetupStoneFromAncestors(sgfCoord);
-            const afterState = GoEngine.computeState(this.root, this.currentNode);
-            if (afterState.board[y][x] !== null && beforeState.board[y][x] !== null) {
+            if (!this.hasEditableSetupStone(sgfCoord)) {
               showToast('着手(B/W)で打たれた石は「石削除」では消せません。「<」で戻るか「変化削除」を使ってください', 'warn');
               return;
             }
+            this.removeSetupStoneFromAncestors(sgfCoord);
             this.updateAll();
             return;
           }
@@ -4299,6 +4308,7 @@ PL[B]TR[fc]
           const getBoardPosFromClient = (clientX, clientY) => {
             if (!this.boardMetrics) return null;
             const rect = this.boardCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
             const scaleX = this.boardMetrics.canvasW / rect.width;
             const scaleY = this.boardMetrics.canvasH / rect.height;
             const px = (clientX - rect.left) * scaleX;
@@ -4439,8 +4449,17 @@ PL[B]TR[fc]
           });
 
           // SGFテキストモーダル
-          document.getElementById('btnCopySgf').addEventListener('click', () => {
+          document.getElementById('btnCopySgf').addEventListener('click', async () => {
             const area = document.getElementById('sgfTextArea');
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(area.value);
+                showToast('SGFテキストをクリップボードにコピーしました', 'success');
+                return;
+              }
+            } catch (e) {
+              // フォールバックへ
+            }
             area.select();
             try {
               document.execCommand('copy');
