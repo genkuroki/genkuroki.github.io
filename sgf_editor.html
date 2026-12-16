@@ -315,6 +315,28 @@
       flex-shrink: 0;
     }
 
+    .counter-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .counter-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .counter-input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      padding: 4px 3px !important;
+      font-weight: 600;
+    }
+
     .stone-dot {
       display: inline-block;
       width: 12px;
@@ -351,6 +373,7 @@
       cursor: pointer;
       font-size: 11.5px;
       transition: all 0.15s;
+      white-space: nowrap;
     }
 
     .segmented button.active {
@@ -425,16 +448,37 @@
       background: rgba(34, 197, 94, 0.12);
       border: 1px solid rgba(34, 197, 94, 0.45);
       border-radius: var(--radius);
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      gap: 5px;
       flex-shrink: 0;
     }
     .score-banner.show {
       display: flex;
+    }
+    .score-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .score-rule-seg {
+      width: auto;
+      flex-shrink: 0;
+    }
+    .score-rule-seg button {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    .score-hint {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .score-detail {
+      font-size: 12px;
+      line-height: 1.4;
     }
 
     .board-stage {
@@ -725,6 +769,13 @@
         padding: 2px 6px;
         font-size: 11px;
       }
+      .score-banner {
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      .score-detail {
+        font-size: 11.5px;
+      }
       .nav-bar {
         padding: 4px 8px;
         gap: 4px;
@@ -883,6 +934,10 @@
         padding: 8px 4px;
         font-size: 12px;
       }
+      .score-rule-seg button {
+        padding: 5px 7px;
+        font-size: 11px;
+      }
       .tree-container {
         height: 190px;
       }
@@ -965,16 +1020,16 @@
             <button class="btn tool-btn" data-tool="pass" id="btnPass" title="パス(B[]/W[])を着手">
               <span class="tool-icon">⏭</span>パス
             </button>
-            <button class="btn tool-btn" data-tool="AB" title="黒石を配置/削除(AB)">
+            <button class="btn tool-btn" data-tool="AB" title="黒石を配置/取り消し(AB)">
               <span class="tool-icon"><span class="stone-dot black"></span></span>黒配置
             </button>
-            <button class="btn tool-btn" data-tool="AW" title="白石を配置/削除(AW)">
+            <button class="btn tool-btn" data-tool="AW" title="白石を配置/取り消し(AW)">
               <span class="tool-icon"><span class="stone-dot white"></span></span>白配置
             </button>
-            <button class="btn tool-btn" data-tool="AE" title="石を削除(AE)">
+            <button class="btn tool-btn" data-tool="AE" title="配置した石を取り消し（AEタグは出力しません）">
               <span class="tool-icon">✕</span>石削除
             </button>
-            <button class="btn tool-btn" data-tool="score" title="死石をクリックして簡易地計算">
+            <button class="btn tool-btn" data-tool="score" title="死石や除外空点をクリックして地計算（日本・中国・新中国ルール対応）">
               <span class="tool-icon">🧮</span>整地計算
             </button>
           </div>
@@ -991,14 +1046,22 @@
             <button class="btn tool-btn" data-tool="SQ" title="四角マーク(SQ)"><span class="tool-icon">□</span>四角</button>
             <button class="btn tool-btn" data-tool="CR" title="丸マーク(CR)"><span class="tool-icon">○</span>丸</button>
             <button class="btn tool-btn" data-tool="MA" title="バツマーク(MA)"><span class="tool-icon">×</span>バツ</button>
-            <button class="btn tool-btn" data-tool="LB_ALPHA" title="英字ラベル自動採番(A,B,C...)"><span class="tool-icon">A</span>英字</button>
-            <button class="btn tool-btn" data-tool="LB_NUM" title="数字ラベル自動採番(1,2,3...)"><span class="tool-icon">1</span>数字</button>
+            <button class="btn tool-btn" data-tool="LB_ALPHA" title="英字ラベル（専用カウンターで採番）"><span class="tool-icon">A</span>英字</button>
+            <button class="btn tool-btn" data-tool="LB_NUM" title="数字ラベル（専用カウンターで採番）"><span class="tool-icon">1</span>数字</button>
+          </div>
+          <!-- 英字・数字専用カウンター設定 -->
+          <div class="counter-row" title="次に配置する英字・数字カウンターの値を手動で変更できます">
+            <label for="alphaCounterInput" class="counter-label">英:</label>
+            <input type="text" id="alphaCounterInput" class="counter-input" value="A" maxlength="3" style="text-transform: uppercase;" title="次の英字カウンター値（A〜ZZZ）" />
+            <label for="numCounterInput" class="counter-label">数:</label>
+            <input type="number" id="numCounterInput" class="counter-input" value="1" min="1" max="9999" title="次の数字カウンター値（1〜9999）" />
+            <button class="btn btn-sm" id="btnResetCounters" style="padding: 4px 6px; flex-shrink: 0;" title="英字をA、数字を1にリセット">↺</button>
           </div>
           <div class="row" style="margin-top: 6px;">
-            <button class="btn tool-btn" data-tool="LB_CUSTOM" style="flex:1;" title="任意の文字ラベルを配置">
+            <button class="btn tool-btn" data-tool="LB_CUSTOM" style="flex:1;" title="右の入力欄の文字をラベルとして配置">
               <span class="tool-icon">T</span>自由文字
             </button>
-            <input type="text" id="customLabelInput" value="急" maxlength="4" style="width: 64px; text-align: center;" title="自由文字ラベルの内容" />
+            <input type="text" id="customLabelInput" value="急" maxlength="4" style="width: 64px; text-align: center;" title="自由文字ラベルの内容（最大4文字）" />
           </div>
         </div>
 
@@ -1089,11 +1152,22 @@
 
       <!-- 整地モード結果バナー -->
       <div class="score-banner" id="scoreBanner">
-        <div>
-          <strong>簡易整地モード:</strong> 死石をクリックで指定してください
-          <div id="scoreDetail" style="margin-top: 2px; font-size: 12.5px;"></div>
+        <div class="score-banner-top">
+          <div class="row" style="flex-wrap: wrap;">
+            <strong>整地計算:</strong>
+            <div class="segmented score-rule-seg" id="scoreRuleControl" title="整地計算のルールを選択">
+              <button data-rule="japanese" class="active">日本ルール</button>
+              <button data-rule="chinese">中国ルール</button>
+              <button data-rule="new_chinese">新中国ルール</button>
+            </div>
+            <span class="score-hint">石クリック: 死石切替 ／ 地クリック: 地から除外（セキ等）</span>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" id="btnResetScore" title="死石と除外空点の指定をすべて解除">指定リセット</button>
+            <button class="btn btn-sm" id="btnExitScore">整地終了</button>
+          </div>
         </div>
-        <button class="btn btn-sm" id="btnExitScore">整地終了</button>
+        <div id="scoreDetail" class="score-detail"></div>
       </div>
 
       <!-- 碁盤キャンバスエリア -->
@@ -1138,7 +1212,7 @@
 
         <!-- 評価記号 -->
         <div>
-          <div class="section-title">評価記号</div>
+          <div class="section-title">評価記号（着手評価・形勢評価は併用可）</div>
           <div class="eval-grid" id="evalGrid">
             <button class="btn eval-btn" data-eval="TE" title="好手 (TE)">! 好手</button>
             <button class="btn eval-btn" data-eval="BM" title="悪手 (BM)">? 悪手</button>
@@ -1217,7 +1291,7 @@
           </div>
           <div class="form-field">
             <label>日付 (DT)</label>
-            <input type="text" id="infoDT" placeholder="2026-12-15" />
+            <input type="text" id="infoDT" placeholder="2026-12-16" />
           </div>
           <div class="form-field">
             <label>コミ (KM)</label>
@@ -1233,7 +1307,7 @@
           </div>
           <div class="form-field" style="grid-column: 1 / -1;">
             <label>ルール (RU)</label>
-            <input type="text" id="infoRU" placeholder="Japanese" />
+            <input type="text" id="infoRU" placeholder="Japanese / Chinese / New Chinese" />
           </div>
         </div>
       </div>
@@ -1262,7 +1336,10 @@
       const COORD_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
       const MIN_BOARD_SIZE = 2;
       const MAX_BOARD_SIZE = 25;
-      const EVAL_PROPS = ['TE', 'BM', 'DO', 'IT', 'GB', 'GW', 'DM'];
+      const MAX_ALPHA_COUNTER = 18277; // ZZZ (26 + 26^2 + 26^3 - 1)
+      const MAX_NUM_COUNTER = 9999;
+      const MOVE_EVAL_PROPS = ['TE', 'BM', 'DO', 'IT'];
+      const POS_EVAL_PROPS = ['GB', 'GW', 'DM'];
 
       // 定型正方形の星（ホシ）座標
       const STAR_POINTS = {
@@ -1298,22 +1375,48 @@
         return pts;
       }
 
+      // 0-based インデックス ↔ 英字ラベル (0='A', 25='Z', 26='AA', ..., 18277='ZZZ')
+      function indexToAlpha(index) {
+        let v = Math.max(0, Math.min(MAX_ALPHA_COUNTER, Math.floor(index)));
+        let s = '';
+        while (v >= 0) {
+          s = String.fromCharCode(65 + (v % 26)) + s;
+          v = Math.floor(v / 26) - 1;
+        }
+        return s;
+      }
+
+      function alphaToIndex(str) {
+        const clean = String(str || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+        if (!clean) return null;
+        let idx = 0;
+        for (let i = 0; i < clean.length; i++) {
+          idx = idx * 26 + (clean.charCodeAt(i) - 64);
+        }
+        return Math.max(0, Math.min(MAX_ALPHA_COUNTER, idx - 1));
+      }
+
+      function formatScoreNum(n) {
+        const rounded = Math.round(n * 100) / 100;
+        return String(rounded);
+      }
+
       // 内蔵サンプル棋譜
       const SAMPLES = {
-        fuseki: `(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[6.5]GN[布石と変化図サンプル]PB[黒番]PW[白番]DT[2026-12-15]C[星と小目の基本的な布石サンプルです。\\n右の変化図ツリーや盤面のガイドから分岐を確認できます。]
+        fuseki: `(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[6.5]GN[布石と変化図サンプル]PB[黒番]PW[白番]DT[2026-12-16]C[星と小目の基本的な布石サンプルです。\n右の変化図ツリーや盤面のガイドから分岐を確認できます。]
 ;B[pd]C[黒1は右上の星（Q16）。];W[dp]C[白2も左下の星（D4）。];B[pp]C[黒3は右下の星（Q4）。];W[dd]C[白4は左上の星（D16）。]
 ;B[fq]N[カカリ]C[黒5（F3）と左下にカカリ。ここから変化が分かれます。]
 (;W[cn]TE[1]C[本譜：白6（C6）と一間に受ける穏やかな手。];B[jp]C[黒7（K4）とヒラキ。];W[qf]C[白8（R14）と右上にカカリ。];B[nd]C[黒9（O16）と一間に受けます。])
 (;W[hq]IT[1]N[ハサミ変化]C[変化図：白6（H3）と三間低バサミにする積極策。]TR[fq]LB[dq:A][dn:B]
 ;B[dq]C[黒7（D3）と三々に入るのが簡明な打ち方です。];W[cq]C[白8（C3）と押さえ。];B[cr]C[黒9（C2）とハネて定石へ。]))`,
-        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\\n白番から打ち始めて黒を仕留めてください。]
+        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
 AB[bb][cb][db][eb][fb][bc][fc][bd][cd][dd][ed][fd]
 AW[ba][ca][da][ea][fa][ga][gb][gc][gd][ge][fe][ee][de][ce][be][ae][ad][ac][ab]
 PL[W]TR[dc]
-(;W[dc]TE[1]N[正解図]C[白1（D7）の急所（三目中手）が正解です！\\n黒はどこに打っても二眼できません。]
+(;W[dc]TE[1]N[正解図]C[白1（D7）の急所（三目中手）が正解です！\n黒はどこに打っても二眼できません。]
 ;B[ec];W[cc]C[黒は欠け眼になり死にです。])
 (;W[cc]BM[1]N[失敗図]C[白1（C7）と端から詰めるのは失敗です。];B[dc]C[黒2（D7）と急所に打たれて生きられます。]))`,
-        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7]）を使った辺の黒先詰碁です。\\n国際標準座標（A〜L[I抜き]、1〜7）で確認できます。]
+        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7]）を使った辺の黒先詰碁です。\n国際標準座標（A〜L[I抜き]、1〜7）で確認できます。]
 AB[cb][db][eb][fb][gb][hb][ib][cc][ic][cd][id]
 AW[ba][ca][da][ea][fa][ga][ha][ia][ja][jb][jc][jd][je][ie][he][ge][fe][ee][de][ce][be][bd][bc][bb]
 PL[B]TR[fc]
@@ -1355,6 +1458,40 @@ PL[B]TR[fc]
         const y = str.charCodeAt(1) - 97;
         if (x < 0 || y < 0 || x >= width || y >= height) return null;
         return { x, y };
+      }
+
+      /**
+       * SGF FF[4] の矩形圧縮記法（例: "aa:cc"）を含む座標リストを展開する
+       * ※ LB プロパティ（"aa:label"）には使用しないこと
+       */
+      function expandSgfCoords(values, width, height) {
+        const pts = [];
+        for (const raw of values) {
+          if (!raw) continue;
+          if (raw.length === 5 && raw[2] === ':') {
+            const p1 = fromSgfCoord(raw.slice(0, 2), width, height);
+            const p2 = fromSgfCoord(raw.slice(3, 5), width, height);
+            if (p1 && p2) {
+              const xMin = Math.min(p1.x, p2.x);
+              const xMax = Math.max(p1.x, p2.x);
+              const yMin = Math.min(p1.y, p2.y);
+              const yMax = Math.max(p1.y, p2.y);
+              for (let y = yMin; y <= yMax; y++) {
+                for (let x = xMin; x <= xMax; x++) {
+                  pts.push({ x, y });
+                }
+              }
+            }
+          } else {
+            const pt = fromSgfCoord(raw, width, height);
+            if (pt) pts.push(pt);
+          }
+        }
+        return pts;
+      }
+
+      function isSgfPass(raw, width, height) {
+        return raw === '' || (width <= 19 && height <= 19 && raw === 'tt');
       }
 
       function toKanjiNumber(n) {
@@ -1606,8 +1743,8 @@ PL[B]TR[fc]
         getPropList(key) {
           return this.props[key] ? this.props[key] : [];
         }
-        setProp(key, val) {
-          if (val === null || val === undefined || val === '') {
+        setProp(key, val, allowEmpty = false) {
+          if (val === null || val === undefined || (!allowEmpty && val === '')) {
             delete this.props[key];
           } else {
             this.props[key] = [String(val)];
@@ -1750,7 +1887,7 @@ PL[B]TR[fc]
 
         function serializeNode(node) {
           let out = ';';
-          const priority = ['GM','FF','CA','AP','SZ','KM','HA','GN','EV','DT','PB','BR','PW','WR','RE','RU','AB','AW','AE','PL','B','W','MN','N','C'];
+          const priority = ['GM','FF','CA','AP','SZ','KM','HA','GN','EV','DT','PB','BR','PW','WR','RE','RU','AB','AW','PL','B','W','MN','N','C'];
           const keys = Object.keys(node.props).sort((a, b) => {
             const ia = priority.indexOf(a);
             const ib = priority.indexOf(b);
@@ -1845,16 +1982,17 @@ PL[B]TR[fc]
           const height = board.length;
           const width = board[0].length;
           if (x < 0 || y < 0 || x >= width || y >= height) {
-            return { valid: false, reason: '盤外です', captured: 0, board };
+            return { valid: false, reason: '盤外です', captured: 0, capturedCoords: [], board };
           }
           if (board[y][x] !== null) {
-            return { valid: false, reason: 'すでに石があります', captured: 0, board };
+            return { valid: false, reason: 'すでに石があります', captured: 0, capturedCoords: [], board };
           }
 
           const next = this.cloneBoard(board);
           next[y][x] = color;
           const opp = color === 'B' ? 'W' : 'B';
           let captured = 0;
+          const capturedCoords = [];
 
           for (const [nx, ny] of this.getNeighbors(x, y, width, height)) {
             if (next[ny][nx] === opp) {
@@ -1863,6 +2001,7 @@ PL[B]TR[fc]
                 for (const [sx, sy] of grp.stones) {
                   next[sy][sx] = null;
                   captured++;
+                  capturedCoords.push([sx, sy]);
                 }
               }
             }
@@ -1870,14 +2009,14 @@ PL[B]TR[fc]
 
           const selfGrp = this.getGroupAndLiberties(next, x, y);
           if (selfGrp.liberties === 0) {
-            return { valid: false, reason: '自殺手は打てません', captured: 0, board };
+            return { valid: false, reason: '自殺手は打てません', captured: 0, capturedCoords: [], board };
           }
 
           if (prevBoardHash && this.boardHash(next) === prevBoardHash) {
-            return { valid: false, reason: 'コウのためすぐには取り返せません', captured: 0, board };
+            return { valid: false, reason: 'コウのためすぐには取り返せません', captured: 0, capturedCoords: [], board };
           }
 
-          return { valid: true, captured, board: next };
+          return { valid: true, captured, capturedCoords, board: next };
         }
 
         static computeState(root, targetNode) {
@@ -1916,17 +2055,18 @@ PL[B]TR[fc]
               moveNumber = parseInt(mnProp, 10) - 1;
             }
 
-            for (const c of node.getPropList('AB')) {
-              const pt = fromSgfCoord(c, width, height);
-              if (pt) board[pt.y][pt.x] = 'B';
+            // 置き石・消去（矩形圧縮記法 aa:cc にも対応）
+            for (const pt of expandSgfCoords(node.getPropList('AB'), width, height)) {
+              board[pt.y][pt.x] = 'B';
+              moveNumbers.delete(`${pt.x},${pt.y}`);
             }
-            for (const c of node.getPropList('AW')) {
-              const pt = fromSgfCoord(c, width, height);
-              if (pt) board[pt.y][pt.x] = 'W';
+            for (const pt of expandSgfCoords(node.getPropList('AW'), width, height)) {
+              board[pt.y][pt.x] = 'W';
+              moveNumbers.delete(`${pt.x},${pt.y}`);
             }
-            for (const c of node.getPropList('AE')) {
-              const pt = fromSgfCoord(c, width, height);
-              if (pt) board[pt.y][pt.x] = null;
+            for (const pt of expandSgfCoords(node.getPropList('AE'), width, height)) {
+              board[pt.y][pt.x] = null;
+              moveNumbers.delete(`${pt.x},${pt.y}`);
             }
 
             const hasB = node.props['B'] !== undefined;
@@ -1937,8 +2077,7 @@ PL[B]TR[fc]
               moveNumber++;
               if (idx >= branchStartDepth) branchCounter++;
 
-              const isPass = raw === '' || (width === 19 && height === 19 && raw === 'tt');
-              if (isPass) {
+              if (isSgfPass(raw, width, height)) {
                 lastMove = { x: -1, y: -1, color, isPass: true };
                 prevHash = null;
               } else {
@@ -1950,6 +2089,9 @@ PL[B]TR[fc]
                     prevHash = beforeHash;
                     board = res.board;
                     captures[color] += res.captured;
+                    for (const [cx, cy] of res.capturedCoords) {
+                      moveNumbers.delete(`${cx},${cy}`);
+                    }
                     lastMove = { x: pt.x, y: pt.y, color, isPass: false };
                     moveNumbers.set(`${pt.x},${pt.y}`, {
                       num: moveNumber,
@@ -1996,7 +2138,41 @@ PL[B]TR[fc]
           return 'B';
         }
 
-        static computeScore(board, captures, deadSet, komi) {
+        /**
+         * 新中国ルールの 0.5目ボーナス対象側を判定する
+         * - 現在局面までの末尾に連続パスがある場合：先にパスした側
+         * - どちらもまだパスしていない局面の場合：その次の手番の側 (nextTurn)
+         */
+        static determineNewChineseBonus(path, width, height, nextTurn) {
+          let firstPassColor = null;
+          for (let i = path.length - 1; i >= 0; i--) {
+            const node = path[i];
+            const hasB = node.props['B'] !== undefined;
+            const hasW = node.props['W'] !== undefined;
+            if (!hasB && !hasW) continue;
+
+            const color = hasB ? 'B' : 'W';
+            const raw = node.getProp(color) || '';
+            if (isSgfPass(raw, width, height)) {
+              firstPassColor = color;
+            } else {
+              break;
+            }
+          }
+          if (firstPassColor) {
+            return { side: firstPassColor, reason: '先パス' };
+          }
+          return { side: nextTurn, reason: '次手番' };
+        }
+
+        /**
+         * 日本ルール / 中国ルール / 新中国ルール対応の整地計算
+         * - deadSet: 死石として指定された交点 ("x,y")
+         * - neutralSet: セキの眼など、地から除外する空点 ("x,y")
+         * - rule: 'japanese' | 'chinese' | 'new_chinese'
+         * - bonusSide: 新中国ルールで 0.5目を追加する側 ('B' | 'W' | null)
+         */
+        static computeScore(board, captures, deadSet, komi, neutralSet = new Set(), rule = 'japanese', bonusSide = null) {
           const height = board.length;
           const width = board[0].length;
           const work = this.cloneBoard(board);
@@ -2005,7 +2181,7 @@ PL[B]TR[fc]
 
           for (const key of deadSet) {
             const [x, y] = key.split(',').map(Number);
-            if (y < height && x < width) {
+            if (y >= 0 && y < height && x >= 0 && x < width) {
               if (work[y][x] === 'B') {
                 deadB++;
                 work[y][x] = null;
@@ -2016,8 +2192,19 @@ PL[B]TR[fc]
             }
           }
 
+          // 盤上に残っている生きた石の数（中国・新中国ルール用）
+          let stonesB = 0;
+          let stonesW = 0;
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (work[y][x] === 'B') stonesB++;
+              else if (work[y][x] === 'W') stonesW++;
+            }
+          }
+
           const visited = new Set();
           const territoryMap = new Map();
+          const excludedPoints = new Set();
           let terrB = 0;
           let terrW = 0;
 
@@ -2050,18 +2237,62 @@ PL[B]TR[fc]
               }
 
               if (touchesB && !touchesW) {
-                terrB += region.length;
-                for (const [rx, ry] of region) territoryMap.set(`${rx},${ry}`, 'B');
+                for (const [rx, ry] of region) {
+                  const rkey = `${rx},${ry}`;
+                  if (neutralSet && neutralSet.has(rkey)) {
+                    excludedPoints.add(rkey);
+                  } else {
+                    terrB++;
+                    territoryMap.set(rkey, 'B');
+                  }
+                }
               } else if (touchesW && !touchesB) {
-                terrW += region.length;
-                for (const [rx, ry] of region) territoryMap.set(`${rx},${ry}`, 'W');
+                for (const [rx, ry] of region) {
+                  const rkey = `${rx},${ry}`;
+                  if (neutralSet && neutralSet.has(rkey)) {
+                    excludedPoints.add(rkey);
+                  } else {
+                    terrW++;
+                    territoryMap.set(rkey, 'W');
+                  }
+                }
               }
             }
           }
 
-          const totalB = terrB + captures.B + deadW;
-          const totalW = terrW + captures.W + deadB + komi;
-          return { terrB, terrW, deadB, deadW, totalB, totalW, territoryMap };
+          let bonusB = 0;
+          let bonusW = 0;
+          let totalB, totalW;
+
+          if (rule === 'chinese' || rule === 'new_chinese') {
+            if (rule === 'new_chinese') {
+              if (bonusSide === 'B') bonusB = 0.5;
+              else if (bonusSide === 'W') bonusW = 0.5;
+            }
+            // 中国・新中国ルール：盤上の生き石 ＋ 地（＋新中国0.5目ボーナス、白は＋コミ）
+            totalB = stonesB + terrB + bonusB;
+            totalW = stonesW + terrW + komi + bonusW;
+          } else {
+            // 日本ルール（地計算）：地 ＋ アゲハマ ＋ 盤上の相手死石（白は＋コミ）
+            totalB = terrB + captures.B + deadW;
+            totalW = terrW + captures.W + deadB + komi;
+          }
+
+          return {
+            rule,
+            stonesB,
+            stonesW,
+            terrB,
+            terrW,
+            deadB,
+            deadW,
+            bonusB,
+            bonusW,
+            excludedPoints,
+            totalB,
+            totalW,
+            territoryMap
+          };
         }
       }
 
@@ -2079,6 +2310,10 @@ PL[B]TR[fc]
           this.lastSaveHandle = null;
 
           this.tool = 'play';
+          // 英字・数字ラベル専用の内部カウンター
+          this.alphaCounter = 0; // 0 = 'A'
+          this.numCounter = 1;   // 1 = '1'
+
           this.showMoveNumbers = true;
           this.moveNumMode = 'all';
           this.showCoords = true;
@@ -2089,7 +2324,12 @@ PL[B]TR[fc]
           this.autoPlayTimer = null;
           this.playSpeed = 1.0;
 
+          // 整地計算用状態
           this.deadStones = new Set();
+          this.neutralPoints = new Set();
+          this.scoreRule = 'japanese';
+          this.scoreNodeId = null;
+
           this.treeNodePositions = [];
 
           this.canvas = document.getElementById('goCanvas');
@@ -2099,15 +2339,80 @@ PL[B]TR[fc]
           this.boardMetrics = { pad: 30, cell: 24, width: 19, height: 19, pxW: 500, pxH: 500 };
 
           this.bindEvents();
+          this.syncLabelCounterUI();
           this.restoreFromStorage();
+          this.scoreRule = this.detectDefaultScoreRule();
           this.restoreLastSaveHandle();
           this.updateAll();
+        }
+
+        getKomi() {
+          const raw = this.root.getProp('KM');
+          if (raw === null || raw === '') return 6.5;
+          const v = parseFloat(raw);
+          return isNaN(v) ? 0 : v;
+        }
+
+        isJapaneseRuleProp() {
+          const ru = (this.root.getProp('RU') || '').trim().toLowerCase();
+          return ru === 'japanese' || ru === 'jpn' || ru === 'jp' || ru.includes('japanese') || ru.includes('日本');
+        }
+
+        /**
+         * 整地ルールに応じた実効コミを算出する
+         * - 設定が日本ルール(RU[Japanese]等)の場合:
+         *   ・中国ルール: KM + 1
+         *   ・新中国ルール: KM + 0.5
+         */
+        getEffectiveKomiInfo(rule = this.scoreRule) {
+          const baseKomi = this.getKomi();
+          const isJp = this.isJapaneseRuleProp();
+          let adjust = 0;
+          if (isJp && rule === 'chinese') {
+            adjust = 1;
+          } else if (isJp && rule === 'new_chinese') {
+            adjust = 0.5;
+          }
+          const effectiveKomi = Math.round((baseKomi + adjust) * 100) / 100;
+          return { baseKomi, adjust, effectiveKomi };
+        }
+
+        detectDefaultScoreRule() {
+          const ru = (this.root.getProp('RU') || '').trim().toLowerCase();
+          if (ru.includes('new chinese') || ru.includes('new-chinese') || ru.includes('new_chinese') || ru.includes('新中国')) {
+            return 'new_chinese';
+          }
+          if (ru.includes('chinese') || ru.includes('中国') || ru.includes('area')) {
+            return 'chinese';
+          }
+          return 'japanese';
+        }
+
+        clearScoreMarks() {
+          this.deadStones.clear();
+          this.neutralPoints.clear();
         }
 
         async restoreLastSaveHandle() {
           const saved = await loadLastFileHandle();
           if (saved) {
             this.lastSaveHandle = saved;
+          }
+        }
+
+        syncLabelCounterUI() {
+          const alphaEl = document.getElementById('alphaCounterInput');
+          const numEl = document.getElementById('numCounterInput');
+          if (alphaEl) alphaEl.value = indexToAlpha(this.alphaCounter);
+          if (numEl) numEl.value = String(this.numCounter);
+        }
+
+        resetLabelCounters(notify = false) {
+          this.alphaCounter = 0;
+          this.numCounter = 1;
+          this.syncLabelCounterUI();
+          if (notify) {
+            showToast('ラベルカウンターを A / 1 にリセットしました', 'info');
           }
         }
 
@@ -2118,7 +2423,7 @@ PL[B]TR[fc]
           root.setProp('GM', '1');
           root.setProp('FF', '4');
           root.setProp('CA', 'UTF-8');
-          root.setProp('AP', 'IgoSgfEditor:1.2');
+          root.setProp('AP', 'IgoSgfEditor:1.6');
           root.setProp('SZ', formatSzProp(w, h));
           root.setProp('KM', '6.5');
           root.setProp('RU', 'Japanese');
@@ -2152,6 +2457,10 @@ PL[B]TR[fc]
 
         /* ----- 全体更新 ----- */
         updateAll(save = true) {
+          if (this.tool === 'score' && this.scoreNodeId !== this.currentNode.id) {
+            this.clearScoreMarks();
+            this.scoreNodeId = this.currentNode.id;
+          }
           this.state = GoEngine.computeState(this.root, this.currentNode);
           this.resizeBoardCanvas();
           this.renderBoard();
@@ -2223,17 +2532,61 @@ PL[B]TR[fc]
           document.getElementById('btnDeleteBranch').disabled = (node === this.root);
           document.getElementById('btnPromote').disabled = (!node.parent || node.parent.children[0] === node);
 
+          // 整地ルール切替ボタン同期
+          document.querySelectorAll('#scoreRuleControl button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.rule === this.scoreRule);
+          });
+
           // 整地バナー
           const scoreBanner = document.getElementById('scoreBanner');
           if (this.tool === 'score') {
             scoreBanner.classList.add('show');
-            const komi = parseFloat(this.root.getProp('KM') || '6.5') || 0;
-            const sc = GoEngine.computeScore(st.board, st.captures, this.deadStones, komi);
-            const diff = sc.totalB - sc.totalW;
-            const winner = diff > 0 ? `黒 ${diff.toFixed(1)}目勝ち` : diff < 0 ? `白 ${Math.abs(diff).toFixed(1)}目勝ち` : '持碁（引き分け）';
-            document.getElementById('scoreDetail').innerHTML =
-              `黒: 地${sc.terrB} + 浜${st.captures.B + sc.deadW} = <strong>${sc.totalB}</strong> ｜ ` +
-              `白: 地${sc.terrW} + 浜${st.captures.W + sc.deadB} + コミ${komi} = <strong>${sc.totalW}</strong> → <strong>${winner}</strong>`;
+            const komiInfo = this.getEffectiveKomiInfo(this.scoreRule);
+            const bonusInfo = this.scoreRule === 'new_chinese'
+              ? GoEngine.determineNewChineseBonus(st.path, st.width, st.height, st.nextTurn)
+              : null;
+
+            const sc = GoEngine.computeScore(
+              st.board,
+              st.captures,
+              this.deadStones,
+              komiInfo.effectiveKomi,
+              this.neutralPoints,
+              this.scoreRule,
+              bonusInfo ? bonusInfo.side : null
+            );
+
+            const diff = Math.round((sc.totalB - sc.totalW) * 100) / 100;
+            // 勝敗単位はすべてのルールで一貫して「目」を使用
+            const winner = diff > 0
+              ? `黒 ${formatScoreNum(diff)}目勝ち`
+              : diff < 0
+                ? `白 ${formatScoreNum(Math.abs(diff))}目勝ち`
+                : '持碁（引き分け）';
+
+            const komiLabel = komiInfo.adjust > 0
+              ? `コミ${formatScoreNum(komiInfo.effectiveKomi)}<span style="color:var(--text-muted);">(KM${formatScoreNum(komiInfo.baseKomi)}+${formatScoreNum(komiInfo.adjust)})</span>`
+              : `コミ${formatScoreNum(komiInfo.effectiveKomi)}`;
+
+            const exclInfo = sc.excludedPoints.size > 0
+              ? ` <span style="color:var(--text-muted);">(除外空点:${sc.excludedPoints.size})</span>`
+              : '';
+
+            if (this.scoreRule === 'chinese') {
+              document.getElementById('scoreDetail').innerHTML =
+                `黒: 石${sc.stonesB} + 地${sc.terrB} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
+                `白: 石${sc.stonesW} + 地${sc.terrW} + ${komiLabel} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
+            } else if (this.scoreRule === 'new_chinese') {
+              const bonusBStr = sc.bonusB > 0 ? ` + 0.5<span style="color:#fde68a;">(${bonusInfo.reason})</span>` : '';
+              const bonusWStr = sc.bonusW > 0 ? ` + 0.5<span style="color:#fde68a;">(${bonusInfo.reason})</span>` : '';
+              document.getElementById('scoreDetail').innerHTML =
+                `黒: 石${sc.stonesB} + 地${sc.terrB}${bonusBStr} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
+                `白: 石${sc.stonesW} + 地${sc.terrW} + ${komiLabel}${bonusWStr} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
+            } else {
+              document.getElementById('scoreDetail').innerHTML =
+                `黒: 地${sc.terrB} + 浜${st.captures.B + sc.deadW} = <strong>${formatScoreNum(sc.totalB)}</strong> ｜ ` +
+                `白: 地${sc.terrW} + 浜${st.captures.W + sc.deadB} + ${komiLabel} = <strong>${formatScoreNum(sc.totalW)}</strong> → <strong>${winner}</strong>${exclInfo}`;
+            }
           } else {
             scoreBanner.classList.remove('show');
           }
@@ -2377,11 +2730,24 @@ PL[B]TR[fc]
             }
           }
 
-          // 整地モード：地の表示
-          let scoreInfo = null;
+          // 現在ノードに記号・ラベルがある座標セット（手数や変化ガイドとの重複回避用）
+          const markedCoords = this.getMarkedCoordSet(node, width, height);
+
+          // 整地モード：地および地から除外した空点の表示
           if (this.tool === 'score') {
-            const komi = parseFloat(this.root.getProp('KM') || '6.5') || 0;
-            scoreInfo = GoEngine.computeScore(st.board, st.captures, this.deadStones, komi);
+            const komiInfo = this.getEffectiveKomiInfo(this.scoreRule);
+            const bonusInfo = this.scoreRule === 'new_chinese'
+              ? GoEngine.determineNewChineseBonus(st.path, st.width, st.height, st.nextTurn)
+              : null;
+            const scoreInfo = GoEngine.computeScore(
+              st.board,
+              st.captures,
+              this.deadStones,
+              komiInfo.effectiveKomi,
+              this.neutralPoints,
+              this.scoreRule,
+              bonusInfo ? bonusInfo.side : null
+            );
             const sq = cell * 0.34;
             for (const [key, owner] of scoreInfo.territoryMap.entries()) {
               const [tx, ty] = key.split(',').map(Number);
@@ -2393,15 +2759,47 @@ PL[B]TR[fc]
               ctx.fillRect(cx - sq / 2, cy - sq / 2, sq, sq);
               ctx.strokeRect(cx - sq / 2, cy - sq / 2, sq, sq);
             }
+
+            // 地から除外された空点マーカー（セキの眼など）
+            for (const key of this.neutralPoints) {
+              const [nx, ny] = key.split(',').map(Number);
+              if (ny < 0 || ny >= height || nx < 0 || nx >= width) continue;
+              if (st.board[ny][nx] !== null) continue;
+              const cx = pad + nx * cell;
+              const cy = pad + ny * cell;
+              const mr = Math.max(4, cell * 0.22);
+              const xr = mr * 0.55;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(cx, cy, mr, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+              ctx.fill();
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+
+              ctx.strokeStyle = '#fde68a';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(cx - xr, cy - xr);
+              ctx.lineTo(cx + xr, cy + xr);
+              ctx.moveTo(cx + xr, cy - xr);
+              ctx.lineTo(cx - xr, cy + xr);
+              ctx.stroke();
+              ctx.restore();
+            }
           }
 
-          // 変化候補ガイド（現在ノードの子に複数または着手候補があるとき）
-          if (this.showVarGuide && this.tool !== 'score' && node.children.length > 0) {
+          // 変化候補ガイド（分岐点：現在ノードに複数の変化があるときのみ表示）
+          if (this.showVarGuide && this.tool !== 'score' && node.children.length > 1) {
             node.children.forEach((child, idx) => {
               const raw = child.getProp('B') ?? child.getProp('W');
-              if (!raw) return;
+              if (!raw || isSgfPass(raw, width, height)) return;
               const pt = fromSgfCoord(raw, width, height);
               if (!pt || st.board[pt.y][pt.x] !== null) return;
+              const coordKey = toSgfCoord(pt.x, pt.y);
+              if (markedCoords.has(coordKey)) return;
+
               const cx = pad + pt.x * cell;
               const cy = pad + pt.y * cell;
               const r = cell * 0.36;
@@ -2452,9 +2850,6 @@ PL[B]TR[fc]
             }
           }
 
-          // 現在ノードに記号がある座標セット（手数との重複回避用）
-          const markedCoords = this.getMarkedCoordSet(node);
-
           // 手数（番号）および最終手マーカー
           if (this.tool !== 'score') {
             for (let y = 0; y < height; y++) {
@@ -2481,8 +2876,9 @@ PL[B]TR[fc]
 
                 const cx = pad + x * cell;
                 const cy = pad + y * cell;
+                const coordKey = toSgfCoord(x, y);
 
-                if (displayNum !== null && !markedCoords.has(toSgfCoord(x, y))) {
+                if (displayNum !== null && !markedCoords.has(coordKey)) {
                   const textStr = String(displayNum);
                   const scale = textStr.length >= 3 ? 0.34 : textStr.length === 2 ? 0.41 : 0.46;
                   ctx.fillStyle = isLast
@@ -2492,7 +2888,7 @@ PL[B]TR[fc]
                   ctx.textAlign = 'center';
                   ctx.textBaseline = 'middle';
                   ctx.fillText(textStr, cx, cy + 0.5);
-                } else if (isLast && !markedCoords.has(toSgfCoord(x, y))) {
+                } else if (isLast && !markedCoords.has(coordKey)) {
                   ctx.beginPath();
                   ctx.arc(cx, cy, stoneR * 0.44, 0, Math.PI * 2);
                   ctx.strokeStyle = color === 'B' ? '#38bdf8' : '#0284c7';
@@ -2566,10 +2962,12 @@ PL[B]TR[fc]
           }
         }
 
-        getMarkedCoordSet(node) {
+        getMarkedCoordSet(node, width, height) {
           const set = new Set();
           for (const prop of ['TR', 'SQ', 'CR', 'MA']) {
-            for (const c of node.getPropList(prop)) set.add(c);
+            for (const pt of expandSgfCoords(node.getPropList(prop), width, height)) {
+              set.add(toSgfCoord(pt.x, pt.y));
+            }
           }
           for (const lb of node.getPropList('LB')) {
             const idx = lb.indexOf(':');
@@ -2588,9 +2986,7 @@ PL[B]TR[fc]
           };
 
           const drawShape = (prop, drawFn) => {
-            for (const c of node.getPropList(prop)) {
-              const pt = fromSgfCoord(c, width, height);
-              if (!pt) continue;
+            for (const pt of expandSgfCoords(node.getPropList(prop), width, height)) {
               const cx = pad + pt.x * cell;
               const cy = pad + pt.y * cell;
               ctx.save();
@@ -2656,8 +3052,8 @@ PL[B]TR[fc]
               ctx.fill();
             }
             ctx.fillStyle = stone === 'B' ? '#f8fafc' : '#0f172a';
-            const scale = text.length >= 3 ? 0.32 : text.length === 2 ? 0.38 : 0.46;
-            ctx.font = `700 ${Math.max(9, Math.floor(cell * scale))}px sans-serif`;
+            const scale = text.length >= 4 ? 0.26 : text.length === 3 ? 0.32 : text.length === 2 ? 0.38 : 0.46;
+            ctx.font = `700 ${Math.max(8, Math.floor(cell * scale))}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(text, cx, cy + 0.5);
@@ -2680,7 +3076,7 @@ PL[B]TR[fc]
 
           const positions = [];
           const posMap = new Map();
-          const rowEnds = []; // 各行の最大X列
+          const rowEnds = [];
 
           const layout = (node, col, minRow, moveNum) => {
             let curMoveNum = moveNum;
@@ -2852,23 +3248,56 @@ PL[B]TR[fc]
           return { x, y };
         }
 
+        /**
+         * 矩形圧縮記法 (aa:cc) を含むプロパティから単一座標を削除するため展開して正規化する
+         */
+        normalizePointListProp(node, key, width, height) {
+          const rawList = node.getPropList(key);
+          if (!rawList.some(v => v.includes(':'))) return;
+          const expanded = expandSgfCoords(rawList, width, height).map(pt => toSgfCoord(pt.x, pt.y));
+          node.props[key] = Array.from(new Set(expanded));
+          if (node.props[key].length === 0) delete node.props[key];
+        }
+
         handleBoardClick(x, y) {
           this.stopAutoPlay();
           const st = this.state;
           const node = this.currentNode;
           const sgfCoord = toSgfCoord(x, y);
 
-          // 1. 整地モード
+          // 1. 整地モード（石クリック：死石トグル ／ 空点クリック：地からの除外トグル）
           if (this.tool === 'score') {
             const color = st.board[y][x];
-            if (!color) return;
-            const grp = GoEngine.getGroupAndLiberties(st.board, x, y);
-            const firstKey = `${x},${y}`;
-            const markDead = !this.deadStones.has(firstKey);
-            for (const [sx, sy] of grp.stones) {
-              const k = `${sx},${sy}`;
-              if (markDead) this.deadStones.add(k);
-              else this.deadStones.delete(k);
+            const key = `${x},${y}`;
+            if (color) {
+              const grp = GoEngine.getGroupAndLiberties(st.board, x, y);
+              const markDead = !this.deadStones.has(key);
+              for (const [sx, sy] of grp.stones) {
+                const k = `${sx},${sy}`;
+                if (markDead) this.deadStones.add(k);
+                else this.deadStones.delete(k);
+              }
+            } else {
+              if (this.neutralPoints.has(key)) {
+                this.neutralPoints.delete(key);
+              } else {
+                const komiInfo = this.getEffectiveKomiInfo(this.scoreRule);
+                const sc = GoEngine.computeScore(
+                  st.board,
+                  st.captures,
+                  this.deadStones,
+                  komiInfo.effectiveKomi,
+                  this.neutralPoints,
+                  this.scoreRule,
+                  null
+                );
+                if (sc.territoryMap.has(key)) {
+                  this.neutralPoints.add(key);
+                } else {
+                  showToast('この空点はすでに地として数えられていません', 'info');
+                  return;
+                }
+              }
             }
             this.renderBoard();
             this.updateUI();
@@ -2878,7 +3307,6 @@ PL[B]TR[fc]
           // 2. 通常着手モード
           if (this.tool === 'play') {
             const color = st.nextTurn;
-            // すでに同じ着手の子ノードがあれば移動
             const existing = node.children.find(ch => ch.getProp(color) === sgfCoord);
             if (existing) {
               this.currentNode = existing;
@@ -2902,37 +3330,54 @@ PL[B]TR[fc]
             return;
           }
 
-          // 3. 置き石・石削除 (AB / AW / AE)
+          // 3. 置き石・石削除 (AB / AW / AE) ※AEタグは残さず配置情報のみ編集
           if (this.tool === 'AB' || this.tool === 'AW' || this.tool === 'AE') {
-            const currentStone = st.board[y][x];
             const hasMoveProp = node.props['B'] !== undefined || node.props['W'] !== undefined;
             const targetNode = hasMoveProp ? this.ensureSetupChild(node) : node;
+
+            const targetBoard = (targetNode === node)
+              ? st.board
+              : GoEngine.computeState(this.root, targetNode).board;
+            const currentStone = targetBoard[y][x];
 
             const baseBoard = targetNode.parent
               ? GoEngine.computeState(this.root, targetNode.parent).board
               : GoEngine.createEmptyBoard(st.width, st.height);
             const baseStone = baseBoard[y][x];
 
+            this.normalizePointListProp(targetNode, 'AB', st.width, st.height);
+            this.normalizePointListProp(targetNode, 'AW', st.width, st.height);
+            this.normalizePointListProp(targetNode, 'AE', st.width, st.height);
+
             targetNode.removePropValue('AB', sgfCoord);
             targetNode.removePropValue('AW', sgfCoord);
             targetNode.removePropValue('AE', sgfCoord);
+
+            let couldNotRemove = false;
 
             if (this.tool === 'AB') {
               if (currentStone !== 'B') {
                 if (baseStone !== 'B') targetNode.addPropValue('AB', sgfCoord);
               } else if (baseStone !== null) {
-                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+                const removed = this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord, st.width, st.height);
+                if (!removed) couldNotRemove = true;
               }
             } else if (this.tool === 'AW') {
               if (currentStone !== 'W') {
                 if (baseStone !== 'W') targetNode.addPropValue('AW', sgfCoord);
               } else if (baseStone !== null) {
-                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+                const removed = this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord, st.width, st.height);
+                if (!removed) couldNotRemove = true;
               }
             } else if (this.tool === 'AE') {
               if (baseStone !== null) {
-                this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord);
+                const removed = this.removeStoneFromAncestorSetup(targetNode.parent, sgfCoord, st.width, st.height);
+                if (!removed) couldNotRemove = true;
               }
+            }
+
+            if (couldNotRemove) {
+              showToast('着手済みの石は石削除できません（手数を戻るか変化削除してください）', 'warn');
             }
 
             this.currentNode = targetNode;
@@ -2942,6 +3387,9 @@ PL[B]TR[fc]
 
           // 4. 記号 (TR, SQ, CR, MA)
           if (['TR', 'SQ', 'CR', 'MA'].includes(this.tool)) {
+            for (const p of ['TR', 'SQ', 'CR', 'MA']) {
+              this.normalizePointListProp(node, p, st.width, st.height);
+            }
             const exists = node.getPropList(this.tool).includes(sgfCoord);
             for (const p of ['TR', 'SQ', 'CR', 'MA']) {
               node.removePropValue(p, sgfCoord);
@@ -2953,7 +3401,7 @@ PL[B]TR[fc]
             return;
           }
 
-          // 5. ラベル (LB_ALPHA, LB_NUM, LB_CUSTOM)
+          // 5. ラベル (LB_ALPHA, LB_NUM, LB_CUSTOM) ※英字・数字は内部専用カウンターを使用
           if (this.tool.startsWith('LB_')) {
             const existing = node.getPropList('LB').find(v => v.startsWith(sgfCoord + ':'));
             if (existing) {
@@ -2961,11 +3409,16 @@ PL[B]TR[fc]
             } else {
               let labelText = '';
               if (this.tool === 'LB_ALPHA') {
-                labelText = this.getNextAutoLabel(node, 'alpha');
+                labelText = indexToAlpha(this.alphaCounter);
+                this.alphaCounter = Math.min(this.alphaCounter + 1, MAX_ALPHA_COUNTER);
+                this.syncLabelCounterUI();
               } else if (this.tool === 'LB_NUM') {
-                labelText = this.getNextAutoLabel(node, 'num');
+                labelText = String(this.numCounter);
+                this.numCounter = Math.min(this.numCounter + 1, MAX_NUM_COUNTER);
+                this.syncLabelCounterUI();
               } else {
-                labelText = (document.getElementById('customLabelInput').value || 'A').trim().slice(0, 4);
+                const rawVal = document.getElementById('customLabelInput').value.trim();
+                labelText = (rawVal || 'A').slice(0, 4);
               }
               node.addPropValue('LB', `${sgfCoord}:${labelText}`);
             }
@@ -2981,9 +3434,17 @@ PL[B]TR[fc]
           return child;
         }
 
-        removeStoneFromAncestorSetup(startNode, sgfCoord) {
+        removeStoneFromAncestorSetup(startNode, sgfCoord, width, height) {
           let cur = startNode;
+          let removed = false;
           while (cur) {
+            this.normalizePointListProp(cur, 'AB', width, height);
+            this.normalizePointListProp(cur, 'AW', width, height);
+            this.normalizePointListProp(cur, 'AE', width, height);
+
+            const hadStone = cur.getPropList('AB').includes(sgfCoord) || cur.getPropList('AW').includes(sgfCoord);
+            if (hadStone) removed = true;
+
             cur.removePropValue('AB', sgfCoord);
             cur.removePropValue('AW', sgfCoord);
             cur.removePropValue('AE', sgfCoord);
@@ -2992,19 +3453,24 @@ PL[B]TR[fc]
             }
             cur = cur.parent;
           }
+          return removed;
         }
 
         playPass() {
           this.stopAutoPlay();
           const color = this.state.nextTurn;
-          const existing = this.currentNode.children.find(ch => ch.getProp(color) === '');
+          const { width, height } = this.state;
+          const existing = this.currentNode.children.find(ch => {
+            if (ch.props[color] === undefined) return false;
+            return isSgfPass(ch.getProp(color) || '', width, height);
+          });
           if (existing) {
             this.currentNode = existing;
             this.updateAll(false);
             return;
           }
           const child = new SgfNode(this.currentNode);
-          child.setProp(color, '');
+          child.setProp(color, '', true);
           this.currentNode.children.push(child);
           this.currentNode = child;
           showToast(`${color === 'B' ? '黒' : '白'}がパスしました`, 'info');
@@ -3123,7 +3589,7 @@ PL[B]TR[fc]
         }
 
         /* =========================================================================
-         * 10. ファイル保存・読み込み（場所指定・iPad共有シート対応）
+         * 10. ファイル保存・読み込み（場所指定・前回フォルダ記憶・iPad共有シート対応）
          * ========================================================================= */
         getSuggestedFileName() {
           if (this.currentFileName) {
@@ -3137,7 +3603,6 @@ PL[B]TR[fc]
           const sgf = serializeSgf(this.root);
           const filename = this.getSuggestedFileName();
 
-          // すでに File System Access API のハンドルがあれば上書き保存
           if (this.currentFileHandle && this.currentFileHandle.createWritable) {
             try {
               const writable = await this.currentFileHandle.createWritable();
@@ -3163,7 +3628,6 @@ PL[B]TR[fc]
           const filename = this.getSuggestedFileName();
 
           // 1. PC版 Chrome / Edge 等: File System Access API で保存場所を指定
-          //    前回保存したファイルハンドルを startIn に渡し、同じフォルダを初期候補にする
           if (typeof window.showSaveFilePicker === 'function') {
             const baseOptions = {
               id: 'igo-sgf-save-dir',
@@ -3182,7 +3646,6 @@ PL[B]TR[fc]
               );
             } catch (err) {
               if (err && err.name === 'AbortError') return;
-              // 前回の保存先フォルダが削除・移動等で無効になっていた場合は startIn なしで再試行
               if (startHandle) {
                 try {
                   handle = await window.showSaveFilePicker(baseOptions);
@@ -3276,9 +3739,13 @@ PL[B]TR[fc]
             const parsed = parseSgf(text);
             this.root = parsed;
             this.currentNode = this.root;
-            this.deadStones.clear();
+            this.clearScoreMarks();
+            this.scoreNodeId = null;
+            this.scoreRule = this.detectDefaultScoreRule();
+            if (this.tool === 'score') this.setTool('play');
             this.currentFileHandle = fileHandle;
             this.currentFileName = filename;
+            this.resetLabelCounters(false);
             this.updateAll();
             showToast(filename ? `${filename} を読み込みました` : 'SGFを読み込みました', 'success');
           } catch (e) {
@@ -3306,13 +3773,25 @@ PL[B]TR[fc]
             this.playPass();
             return;
           }
+          const wasScore = this.tool === 'score';
           this.tool = tool;
-          if (tool !== 'score') this.deadStones.clear();
+          if (tool === 'score') {
+            if (!wasScore) {
+              this.clearScoreMarks();
+              this.scoreNodeId = this.currentNode.id;
+            }
+          } else {
+            this.clearScoreMarks();
+            this.scoreNodeId = null;
+          }
           document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
             btn.classList.toggle('btn-active', btn.dataset.tool === tool);
           });
-          this.renderBoard();
-          this.updateUI();
+          if (this.state) {
+            this.updateUI();
+            this.resizeBoardCanvas();
+            this.renderBoard();
+          }
         }
 
         openModal(id) {
@@ -3348,9 +3827,13 @@ PL[B]TR[fc]
             this.stopAutoPlay();
             this.root = this.createEmptyRoot(w, h);
             this.currentNode = this.root;
-            this.deadStones.clear();
+            this.clearScoreMarks();
+            this.scoreNodeId = null;
+            this.scoreRule = this.detectDefaultScoreRule();
+            if (this.tool === 'score') this.setTool('play');
             this.currentFileHandle = null;
             this.currentFileName = null;
+            this.resetLabelCounters(false);
             this.updateAll();
             showToast(`${w}×${h}盤を新規作成しました`, 'success');
           });
@@ -3414,8 +3897,84 @@ PL[B]TR[fc]
             btn.addEventListener('click', () => this.setTool(btn.dataset.tool));
           });
 
+          // 整地ルール切替（日本ルール / 中国ルール / 新中国ルール）
+          document.querySelectorAll('#scoreRuleControl button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const rule = btn.dataset.rule;
+              if (rule === 'japanese' || rule === 'chinese' || rule === 'new_chinese') {
+                this.scoreRule = rule;
+                this.renderBoard();
+                this.updateUI();
+              }
+            });
+          });
+
+          // 整地の死石・除外空点リセット
+          document.getElementById('btnResetScore').addEventListener('click', () => {
+            this.clearScoreMarks();
+            this.renderBoard();
+            this.updateUI();
+            showToast('死石と除外空点の指定をリセットしました', 'info');
+          });
+
           // 整地終了ボタン
           document.getElementById('btnExitScore').addEventListener('click', () => this.setTool('play'));
+
+          // 英字・数字専用カウンターの手動編集＆リセット
+          const alphaCounterInput = document.getElementById('alphaCounterInput');
+          alphaCounterInput.addEventListener('focus', () => {
+            if (this.tool !== 'LB_ALPHA') this.setTool('LB_ALPHA');
+            alphaCounterInput.select();
+          });
+          alphaCounterInput.addEventListener('input', () => {
+            if (this.tool !== 'LB_ALPHA') this.setTool('LB_ALPHA');
+            const idx = alphaToIndex(alphaCounterInput.value);
+            if (idx !== null) {
+              this.alphaCounter = idx;
+            }
+          });
+          const commitAlphaCounter = () => {
+            const idx = alphaToIndex(alphaCounterInput.value);
+            if (idx !== null) {
+              this.alphaCounter = idx;
+            }
+            alphaCounterInput.value = indexToAlpha(this.alphaCounter);
+          };
+          alphaCounterInput.addEventListener('change', commitAlphaCounter);
+          alphaCounterInput.addEventListener('blur', commitAlphaCounter);
+
+          const numCounterInput = document.getElementById('numCounterInput');
+          numCounterInput.addEventListener('focus', () => {
+            if (this.tool !== 'LB_NUM') this.setTool('LB_NUM');
+            numCounterInput.select();
+          });
+          numCounterInput.addEventListener('input', () => {
+            if (this.tool !== 'LB_NUM') this.setTool('LB_NUM');
+            const n = parseInt(numCounterInput.value, 10);
+            if (!isNaN(n) && n >= 1) {
+              this.numCounter = Math.min(MAX_NUM_COUNTER, n);
+            }
+          });
+          const commitNumCounter = () => {
+            const n = parseInt(numCounterInput.value, 10);
+            if (!isNaN(n)) {
+              this.numCounter = Math.max(1, Math.min(MAX_NUM_COUNTER, n));
+            }
+            numCounterInput.value = String(this.numCounter);
+          };
+          numCounterInput.addEventListener('change', commitNumCounter);
+          numCounterInput.addEventListener('blur', commitNumCounter);
+
+          document.getElementById('btnResetCounters').addEventListener('click', () => {
+            this.resetLabelCounters(true);
+          });
+
+          // 自由文字入力欄フォーカス／入力時に自動で「T 自由文字」ツールを選択
+          const customLabelInput = document.getElementById('customLabelInput');
+          customLabelInput.addEventListener('focus', () => this.setTool('LB_CUSTOM'));
+          customLabelInput.addEventListener('input', () => {
+            if (this.tool !== 'LB_CUSTOM') this.setTool('LB_CUSTOM');
+          });
 
           // 記号全消去
           document.getElementById('btnClearMarks').addEventListener('click', () => {
@@ -3509,12 +4068,13 @@ PL[B]TR[fc]
           document.getElementById('btnPromote').addEventListener('click', () => this.promoteBranch());
           document.getElementById('btnDeleteBranch').addEventListener('click', () => this.deleteBranch());
 
-          // 評価記号
+          // 評価記号（着手評価グループと形勢評価グループで個別に排他）
           document.querySelectorAll('#evalGrid button').forEach(btn => {
             btn.addEventListener('click', () => {
               const key = btn.dataset.eval;
               const wasActive = this.currentNode.props[key] !== undefined;
-              for (const ep of EVAL_PROPS) this.currentNode.deleteProp(ep);
+              const group = MOVE_EVAL_PROPS.includes(key) ? MOVE_EVAL_PROPS : POS_EVAL_PROPS;
+              for (const ep of group) this.currentNode.deleteProp(ep);
               if (!wasActive) this.currentNode.setProp(key, '1');
               this.updateAll();
             });
@@ -3629,6 +4189,7 @@ PL[B]TR[fc]
             for (const f of infoFields) {
               this.root.setProp(f, document.getElementById(`info${f}`).value.trim());
             }
+            this.scoreRule = this.detectDefaultScoreRule();
             this.closeModal('infoModal');
             this.updateAll();
             showToast('対局情報を保存しました', 'success');
