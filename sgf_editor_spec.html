@@ -648,7 +648,7 @@
         <li><a href="#sec-rules">3. 着手・劫・自殺手・パス</a></li>
         <li><a href="#sec-setup">4. 置き石・石削除・手番指定</a></li>
         <li><a href="#sec-marks">5. 記号・ラベル・専用カウンター</a></li>
-        <li><a href="#sec-scoring">6. 整地計算（日本/中国/新中国）</a></li>
+        <li><a href="#sec-scoring">6. 整地計算（日本/準日本/中国/新中国）</a></li>
         <li><a href="#sec-display">7. 表示設定・座標・手数番号</a></li>
         <li><a href="#sec-tree">8. 変化図ツリー・評価・コメント</a></li>
         <li><a href="#sec-nav">9. ナビゲーション・自動再生・操作</a></li>
@@ -667,7 +667,7 @@
         <h2>高機能 囲碁SGFエディター 機能・仕様一覧</h2>
         <p>
           本ドキュメントは、単一HTMLファイル（<code>sgf_editor.html</code>）で動作する囲碁SGFエディターの現行仕様を網羅的にまとめたものです。
-          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、および日本・中国・新中国の3ルール対応整地計算を備えています。
+          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、および日本・準日本・中国・新中国の4方式対応整地計算を備えています。
         </p>
 
         <!-- 目立つエディター起動エリア -->
@@ -681,7 +681,7 @@
           <span class="pill">単一HTML・完全オフライン動作</span>
           <span class="pill">SGF FF[4] 準拠</span>
           <span class="pill green">2×2〜25×25 任意盤面対応</span>
-          <span class="pill green">日本 / 中国 / 新中国ルール整地</span>
+          <span class="pill green">日本 / 準日本 / 中国 / 新中国 整地</span>
           <span class="pill warn">PC・横置きiPad・iPhone対応</span>
         </div>
       </div>
@@ -859,10 +859,10 @@
 
       <!-- 6. 整地計算 -->
       <section class="spec-section" id="sec-scoring">
-        <h2><span class="sec-num">6</span> 整地計算（日本ルール・中国ルール・新中国ルール）</h2>
+        <h2><span class="sec-num">6</span> 整地計算（日本・準日本・中国・新中国）</h2>
         <p>
           左パネルの「🧮 整地計算」を押すと、盤面上部に整地バナーが表示され、リアルタイムに地と勝敗を計算します。
-          勝敗表示の単位はすべてのルールで一貫して <strong>「目」</strong> を使用します。
+          勝敗表示の単位はすべての項目で一貫して <strong>「目」</strong> を使用します。
         </p>
 
         <h3>盤面クリックによる手動調整</h3>
@@ -877,32 +877,38 @@
           </div>
         </div>
 
-        <h3>3ルールの計算式</h3>
+        <h3>4方式の計算式</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>ルール</th>
-                <th>黒の合計点</th>
-                <th>白の合計点</th>
+                <th>項目</th>
+                <th>黒の得点</th>
+                <th>白の得点</th>
                 <th>補足</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>日本ルール</strong></td>
-                <td>黒地 ＋ 黒アゲハマ ＋ 白死石</td>
-                <td>白地 ＋ 白アゲハマ ＋ 黒死石 ＋ コミ</td>
-                <td>地計算（アゲハマ・盤上死石を使用）</td>
+                <td><strong>日本</strong></td>
+                <td>黒地 − 取られた黒石の数</td>
+                <td>白地 − 取られた白石の数 ＋ コミ</td>
+                <td>取られた石の数＝対局中の相手アゲハマ＋盤上の自死石</td>
               </tr>
               <tr>
-                <td><strong>中国ルール</strong></td>
+                <td><strong>準日本</strong></td>
+                <td>黒地 − 取られた黒石の数 ＋ 連続パス後に盤上に打った黒石の数</td>
+                <td>白地 − 取られた白石の数 ＋ 連続パス後に盤上に打った白石の数 ＋ コミ</td>
+                <td>2手以上連続パスが発生した後の盤上着手数を各自に加算</td>
+              </tr>
+              <tr>
+                <td><strong>中国</strong></td>
                 <td>黒生き石 ＋ 黒地</td>
                 <td>白生き石 ＋ 白地 ＋ コミ</td>
                 <td>数子法（アゲハマ不使用、単位は「目」）</td>
               </tr>
               <tr>
-                <td><strong>新中国ルール</strong></td>
+                <td><strong>新中国</strong></td>
                 <td>黒生き石 ＋ 黒地 ＋ (ボーナス)</td>
                 <td>白生き石 ＋ 白地 ＋ コミ ＋ (ボーナス)</td>
                 <td>下記条件を満たす側へ <code>+0.5目</code> 加算</td>
@@ -912,22 +918,22 @@
         </div>
 
         <ul>
-          <li><strong>新中国ルールの +0.5目ボーナス判定</strong>：
+          <li><strong>新中国の +0.5目ボーナス判定</strong>：
             <ul>
-              <li>現在ノード末尾に連続パスがある場合：<strong>先にパスした側</strong>に <code>+0.5目</code>（内訳に <code>(先パス)</code> と表示）</li>
+              <li>現在ノードまでの経路上で先にパスした側がある場合：<strong>最初にパスした側</strong>に <code>+0.5目</code>（内訳に <code>(先パス)</code> と表示）</li>
               <li>どちらもまだパスしていない局面の場合：<strong>その次の手番の側</strong>に <code>+0.5目</code>（内訳に <code>(次手番)</code> と表示）</li>
             </ul>
           </li>
-          <li><strong>初期選択ルールの自動判定</strong>：ルートノードの <code>RU</code> プロパティに <code>New Chinese / 新中国</code> が含まれれば新中国ルール、<code>Chinese / 中国 / area</code> が含まれれば中国ルール、それ以外は日本ルールが初期選択されます。</li>
+          <li><strong>初期選択の自動判定</strong>：ルートノードの <code>RU</code> プロパティに <code>New Chinese / 新中国</code> が含まれれば「新中国」、<code>Chinese / 中国 / area</code> が含まれれば「中国」、<code>Semi Japanese / 準日本</code> が含まれれば「準日本」、それ以外は「日本」が初期選択されます。</li>
         </ul>
 
         <h3>実効コミの自動補正と手動変更</h3>
         <p>
-          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>日本</code> 等）に設定されている状態で、中国ルールまたは新中国ルールで整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> を加味して実効コミを自動計算します。
+          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>日本</code> 等）に設定されている状態で、「中国」または「新中国」で整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> を加味して実効コミを自動計算します。
         </p>
         <div class="formula">
-          日本ルール設定時・中国ルール実効コミ　 ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 1<br />
-          日本ルール設定時・新中国ルール実効コミ ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 0.5
+          日本ルール設定時・中国 実効コミ　 ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 1<br />
+          日本ルール設定時・新中国 実効コミ ＝ KM ＋ 初期盤面の(黒石数 − 白石数) ＋ 0.5
         </div>
         <ul>
           <li><strong>コミの手動変更</strong>：整地バナー上の「<strong>コミ:</strong>」数値入力欄（<code>0.5</code> 刻み・負数可）から、SGFの <code>KM</code> タグを書き換えることなく任意のコミ値で即座に再計算できます（内訳に <code>(手動)</code> と表示）。</li>
