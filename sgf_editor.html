@@ -2013,6 +2013,21 @@ PL[B]TR[fc]
           return { black, white, diff: black - white };
         }
 
+        /**
+         * 初期盤面（ルートノード）での手番を判定する
+         * - PL[B] / PL[W] が指定されていればその手番
+         * - ルートノードに直接着手 B / W がある場合はその手番
+         * - それ以外は HA >= 2（置き碁）なら 'W'、通常は 'B'
+         */
+        static getInitialTurn(root) {
+          const pl = root.getProp('PL');
+          if (pl === 'B' || pl === 'W') return pl;
+          if (root.props['B'] !== undefined) return 'B';
+          if (root.props['W'] !== undefined) return 'W';
+          const ha = parseInt(root.getProp('HA'), 10);
+          return (!isNaN(ha) && ha >= 2) ? 'W' : 'B';
+        }
+
         static cloneBoard(board) {
           return board.map(row => row.slice());
         }
@@ -2689,13 +2704,17 @@ PL[B]TR[fc]
 
           if (this.isJapaneseRuleProperty() && (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese')) {
             const initStones = GoEngine.countInitialStones(this.root);
-            const ruleOffset = this.scoreRule === 'chinese' ? 1 : 0.5;
+            const initTurn = GoEngine.getInitialTurn(this.root);
+            const ruleOffset = this.scoreRule === 'chinese'
+              ? (initTurn === 'B' ? 1 : 0)
+              : (initTurn === 'B' ? 0.5 : -0.5);
             const effKomi = baseKomi + initStones.diff + ruleOffset;
 
             let detail = `KM${formatScoreNum(baseKomi)}`;
             if (initStones.diff > 0) detail += `+石差${initStones.diff}`;
             else if (initStones.diff < 0) detail += `-石差${Math.abs(initStones.diff)}`;
-            detail += `+${formatScoreNum(ruleOffset)}`;
+            if (ruleOffset > 0) detail += `+${formatScoreNum(ruleOffset)}`;
+            else if (ruleOffset < 0) detail += `-${formatScoreNum(Math.abs(ruleOffset))}`;
 
             return {
               komi: effKomi,
