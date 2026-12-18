@@ -652,7 +652,7 @@
         <li><a href="#sec-display">7. 表示設定・座標・手数番号</a></li>
         <li><a href="#sec-tree">8. 変化図ツリー・評価・コメント</a></li>
         <li><a href="#sec-nav">9. ナビゲーション・自動再生・操作</a></li>
-        <li><a href="#sec-io">10. ファイル入出力・保存先記憶</a></li>
+        <li><a href="#sec-io">10. ファイル入出力・URL共有・外部読込</a></li>
         <li><a href="#sec-responsive">11. レスポンシブ表示設計</a></li>
         <li><a href="#sec-sgf">12. 対応SGFプロパティ一覧</a></li>
       </ul>
@@ -667,7 +667,7 @@
         <h2>高機能 囲碁SGFエディター 機能・仕様一覧</h2>
         <p>
           本ドキュメントは、単一HTMLファイル（<code>sgf_editor.html</code>）で動作する囲碁SGFエディターの現行仕様を網羅的にまとめたものです。
-          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、および日本・拡張日本・中国・新中国の4方式対応整地計算を備えています。
+          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、日本・拡張日本・中国・新中国の4方式対応整地計算、さらに共有URLの生成/自動読込とインターネット上のSGF読み込みを備えています。
         </p>
 
         <!-- 目立つエディター起動エリア -->
@@ -682,6 +682,7 @@
           <span class="pill">SGF FF[4] 準拠</span>
           <span class="pill green">2×2〜25×25 任意盤面対応</span>
           <span class="pill green">日本 / 拡張日本 / 中国 / 新中国 整地</span>
+          <span class="pill green">共有URL・外部URL読込対応</span>
           <span class="pill warn">PC・横置きiPad・iPhone対応</span>
         </div>
       </div>
@@ -694,7 +695,7 @@
         <div class="grid-3">
           <div class="mini-card">
             <h4>完全クライアントサイド</h4>
-            <p>HTML・CSS・JavaScript を単一ファイルに統合。外部ライブラリやサーバー通信を一切行わず、すべての棋譜データは端末内で完結して処理されます。</p>
+            <p>HTML・CSS・JavaScript を単一ファイルに統合。通常編集は外部通信なしに端末内で完結します（外部URLからのSGF読込時のみ指定URLへアクセスします）。</p>
           </div>
           <div class="mini-card">
             <h4>Canvas 2D 高精細描画</h4>
@@ -1072,13 +1073,47 @@
         <p style="font-size: 12.5px; color: var(--text-muted);">※ テキスト入力欄・セレクトボックスにフォーカス中はキーボードショートカットが誤爆しないよう自動無効化されます。</p>
       </section>
 
-      <!-- 10. ファイル入出力・保存先記憶 -->
+      <!-- 10. ファイル入出力・URL共有・外部読込 -->
       <section class="spec-section" id="sec-io">
-        <h2><span class="sec-num">10</span> ファイル入出力・保存場所/ファイル名記憶・自動保存</h2>
+        <h2><span class="sec-num">10</span> ファイル入出力・URL共有・外部SGF読込・自動保存</h2>
 
-        <h3>読み込み方法</h3>
+        <h3>URLパラメータによる自動読み込み &amp; 共有URL生成</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>機能 / URL形式</th>
+                <th>仕様</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>共有URLの生成（「共有URL」ボタン）</strong></td>
+                <td>現在のファイル名とSGF内容を JSON <code>{"n": 名前, "s": SGF}</code> にまとめ、対応ブラウザでは <code>deflate-raw</code> で圧縮後に Base64URL 化して <code>?z.&lt;データ&gt;</code> 形式で生成します（非対応環境は非圧縮 <code>?r.&lt;データ&gt;</code>）。ベースURL・ファイル名・URL形式（<code>?</code> クエリ / <code>#</code> ハッシュ）を変更してコピーできます。</td>
+              </tr>
+              <tr>
+                <td><strong>URLからの自動読み込み</strong></td>
+                <td><code>?z.xxx</code> / <code>?r.xxx</code>（および <code>#z.xxx</code> / <code>#r.xxx</code>）、<code>?data=...</code>、<code>?sgf=...&amp;name=...</code> でアクセスするとファイル名とSGF内容を自動復元します。</td>
+              </tr>
+              <tr>
+                <td><strong>外部URLパラメータ起動</strong></td>
+                <td><code>?url=https://.../*.sgf</code>（任意で <code>&amp;name=...</code>）でアクセスすると、起動時にインターネット上のSGFファイルを自動取得して読み込みます。</td>
+              </tr>
+              <tr>
+                <td><strong>URL読込（「URL読込」ボタン）</strong></td>
+                <td>モーダルに外部SGF URLまたは本エディターの共有URLを貼り付けて読み込めます。GitHub の <code>blob</code> URL や Gist URL は自動で <code>raw</code> URL へ変換します。文字コードは BOM / <code>CA[...]</code> タグ / UTF-8 / Shift_JIS を自動判別します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <span class="callout-title">外部URL読み込み（CORS）とURL長の注意点</span>
+          ブラウザのセキュリティ制限により、CORSを許可していないサイトのファイルは直接読み込めません（その場合は端末にダウンロードして「開く(.sgf)」を使用してください）。また、長大な棋譜をURLで共有する際、クエリ形式（<code>?</code>）が2,000文字を超えるとサーバー側で切り捨てられる場合があるため、「ハッシュ形式（<code>#</code>）」の選択をおすすめします。
+        </div>
+
+        <h3>ローカルファイル読み込み方法</h3>
         <ul>
-          <li><strong>開く（.sgf）ボタン</strong>：File System Access API（<code>showOpenFilePicker</code>）対応ブラウザでは前回の保存/参照フォルダを初期候補として開きます。非対応環境では標準のファイル選択ダイアログへ自動フォールバックします。</li>
+          <li><strong>開く（.sgf）ボタン</strong>：File System Access API（<code>showOpenFilePicker</code>）対応ブラウザでは前回の保存/参照フォルダを初期候補として開きます。非対応環境では標準のファイル選択ダイアログへ自動フォールバックします（UTF-8 / Shift_JIS 等を自動判別）。</li>
           <li><strong>ドラッグ＆ドロップ</strong>：画面全体へ <code>.sgf</code> ファイルをドロップして即座に読み込めます。</li>
           <li><strong>SGFテキストモーダル</strong>：SGF生テキストの閲覧・クリップボードコピー・直接貼り付けによる読み込みに対応。</li>
         </ul>

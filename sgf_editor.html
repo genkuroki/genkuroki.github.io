@@ -200,7 +200,7 @@
       font-size: 11.5px;
     }
 
-    select, input[type="text"], input[type="number"], textarea {
+    select, input[type="text"], input[type="url"], input[type="number"], textarea {
       background: var(--bg-app);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-sm);
@@ -559,7 +559,7 @@
       cursor: pointer;
     }
 
-    /* 右カラム：ツリー＆コメント */
+    /* 右カラム：ツリー＆コメント（仮想スクロール対応） */
     .tree-container {
       height: 210px;
       min-height: 140px;
@@ -570,7 +570,16 @@
       position: relative;
     }
 
+    #treeSpacer {
+      position: relative;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
     #treeCanvas {
+      position: sticky;
+      top: 0;
+      left: 0;
       display: block;
       cursor: pointer;
     }
@@ -674,6 +683,65 @@
       resize: vertical;
     }
 
+    .url-textarea {
+      width: 100%;
+      min-height: 112px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      resize: vertical;
+      word-break: break-all;
+    }
+
+    .url-stats {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #fde68a;
+      line-height: 1.5;
+    }
+
+    .modal-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #fecaca;
+      line-height: 1.5;
+    }
+
+    .modal-info {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .modal-info code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--bg-app);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -692,7 +760,7 @@
       font-weight: 600;
     }
 
-    .form-field input {
+    .form-field input, .form-field select {
       width: 100%;
     }
 
@@ -1000,8 +1068,10 @@
       <button class="btn" id="btnNew" title="新規棋譜を作成">新規</button>
       <button class="btn" id="btnOpen" title="場所を指定してSGFファイルを読み込む">開く(.sgf)</button>
       <input type="file" id="fileInput" style="display:none" />
+      <button class="btn" id="btnOpenUrl" title="インターネット上のSGFファイルまたは共有URLを読み込む">URL読込</button>
       <button class="btn btn-primary" id="btnSave" title="SGFファイルとして保存（開いたファイルがあれば上書き）">保存(.sgf)</button>
       <button class="btn" id="btnSaveAs" title="保存場所を指定してSGFを保存">場所を指定して保存</button>
+      <button class="btn" id="btnShareUrl" title="現在のSGFファイル名と内容をエンコードした共有URLを取得">共有URL</button>
       <button class="btn" id="btnSgfModal" title="SGFテキストを直接編集・コピー">SGFテキスト</button>
       <button class="btn" id="btnGameInfo" title="対局情報を編集">対局情報</button>
       <button class="btn" id="btnExportPng" title="現在の盤面をPNG画像で保存">PNG保存</button>
@@ -1233,7 +1303,9 @@
             </div>
           </div>
           <div class="tree-container" id="treeContainer">
-            <canvas id="treeCanvas"></canvas>
+            <div id="treeSpacer">
+              <canvas id="treeCanvas"></canvas>
+            </div>
           </div>
         </div>
 
@@ -1280,6 +1352,77 @@
         <button class="btn" id="btnCopySgf">クリップボードにコピー</button>
         <button class="btn btn-primary" id="btnApplySgf">このSGFを読み込む</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 共有URL生成モーダル -->
+  <div class="modal-backdrop" id="shareUrlModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>共有URLを取得（ファイル名＋SGF内容）</span>
+        <button class="btn btn-sm" data-close="shareUrlModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="shareFileNameInput">埋め込むファイル名</label>
+            <input type="text" id="shareFileNameInput" placeholder="kifu.sgf" autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label for="shareModeSelect">URL形式</label>
+            <select id="shareModeSelect">
+              <option value="query" selected>クエリ形式（?z....）</option>
+              <option value="hash">ハッシュ形式（#z....・長大棋譜向け）</option>
+            </select>
+          </div>
+          <div class="form-field" style="grid-column: 1 / -1;">
+            <label for="shareBaseUrlInput">エディターのURL（ベースURL）</label>
+            <input type="text" id="shareBaseUrlInput" placeholder="https://foo.bar/sgf_editor.html" autocomplete="off" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="shareUrlOutput">生成された共有URL</label>
+          <textarea id="shareUrlOutput" class="url-textarea" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="url-stats" id="shareUrlStats"></div>
+        <div class="modal-notice" id="shareUrlNotice" style="display:none;"></div>
+        <div class="modal-info">
+          SGFファイル名と内容を JSON 化し、対応ブラウザでは <code>deflate-raw</code> で圧縮してから Base64URL エンコードします（非対応環境は自動で非圧縮 <code>r.</code> 形式）。受け取った人がこのURLを開くとファイル名と棋譜が自動で読み込まれます。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="shareUrlModal">閉じる</button>
+        <button class="btn btn-primary" id="btnCopyShareUrl">URLをコピー</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- インターネット上のSGFファイル読み込みモーダル -->
+  <div class="modal-backdrop" id="openUrlModal">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <span>URLからSGFを読み込む</span>
+        <button class="btn btn-sm" data-close="openUrlModal">✕</button>
+      </div>
+      <form id="openUrlForm">
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="remoteSgfUrlInput">SGFファイルのURL（またはこのエディターの共有URL）</label>
+            <input type="url" id="remoteSgfUrlInput" placeholder="https://example.com/kifu.sgf" autocomplete="off" required />
+          </div>
+          <div class="modal-error" id="openUrlError" style="display:none;"></div>
+          <div class="modal-info">
+            ・<code>https://.../*.sgf</code> などの外部SGFファイル、または本エディターで生成した共有URL（<code>?z.</code> / <code>#z.</code> 等）を読み込めます。<br />
+            ・<code>github.com/.../blob/...</code> や <code>gist.github.com/...</code> のURLは自動で raw URL に変換して取得します。<br />
+            ・<code>?url=https://...</code> をエディターのURLに付けてアクセスすることでも自動読み込みできます。<br />
+            ・<strong>注意（CORS制限）:</strong> ブラウザのセキュリティ制限により、CORSを許可していないサーバー上のファイルは直接取得できません。その場合は端末へダウンロードして「開く(.sgf)」から読み込んでください。
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close="openUrlModal">キャンセル</button>
+          <button type="submit" class="btn btn-primary" id="btnFetchRemoteUrl">読み込む</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1394,6 +1537,7 @@
       const MAX_NUM_COUNTER = 9999;
       const MOVE_EVAL_PROPS = ['TE', 'BM', 'DO', 'IT'];
       const POS_EVAL_PROPS = ['GB', 'GW', 'DM'];
+      const NONE_EVAL_PROPS = new Set(['DO', 'IT']); // SGF FF[4] で値なし(None)型
 
       // 定型正方形の星（ホシ）座標
       const STAR_POINTS = {
@@ -1452,7 +1596,216 @@
 
       function formatScoreNum(n) {
         const rounded = Math.round(n * 100) / 100;
-        return String(rounded);
+        return String(Object.is(rounded, -0) ? 0 : rounded);
+      }
+
+      /* ----- URL エンコード / デコード・外部URL補助 ----- */
+      function bytesToBase64Url(bytes) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToBytes(b64url) {
+        let b64 = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function compressDeflateRaw(bytes) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        const buf = await new Response(stream).arrayBuffer();
+        return new Uint8Array(buf);
+      }
+
+      async function decompressDeflateRaw(bytes) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        const buf = await new Response(stream).arrayBuffer();
+        return new Uint8Array(buf);
+      }
+
+      async function encodeSgfSharePayload(fileName, sgfText) {
+        const json = JSON.stringify({ n: String(fileName || 'kifu.sgf'), s: String(sgfText || '') });
+        const rawBytes = new TextEncoder().encode(json);
+        let encoded = '';
+        let method = '非圧縮 (Base64URL)';
+        const rawSize = rawBytes.length;
+        let encodedBytesLen = rawBytes.length;
+
+        if (typeof CompressionStream !== 'undefined') {
+          try {
+            const compressed = await compressDeflateRaw(rawBytes);
+            if (compressed.length < rawBytes.length) {
+              encoded = 'z.' + bytesToBase64Url(compressed);
+              encodedBytesLen = compressed.length;
+              method = 'deflate-raw圧縮 + Base64URL';
+            }
+          } catch (e) {
+            // 圧縮非対応・失敗時は非圧縮フォールバック
+          }
+        }
+        if (!encoded) {
+          encoded = 'r.' + bytesToBase64Url(rawBytes);
+        }
+        return { encoded, method, rawSize, encodedBytesLen };
+      }
+
+      async function decodeSgfSharePayload(rawEncoded) {
+        const token = String(rawEncoded || '').trim();
+        if (!token) throw new Error('エンコードデータが空です。');
+
+        const tryDecode = async (val) => {
+          let bytes;
+          if (val.startsWith('z.')) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('お使いのブラウザは圧縮共有URLの展開（DecompressionStream）に対応していません。');
+            }
+            const comp = base64UrlToBytes(val.slice(2));
+            bytes = await decompressDeflateRaw(comp);
+          } else if (val.startsWith('r.')) {
+            bytes = base64UrlToBytes(val.slice(2));
+          } else {
+            throw new Error('未対応のエンコード形式です。');
+          }
+          const jsonText = new TextDecoder('utf-8').decode(bytes);
+          const obj = JSON.parse(jsonText);
+          if (!obj || typeof obj.s !== 'string') {
+            throw new Error('共有URLデータ内に有効なSGF内容が見つかりません。');
+          }
+          return {
+            name: (typeof obj.n === 'string' && obj.n.trim()) ? obj.n.trim() : 'shared.sgf',
+            sgf: obj.s
+          };
+        };
+
+        try {
+          return await tryDecode(token);
+        } catch (e) {
+          if (token.includes('%')) {
+            return await tryDecode(decodeURIComponent(token));
+          }
+          throw e;
+        }
+      }
+
+      /**
+       * クエリ文字列またはハッシュ文字列から、共有URLまたは外部URL指定を解析する
+       * 対応形式:
+       *   ?z.<Base64URL> / ?r.<Base64URL>  （および # 形式・SNS等の末尾 & パラメータ付も許容）
+       *   ?data=<z.xxx|r.xxx>              （および # 形式）
+       *   ?sgf=<SGFテキスト>&name=<名前>
+       *   ?url=<外部SGF URL>&name=<名前>
+       */
+      function parseSgfLocationParams(searchStr, hashStr) {
+        const cleanSearch = String(searchStr || '').replace(/^\?/, '');
+        const cleanHash = String(hashStr || '').replace(/^#/, '');
+
+        // 1. クエリまたはハッシュが直接 z. / r. で始まる形式
+        if (cleanSearch.startsWith('z.') || cleanSearch.startsWith('r.')) {
+          return { type: 'encoded', value: cleanSearch.split('&')[0] };
+        }
+        if (cleanHash.startsWith('z.') || cleanHash.startsWith('r.')) {
+          return { type: 'encoded', value: cleanHash.split('&')[0] };
+        }
+
+        // 2. パラメータ形式 (?data=, ?sgf=, ?url= および # 互換)
+        for (const str of [cleanSearch, cleanHash]) {
+          if (!str) continue;
+          const params = new URLSearchParams(str);
+          const dataVal = params.get('data');
+          if (dataVal) {
+            return { type: 'encoded', value: dataVal };
+          }
+          const urlVal = params.get('url');
+          if (urlVal) {
+            return { type: 'remote_url', url: urlVal, name: params.get('name') || null };
+          }
+          const sgfVal = params.get('sgf');
+          if (sgfVal) {
+            return { type: 'raw_sgf', sgf: sgfVal, name: params.get('name') || null };
+          }
+        }
+        return null;
+      }
+
+      function normalizeRemoteSgfUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        const ghBlob = trimmed.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
+        if (ghBlob) {
+          return {
+            url: `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${ghBlob[3]}`,
+            convertedFromGitHub: true
+          };
+        }
+        const gist = trimmed.match(/^https?:\/\/gist\.github\.com\/([^/]+)\/([a-f0-9]+)\/?(?:[?#].*)?$/i);
+        if (gist) {
+          return {
+            url: `https://gist.githubusercontent.com/${gist[1]}/${gist[2]}/raw`,
+            convertedFromGitHub: true
+          };
+        }
+        return { url: trimmed, convertedFromGitHub: false };
+      }
+
+      function extractFileNameFromUrl(urlStr) {
+        try {
+          const u = new URL(urlStr);
+          const seg = u.pathname.split('/').filter(Boolean).pop() || '';
+          const decoded = decodeURIComponent(seg);
+          if (decoded && decoded.toLowerCase() !== 'raw') {
+            return decoded;
+          }
+        } catch (e) {
+          // 無視
+        }
+        return 'remote.sgf';
+      }
+
+      function decodeSgfBuffer(buffer) {
+        const bytes = new Uint8Array(buffer);
+        if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+          return new TextDecoder('utf-8').decode(bytes.subarray(3));
+        }
+        let ascii = '';
+        const limit = Math.min(bytes.length, 4096);
+        for (let i = 0; i < limit; i++) {
+          ascii += bytes[i] < 128 ? String.fromCharCode(bytes[i]) : ' ';
+        }
+        const caMatch = ascii.match(/(?:^|[^A-Za-z])CA\s*\[\s*([^\]]+?)\s*\]/i);
+        if (caMatch) {
+          const ca = caMatch[1].trim().toLowerCase();
+          let encoding = null;
+          if (/^(utf-?8)$/.test(ca)) encoding = 'utf-8';
+          else if (/^(shift[-_]?jis|sjis|windows-?31j|cp932|ms932)$/.test(ca)) encoding = 'shift_jis';
+          else if (/^(euc[-_]?jp)$/.test(ca)) encoding = 'euc-jp';
+          else if (/^(iso[-_]?2022[-_]?jp|jis)$/.test(ca)) encoding = 'iso-2022-jp';
+          else if (/^(gbk|gb2312|gb18030)$/.test(ca)) encoding = 'gb18030';
+          else if (/^(big5)$/.test(ca)) encoding = 'big5';
+          if (encoding) {
+            try {
+              return new TextDecoder(encoding).decode(bytes);
+            } catch (e) {
+              // 未対応の場合はフォールバック
+            }
+          }
+        }
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } catch (e) {
+          try {
+            return new TextDecoder('shift_jis').decode(bytes);
+          } catch (e2) {
+            return new TextDecoder('utf-8').decode(bytes);
+          }
+        }
       }
 
       // 内蔵サンプル棋譜
@@ -1461,7 +1814,7 @@
 ;B[pd]C[黒1は右上の星（Q16）。];W[dp]C[白2も左下の星（D4）。];B[pp]C[黒3は右下の星（Q4）。];W[dd]C[白4は左上の星（D16）。]
 ;B[fq]N[カカリ]C[黒5（F3）と左下にカカリ。ここから変化が分かれます。]
 (;W[cn]TE[1]C[本譜：白6（C6）と一間に受ける穏やかな手。];B[jp]C[黒7（K4）とヒラキ。];W[qf]C[白8（R14）と右上にカカリ。];B[nd]C[黒9（O16）と一間に受けます。])
-(;W[hq]IT[1]N[ハサミ変化]C[変化図：白6（H3）と三間低バサミにする積極策。]TR[fq]LB[dq:A][dn:B]
+(;W[hq]IT[]N[ハサミ変化]C[変化図：白6（H3）と三間低バサミにする積極策。]TR[fq]LB[dq:A][dn:B]
 ;B[dq]C[黒7（D3）と三々に入るのが簡明な打ち方です。];W[cq]C[白8（C3）と押さえ。];B[cr]C[黒9（C2）とハネて定石へ。]))`,
         tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]RU[Japanese]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
 AB[bb][cb][db][eb][fb][bc][fc][bd][cd][dd][ed][fd]
@@ -1544,6 +1897,52 @@ PL[B]TR[fc]
         return pts;
       }
 
+      /**
+       * プロパティ値リストから指定座標（圧縮範囲 aa:cc 内も含む）を除去した新リストを返す
+       */
+      function removeCoordFromPropValues(values, targetCoord, width, height) {
+        const targetPt = fromSgfCoord(targetCoord, width, height);
+        const out = [];
+        const seen = new Set();
+        const pushUnique = (v) => {
+          if (!seen.has(v)) {
+            seen.add(v);
+            out.push(v);
+          }
+        };
+        let removed = false;
+
+        for (const raw of values) {
+          if (!raw) continue;
+          if (raw.length === 5 && raw[2] === ':' && targetPt) {
+            const p1 = fromSgfCoord(raw.slice(0, 2), width, height);
+            const p2 = fromSgfCoord(raw.slice(3, 5), width, height);
+            if (p1 && p2) {
+              const xMin = Math.min(p1.x, p2.x);
+              const xMax = Math.max(p1.x, p2.x);
+              const yMin = Math.min(p1.y, p2.y);
+              const yMax = Math.max(p1.y, p2.y);
+              if (targetPt.x >= xMin && targetPt.x <= xMax && targetPt.y >= yMin && targetPt.y <= yMax) {
+                removed = true;
+                for (let y = yMin; y <= yMax; y++) {
+                  for (let x = xMin; x <= xMax; x++) {
+                    if (x === targetPt.x && y === targetPt.y) continue;
+                    pushUnique(toSgfCoord(x, y));
+                  }
+                }
+                continue;
+              }
+            }
+            pushUnique(raw);
+          } else if (raw === targetCoord) {
+            removed = true;
+          } else {
+            pushUnique(raw);
+          }
+        }
+        return { values: out, removed };
+      }
+
       function isSgfPass(raw, width, height) {
         return raw === '' || (width <= 19 && height <= 19 && raw === 'tt');
       }
@@ -1593,6 +1992,27 @@ PL[B]TR[fc]
           el.style.transition = 'opacity 0.25s';
           setTimeout(() => el.remove(), 260);
         }, 2600);
+      }
+
+      async function copyTextToClipboard(text, textareaEl = null) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {
+          // フォールバックへ
+        }
+        if (textareaEl) {
+          textareaEl.focus();
+          textareaEl.select();
+          try {
+            if (document.execCommand('copy')) return true;
+          } catch (e) {
+            // 無視
+          }
+        }
+        return false;
       }
 
       /**
@@ -1685,7 +2105,7 @@ PL[B]TR[fc]
             if (AudioCtx) this.ctx = new AudioCtx();
           }
           if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
+            this.ctx.resume().catch(() => {});
           }
         }
         playStone() {
@@ -1815,6 +2235,15 @@ PL[B]TR[fc]
           if (!this.props[key]) return;
           this.props[key] = this.props[key].filter(v => v !== val);
           if (this.props[key].length === 0) delete this.props[key];
+        }
+        removeCoord(key, sgfCoord, width, height) {
+          if (!this.props[key]) return false;
+          const res = removeCoordFromPropValues(this.props[key], sgfCoord, width, height);
+          if (res.removed) {
+            if (res.values.length === 0) delete this.props[key];
+            else this.props[key] = res.values;
+          }
+          return res.removed;
         }
         deleteProp(key) {
           delete this.props[key];
@@ -2146,7 +2575,8 @@ PL[B]TR[fc]
           return superkoPoints;
         }
 
-        static computeState(root, targetNode) {
+        static computeState(root, targetNode, options = {}) {
+          const includeSuperko = options.includeSuperko !== false;
           const { width, height } = parseSzProp(root.getProp('SZ'));
 
           const path = [];
@@ -2271,7 +2701,9 @@ PL[B]TR[fc]
             nextTurn = (!isNaN(ha) && ha >= 2) ? 'W' : 'B';
           }
 
-          const superkoPoints = this.computeSuperkoPoints(board, nextTurn, historyHashes);
+          const superkoPoints = includeSuperko
+            ? this.computeSuperkoPoints(board, nextTurn, historyHashes)
+            : new Set();
 
           return {
             width,
@@ -2285,6 +2717,7 @@ PL[B]TR[fc]
             path,
             historyHashes,
             superkoPoints,
+            superkoComputed: includeSuperko,
             postPassMoves
           };
         }
@@ -2521,7 +2954,7 @@ PL[B]TR[fc]
           this.sound = new SoundEngine();
           this.root = this.createEmptyRoot(19, 19);
           this.currentNode = this.root;
-          this.state = GoEngine.computeState(this.root, this.currentNode);
+          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: true });
 
           // 編集状態
           this.tool = 'play';
@@ -2548,14 +2981,28 @@ PL[B]TR[fc]
           this.hoverPos = null;
           this.boardMetrics = null;
           this.treeNodePositions = [];
+          this.treeActiveSet = new Set();
+          this.treePosById = new Map();
+          this.treeStepX = 32;
+          this.treeStepY = 30;
+          this.treeW = 240;
+          this.treeH = 210;
+          this.lastTreeScrollNodeId = null;
 
           // 自動再生
           this.playTimer = null;
           this.playIntervalMs = 1000;
 
+          // ホイール連続発火抑制（トラックパッド対策）
+          this.lastWheelStepAt = 0;
+          this.wheelDeltaAcc = 0;
+
           // ファイル保存状態
           this.currentFileHandle = null;
           this.currentFileName = null;
+
+          // 共有URL非同期生成のレース防止トークン
+          this.shareGenSeq = 0;
 
           // Canvas 要素参照
           this.boardCanvas = document.getElementById('goCanvas');
@@ -2568,6 +3015,9 @@ PL[B]TR[fc]
           this.syncLabelCounterUI();
           this.detectDefaultScoreRule();
           this.updateAll();
+
+          // URLパラメータ・ハッシュによるSGF自動読み込み（成功時は復元状態を上書き）
+          this.loadFromInitialLocation();
         }
 
         /* ----- 初期ノード生成 ----- */
@@ -2623,9 +3073,10 @@ PL[B]TR[fc]
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved && saved.trim()) {
               const parsed = parseSgf(saved);
+              parsed.setProp('CA', 'UTF-8');
               this.root = parsed;
               this.currentNode = parsed;
-              this.state = GoEngine.computeState(this.root, this.currentNode);
+              this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: this.showSuperko });
             }
           } catch (e) {
             // 破損時は初期盤面を使用
@@ -2633,8 +3084,11 @@ PL[B]TR[fc]
         }
 
         normalizeSgfFileName(rawName) {
-          let name = String(rawName || '').trim().replace(/[\\/:*?"<>|]/g, '_');
-          if (!name) name = 'kifu.sgf';
+          let name = String(rawName || '')
+            .replace(/[\x00-\x1f\x7f]/g, '')
+            .trim()
+            .replace(/[\\/:*?"<>|]/g, '_');
+          if (!name || name.replace(/\.sgf$/i, '').trim() === '') name = 'kifu.sgf';
           if (!name.toLowerCase().endsWith('.sgf')) name += '.sgf';
           return name;
         }
@@ -2669,6 +3123,156 @@ PL[B]TR[fc]
           return 'kifu.sgf';
         }
 
+        /* ----- URLパラメータ・外部SGF読み込み / 共有URL生成 ----- */
+        async loadFromInitialLocation() {
+          const spec = parseSgfLocationParams(window.location.search, window.location.hash);
+          if (!spec) return;
+          try {
+            if (spec.type === 'encoded') {
+              const payload = await decodeSgfSharePayload(spec.value);
+              this.loadSgfString(payload.sgf, payload.name, null, true);
+              showToast(`共有URLから「${this.currentFileName}」を読み込みました`, 'success');
+            } else if (spec.type === 'raw_sgf') {
+              this.loadSgfString(spec.sgf, spec.name || 'shared.sgf', null, true);
+              showToast('URLパラメータからSGFを読み込みました', 'success');
+            } else if (spec.type === 'remote_url') {
+              await this.fetchAndLoadRemoteSgf(spec.url, spec.name);
+            }
+          } catch (err) {
+            showToast(`URL読み込みエラー: ${err.message}`, 'error');
+          }
+        }
+
+        async fetchAndLoadRemoteSgf(rawUrl, overrideName = null, depth = 0) {
+          if (depth > 3) {
+            throw new Error('共有URLの参照が深すぎます。');
+          }
+          const trimmed = String(rawUrl || '').trim();
+          if (!trimmed) throw new Error('URLが入力されていません。');
+
+          // このエディターの共有URL（?z. / #z. / ?data= / ?sgf=）が貼り付けられた場合は直接展開
+          try {
+            const parsedUrl = new URL(trimmed, window.location.href);
+            const embedded = parseSgfLocationParams(parsedUrl.search, parsedUrl.hash);
+            if (embedded && embedded.type === 'encoded') {
+              const payload = await decodeSgfSharePayload(embedded.value);
+              this.loadSgfString(payload.sgf, overrideName || payload.name, null, true);
+              return;
+            }
+            if (embedded && embedded.type === 'raw_sgf') {
+              this.loadSgfString(embedded.sgf, overrideName || embedded.name || 'shared.sgf', null, true);
+              return;
+            }
+            if (embedded && embedded.type === 'remote_url' && parsedUrl.pathname === window.location.pathname && parsedUrl.origin === window.location.origin) {
+              return await this.fetchAndLoadRemoteSgf(embedded.url, overrideName || embedded.name, depth + 1);
+            }
+          } catch (e) {
+            // 共有URLでない場合は通常の外部URLとして取得へ進む
+          }
+
+          const { url: targetUrl, convertedFromGitHub } = normalizeRemoteSgfUrl(trimmed);
+          let urlObj;
+          try {
+            urlObj = new URL(targetUrl);
+          } catch (e) {
+            throw new Error('有効なURLではありません（https:// から始まるURLを入力してください）。');
+          }
+          if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') {
+            throw new Error('http:// または https:// のURLのみ読み込めます。');
+          }
+
+          let res;
+          try {
+            res = await fetch(urlObj.href, { mode: 'cors', credentials: 'omit' });
+          } catch (e) {
+            throw new Error('通信に失敗しました。サーバーがCORS（外部サイトからの直接読み込み）を許可していないか、ネットワークに接続できません。');
+          }
+          if (!res.ok) {
+            throw new Error(`ファイルの取得に失敗しました（HTTP ${res.status} ${res.statusText}）。`);
+          }
+          const buf = await res.arrayBuffer();
+          const text = decodeSgfBuffer(buf);
+          const fileName = overrideName || extractFileNameFromUrl(urlObj.href);
+          this.loadSgfString(text, fileName, null, true);
+          if (convertedFromGitHub) {
+            showToast('GitHubのURLをraw形式に自動変換して読み込みました', 'info');
+          }
+        }
+
+        getDefaultShareBaseUrl() {
+          return window.location.href.split('#')[0].split('?')[0];
+        }
+
+        openShareUrlModal() {
+          const modal = document.getElementById('shareUrlModal');
+          const baseInput = document.getElementById('shareBaseUrlInput');
+          const nameInput = document.getElementById('shareFileNameInput');
+          baseInput.value = this.getDefaultShareBaseUrl();
+          nameInput.value = this.getSuggestedFileName();
+          modal.classList.add('open');
+          this.updateShareUrlPreview();
+        }
+
+        async updateShareUrlPreview() {
+          const seq = ++this.shareGenSeq;
+          const baseInput = document.getElementById('shareBaseUrlInput');
+          const nameInput = document.getElementById('shareFileNameInput');
+          const modeSelect = document.getElementById('shareModeSelect');
+          const output = document.getElementById('shareUrlOutput');
+          const statsEl = document.getElementById('shareUrlStats');
+          const noticeEl = document.getElementById('shareUrlNotice');
+
+          const baseUrl = (baseInput.value.trim() || this.getDefaultShareBaseUrl()).split('#')[0].split('?')[0];
+          const fileName = this.normalizeSgfFileName(nameInput.value || this.getSuggestedFileName());
+          const mode = modeSelect.value;
+          const sgfText = serializeSgf(this.root);
+
+          try {
+            const { encoded, method, rawSize, encodedBytesLen } = await encodeSgfSharePayload(fileName, sgfText);
+            if (seq !== this.shareGenSeq) return;
+
+            const sep = mode === 'hash' ? '#' : '?';
+            const finalUrl = `${baseUrl}${sep}${encoded}`;
+            output.value = finalUrl;
+
+            const ratio = rawSize > 0 ? Math.round((encodedBytesLen / rawSize) * 100) : 100;
+            statsEl.textContent = `URL長: ${finalUrl.length.toLocaleString()} 文字 ｜ 方式: ${method} ｜ 元サイズ: ${rawSize.toLocaleString()}B → ${encodedBytesLen.toLocaleString()}B (${ratio}%)`;
+
+            const warnings = [];
+            if (baseUrl.startsWith('file:')) {
+              warnings.push('現在ローカルファイル（file://）として開いています。他の人と共有する場合は「エディターのURL」欄をWeb上のURL（例: https://foo.bar/sgf_editor.html）に書き換えてください。');
+            }
+            if (mode === 'query' && finalUrl.length > 2000) {
+              warnings.push('URLが2,000文字を超えています。一部のWebサーバー・アプリでは長いクエリ（?）が切り捨てられる場合があるため、「ハッシュ形式（#）」またはSGFファイル保存の利用をおすすめします。');
+            } else if (mode === 'hash' && finalUrl.length > 16000) {
+              warnings.push('URLが非常に長くなっています。SNSやメッセージアプリ等で送信できない場合はSGFファイル保存をご検討ください。');
+            }
+
+            if (warnings.length > 0) {
+              noticeEl.style.display = 'block';
+              noticeEl.textContent = warnings.join(' ');
+            } else {
+              noticeEl.style.display = 'none';
+              noticeEl.textContent = '';
+            }
+          } catch (err) {
+            if (seq !== this.shareGenSeq) return;
+            output.value = '';
+            statsEl.textContent = `共有URL生成エラー: ${err.message}`;
+            noticeEl.style.display = 'none';
+          }
+        }
+
+        openRemoteUrlModal() {
+          const modal = document.getElementById('openUrlModal');
+          const input = document.getElementById('remoteSgfUrlInput');
+          const errEl = document.getElementById('openUrlError');
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+          modal.classList.add('open');
+          setTimeout(() => input.focus(), 30);
+        }
+
         /* ----- 整地ルール・実効コミ計算 ----- */
         detectDefaultScoreRule() {
           const ru = String(this.root.getProp('RU') || '').trim();
@@ -2685,9 +3289,9 @@ PL[B]TR[fc]
 
         getEffectiveKomiInfo() {
           const rawKm = parseFloat(this.root.getProp('KM'));
-          const baseKm = isNaN(rawKm) ? 0 : rawKm;
+          const baseKm = Number.isFinite(rawKm) ? rawKm : 0;
 
-          if (this.manualScoreKomi !== null && !isNaN(this.manualScoreKomi)) {
+          if (this.manualScoreKomi !== null && Number.isFinite(this.manualScoreKomi)) {
             return {
               komi: this.manualScoreKomi,
               detail: '手動'
@@ -2724,9 +3328,22 @@ PL[B]TR[fc]
           return { komi: baseKm, detail: '' };
         }
 
+        ensureSuperkoComputed() {
+          if (!this.state.superkoComputed) {
+            this.state.superkoPoints = GoEngine.computeSuperkoPoints(
+              this.state.board,
+              this.state.nextTurn,
+              this.state.historyHashes
+            );
+            this.state.superkoComputed = true;
+          }
+        }
+
         /* ----- 画面全体・UI更新 ----- */
         updateAll() {
-          this.state = GoEngine.computeState(this.root, this.currentNode);
+          this.state = GoEngine.computeState(this.root, this.currentNode, {
+            includeSuperko: this.showSuperko && this.tool !== 'score'
+          });
           this.updateUI();
           this.resizeBoardCanvas();
           this.renderBoard();
@@ -2897,11 +3514,11 @@ PL[B]TR[fc]
           const { width, height } = this.state;
           const rect = stage.getBoundingClientRect();
           const pad = 16;
-          const availW = Math.max(220, rect.width - pad);
+          const availW = Math.max(120, rect.width - pad);
           const isDesktop = window.innerWidth >= 900;
           const availH = isDesktop
-            ? Math.max(220, rect.height - pad)
-            : Math.max(220, Math.min(window.innerHeight * 0.68, availW * (height / width) + 60));
+            ? Math.max(120, rect.height - pad)
+            : Math.max(180, Math.min(window.innerHeight * 0.68, availW * (height / width) + 60));
 
           const marginFactor = this.showCoords ? 1.25 : 0.72;
           const denomX = (width - 1) + marginFactor * 2;
@@ -3027,6 +3644,7 @@ PL[B]TR[fc]
               if (pt && txt) lbMap.set(`${pt.x},${pt.y}`, txt);
             }
           }
+          const hasAnyMark = (key) => trSet.has(key) || sqSet.has(key) || crSet.has(key) || maSet.has(key) || lbMap.has(key);
 
           const isScoring = this.tool === 'score' && this.lastScoreResult;
           const stoneR = cellSize * 0.465;
@@ -3143,13 +3761,14 @@ PL[B]TR[fc]
             }
           }
 
-          // 8. 手数番号・最終手マーカー（整地モード以外で表示）
+          // 8. 手数番号・最終手マーカー（整地モード以外で表示・記号重複時は記号優先）
           if (!isScoring) {
             const isLast = (x, y) => lastMove && !lastMove.isPass && lastMove.x === x && lastMove.y === y;
+            const moveNumber = this.state.moveNumber;
 
             if (this.showMoveNumbers) {
               for (const [key, info] of moveNumbers.entries()) {
-                if (lbMap.has(key)) continue; // ラベルがある交点はラベル優先
+                if (hasAnyMark(key)) continue;
                 const [x, y] = key.split(',').map(Number);
                 const last = isLast(x, y);
 
@@ -3185,7 +3804,7 @@ PL[B]TR[fc]
                   ctx.restore();
                 }
               }
-            } else if (lastMove && !lastMove.isPass && !lbMap.has(`${lastMove.x},${lastMove.y}`)) {
+            } else if (lastMove && !lastMove.isPass && !hasAnyMark(`${lastMove.x},${lastMove.y}`)) {
               // 手数番号OFF時は最終手に青い丸マーカーを表示
               const cx = margin + lastMove.x * cellSize;
               const cy = margin + lastMove.y * cellSize;
@@ -3238,6 +3857,7 @@ PL[B]TR[fc]
               ctx.stroke();
             } else if (type === 'MA') {
               const s = r * 0.82;
+              ctx.beginPath();
               ctx.moveTo(cx - s, cy - s);
               ctx.lineTo(cx + s, cy + s);
               ctx.moveTo(cx + s, cy - s);
@@ -3269,7 +3889,7 @@ PL[B]TR[fc]
             const cx = margin + x * cellSize;
             const cy = margin + y * cellSize;
             const stoneColor = board[y][x];
-            const len = txt.length;
+            const len = Array.from(txt).length;
             const scale = len >= 4 ? 0.28 : len === 3 ? 0.34 : len === 2 ? 0.41 : 0.48;
             const fontSize = Math.max(9, Math.round(cellSize * scale));
 
@@ -3288,8 +3908,9 @@ PL[B]TR[fc]
             ctx.restore();
           }
 
-          // 10. 変化候補ガイド（分岐点のみ・記号重複回避・整地モード以外）
+          // 10. 変化候補ガイド（分岐点のみ・記号/同一座標重複回避・整地モード以外）
           if (!isScoring && this.showVarGuide && this.currentNode.children.length >= 2) {
+            const drawnVarCoords = new Set();
             this.currentNode.children.forEach((child, idx) => {
               const mvProp = child.props['B'] !== undefined ? 'B' : (child.props['W'] !== undefined ? 'W' : null);
               if (!mvProp) return;
@@ -3298,7 +3919,8 @@ PL[B]TR[fc]
               const pt = fromSgfCoord(raw, width, height);
               if (!pt || board[pt.y][pt.x] !== null) return;
               const key = `${pt.x},${pt.y}`;
-              if (trSet.has(key) || sqSet.has(key) || crSet.has(key) || maSet.has(key) || lbMap.has(key)) return;
+              if (hasAnyMark(key) || drawnVarCoords.has(key)) return;
+              drawnVarCoords.add(key);
 
               const cx = margin + pt.x * cellSize;
               const cy = margin + pt.y * cellSize;
@@ -3384,14 +4006,13 @@ PL[B]TR[fc]
           }
         }
 
-        /* ----- 変化図ツリー描画 ----- */
+        /* ----- 変化図ツリー（レイアウト計算＋ビューポート仮想描画） ----- */
         renderTree() {
           const container = document.getElementById('treeContainer');
-          const canvas = this.treeCanvas;
-          const ctx = this.treeCtx;
-          if (!container || !canvas || !ctx) return;
+          const spacer = document.getElementById('treeSpacer');
+          if (!container || !spacer) return;
 
-          const activeSet = new Set(this.state.path.map(n => n.id));
+          this.treeActiveSet = new Set(this.state.path.map(n => n.id));
           const nodes = [];
           let maxCol = 0;
           let maxRow = 0;
@@ -3426,36 +4047,101 @@ PL[B]TR[fc]
 
           layout(this.root, 0, 0, 0);
 
-          const stepX = 32;
-          const stepY = 30;
+          const stepX = this.treeStepX;
+          const stepY = this.treeStepY;
           const pad = 20;
-          const cw = Math.max(container.clientWidth, (maxCol + 1) * stepX + pad * 2);
-          const ch = Math.max(container.clientHeight, (maxRow + 1) * stepY + pad * 2);
+          this.treeW = (maxCol + 1) * stepX + pad * 2;
+          this.treeH = (maxRow + 1) * stepY + pad * 2;
 
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.style.width = `${cw}px`;
-          canvas.style.height = `${ch}px`;
-          canvas.width = Math.round(cw * dpr);
-          canvas.height = Math.round(ch * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          spacer.style.width = `${this.treeW}px`;
+          spacer.style.height = `${this.treeH}px`;
 
-          ctx.clearRect(0, 0, cw, ch);
-
-          const posById = new Map();
+          this.treePosById = new Map();
           this.treeNodePositions = [];
+          let currentPos = null;
           for (const item of nodes) {
             const px = pad + item.col * stepX;
             const py = pad + item.row * stepY;
             const entry = { ...item, px, py };
-            posById.set(item.node.id, entry);
+            this.treePosById.set(item.node.id, entry);
             this.treeNodePositions.push(entry);
+            if (item.node === this.currentNode) currentPos = entry;
           }
 
-          // 接続線
+          // 現在ノードが変わったときのみ自動でスクロール位置を合わせる
+          if (currentPos && this.lastTreeScrollNodeId !== this.currentNode.id) {
+            this.lastTreeScrollNodeId = this.currentNode.id;
+            const marginX = 48;
+            const marginY = 42;
+            const vw = container.clientWidth;
+            const vh = container.clientHeight;
+            if (vw > 0 && vh > 0) {
+              if (currentPos.px < container.scrollLeft + marginX) {
+                container.scrollLeft = Math.max(0, currentPos.px - marginX);
+              } else if (currentPos.px > container.scrollLeft + vw - marginX) {
+                container.scrollLeft = Math.max(0, currentPos.px - vw + marginX);
+              }
+              if (currentPos.py < container.scrollTop + marginY) {
+                container.scrollTop = Math.max(0, currentPos.py - marginY);
+              } else if (currentPos.py > container.scrollTop + vh - marginY) {
+                container.scrollTop = Math.max(0, currentPos.py - vh + marginY);
+              }
+            }
+          }
+
+          this.drawTreeViewport();
+        }
+
+        drawTreeViewport() {
+          const container = document.getElementById('treeContainer');
+          const canvas = this.treeCanvas;
+          const ctx = this.treeCtx;
+          if (!container || !canvas || !ctx) return;
+
+          const vw = Math.max(1, container.clientWidth);
+          const vh = Math.max(1, container.clientHeight);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const pw = Math.round(vw * dpr);
+          const ph = Math.round(vh * dpr);
+
+          // 長大な棋譜でもCanvas自体はビューポートサイズに収まるためiPad等のサイズ上限を回避
+          if (canvas.width !== pw || canvas.height !== ph) {
+            canvas.style.width = `${vw}px`;
+            canvas.style.height = `${vh}px`;
+            canvas.width = pw;
+            canvas.height = ph;
+          }
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+
+          const sl = Math.max(0, container.scrollLeft);
+          const st = Math.max(0, container.scrollTop);
+          const padCull = 24;
+          const minVisX = sl - padCull;
+          const maxVisX = sl + vw + padCull;
+          const minVisY = st - padCull;
+          const maxVisY = st + vh + padCull;
+
+          const activeSet = this.treeActiveSet;
+          const stepX = this.treeStepX;
+
+          ctx.save();
+          ctx.translate(-sl, -st);
+
+          // 接続線（バウンディングボックスで表示範囲判定）
           for (const item of this.treeNodePositions) {
             if (!item.node.parent) continue;
-            const p = posById.get(item.node.parent.id);
+            const p = this.treePosById.get(item.node.parent.id);
             if (!p) continue;
+            if (
+              Math.max(p.px, item.px) < minVisX ||
+              Math.min(p.px, item.px) > maxVisX ||
+              Math.max(p.py, item.py) < minVisY ||
+              Math.min(p.py, item.py) > maxVisY
+            ) {
+              continue;
+            }
             const isActiveEdge = activeSet.has(item.node.id) && activeSet.has(p.node.id);
             ctx.save();
             ctx.strokeStyle = isActiveEdge ? '#38bdf8' : '#475569';
@@ -3474,13 +4160,17 @@ PL[B]TR[fc]
             ctx.restore();
           }
 
-          // ノード円
-          let currentPos = null;
+          // ノード円（表示範囲内のみ描画）
           const r = 10.5;
           for (const item of this.treeNodePositions) {
+            if (
+              item.px < minVisX || item.px > maxVisX ||
+              item.py < minVisY || item.py > maxVisY
+            ) {
+              continue;
+            }
             const isCurrent = item.node === this.currentNode;
             const isActive = activeSet.has(item.node.id);
-            if (isCurrent) currentPos = item;
 
             ctx.save();
             if (isCurrent) {
@@ -3531,21 +4221,25 @@ PL[B]TR[fc]
             ctx.restore();
           }
 
-          // 現在ノードが見えるように自動スクロール
-          if (currentPos) {
-            const marginX = 48;
-            const marginY = 42;
-            if (currentPos.px < container.scrollLeft + marginX) {
-              container.scrollLeft = Math.max(0, currentPos.px - marginX);
-            } else if (currentPos.px > container.scrollLeft + container.clientWidth - marginX) {
-              container.scrollLeft = currentPos.px - container.clientWidth + marginX;
-            }
-            if (currentPos.py < container.scrollTop + marginY) {
-              container.scrollTop = Math.max(0, currentPos.py - marginY);
-            } else if (currentPos.py > container.scrollTop + container.clientHeight - marginY) {
-              container.scrollTop = currentPos.py - container.clientHeight + marginY;
+          ctx.restore();
+        }
+
+        findTreeNodeAtClient(clientX, clientY) {
+          const container = document.getElementById('treeContainer');
+          if (!container) return null;
+          const rect = container.getBoundingClientRect();
+          const px = clientX - rect.left - container.clientLeft + container.scrollLeft;
+          const py = clientY - rect.top - container.clientTop + container.scrollTop;
+          let hit = null;
+          let bestDist = 16;
+          for (const item of this.treeNodePositions) {
+            const d = Math.hypot(px - item.px, py - item.py);
+            if (d <= bestDist) {
+              bestDist = d;
+              hit = item;
             }
           }
+          return hit;
         }
 
         /* ----- 操作ロジック ----- */
@@ -3560,6 +4254,7 @@ PL[B]TR[fc]
             } else {
               this.prevNonScoreTool = this.tool;
               this.tool = 'score';
+              this.hoverPos = null;
               this.stopPlay();
             }
           } else {
@@ -3567,6 +4262,9 @@ PL[B]TR[fc]
               this.prevNonScoreTool = newTool;
             }
             this.tool = newTool;
+          }
+          if (this.showSuperko && this.tool !== 'score') {
+            this.ensureSuperkoComputed();
           }
           this.updateUI();
           this.resizeBoardCanvas();
@@ -3579,15 +4277,25 @@ PL[B]TR[fc]
             const setupNode = new SgfNode(this.currentNode);
             this.currentNode.children.push(setupNode);
             this.currentNode = setupNode;
-            this.state = GoEngine.computeState(this.root, this.currentNode);
+            this.state = GoEngine.computeState(this.root, this.currentNode, {
+              includeSuperko: this.showSuperko && this.tool !== 'score'
+            });
           }
           return this.currentNode;
         }
 
         hasEditableSetupStone(sgfCoord) {
+          const { width, height } = this.state;
+          const pt = fromSgfCoord(sgfCoord, width, height);
+          if (!pt) return false;
           let cur = this.currentNode;
           while (cur) {
-            if (cur.getPropList('AB').includes(sgfCoord) || cur.getPropList('AW').includes(sgfCoord)) {
+            const abPts = expandSgfCoords(cur.getPropList('AB'), width, height);
+            const awPts = expandSgfCoords(cur.getPropList('AW'), width, height);
+            if (
+              abPts.some(p => p.x === pt.x && p.y === pt.y) ||
+              awPts.some(p => p.x === pt.x && p.y === pt.y)
+            ) {
               return true;
             }
             if (cur.props['B'] !== undefined || cur.props['W'] !== undefined) break;
@@ -3597,11 +4305,12 @@ PL[B]TR[fc]
         }
 
         removeSetupStoneFromAncestors(sgfCoord) {
+          const { width, height } = this.state;
           let cur = this.currentNode;
           while (cur) {
-            cur.removePropValue('AB', sgfCoord);
-            cur.removePropValue('AW', sgfCoord);
-            cur.removePropValue('AE', sgfCoord);
+            cur.removeCoord('AB', sgfCoord, width, height);
+            cur.removeCoord('AW', sgfCoord, width, height);
+            cur.removeCoord('AE', sgfCoord, width, height);
             if (cur.props['B'] !== undefined || cur.props['W'] !== undefined) break;
             cur = cur.parent;
           }
@@ -3716,12 +4425,10 @@ PL[B]TR[fc]
             return;
           }
 
-          // 5. 記号マーク（TR / SQ / CR / MA）
+          // 5. 記号マーク（TR / SQ / CR / MA — 圧縮範囲 aa:cc も展開してトグル除去）
           if (['TR', 'SQ', 'CR', 'MA'].includes(this.tool)) {
-            const curList = this.currentNode.getPropList(this.tool);
-            if (curList.includes(sgfCoord)) {
-              this.currentNode.removePropValue(this.tool, sgfCoord);
-            } else {
+            const removed = this.currentNode.removeCoord(this.tool, sgfCoord, width, height);
+            if (!removed) {
               this.currentNode.addPropValue(this.tool, sgfCoord);
             }
             this.updateAll();
@@ -3748,7 +4455,7 @@ PL[B]TR[fc]
               this.syncLabelCounterUI();
             } else {
               const raw = (document.getElementById('customLabelInput').value || '').trim();
-              labelText = (raw || 'A').slice(0, 4);
+              labelText = Array.from(raw || 'A').slice(0, 4).join('');
             }
 
             this.currentNode.addPropValue('LB', `${sgfCoord}:${labelText}`);
@@ -3781,6 +4488,7 @@ PL[B]TR[fc]
             this.deadStones.clear();
             this.neutralPoints.clear();
           }
+          this.hoverPos = null;
           this.currentNode = node;
           this.updateAll();
         }
@@ -3887,6 +4595,8 @@ PL[B]TR[fc]
           this.deadStones.clear();
           this.neutralPoints.clear();
           this.manualScoreKomi = null;
+          this.hoverPos = null;
+          this.lastTreeScrollNodeId = null;
           this.currentFileHandle = null;
           this.root = this.createEmptyRoot(width, height);
           this.currentNode = this.root;
@@ -3896,16 +4606,20 @@ PL[B]TR[fc]
           showToast(`${width}×${height} の新規盤面を作成しました`, 'success');
         }
 
-        loadSgfString(sgfText, fileName = null, fileHandle = null) {
+        loadSgfString(sgfText, fileName = null, fileHandle = null, silentError = false) {
           try {
             this.stopPlay();
             const parsed = parseSgf(sgfText);
+            // 読み込み後はUTF-8で保存・共有するため文字コード宣言を同期
+            parsed.setProp('CA', 'UTF-8');
             if (this.tool === 'score') {
               this.tool = this.prevNonScoreTool || 'play';
             }
             this.deadStones.clear();
             this.neutralPoints.clear();
             this.manualScoreKomi = null;
+            this.hoverPos = null;
+            this.lastTreeScrollNodeId = null;
             this.root = parsed;
             this.currentNode = parsed;
             this.currentFileHandle = fileHandle;
@@ -3915,9 +4629,12 @@ PL[B]TR[fc]
             this.resetLabelCounters(false);
             this.detectDefaultScoreRule();
             this.updateAll();
-            showToast(fileName ? `「${fileName}」を読み込みました` : 'SGFを読み込みました', 'success');
+            showToast(fileName ? `「${this.currentFileName}」を読み込みました` : 'SGFを読み込みました', 'success');
           } catch (err) {
-            showToast(`SGF読み込みエラー: ${err.message}`, 'error');
+            if (!silentError) {
+              showToast(`SGF読み込みエラー: ${err.message}`, 'error');
+            }
+            throw err;
           }
         }
 
@@ -3937,7 +4654,8 @@ PL[B]TR[fc]
               }
               const [handle] = await window.showOpenFilePicker(pickerOpts);
               const file = await handle.getFile();
-              const text = await file.text();
+              const buf = await file.arrayBuffer();
+              const text = decodeSgfBuffer(buf);
               await saveLastFileHandle(handle);
               this.loadSgfString(text, file.name, handle);
               return;
@@ -4131,28 +4849,79 @@ PL[B]TR[fc]
             }
           });
 
-          // ファイル操作
+          // ファイル操作・URL読込・共有URL
           document.getElementById('btnOpen').addEventListener('click', () => this.openFile());
+          document.getElementById('btnOpenUrl').addEventListener('click', () => this.openRemoteUrlModal());
           document.getElementById('fileInput').addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            const text = await file.text();
-            this.loadSgfString(text, file.name, null);
+            try {
+              const buf = await file.arrayBuffer();
+              const text = decodeSgfBuffer(buf);
+              this.loadSgfString(text, file.name, null);
+            } catch (err) {
+              if (!err || !/有効なSGF|が見つかりません/.test(err.message || '')) {
+                showToast(`ファイル読み込みエラー: ${err.message || '読み込めませんでした'}`, 'error');
+              }
+            }
             e.target.value = '';
           });
 
           document.getElementById('btnSave').addEventListener('click', () => this.saveFile());
           document.getElementById('btnSaveAs').addEventListener('click', () => this.saveFileAs());
+          document.getElementById('btnShareUrl').addEventListener('click', () => this.openShareUrlModal());
           document.getElementById('btnSgfModal').addEventListener('click', () => this.openSgfModal());
           document.getElementById('btnGameInfo').addEventListener('click', () => this.openInfoModal());
           document.getElementById('btnExportPng').addEventListener('click', () => this.exportPng());
+
+          // 共有URLモーダルイベント
+          document.getElementById('shareFileNameInput').addEventListener('input', () => this.updateShareUrlPreview());
+          document.getElementById('shareBaseUrlInput').addEventListener('input', () => this.updateShareUrlPreview());
+          document.getElementById('shareModeSelect').addEventListener('change', () => this.updateShareUrlPreview());
+          document.getElementById('btnCopyShareUrl').addEventListener('click', async () => {
+            const area = document.getElementById('shareUrlOutput');
+            if (!area.value) return;
+            const ok = await copyTextToClipboard(area.value, area);
+            if (ok) {
+              showToast('共有URLをクリップボードにコピーしました', 'success');
+            } else {
+              showToast('コピーに失敗しました。手動で選択してコピーしてください', 'warn');
+            }
+          });
+
+          // インターネット上のSGFファイル読み込みモーダルイベント
+          document.getElementById('openUrlForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('remoteSgfUrlInput');
+            const errEl = document.getElementById('openUrlError');
+            const btn = document.getElementById('btnFetchRemoteUrl');
+            errEl.style.display = 'none';
+            errEl.textContent = '';
+
+            btn.disabled = true;
+            btn.textContent = '読み込み中...';
+            try {
+              await this.fetchAndLoadRemoteSgf(input.value);
+              document.getElementById('openUrlModal').classList.remove('open');
+            } catch (err) {
+              errEl.textContent = err.message;
+              errEl.style.display = 'block';
+            } finally {
+              btn.disabled = false;
+              btn.textContent = '読み込む';
+            }
+          });
 
           // サンプル棋譜
           const sampleSelect = document.getElementById('sampleSelect');
           sampleSelect.addEventListener('change', () => {
             const key = sampleSelect.value;
             if (key && SAMPLES[key]) {
-              this.loadSgfString(SAMPLES[key], null, null);
+              try {
+                this.loadSgfString(SAMPLES[key], null, null);
+              } catch (err) {
+                // トースト表示済み
+              }
             }
             sampleSelect.value = '';
           });
@@ -4264,6 +5033,9 @@ PL[B]TR[fc]
           });
           document.getElementById('chkSuperko').addEventListener('change', (e) => {
             this.showSuperko = e.target.checked;
+            if (this.showSuperko && this.tool !== 'score') {
+              this.ensureSuperkoComputed();
+            }
             this.renderBoard();
           });
 
@@ -4281,7 +5053,7 @@ PL[B]TR[fc]
               this.manualScoreKomi = null;
             } else {
               const num = parseFloat(raw);
-              if (!isNaN(num)) {
+              if (Number.isFinite(num)) {
                 this.manualScoreKomi = num;
               }
             }
@@ -4322,7 +5094,9 @@ PL[B]TR[fc]
             return { x: gx, y: gy };
           };
 
-          this.boardCanvas.addEventListener('mousemove', (e) => {
+          // タッチ端末でゴーストホバーが残らないよう pointermove (mouseのみ) で処理
+          this.boardCanvas.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
             const pos = getBoardPosFromClient(e.clientX, e.clientY);
             const hoverEl = document.getElementById('statusHover');
             if (pos) {
@@ -4340,7 +5114,7 @@ PL[B]TR[fc]
             }
           });
 
-          this.boardCanvas.addEventListener('mouseleave', () => {
+          this.boardCanvas.addEventListener('pointerleave', () => {
             document.getElementById('statusHover').textContent = '座標: --';
             if (this.hoverPos) {
               this.hoverPos = null;
@@ -4355,10 +5129,15 @@ PL[B]TR[fc]
 
           this.boardCanvas.addEventListener('wheel', (e) => {
             e.preventDefault();
-            if (e.deltaY > 0 || e.deltaX > 0) {
-              this.navStep(1);
-            } else if (e.deltaY < 0 || e.deltaX < 0) {
-              this.navStep(-1);
+            const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (delta === 0) return;
+            const now = performance.now();
+            this.wheelDeltaAcc += delta;
+            if (Math.abs(this.wheelDeltaAcc) >= 30 || (now - this.lastWheelStepAt >= 80 && Math.abs(delta) >= 12)) {
+              const dir = this.wheelDeltaAcc > 0 ? 1 : -1;
+              this.wheelDeltaAcc = 0;
+              this.lastWheelStepAt = now;
+              this.navStep(dir);
             }
           }, { passive: false });
 
@@ -4387,24 +5166,47 @@ PL[B]TR[fc]
             }
           });
 
-          // ツリー操作・クリック
+          // ツリー操作・スクロール・クリック・ホバーツールチップ
+          const treeContainer = document.getElementById('treeContainer');
+          treeContainer.addEventListener('scroll', () => {
+            this.drawTreeViewport();
+          }, { passive: true });
+
           document.getElementById('btnPromote').addEventListener('click', () => this.promoteBranch());
           document.getElementById('btnDeleteBranch').addEventListener('click', () => this.deleteBranch());
 
           this.treeCanvas.addEventListener('click', (e) => {
-            const rect = this.treeCanvas.getBoundingClientRect();
-            const px = e.clientX - rect.left;
-            const py = e.clientY - rect.top;
-            let hit = null;
-            let bestDist = 16;
-            for (const item of this.treeNodePositions) {
-              const d = Math.hypot(px - item.px, py - item.py);
-              if (d <= bestDist) {
-                bestDist = d;
-                hit = item.node;
+            const hit = this.findTreeNodeAtClient(e.clientX, e.clientY);
+            if (hit) this.navTo(hit.node);
+          });
+
+          this.treeCanvas.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const hit = this.findTreeNodeAtClient(e.clientX, e.clientY);
+            if (!hit) {
+              this.treeCanvas.title = '';
+              return;
+            }
+            const node = hit.node;
+            const name = node.getProp('N');
+            if (node === this.root) {
+              this.treeCanvas.title = name ? `初期盤面: ${name}` : '初期盤面';
+              return;
+            }
+            const mvProp = node.props['B'] !== undefined ? 'B' : (node.props['W'] !== undefined ? 'W' : null);
+            let label = '配置ノード';
+            if (mvProp) {
+              const raw = node.getProp(mvProp) || '';
+              const side = mvProp === 'B' ? '黒' : '白';
+              if (isSgfPass(raw, this.state.width, this.state.height)) {
+                label = `${hit.moveNum}手目 ${side}:パス`;
+              } else {
+                const pt = fromSgfCoord(raw, this.state.width, this.state.height);
+                const coord = pt ? formatCoord(pt.x, pt.y, this.state.height, this.coordStyle) : raw;
+                label = `${hit.moveNum}手目 ${side}:${coord}`;
               }
             }
-            if (hit) this.navTo(hit);
+            this.treeCanvas.title = name ? `${label} — ${name}` : label;
           });
 
           // 評価記号（着手評価グループと形勢評価グループはそれぞれ排他・併用可能）
@@ -4417,7 +5219,12 @@ PL[B]TR[fc]
                 this.currentNode.deleteProp(p);
               }
               if (!already) {
-                this.currentNode.setProp(prop, '1');
+                // DO / IT は SGF FF[4] で値なし(None)型
+                if (NONE_EVAL_PROPS.has(prop)) {
+                  this.currentNode.setProp(prop, '', true);
+                } else {
+                  this.currentNode.setProp(prop, '1');
+                }
               }
               this.updateAll();
             });
@@ -4430,7 +5237,7 @@ PL[B]TR[fc]
           });
           document.getElementById('commentInput').addEventListener('input', (e) => {
             this.currentNode.setProp('C', e.target.value);
-            this.renderTree();
+            this.drawTreeViewport();
             this.saveToStorage();
           });
 
@@ -4451,27 +5258,21 @@ PL[B]TR[fc]
           // SGFテキストモーダル
           document.getElementById('btnCopySgf').addEventListener('click', async () => {
             const area = document.getElementById('sgfTextArea');
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(area.value);
-                showToast('SGFテキストをクリップボードにコピーしました', 'success');
-                return;
-              }
-            } catch (e) {
-              // フォールバックへ
-            }
-            area.select();
-            try {
-              document.execCommand('copy');
+            const ok = await copyTextToClipboard(area.value, area);
+            if (ok) {
               showToast('SGFテキストをクリップボードにコピーしました', 'success');
-            } catch (e) {
+            } else {
               showToast('コピーに失敗しました。手動で選択してコピーしてください', 'warn');
             }
           });
           document.getElementById('btnApplySgf').addEventListener('click', () => {
             const area = document.getElementById('sgfTextArea');
             document.getElementById('sgfModal').classList.remove('open');
-            this.loadSgfString(area.value, null, null);
+            try {
+              this.loadSgfString(area.value, null, null);
+            } catch (err) {
+              // トースト表示済み
+            }
           });
 
           // 対局情報モーダル
@@ -4507,16 +5308,24 @@ PL[B]TR[fc]
             dropOverlay.classList.remove('show');
             const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
             if (!file) return;
-            const text = await file.text();
-            this.loadSgfString(text, file.name, null);
+            try {
+              const buf = await file.arrayBuffer();
+              const text = decodeSgfBuffer(buf);
+              this.loadSgfString(text, file.name, null);
+            } catch (err) {
+              if (!err || !/有効なSGF|が見つかりません/.test(err.message || '')) {
+                showToast(`ファイル読み込みエラー: ${err.message || '読み込めませんでした'}`, 'error');
+              }
+            }
           });
 
-          // キーボードショートカット
+          // キーボードショートカット（モーダル表示中はEsc以外を無効化）
           document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
               document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
               return;
             }
+            if (document.querySelector('.modal-backdrop.open')) return;
             const tag = (document.activeElement && document.activeElement.tagName) || '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -4546,16 +5355,33 @@ PL[B]TR[fc]
             }
           });
 
-          // ウィンドウリサイズ・画面回転・モバイルアドレスバー変化対応
+          // ハッシュ共有URLの同一タブ切替対応
+          window.addEventListener('hashchange', () => {
+            if (window.location.hash) {
+              this.loadFromInitialLocation();
+            }
+          });
+
+          // ウィンドウリサイズ・画面回転・モバイルアドレスバー変化・コンテナ伸縮対応
           const handleViewportResize = () => {
             this.resizeBoardCanvas();
             this.renderBoard();
-            this.renderTree();
+            this.drawTreeViewport();
           };
           window.addEventListener('resize', handleViewportResize);
           window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
           if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', handleViewportResize);
+          }
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => {
+              this.resizeBoardCanvas();
+              this.renderBoard();
+              this.drawTreeViewport();
+            });
+            const boardStage = document.getElementById('boardStage');
+            if (boardStage) ro.observe(boardStage);
+            ro.observe(treeContainer);
           }
         }
       }
