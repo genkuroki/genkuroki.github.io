@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ヘンゼルの補題の一意性パートの証明：2通りのアプローチと具体例・反例</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams'
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent-teal: #0f766e;
+      --accent-teal-bg: #f0fdfa;
+      --accent-teal-border: #99f6e4;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fffbeb;
+      --accent-amber-border: #fde68a;
+      --accent-purple: #6d28d9;
+      --accent-purple-bg: #f5f3ff;
+      --accent-purple-border: #ddd6fe;
+      --accent-rose: #be123c;
+      --accent-rose-bg: #fff1f2;
+      --accent-rose-border: #fecdd3;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    /* Header */
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #ffffff;
+      padding: 3.3rem 1.5rem 2.8rem;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+
+    header.hero h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    header.hero p.subtitle {
+      margin: 0;
+      max-width: 900px;
+      color: #e0f2fe;
+      font-size: 1.01rem;
+      line-height: 1.72;
+    }
+
+    /* Layout */
+    .layout-container {
+      max-width: 1180px;
+      margin: 2.2rem auto 4rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 275px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    nav.toc {
+      position: sticky;
+      top: 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 1.25rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.75rem;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.45rem;
+    }
+
+    nav.toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav.toc > ul > li {
+      margin-bottom: 0.65rem;
+    }
+
+    nav.toc a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.87rem;
+      font-weight: 600;
+      display: block;
+      padding: 0.25rem 0.45rem;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav.toc a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    nav.toc ul ul {
+      margin-top: 0.22rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border-light);
+    }
+
+    nav.toc ul ul a {
+      font-weight: 400;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      padding: 0.16rem 0.4rem;
+    }
+
+    /* Main Content */
+    main.content {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 2.25rem 2.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    section {
+      margin-bottom: 3.3rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2.chapter-title {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.5rem;
+      margin: 0 0 1.4rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .chapter-num {
+      font-size: 0.83rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.15rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.16rem;
+      color: #0f172a;
+      margin: 1.8rem 0 0.8rem;
+      padding-left: 0.7rem;
+      border-left: 4px solid #3b82f6;
+    }
+
+    h4 {
+      font-size: 1.02rem;
+      color: #1e293b;
+      margin: 1.3rem 0 0.55rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1.1rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Math Boxes */
+    .math-box {
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin: 1.35rem 0;
+      border: 1px solid var(--border-light);
+      border-left-width: 5px;
+      overflow-x: auto;
+    }
+
+    .box-theorem {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      border-left-color: var(--primary);
+    }
+
+    .box-lemma {
+      background: var(--accent-teal-bg);
+      border-color: var(--accent-teal-border);
+      border-left-color: var(--accent-teal);
+    }
+
+    .box-example {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber-border);
+      border-left-color: var(--accent-amber);
+    }
+
+    .box-remark {
+      background: var(--accent-purple-bg);
+      border-color: var(--accent-purple-border);
+      border-left-color: var(--accent-purple);
+    }
+
+    .box-counter {
+      background: var(--accent-rose-bg);
+      border-color: var(--accent-rose-border);
+      border-left-color: var(--accent-rose);
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .box-theorem .box-title { color: var(--primary); }
+    .box-lemma .box-title { color: var(--accent-teal); }
+    .box-example .box-title { color: var(--accent-amber); }
+    .box-remark .box-title { color: var(--accent-purple); }
+    .box-counter .box-title { color: var(--accent-rose); }
+
+    .proof-block {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1.25rem 1.45rem;
+      margin: 1rem 0 1.5rem;
+      overflow-x: auto;
+    }
+
+    .proof-header {
+      font-weight: 700;
+      font-style: italic;
+      color: #334155;
+      margin-bottom: 0.75rem;
+      font-size: 1.02rem;
+    }
+
+    .step-label {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 5px;
+      margin-right: 0.45rem;
+    }
+
+    .qed {
+      text-align: right;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.5rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.4rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border-light);
+      padding: 0.72rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfdfe;
+    }
+
+    /* Cards Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1rem;
+      margin: 1.3rem 0;
+    }
+
+    .summary-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .summary-card.rose {
+      border-top-color: var(--accent-rose);
+    }
+
+    .summary-card .card-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    .summary-card.rose .card-tag {
+      color: var(--accent-rose);
+    }
+
+    .summary-card h4 {
+      margin: 0.25rem 0 0.45rem;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+
+    .summary-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Interactive Simulator */
+    .sim-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin: 1.5rem 0;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sim-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .sim-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sim-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sim-output-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 1.15rem 1.25rem;
+      overflow-x: auto;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--accent-teal-bg);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.1rem 0.5rem;
+      border-radius: 5px;
+      margin-right: 0.4rem;
+    }
+
+    @media (max-width: 920px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+      nav.toc {
+        position: static;
+        max-height: none;
+      }
+      main.content {
+        padding: 1.6rem 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">可換環論・多項式環・線形代数 講義ノート</div>
+    <h1>ヘンゼルの補題における「一意性」の完全証明：<br>ベズーの等式による帰納法とシルベスター行列による別証</h1>
+    <p class="subtitle">
+      形式べき級数環 $R = \mathbb{C}[[u]]$（より一般に、ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たす極大イデアル $\mathfrak{m}$ を持つ可換環 $R$）上の多項式分解 $f(x) = A(x)B(x)$ において、<strong>なぜ分解がただ1通りに決まるのか</strong>を2通りの証明で厳密に示します。さらに、実際の多項式での帰納ステップの手計算追跡、および仮定を外したときに一意性が崩壊する反例を網羅します。
+    </p>
+  </div>
+</header>
+
+<div class="layout-container">
+  <nav class="toc" aria-label="目次">
+    <h2>目次</h2>
+    <ul>
+      <li>
+        <a href="#sec-statement">0. 一意性の定式化と必要条件</a>
+        <ul>
+          <li><a href="#sec-stmt-box">主定理（一意性パート）</a></li>
+          <li><a href="#sec-stmt-compare">2通りの証明アプローチの比較</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-proof1">1. 証明 1：ベズーの等式と法 $\mathfrak{m}^n$ での帰納法</a>
+        <ul>
+          <li><a href="#sec-p1-steps">Step 1〜Step 5 の完全証明</a></li>
+          <li><a href="#sec-p1-ex1">具体例 1：帰納ステップの具体的な手計算追跡</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-proof2">2. 証明 2：シルベスター行列と終結式による別証</a>
+        <ul>
+          <li><a href="#sec-p2-steps">線形写像の単射性による証明</a></li>
+          <li><a href="#sec-p2-ex2">具体例 2：$5 \times 5$ シルベスター行列の自明核検証</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-counterexamples">3. 一意性が破れる境界線（反例集）</a>
+        <ul>
+          <li><a href="#sec-ce-gcd">具体例 3（反例A）：$\gcd(A_0, B_0) \neq 1$ による崩壊</a></li>
+          <li><a href="#sec-ce-monic">具体例 4（反例B）：モニック性を外した場合の自由度</a></li>
+          <li><a href="#sec-ce-hausdorff">具体例 5（反例C）：ハウスドルフ条件の破れ</a></li>
+        </ul>
+      </li>
+      <li><a href="#sec-sim">4. インタラクティブ検証：一意性拘束方程式シミュレータ</a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+
+    <!-- 0. Statement -->
+    <section id="sec-statement">
+      <h2 class="chapter-title"><span class="chapter-num">第0章</span> 一意性の定式化と必要条件</h2>
+
+      <h3 id="sec-stmt-box">0.1 主定理（ヘンゼルの補題・一意性パート）</h3>
+      <p>
+        $R = \mathbb{C}[[u]]$（より一般に、極大イデアル $\mathfrak{m}$ を持ちハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たす可換環 $R$）とし、剰余体 $k = R/\mathfrak{m}$（$R = \mathbb{C}[[u]]$ のときは $\mathfrak{m} = (u), \ k = \mathbb{C}$）への自然な係数還元写像を $\overline{(\cdot)} : R[x] \to k[x]$ と書きます。
+      </p>
+
+      <div class="math-box box-theorem">
+        <div class="box-title">定理（ヘンゼルの補題における因数分解の一意性）</div>
+        可換環 $R$ のイデアル $\mathfrak{m}$ が $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たし、$k = R/\mathfrak{m}$ が体であるとする。多項式 $f(x) \in R[x]$ の 2通りの分解
+        $$f(x) = A(x)B(x) = \tilde{A}(x)\tilde{B}(x)$$
+        が次の 3条件をともに満たすとする：
+        <ol style="margin-top:0.5rem; margin-bottom:0.5rem;">
+          <li><strong>モニック性：</strong> $A(x), \tilde{A}(x)$ はともにモニック多項式（最高次係数が $1$）である。</li>
+          <li><strong>次数の一致：</strong> $\deg A = \deg \tilde{A} = r$（よって $f$ がモニックなら $\deg B = \deg \tilde{B} = \deg f - r$）。</li>
+          <li><strong>法 $\mathfrak{m}$ での一致と互いに素性：</strong> $\overline{A}(x) = \overline{\tilde{A}}(x) = A_0(x)$、$\overline{B}(x) = \overline{\tilde{B}}(x) = B_0(x)$ であり、$k[x]$ において $\gcd(A_0, B_0) = 1$ である。</li>
+        </ol>
+        このとき、$R[x]$ において $A(x) = \tilde{A}(x)$ かつ $B(x) = \tilde{B}(x)$ が成り立つ。
+      </div>
+
+      <div class="math-box box-remark">
+        <div class="box-title">重要な注意：「存在性」には完備性が要るが、「一意性」には完備性は不要</div>
+        <p style="margin-bottom:0;">
+          ヘンゼルの補題の<strong>存在性</strong>（近似解の極限が $R$ 内に収束すること）を保証するには $R$ の $\mathfrak{m}$-進完備性（例：形式べき級数環 $\mathbb{C}[[u]]$）が必要です。これに対し、<strong>一意性</strong>は「2つの解の差がすべての $n \ge 1$ に対して $\mathfrak{m}^n$ に入る」ことさえ示せれば $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ から直ちに $0$ と結論できるため、完備ではない多項式環 $\mathbb{C}[u]$ や収束べき級数環 $\mathbb{C}\{u\}$ の上でもそのまま成立します。
+        </p>
+      </div>
+
+      <h3 id="sec-stmt-compare">0.2 2通りの証明アプローチの比較</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>証明手法</th>
+              <th>適用できる環 $R$</th>
+              <th>核心となる道具</th>
+              <th>特徴</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>証明 1：ベズーの等式＋帰納法</strong><br>（第1章）</td>
+              <td>一般の可換環 $R$（$R/\mathfrak{m}$ が体、$\bigcap \mathfrak{m}^n = \{0\}$）</td>
+              <td>$P_0 A_0 + Q_0 B_0 = 1$ とモニック多項式の次数比較</td>
+              <td>最も一般的で、$(R/\mathfrak{m}^{n+1})[x]$ 上の零因子回避が鮮やかな標準証明。</td>
+            </tr>
+            <tr>
+              <td><strong>証明 2：シルベスター行列法</strong><br>（第2章）</td>
+              <td>べき級数環 $k[[u]]$（または次数付き構造を持つ環）</td>
+              <td>終結式 $\mathrm{Res}(A_0, B_0) \neq 0$ による正則行列性</td>
+              <td>各 $u^n$ の係数の差が同次一次方程式 $\mathrm{Syl}(A_0, B_0)\mathbf{v}_n = \mathbf{0}$ を満たすことから自明解に帰着。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 1. Proof 1: Bezout & Induction -->
+    <section id="sec-proof1">
+      <h2 class="chapter-title"><span class="chapter-num">第1章</span> 証明 1：ベズーの等式と法 $\mathfrak{m}^n$ での数学的帰納法</h2>
+
+      <h3 id="sec-p1-steps">1.1 Step 1〜Step 5 の完全証明</h3>
+
+      <div class="proof-block">
+        <div class="proof-header">証明 1（ベズーの等式と次数比較による証明）</div>
+
+        <p>
+          <span class="step-label">Step 1</span><strong>ベズーの等式の持ち上げ</strong><br>
+          体 $k$ 上の多項式環 $k[x]$ は単項イデアル整域（PID）であり、$\gcd(A_0, B_0) = 1$ であるから、ある多項式 $P_0(x), Q_0(x) \in k[x]$ が存在して
+          $$P_0(x) A_0(x) + Q_0(x) B_0(x) = 1 \quad \text{in } k[x]$$
+          が成り立つ。これらの係数を $R$ に任意に持ち上げた多項式 $P(x), Q(x) \in R[x]$ をとると、法 $\mathfrak{m}R[x]$ で $P(x)A(x) + Q(x)B(x) \equiv P_0(x)A_0(x) + Q_0(x)B_0(x) = 1$ となるため、ある誤差多項式 $H(x) \in \mathfrak{m}R[x]$ を用いて
+          $$P(x) A(x) + Q(x) B(x) = 1 + H(x) \qquad \bigl(H(x) \in \mathfrak{m}R[x]\bigr)$$
+          と書ける。
+        </p>
+
+        <p>
+          <span class="step-label">Step 2</span><strong>差の多項式と帰納法の準備</strong><br>
+          2つの分解の差を
+          $$\Delta A(x) := \tilde{A}(x) - A(x), \qquad \Delta B(x) := \tilde{B}(x) - B(x)$$
+          とおく。条件 1・2 より $A(x), \tilde{A}(x)$ はともに次数 $r$ のモニック多項式であるから、最高次の項 $x^r$ が相殺し、
+          $$\deg \Delta A &lt; r$$
+          が成り立つ（ゼロ多項式の次数は $-\infty$ と約束する）。また、条件 3 より $n = 1$ において
+          $$\Delta A(x) \in \mathfrak{m}^n R[x], \qquad \Delta B(x) \in \mathfrak{m}^n R[x]$$
+          が成立している。
+        </p>
+
+        <p>
+          <span class="step-label">Step 3</span><strong>帰納法のステップ（$\mathfrak{m}^n \implies \mathfrak{m}^{n+1}$）</strong><br>
+          ある整数 $n \ge 1$ に対して $\Delta A, \Delta B \in \mathfrak{m}^n R[x]$ と仮定する。等式 $A(x)B(x) = \tilde{A}(x)\tilde{B}(x)$ に $\tilde{A} = A + \Delta A, \ \tilde{B} = B + \Delta B$ を代入して展開すると、
+          $$A(x)B(x) = \bigl(A(x) + \Delta A(x)\bigr)\bigl(B(x) + \Delta B(x)\bigr) = A(x)B(x) + B(x)\Delta A(x) + A(x)\Delta B(x) + \Delta A(x)\Delta B(x)$$
+          両辺から $A(x)B(x)$ を引くと
+          $$B(x)\Delta A(x) + A(x)\Delta B(x) = -\Delta A(x)\Delta B(x)$$
+          を得る。帰納法の仮定より $\Delta A(x)\Delta B(x) \in \mathfrak{m}^{2n} R[x] \subseteq \mathfrak{m}^{n+1} R[x]$（$n \ge 1$ より $2n \ge n+1$）であるから、
+          $$B(x)\Delta A(x) + A(x)\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]} \tag{1}$$
+          が成り立つ。<br><br>
+          ここで、Step 1 の等式 $P(x)A(x) + Q(x)B(x) = 1 + H(x)$ の両辺に $\Delta A(x)$ を掛けると、
+          $$\Delta A(x) + H(x)\Delta A(x) = P(x)A(x)\Delta A(x) + Q(x)B(x)\Delta A(x)$$
+          となる。右辺第 2項に式 (1) の $B(x)\Delta A(x) \equiv -A(x)\Delta B(x) \pmod{\mathfrak{m}^{n+1} R[x]}$ を代入し、さらに $H(x) \in \mathfrak{m}R[x]$ かつ $\Delta A(x) \in \mathfrak{m}^n R[x]$ より $H(x)\Delta A(x) \in \mathfrak{m}^{n+1} R[x]$ であることに注意すると、
+          $$\Delta A(x) \equiv A(x)\bigl(P(x)\Delta A(x) - Q(x)\Delta B(x)\bigr) \pmod{\mathfrak{m}^{n+1} R[x]} \tag{2}$$
+          が得られる。
+        </p>
+
+        <p>
+          <span class="step-label">Step 4</span><strong>モニック性（次数比較）による決着</strong><br>
+          $C(x) := P(x)\Delta A(x) - Q(x)\Delta B(x)$ とおき、すべての係数を法 $\mathfrak{m}^{n+1}$ で還元した多項式環 $(R/\mathfrak{m}^{n+1})[x]$ において式 (2) を見ると、
+          $$\Delta A(x) = A(x) C(x) \quad \text{in } (R/\mathfrak{m}^{n+1})[x]$$
+          が成り立つ。$A(x)$ は<strong>モニック多項式</strong>（最高次係数が単元 $1$）であるから、$(R/\mathfrak{m}^{n+1})[x]$ において零因子にならず、$C(x) \neq 0$ ならば積 $A(x)C(x)$ の次数は $\deg A + \deg C \ge r$ となる。一方で左辺は $\deg \Delta A &lt; r$ であるから、矛盾を避けるためには $(R/\mathfrak{m}^{n+1})[x]$ において $C(x) = 0$、すなわち
+          $$\Delta A(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}$$
+          でなければならない。<br><br>
+          これを式 (1) に戻すと $A(x)\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}$ を得る。再び $A(x)$ がモニックであることから $(R/\mathfrak{m}^{n+1})[x]$ におけるモニック多項式の約分（最高次係数 $1$ の可逆性）により、
+          $$\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}$$
+          も直ちに従う。
+        </p>
+
+        <p style="margin-bottom:0;">
+          <span class="step-label">Step 5</span><strong>結論</strong><br>
+          数学的帰納法により、すべての $n \ge 1$ に対して $\Delta A(x), \Delta B(x) \in \mathfrak{m}^n R[x]$ が成り立つ。ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$（$R = \mathbb{C}[[u]]$ なら $\bigcap_{n=1}^\infty (u^n) = \{0\}$）より $\Delta A(x) = 0$ かつ $\Delta B(x) = 0$ である。ゆえに $\tilde{A}(x) = A(x)$ かつ $\tilde{B}(x) = B(x)$ が示された。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec-p1-ex1">1.2 具体例 1：帰納ステップ（Step 1〜4）の具体的な手計算追跡</h3>
+
+      <div class="math-box box-example">
+        <div class="box-title">具体例 1：$f(x) = x^3 - 1 + u(2x + 1)$ において「2つの分解が $u^2$ の項でも一致せざるを得ない」ことを追う</div>
+        <p>
+          $R = \mathbb{C}[[u]], \ \mathfrak{m} = (u)$ とし、3次多項式 $f(x) = x^3 - 1 + u(2x + 1)$ を考えます。$u = 0$ では
+          $$f_0(x) = x^3 - 1 = \underbrace{(x - 1)}_{A_0(x)} \underbrace{(x^2 + x + 1)}_{B_0(x)}$$
+          と分解し、$A_0(1) = 0, \ B_0(1) = 3 \neq 0$ なので $\gcd(A_0, B_0) = 1$ です。
+        </p>
+        <ul>
+          <li>
+            <strong>Step 1 のベズー等式：</strong> 多項式の割り算より $x^2 + x + 1 = (x + 2)(x - 1) + 3$ なので、
+            $$\underbrace{\left(-\frac{1}{3}(x + 2)\right)}_{P_0(x)} (x - 1) + \underbrace{\frac{1}{3}}_{Q_0(x)} (x^2 + x + 1) = 1$$
+            が成り立ちます。
+          </li>
+          <li>
+            <strong>$n = 1$ までの確定（帰納法の仮定）：</strong> 2つの分解 $f = AB = \tilde{A}\tilde{B}$ が $\bmod\, u^2$ まで一致して、
+            $$A(x) = x - 1 + u + \alpha_2 u^2 + O(u^3), \qquad \tilde{A}(x) = x - 1 + u + \tilde{\alpha}_2 u^2 + O(u^3)$$
+            $$B(x) = x^2 + x + 1 + u(x - 1) + u^2(b_1 x + b_0) + O(u^3), \qquad \tilde{B}(x) = x^2 + x + 1 + u(x - 1) + u^2(\tilde{b}_1 x + \tilde{b}_0) + O(u^3)$$
+            と書けているとしましょう。差をとると $\Delta A(x) = c_2 u^2 + O(u^3)$（$c_2 = \tilde{\alpha}_2 - \alpha_2 \in \mathbb{C}$、$\deg \Delta A = 0 &lt; 1$）、$\Delta B(x) = (d_1 x + d_0)u^2 + O(u^3)$ です。
+          </li>
+          <li>
+            <strong>Step 3〜4 の適用（$\bmod\, u^3$）：</strong> $\Delta A \Delta B = O(u^4) \equiv 0 \pmod{u^3}$ なので、式 (1) は
+            $$(x^2 + x + 1) c_2 + (x - 1)(d_1 x + d_0) = 0 \quad \text{in } \mathbb{C}[x]$$
+            となります。これを式 (2) の形 $\Delta A \equiv A_0(P_0 \Delta A - Q_0 \Delta B) \pmod{u^3}$ に代入すると、
+            $$c_2 = (x - 1) \left[ -\frac{1}{3}(x + 2) c_2 - \frac{1}{3}(d_1 x + d_0) \right]$$
+            が得られます。左辺 $c_2$ は<strong>定数（次数 $0$）</strong>であるのに対し、右辺はモニック1次式 $(x - 1)$ の倍数です。もし右辺の $[\cdots]$ が非零多項式なら右辺の次数は $1$ 以上になってしまい矛盾します。したがって $[\cdots] = 0$ かつ $c_2 = 0$ となり、続けて $(x - 1)(d_1 x + d_0) = 0$ から $d_1 = d_0 = 0$ も強制されます。
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Proof 2: Sylvester Matrix -->
+    <section id="sec-proof2">
+      <h2 class="chapter-title"><span class="chapter-num">第2章</span> 証明 2：シルベスター行列と終結式による別証</h2>
+
+      <h3 id="sec-p2-steps">2.1 線形写像の単射性による証明</h3>
+      <p>
+        基礎環が形式べき級数環 $R = k[[u]]$（$k$ は任意の体）である場合、**シルベスター行列（Sylvester matrix）**の可逆性を用いると、各次数の差 $\Delta A_n, \Delta B_n$ が同次連立一次方程式の自明解になることから一意性を直接示せます。
+      </p>
+
+      <div class="proof-block">
+        <div class="proof-header">証明 2（シルベスター行列と終結式 $\mathrm{Res}(A_0, B_0) \neq 0$ による別証）</div>
+        <ol style="margin-bottom:0;">
+          <li>
+            $r = \deg A_0, \ s = \deg B_0$ とおく。$A, \tilde{A}$ は次数 $r$ のモニック多項式、$B, \tilde{B}$ は次数 $s$ のモニック多項式であるから、差 $\Delta A = \tilde{A} - A$ と $\Delta B = \tilde{B} - B$ は $\deg_x \Delta A &lt; r$、$\deg_x \Delta B &lt; s$ を満たす。これらを $u$ のべき級数として
+            $$\Delta A(x) = \sum_{n=1}^\infty u^n \Delta A_n(x), \qquad \Delta B(x) = \sum_{n=1}^\infty u^n \Delta B_n(x) \qquad \bigl(\Delta A_n, \Delta B_n \in k[x], \ \deg \Delta A_n &lt; r, \ \deg \Delta B_n &lt; s\bigr)$$
+            と展開する。
+          </li>
+          <li>
+            $n$ に関する帰納法で $\Delta A_1 = \dots = \Delta A_{n-1} = 0$ かつ $\Delta B_1 = \dots = \Delta B_{n-1} = 0$ と仮定する（$n = 1$ のときは条件空虚で成立）。このとき $\Delta A = O(u^n)$ かつ $\Delta B = O(u^n)$ なので、積は $\Delta A \Delta B = O(u^{2n})$ となる（$n \ge 1$ より $2n \ge n+1$）。したがって、恒等式
+            $$B(x)\Delta A(x) + A(x)\Delta B(x) + \Delta A(x)\Delta B(x) = 0$$
+            の両辺の $u^n$ の係数を取り出すと、$\Delta A \Delta B$ の寄与は消え、$A \equiv A_0, \ B \equiv B_0 \pmod u$ より
+            $$B_0(x)\Delta A_n(x) + A_0(x)\Delta B_n(x) = 0 \quad \text{in } k[x]$$
+            が得られる。
+          </li>
+          <li>
+            $k$-ベクトル空間の同型 $k[x]_{&lt; r} \oplus k[x]_{&lt; s} \to k[x]_{&lt; r+s}$ を $(\Phi, \Psi) \mapsto B_0 \Phi + A_0 \Psi$ で定義すると、標準基底（降べき順）に関する表現行列は $(r+s) \times (r+s)$ の<strong>シルベスター行列</strong> $\mathrm{Syl}(A_0, B_0)$ であり、その行列式は終結式 $\det \mathrm{Syl}(A_0, B_0) = \mathrm{Res}(A_0, B_0)$ に一致する。$\gcd(A_0, B_0) = 1$ より $\mathrm{Res}(A_0, B_0) \neq 0$ であるから $\mathrm{Syl}(A_0, B_0)$ は正則行列であり、同次一次方程式 $\mathrm{Syl}(A_0, B_0)\mathbf{v}_n = \mathbf{0}$ の解は自明解 $\mathbf{v}_n = \mathbf{0}$（すなわち $\Delta A_n = 0, \ \Delta B_n = 0$）のみに限られる。帰納法によりすべての $n \ge 1$ で $\Delta A_n = \Delta B_n = 0$ となる。
+          </li>
+        </ol>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+
+      <h3 id="sec-p2-ex2">2.2 具体例 2：$5 \times 5$ シルベスター行列の自明核検証</h3>
+
+      <div class="math-box box-example">
+        <div class="box-title">具体例 2：$f(x) = x^5 - 5(1+u)x + 4(1+u)$ における一意性の行列検証</div>
+        <p>
+          $A_0(x) = (x - 1)^2 = x^2 - 2x + 1$（$r = 2$）、$B_0(x) = x^3 + 2x^2 + 3x + 4$（$s = 3$）に対し、2つの持ち上げの $u^n$ 次における差を $\Delta A_n(x) = c_1 x + c_0$、$\Delta B_n(x) = d_2 x^2 + d_1 x + d_0$ とおきます。$B_0 \Delta A_n + A_0 \Delta B_n = 0$ は次の $5 \times 5$ 同次連立一次方程式になります：
+          $$\begin{pmatrix}
+          1 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \\
+          2 &amp; 1 &amp; -2 &amp; 1 &amp; 0 \\
+          3 &amp; 2 &amp; 1 &amp; -2 &amp; 1 \\
+          4 &amp; 3 &amp; 0 &amp; 1 &amp; -2 \\
+          0 &amp; 4 &amp; 0 &amp; 0 &amp; 1
+          \end{pmatrix}
+          \begin{pmatrix} c_1 \\ c_0 \\ d_2 \\ d_1 \\ d_0 \end{pmatrix}
+          =
+          \begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 0 \end{pmatrix}$$
+        </p>
+        <p style="margin-bottom:0;">
+          この行列の行列式（終結式）は $\mathrm{Res}(A_0, B_0) = B_0(1)^2 = 10^2 = 100 \neq 0$ です。$A_0(x)$ が重根 $(x-1)^2$ を持っていても、$B_0(x)$ と共通根を持たない限り終結式は非零であり、カーネル（解空間）は $0$ 次元 $(c_1, c_0, d_2, d_1, d_0)^T = \mathbf{0}$ しか存在しません。
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Counterexamples -->
+    <section id="sec-counterexamples">
+      <h2 class="chapter-title"><span class="chapter-num">第3章</span> 一意性が破れる境界線（反例集）</h2>
+      <p>
+        主定理の 3つの仮定（① $\gcd(A_0, B_0) = 1$、② モニック性、③ ハウスドルフ条件 $\bigcap \mathfrak{m}^n = \{0\}$）のうち<strong>どれか 1つでも欠けると、一意性は即座に崩壊</strong>します。以下の 3つの反例でその仕組みを確認しましょう。
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-card rose">
+          <div class="card-tag">仮定 1 の破れ</div>
+          <h4>$\gcd(A_0, B_0) \neq 1$</h4>
+          <p>共通根があると終結式 $\mathrm{Res}(A_0, B_0) = 0$ となり、シルベスター行列に非自明なカーネルが生じて複数の分解や無限個の分解が発生します。</p>
+        </div>
+        <div class="summary-card rose">
+          <div class="card-tag">仮定 2 の破れ</div>
+          <h4>モニック性の欠如</h4>
+          <p>最高次係数を $1$ に固定しないと、可逆元（単元）$U(u) \in R^\times$ を掛けた $(U A)(U^{-1} B)$ という定数倍の自由度が残ります。</p>
+        </div>
+        <div class="summary-card rose">
+          <div class="card-tag">仮定 3 の破れ</div>
+          <h4>$\bigcap_{n=1}^\infty \mathfrak{m}^n \neq \{0\}$</h4>
+          <p>すべての $\mathfrak{m}^n$ に属する非零元（平らな関数など）が存在すると、全次数で一致していても真の元としては異なる分解が作れます。</p>
+        </div>
+      </div>
+
+      <h3 id="sec-ce-gcd">3.1 具体例 3（反例A）：$\gcd(A_0, B_0) \neq 1$ による一意性の崩壊</h3>
+
+      <div class="math-box box-counter">
+        <div class="box-title">具体例 3（反例A）：共通根を持つ場合に起こる 3つの現象</div>
+        <p>
+          $R = \mathbb{C}[[u]], \ \mathfrak{m} = (u)$ において、$A_0(x) = x, \ B_0(x) = x$（共通根 $x = 0$ を持つ）とすると、$\mathrm{Res}(A_0, B_0) = 0$ となり、摂動項の選び方によって次の 3通りの破綻が起こります：
+        </p>
+        <ol style="margin-bottom:0;">
+          <li>
+            <strong>有限個（2通り）の異なるモニック分解が存在する例：</strong><br>
+            $f(x) = x^2 - u^2$ に対し、次の 2つのモニック分解はどちらも $u = 0$ で $A_0(x) = B_0(x) = x$ に一致しますが、$\mathbb{C}[[u]][x]$ 内で異なる分解です：
+            $$f(x) = \underbrace{(x - u)}_{A(x)} \underbrace{(x + u)}_{B(x)} = \underbrace{(x + u)}_{\tilde{A}(x)} \underbrace{(x - u)}_{\tilde{B}(x)}$$
+            ここで $\Delta A(x) = \tilde{A}(x) - A(x) = 2u \neq 0$、$\Delta B(x) = -2u \neq 0$ です。$2 \times 2$ シルベスター方程式 $x \Delta A_1 + x \Delta B_1 = 0$ を見ると、行列 $\begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$ のランクが $1$ に退化しているため、$(c_0, d_0) = (2, -2)$ という非自明な解が生き残ります。
+          </li>
+          <li>
+            <strong>連続無限個の異なるモニック分解が存在する例：</strong><br>
+            $f(x) = x^2$（摂動 $0$）に対してさえ、任意の複素数 $c \in \mathbb{C}$（さらには任意の $h(u) \in u\mathbb{C}[[u]]$) に対して
+            $$x^2 = \bigl(x + c u\bigr)\bigl(x - c u\bigr)$$
+            となり、無数の異なるモニック分解が存在します。
+          </li>
+          <li>
+            <strong>そもそも $\mathbb{C}[[u]][x]$ 内に分解が存在しない例：</strong><br>
+            $f(x) = x^2 - u$ は $u = 0$ で $x \cdot x$ に分解しますが、根 $\pm \sqrt{u}$ は半整数べきを必要とするため、$\mathbb{C}[[u]][x]$ 内には分解そのものが存在しません。
+          </li>
+        </ol>
+      </div>
+
+      <h3 id="sec-ce-monic">3.2 具体例 4（反例B）：モニック性を外した場合の単元倍の自由度</h3>
+
+      <div class="math-box box-counter">
+        <div class="box-title">具体例 4（反例B）：最高次係数を固定しないと無限個の分解が生じる</div>
+        <p style="margin-bottom:0;">
+          $f(x) = x^2 - 1 - u$ は $u = 0$ で $(x - 1)(x + 1)$ と互いに素に分解します。モニック分解は $A(x) = x - \sqrt{1+u}$、$B(x) = x + \sqrt{1+u}$ のただ 1通りですが、モニック条件を外すと、定数項が $1$ である任意の可逆べき級数（単元）$U(u) = 1 + c_1 u + c_2 u^2 + \dots \in \mathbb{C}[[u]]^\times$ を用いて
+          $$f(x) = \Bigl(U(u)\bigl(x - \sqrt{1+u}\bigr)\Bigr) \Bigl(U(u)^{-1}\bigl(x + \sqrt{1+u}\bigr)\Bigr)$$
+          と書けるため、$\overline{A}(x) = x - 1, \ \overline{B}(x) = x + 1$ を満たす分解が無限個生じます。証明 1 の Step 4 で「$\Delta A = A C$ かつ $\deg \Delta A &lt; \deg A$ から $C = 0$」を導けたのは、まさに $A, \tilde{A}$ がモニックであるため最高次が打ち消し合って $\deg \Delta A &lt; r$ が保証されていたからです。
+        </p>
+      </div>
+
+      <h3 id="sec-ce-hausdorff">3.3 具体例 5（反例C）：ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ が破れる環</h3>
+
+      <div class="math-box box-counter">
+        <div class="box-title">具体例 5（反例C）：無限次まで一致するのに真の分解が異なる例</div>
+        <p style="margin-bottom:0;">
+          原点 $t = 0$ の近傍で定義された滑らかな関数芽の環 $R = C^\infty(\mathbb{R})_0$ は、極大イデアル $\mathfrak{m} = \{g \in R \mid g(0) = 0\}$ を持つ局所環ですが、コーシーの平らな関数
+          $$\varepsilon(t) = \begin{cases} e^{-1/t^2} &amp; (t \neq 0), \\ 0 &amp; (t = 0) \end{cases}$$
+          はすべての $n \ge 1$ に対して $\varepsilon^{(n)}(0) = 0$ となるため、$\varepsilon \in \bigcap_{n=1}^\infty \mathfrak{m}^n$ でありながら $\varepsilon \neq 0$ です。この環上の多項式 $f(x) = x^2 - 1 - \varepsilon(t)(2 + \varepsilon(t))$ を考えると、
+          $$f(x) = \bigl(x - 1 - \varepsilon(t)\bigr)\bigl(x + 1 + \varepsilon(t)\bigr)$$
+          という分解を持ちます。一方で、すべての $n \ge 1$ に対して法 $\mathfrak{m}^n$ では $\varepsilon(t) \equiv 0 \pmod{\mathfrak{m}^n}$ なので、$(x - 1)(x + 1)$ と $(x - 1 - \varepsilon(t))(x + 1 + \varepsilon(t))$ は<strong>すべての有限次 $n$ で一致しているにもかかわらず、$R[x]$ の元としては異なる分解</strong>になります（もし $f(x) = x^2 - 1$ ととっても、平らな関数は零因子であり $\varepsilon(t)\eta(t) = 0$ となる非零の平らな関数 $\eta(t)$ をとれば $(x - 1 + \varepsilon)(x + 1 + \eta)$ のような例も構成できます）。これが Step 5 で $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を必要とする理由です。
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Simulator -->
+    <section id="sec-sim">
+      <h2 class="chapter-title"><span class="chapter-num">第4章</span> インタラクティブ検証：一意性拘束方程式シミュレータ</h2>
+      <p>
+        下のボタンから多項式分解 $f_0(x) = A_0(x)B_0(x)$ のタイプを選択すると、$u^n$ 次の誤差方程式
+        $$B_0(x) \Delta A_n(x) + A_0(x) \Delta B_n(x) = 0 \qquad \bigl(\deg \Delta A_n &lt; \deg A_0, \ \deg \Delta B_n &lt; \deg B_0\bigr)$$
+        に対応する<strong>シルベスター行列 $\mathrm{Syl}(A_0, B_0)$・終結式 $\mathrm{Res}(A_0, B_0)$・解空間（カーネル）の次元</strong>を表示します。$\gcd(A_0, B_0) = 1$ のときはカーネルが $\{0\}$ に潰れて一意性が保証されるのに対し、共通根を持つ場合は非自明なパラメータ $c$ が生き残ることが一目で確認できます。
+      </p>
+
+      <div class="sim-panel">
+        <div class="sim-controls" id="uniq-preset-bar">
+          <button type="button" class="sim-btn active" data-preset="ex1">
+            正常例1：$A_0 = x - 1, \ B_0 = x^2 + x + 1$（$\gcd = 1$）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ex2">
+            正常例2：$A_0 = (x - 1)^2, \ B_0 = x^3 + 2x^2 + 3x + 4$（重根あり・$\gcd = 1$）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ce1">
+            破綻例1：$A_0 = x, \ B_0 = x$（共通根 $x = 0$・$\gcd \neq 1$）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ce2">
+            破綻例2：$A_0 = (x - 1)(x - 2), \ B_0 = (x - 2)(x + 1)$（共通根 $x = 2$）
+          </button>
+        </div>
+
+        <div class="sim-output-box" id="uniq-sim-output"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    const CASES = {
+      ex1: {
+        title: '正常例 1：$A_0(x) = x - 1$（$r=1$）, $\\quad B_0(x) = x^2 + x + 1$（$s=2$）',
+        status: '一意性成立（$\\gcd(A_0, B_0) = 1$）',
+        isUnique: true,
+        bezout: '$-\\frac{1}{3}(x + 2)\\cdot(x - 1) + \\frac{1}{3}\\cdot(x^2 + x + 1) = 1$',
+        unknowns: '$\\Delta A_n(x) = c_0, \\qquad \\Delta B_n(x) = d_1 x + d_0$',
+        matrixTex: `\\begin{pmatrix}
+          1 & 1 & 0 \\\\
+          1 & -1 & 1 \\\\
+          1 & 0 & -1
+        \\end{pmatrix}
+        \\begin{pmatrix} c_0 \\\\ d_1 \\\\ d_0 \\end{pmatrix}
+        =
+        \\begin{pmatrix} 0 \\\\ 0 \\\\ 0 \\end{pmatrix}`,
+        detTex: '$\\mathrm{Res}(A_0, B_0) = B_0(1) = 3 \\neq 0$',
+        kernelTex: '$\\ker \\mathrm{Syl}(A_0, B_0) = \\{\\mathbf{0}\\} \\implies \\Delta A_n(x) = 0, \\quad \\Delta B_n(x) = 0$（自明解のみ）',
+        note: '終結式が $3 \\neq 0$ であるため、どの次数 $u^n$ においても 2つの分解の差は強制的に $0$ になります。'
+      },
+      ex2: {
+        title: '正常例 2：$A_0(x) = (x - 1)^2$（$r=2$）, $\\quad B_0(x) = x^3 + 2x^2 + 3x + 4$（$s=3$）',
+        status: '一意性成立（$A_0$ に重根があるが $\\gcd(A_0, B_0) = 1$）',
+        isUnique: true,
+        bezout: '$A_0(x)$ と $B_0(x)$ に共通根がないためベズー等式 $P_0 A_0 + Q_0 B_0 = 1$ が存在',
+        unknowns: '$\\Delta A_n(x) = c_1 x + c_0, \\qquad \\Delta B_n(x) = d_2 x^2 + d_1 x + d_0$',
+        matrixTex: `\\begin{pmatrix}
+          1 & 0 & 1 & 0 & 0 \\\\
+          2 & 1 & -2 & 1 & 0 \\\\
+          3 & 2 & 1 & -2 & 1 \\\\
+          4 & 3 & 0 & 1 & -2 \\\\
+          0 & 4 & 0 & 0 & 1
+        \\end{pmatrix}
+        \\begin{pmatrix} c_1 \\\\ c_0 \\\\ d_2 \\\\ d_1 \\\\ d_0 \\end{pmatrix}
+        =
+        \\begin{pmatrix} 0 \\\\ 0 \\\\ 0 \\\\ 0 \\\\ 0 \\end{pmatrix}`,
+        detTex: '$\\mathrm{Res}(A_0, B_0) = B_0(1)^2 = 10^2 = 100 \\neq 0$',
+        kernelTex: '$\\ker \\mathrm{Syl}(A_0, B_0) = \\{\\mathbf{0}\\} \\implies \\Delta A_n(x) = 0, \\quad \\Delta B_n(x) = 0$（自明解のみ）',
+        note: '$A_0(x)$ 自身が重根を持っていても、$B_0(x)$ と根を共有していなければ一意性は完全に保たれます。'
+      },
+      ce1: {
+        title: '破綻例 1：$A_0(x) = x$（$r=1$）, $\\quad B_0(x) = x$（$s=1$）',
+        status: '一意性崩壊（共通根 $x = 0$ を持つため $\\gcd(A_0, B_0) = x \\neq 1$）',
+        isUnique: false,
+        bezout: '存在しない（$P_0(x) x + Q_0(x) x$ は必ず $x$ の倍数になり $1$ にならない）',
+        unknowns: '$\\Delta A_n(x) = c_0, \\qquad \\Delta B_n(x) = d_0$',
+        matrixTex: `\\begin{pmatrix}
+          1 & 1 \\\\
+          0 & 0
+        \\end{pmatrix}
+        \\begin{pmatrix} c_0 \\\\ d_0 \\end{pmatrix}
+        =
+        \\begin{pmatrix} 0 \\\\ 0 \\end{pmatrix}`,
+        detTex: '$\\mathrm{Res}(A_0, B_0) = 0$（行列が退化）',
+        kernelTex: '$\\ker \\mathrm{Syl}(A_0, B_0) = \\left\\{ c \\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix} \\;\\middle|\\; c \\in \\mathbb{C} \\right\\} \\implies \\Delta A_n(x) = c, \\quad \\Delta B_n(x) = -c$',
+        note: '1次元の自由パラメータ $c$ が生き残るため、$x^2 = (x + cu)(x - cu)$ や $x^2 - u^2 = (x \\mp u)(x \\pm u)$ のように一意性が破綻します。'
+      },
+      ce2: {
+        title: '破綻例 2：$A_0(x) = (x - 1)(x - 2)$（$r=2$）, $\\quad B_0(x) = (x - 2)(x + 1)$（$s=2$）',
+        status: '一意性崩壊（共通根 $x = 2$ を持つため $\\gcd(A_0, B_0) = x - 2 \\neq 1$）',
+        isUnique: false,
+        bezout: '存在しない（左辺は常に $x = 2$ で $0$ になる）',
+        unknowns: '$\\Delta A_n(x) = c_1 x + c_0, \\qquad \\Delta B_n(x) = d_1 x + d_0$',
+        matrixTex: `\\begin{pmatrix}
+          1 & 0 & 1 & 0 \\\\
+          -1 & 1 & -3 & 1 \\\\
+          -2 & -1 & 2 & -3 \\\\
+          0 & -2 & 0 & 2
+        \\end{pmatrix}
+        \\begin{pmatrix} c_1 \\\\ c_0 \\\\ d_1 \\\\ d_0 \\end{pmatrix}
+        =
+        \\begin{pmatrix} 0 \\\\ 0 \\\\ 0 \\\\ 0 \\end{pmatrix}`,
+        detTex: '$\\mathrm{Res}(A_0, B_0) = 0$（行列ランクが $3 &lt; 4$ に退化）',
+        kernelTex: '$\\Delta A_n(x) = c(x - 1), \\quad \\Delta B_n(x) = -c(x + 1) \\quad (c \\in \\mathbb{C}\\text{ 任意})$',
+        note: '共通因子 $(x - 2)$ の相方である $(x - 1)$ と $(x + 1)$ に比例する非自明カーネルが残り、例えば $f_0(x)$ 自体が $(x-1)(x-2+cu)(x-2-cu)(x+1) + O(u^2)$ と無限通りに分解します。'
+      }
+    };
+
+    function renderCase(key) {
+      const c = CASES[key];
+      const badgeBg = c.isUnique ? 'var(--accent-teal-bg)' : 'var(--accent-rose-bg)';
+      const badgeColor = c.isUnique ? 'var(--accent-teal)' : 'var(--accent-rose)';
+      const badgeBorder = c.isUnique ? 'var(--accent-teal-border)' : 'var(--accent-rose-border)';
+
+      const outDiv = document.getElementById('uniq-sim-output');
+      outDiv.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <h4 style="margin:0; color:var(--primary);">${c.title}</h4>
+          <span style="background:${badgeBg}; color:${badgeColor}; border:1px solid ${badgeBorder}; font-size:0.82rem; font-weight:700; padding:0.2rem 0.65rem; border-radius:999px;">
+            ${c.status}
+          </span>
+        </div>
+
+        <p style="font-size:0.9rem; margin-bottom:0.65rem;">
+          <span class="step-badge">ベズーの等式</span> ${c.bezout}
+        </p>
+
+        <p style="font-size:0.9rem; margin-bottom:0.65rem;">
+          <span class="step-badge">未知数</span> ${c.unknowns}
+        </p>
+
+        <div style="margin:0.85rem 0; overflow-x:auto;">
+          <span class="step-badge">同次シルベスター方程式 $B_0 \\Delta A_n + A_0 \\Delta B_n = 0$</span>
+          $$${c.matrixTex}$$
+        </div>
+
+        <div style="background:${badgeBg}; border:1px solid ${badgeBorder}; border-radius:8px; padding:0.85rem 1rem; font-size:0.9rem;">
+          <div><strong>終結式（行列式）：</strong> ${c.detTex}</div>
+          <div style="margin-top:0.35rem;"><strong>解空間（カーネル）：</strong> ${c.kernelTex}</div>
+          <div style="margin-top:0.45rem; color:var(--text-muted); font-size:0.85rem;">${c.note}</div>
+        </div>
+      `;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([outDiv]);
+      }
+    }
+
+    document.querySelectorAll('#uniq-preset-bar .sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#uniq-preset-bar .sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCase(btn.getAttribute('data-preset'));
+      });
+    });
+
+    renderCase('ex1');
+  })();
+</script>
+
+</body>
+</html>

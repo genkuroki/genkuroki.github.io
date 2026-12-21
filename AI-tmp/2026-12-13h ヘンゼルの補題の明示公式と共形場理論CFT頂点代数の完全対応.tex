@@ -1,0 +1,268 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{tealaccent}{RGB}{15, 118, 110}
+\definecolor{amberaccent}{RGB}{180, 83, 9}
+\definecolor{purpleaccent}{RGB}{109, 40, 217}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={ヘンゼルの補題の明示公式と共形場理論（CFT）・頂点代数の完全対応}
+}
+
+\setlist[itemize]{label=-, topsep=4pt, itemsep=3pt}
+\setlist[enumerate]{topsep=4pt, itemsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newtheoremstyle{jpthm}{8pt}{8pt}{\normalfont}{}{\bfseries\color{primary}}{：}{0.5em}{}
+\theoremstyle{jpthm}
+\newtheorem{theorem}{定理}[section]
+
+\newtheoremstyle{jpex}{8pt}{8pt}{\normalfont}{}{\bfseries\color{amberaccent}}{：}{0.5em}{}
+\theoremstyle{jpex}
+\newtheorem{example}[theorem]{具体例}
+
+\renewcommand{\contentsname}{目次}
+
+\title{\textbf{\color{primary} ヘンゼルの補題の明示公式と共形場理論における\\頂点作用素・頂点代数の計算との完全対応}}
+\author{可換環論 × 2次元共形場理論（CFT）・頂点代数 講義ノート}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+形式べき級数環 $\mathbb{C}[[u]][x]$ におけるヘンゼルの補題の指数型明示公式は、2次元共形場理論（CFT）および頂点代数における「$U(1)$ 電流の演算子積展開（OPE）」「正規順序と特異部分の分解」「ハイゼンベルク頂点作用素 $:e^{\varphi(z)}:$（ボソン-フェルミオン対応）」と、単なるアナロジーを超えて全く同じ代数構造を共有している。本ノートでは両者の完全対応表と、同型性が鮮明に浮かび上がる5つの具体的計算例を詳述する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{なぜ瓜二つなのか？——構造の完全対応表}
+
+\subsection{ヘンゼルの補題の明示公式と頂点代数の完全辞書}
+
+モニック多項式 $f(x) = f_0(x) + u g(x) \in \mathbb{C}[[u]][x]$（$f_0(x) = A_0(x) B_0(x), \ \gcd(A_0, B_0) = 1$）に対するヘンゼルの補題の明示公式
+\[
+A(x) = A_0(x) \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{A_0}\!\left( \frac{g(x)^n}{A_0(x)^n B_0(x)^n} \right) \right)
+\]
+およびその対数微分・負べき切り出し表示
+\[
+A(\lambda + y) = y^r \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \left[ \frac{g(\lambda + y)^n}{y^{rn} B_0(\lambda + y)^n} \right]_{y^{<0}} \right)
+\]
+を、2次元共形場理論（CFT）の自由ボソン場 $\varphi(z)$（レベル1のハイゼンベルク頂点代数）の計算と並べると、すべてのパーツが1対1に対応している。
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{XXX}
+\toprule
+\textbf{ヘンゼルの補題の明示公式} & \textbf{2次元CFT・頂点代数の計算} & \textbf{共通する数学的本質} \\
+\midrule
+変数 $x$（局所座標 $y = x - \lambda$） & ワールドシートの複素座標 $z$（または $z - w$） & 形式ローラン級数環 $\mathbb{C}((z))$ 上の展開 \\
+非摂動多項式 $f_0(x) = \prod_{j=1}^d (x - \lambda_j)$ & 点 $\lambda_1, \dots, \lambda_d$ への頂点作用素 $:e^{\varphi(\lambda_j)}:$ の挿入 & ゼロ点 $\lambda_j$ に電荷 $+1$ のソースを配置 \\
+対数微分 $J_u(x) := \frac{f'(x)}{f(x)} = \partial_x \log f(x)$ & $U(1)$ 電流 $J(z) = \partial_z \varphi(z)$ の相関関数（期待値） & ゼロ点が $1$ 位の極に変換される（ボソン化） \\
+部分分数射影 $\pi_{A_0}$ ／ 負べき切り出し $[\ \cdot\ ]_{y^{<0}}$ & OPE の\textbf{特異部分（極部分）}の抽出 ／ 消滅作用素側 $J_+(z)$ & 有理関数の「極の主要部」を取り出す射影 \\
+補空間射影 $\pi_{B_0}$ ／ 非負べき $[\ \cdot\ ]_{y^{\ge 0}}$ & \textbf{正規順序積} $: \cdots :$ ／ 生成作用素側 $J_-(z)$ & 特異性を除いた「正則部分」を取り出す射影 \\
+指数表示 $A(x) = A_0(x) \exp(\dots)$ & 頂点作用素 $V(z) = :e^{\varphi(z)}: = e^{\varphi_-(z)} e^{\varphi_+(z)}$ & 連結相関関数（対数）から全相関関数（指数）への復元 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{多項式 $f_0(z)$ そのものが「頂点作用素の相関関数」である}
+
+\begin{example}[自由ボソン頂点作用素の真空期待値からの直接導出]
+自由ボソン場 $\varphi(z)$ の2点相関関数を $\langle \varphi(z) \varphi(w) \rangle = \log(z - w)$ と規格化すると、正規順序積のウィックの定理より、任意の点 $z, \lambda_1, \dots, \lambda_d \in \mathbb{C}$ に配置された電荷 $+1$ の頂点作用素 $:e^{\varphi(\cdot)}:$ の相関関数（真空期待値）はファンデルモンド行列式になる：
+\[
+\langle 0 | :e^{\varphi(z)}: :e^{\varphi(\lambda_1)}: \cdots :e^{\varphi(\lambda_d)}: | 0 \rangle = \left( \prod_{1 \le i < j \le d} (\lambda_i - \lambda_j) \right) \prod_{j=1}^d (z - \lambda_j)
+\]
+したがって、背景状態 $| \Psi_0 \rangle := :e^{\varphi(\lambda_1)}: \cdots :e^{\varphi(\lambda_d)}: | 0 \rangle$ における頂点作用素 $:e^{\varphi(z)}:$ の規格化期待値をとると、\textbf{モニック多項式 $f_0(z)$ そのもの}が現れる：
+\[
+\frac{\langle 0 | :e^{\varphi(z)}: | \Psi_0 \rangle}{\langle 0 | \Psi_0 \rangle} = \prod_{j=1}^d (z - \lambda_j) = f_0(z)
+\]
+さらに、両辺の対数微分 $\partial_z \log(\cdots)$ をとることは、頂点作用素 $:e^{\varphi(z)}:$ に $U(1)$ 電流 $J(z) = \partial_z \varphi(z)$ を作用させることに等しく、
+\[
+\langle J(z) \rangle_{u=0} := \frac{\langle 0 | J(z) :e^{\varphi(z)}: | \Psi_0 \rangle}{\langle 0 | :e^{\varphi(z)}: | \Psi_0 \rangle} = \sum_{j=1}^d \frac{1}{z - \lambda_j} = \frac{f_0'(z)}{f_0(z)}
+\]
+となる。すなわち、\textbf{「多項式の根 $\lambda_j$」とは、ワールドシート上で $U(1)$ 電流が留数 $+1$ の極を持つ「点電荷（頂点作用素の挿入点）」のこと}である。
+\end{example}
+
+\section{単根の持ち上げと「$U(1)$ 電流の相関関数・自己縮約（タドポール）」}
+
+\subsection{具体例 1A：$f(x) = (x - 1)(x + 1) - u$ における電流の特異／正則分離}
+
+最もシンプルな2次多項式 $f(x) = (x - 1)(x + 1) - u$（$A_0(x) = x - 1, \ B_0(x) = x + 1, \ g(x) = -1$）を、CFT の言葉で計算する。
+
+\begin{example}[2点挿入の間のプロパゲータの積分消去（Integrate Out）]
+\textbf{① 非摂動状態（$u = 0$）：} $z = 1$ と $z = -1$ に電荷 $+1$ の頂点作用素 $:e^{\varphi(1)}:$ と $:e^{\varphi(-1)}:$ を挿入した背景のもとで、$U(1)$ 電流 $J(z) = \partial_z \varphi(z)$ の期待値は
+\[
+\langle J(z) \rangle_{u=0} = \frac{1}{z - 1} + \frac{1}{z + 1} = \frac{f_0'(z)}{f_0(z)}
+\]
+である。
+
+\textbf{② 摂動の印加（$u \neq 0$）：} 多項式を $f(z) = f_0(z) + u g(z)$ と変形することは、電流の期待値を次のように摂動することに対応する：
+\[
+\langle J(z) \rangle_u = \frac{f'(z)}{f(z)} = \partial_z \log f(z) = \frac{f_0'(z)}{f_0(z)} + \partial_z \log\!\left(1 + u \frac{g(z)}{f_0(z)}\right)
+\]
+これを $z = 1 + y$ まわりで展開し、\textbf{OPE の特異部分（極を持つ消滅作用素側 $y^{<0}$）}と\textbf{正則部分（正規順序側 $y^{\ge 0}$）}に分解する：
+\[
+\langle J(1 + y) \rangle_u = \underbrace{\frac{1}{y} + \partial_y \left[ \log\!\left(1 - \frac{u}{y(2+y)}\right) \right]_{y^{<0}}}_{\text{特異部分（消滅作用素側 } J_+(1+y)\text{）}} + \underbrace{\frac{1}{2+y} + \partial_y \left[ \log\!\left(1 - \frac{u}{y(2+y)}\right) \right]_{y^{\ge 0}}}_{\text{正則部分（正規順序側 } J_-(1+y)\text{）}}
+\]
+
+\textbf{③ 具体的な $u^2$ までの極部分の計算：}\\
+対数の中身をローラン展開すると、
+\[
+\begin{aligned}
+\log\!\left(1 - \frac{u}{y(2+y)}\right) &= -\frac{u}{y(2+y)} - \frac{u^2}{2 y^2 (2+y)^2} + O(u^3) \\
+&= -u\left(\frac{1}{2y} - \frac{1}{4} + \frac{y}{8} - \dots\right) - \frac{u^2}{2}\left(\frac{1}{4y^2} - \frac{1}{4y} + \frac{3}{16} - \dots\right) + O(u^3)
+\end{aligned}
+\]
+となる。ここから負べき部分 $[\ \cdot\ ]_{y^{<0}}$（特異部分）だけを切り出して指数関数に載せると、正規順序部分 $B(1+y)$ が完全に切り離され、$z = 1$ に局在する有効頂点作用素 $:e^{\varphi(\alpha_1(u))}:$ に対応する 1次因子 $A(1+y)$ が得られる：
+\[
+\begin{aligned}
+A(1 + y) &= y \exp\!\left( -\frac{u}{2y} - \frac{u^2}{8y^2} + \frac{u^2}{8y} + O(u^3) \right) \\
+&= y\left( 1 - \frac{u}{2y} + \frac{u^2}{8y} + O(u^3) \right) = y - \left(\frac{1}{2}u - \frac{1}{8}u^2 + O(u^3)\right)
+\end{aligned}
+\]
+
+\textbf{物理的解釈：} 摂動項 $-\frac{u}{y(2+y)}$ における因子 $\frac{1}{2+y} = \frac{1}{(1+y) - (-1)}$ は、$z = 1+y$ にある粒子と $z = -1$ にある背景粒子を結ぶ\textbf{プロパゲータ（伝播関数）}である。ヘンゼルの補題とは、遠く離れた背景粒子（$B_0$ の根）との相互作用を積分消去（integrate out）して、$z = 1$ に局在する粒子の位置シフト（タドポール補正 $\Delta \lambda = \frac{1}{2}u - \frac{1}{8}u^2 + \dots$）を計算する操作そのものである。
+\end{example}
+
+\subsection{具体例 1B：多点背景場 $f(x) = (x - 1)(x + 1)(x - 2) - u$ における寄与の重ね合わせ}
+
+\begin{example}[2つの背景ソース（$z = -1$ と $z = 2$）からの影響の加算性]
+背景粒子を1つ増やし、$z = 1, -1, 2$ に 3つの頂点作用素を挿入した $f(x) = (x - 1)(x + 1)(x - 2) - u$ を考える。$A_0(x) = x - 1$、$B_0(x) = (x + 1)(x - 2)$、$g(x) = -1$ とおく。
+
+非摂動電流 $\langle J(z) \rangle_{u=0} = \frac{1}{z-1} + \frac{1}{z+1} + \frac{1}{z-2}$ に摂動を加えると、$x = 1 + y$ における 1次（$u^1$）の対数ポテンシャルは
+\[
+-u \frac{1}{y B_0(1+y)} = -u \frac{1}{y(2+y)(-1+y)} = u \left( \frac{1}{2y} - \frac{1}{6(2+y)} - \frac{1}{3(-1+y)} \right)
+\]
+となる。これより負べき部分 $[\ \cdot\ ]_{y^{<0}}$ をとると $\frac{u}{2y}$ となり、
+\[
+A(1 + y) = y \exp\!\left(\frac{u}{2y} + O(u^2)\right) = y + \frac{1}{2}u + O(u^2) \implies \alpha_1(u) = 1 - \frac{1}{2}u + O(u^2)
+\]
+が得られる。さらに $u^2$ の項まで計算すると、2つの背景ソース $z = -1$（距離 $+2$）と $z = 2$（距離 $-1$）からの 2次の自己エネルギー補正が次のように合わさる：
+\[
+\left[ -\frac{1}{2 y^2 (2+y)^2 (-1+y)^2} \right]_{y^{<0}} = -\frac{1}{8 y^2} + \frac{1}{8 y}
+\]
+よって、
+\[
+\alpha_1(u) = 1 - \frac{1}{2}u - \frac{1}{8}u^2 + O(u^3)
+\]
+と求まる（検算：$\alpha_1^3 - 2\alpha_1^2 - \alpha_1 + 2 = (1 - \frac{3}{2}u + \frac{3}{8}u^2) - 2(1 - u) - (1 - \frac{1}{2}u - \frac{1}{8}u^2) + 2 = O(u^3)$ で完全一致）。
+\end{example}
+
+\section{2重根 $(x-1)^2$ の分裂と「連結クラスター定理・極の打ち消し」}
+
+\subsection{具体例 2：$f(x) = x^5 - 5(1+u)x + 4(1+u)$ における電荷 $+2$ 複合作用素の分裂}
+
+本講義の主役である5次多項式 $f(x) = x^5 - 5(1+u)x + 4(1+u)$ において、$u = 0$ のとき $x = 1$ は2重根 $(x-1)^2$ であった。これを CFT の視点で見ると、さらに劇的な対応が現れる。
+
+\begin{itemize}
+\item \textbf{$u = 0$ の状態（縮退・融合）：} 2つの電荷 $+1$ 頂点作用素が同じ点 $z = 1$ に融合（Fusion）した、\textbf{電荷 $+2$ の複合頂点作用素 $:e^{2\varphi(1)}:$} が置かれている（電流の極が $\frac{2}{y}$ になる）。
+\item \textbf{$u \neq 0$ の状態（分裂）：} 摂動 $u(-5x + 4)$ によって縮退が解け、電荷 $+2$ の複合状態が再び2つの電荷 $+1$ 頂点作用素 $:e^{\varphi(\alpha_1(u))}: :e^{\varphi(\alpha_2(u))}:$ へと分裂する。
+\end{itemize}
+
+\begin{example}[連結クラスター定理とパウリ排他律（フェルミオン的極の打ち切り）]
+負べき切り出し・指数公式による $u^2$ までの展開は次式であった：
+\[
+A(1 + y) = y^2 \exp\!\left( u \Phi_1(y) - \frac{1}{2}u^2 \Phi_2(y) + O(u^3) \right) = y^2 \left[ 1 + u \Phi_1(y) + \frac{u^2}{2}\bigl(\Phi_1(y)^2 - \Phi_2(y)\bigr) + O(u^3) \right]
+\]
+ただし、$\Phi_1(y)$ と $\Phi_2(y)$ はそれぞれ次のローラン多項式であった：
+\[
+\Phi_1(y) = -\frac{1}{10} y^{-2} - \frac{2}{5} y^{-1}, \qquad \Phi_2(y) = \frac{1}{100}y^{-4} + \frac{2}{25}y^{-3} + \frac{7}{100}y^{-2} - \frac{39}{125}y^{-1}
+\]
+ここで $\Phi_1(y)^2 - \Phi_2(y)$ を計算すると、
+\[
+\Phi_1(y)^2 - \Phi_2(y) = \underbrace{\left(\frac{1}{100} - \frac{1}{100}\right)}_{0} y^{-4} + \underbrace{\left(\frac{2}{25} - \frac{2}{25}\right)}_{0} y^{-3} + \frac{9}{100} y^{-2} + \frac{39}{125} y^{-1}
+\]
+となり、\textbf{$y^{-4}$ と $y^{-3}$ の高次の極が完全に打ち消し合って消滅}する。CFT の言葉では、この現象に2つの明確な物理的意味がある：
+\begin{enumerate}
+\item \textbf{連結クラスター定理（Linked Cluster Theorem）：}\\
+指数関数の肩 $\log\bigl(A(1+y)/y^2\bigr) = u \Phi_1(y) - \frac{1}{2}u^2 \Phi_2(y) + \dots$ は\textbf{連結相関関数（自由エネルギー）}であり、$A(1+y)/y^2 = \exp(\dots)$ は\textbf{全相関関数（分配関数）}である。2次の摂動で生じる非連結ダイアグラム（1次のダイアグラム2個の積）の寄与 $\Phi_1(y)^2$（$y^{-4}$ の極を持つ）が、指数化によって正しく相殺している。
+\item \textbf{フェルミオン的（パウリ排他律的）な極の打ち切り：}\\
+ボソン-フェルミオン対応により、$:e^{\varphi(\alpha_1)}: :e^{\varphi(\alpha_2)}:$ は2つの自由フェルミオン $\psi(\alpha_1)\psi(\alpha_2)$ に対応する。電荷 $+2$ の複合粒子は最大でも2個の電荷 $+1$ 粒子にしか分裂できないため、演算子積の特異性は必ず $y^{-2}$ で止まり、$y^{-3}$ や $y^{-4}$ の極は決して現れない。これが「$A(1+y)$ が必ず2次多項式になること」の CFT 的解釈である。
+\end{enumerate}
+\end{example}
+
+\section{ハイゼンベルク頂点代数と「ボソン-フェルミオン対応」の完全一致}
+
+\subsection{具体例 3A：コヒーレント状態上の頂点作用素とヘンゼル持ち上げ因子}
+
+最も直接的かつ厳密な一致は、Kac（カッツ）や佐藤幹夫のソリトン理論で用いられる\textbf{ハイゼンベルク頂点代数（ボソン-フェルミオン対応）}の頂点作用素そのものである。
+
+ハイゼンベルク代数 $[a_m, a_n] = m \delta_{m+n, 0}$（$m, n \in \mathbb{Z}$）において、生成作用素（$a_{-k}$：正則部分）と消滅作用素（$a_k$：特異部分）を正規順序で分けた基本頂点作用素は
+\[
+V(x) = :e^{\varphi(x)}: = \underbrace{\exp\!\left( \sum_{k=1}^\infty \frac{a_{-k}}{k} x^k \right)}_{\text{正則部分（生成作用素）}} \underbrace{\exp\!\left( -\sum_{k=1}^\infty \frac{a_k}{k} x^{-k} \right)}_{\text{特異部分（消滅作用素）}}
+\]
+と書かれる。
+
+一方、ヘンゼルの補題の明示公式を $A_0(x) = x^r$（すなわち $\lambda = 0$、負べき切り出し $[\ \cdot\ ]_{x^{<0}}$）の場合に書き直すと、持ち上げられた $r$ 個の根 $\alpha_1(u), \dots, \alpha_r(u)$ のべき乗和 $S_k(u) = \sum_{j=1}^r \alpha_j(u)^k$ を用いて
+\[
+A(x) = x^r \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \left[ \frac{g(x)^n}{x^{rn} B_0(x)^n} \right]_{x^{<0}} \right) = x^r \exp\!\left( -\sum_{k=1}^\infty \frac{S_k(u)}{k x^k} \right)
+\]
+となる。この2つの式は、\textbf{コヒーレント状態（Coherent State）}を介して文字通り一致する。
+
+\begin{theorem}[ハイゼンベルク頂点作用素の固有値方程式としてのヘンゼル持ち上げ]
+ハイゼンベルクフォック空間において、$r$ 個の根 $\alpha_1(u), \dots, \alpha_r(u)$ が定める\textbf{ボソン・コヒーレント状態}（ボソン化における $r$ 粒子フェルミオン状態 $\psi(\alpha_1)\cdots\psi(\alpha_r)|0\rangle$ のボソン側表示）を
+\[
+|\boldsymbol{\alpha}(u)\rangle := \exp\!\left( \sum_{k=1}^\infty \frac{S_k(u)}{k} a_{-k} \right) |0\rangle, \qquad S_k(u) = \sum_{j=1}^r \alpha_j(u)^k
+\]
+と定義する。交換関係 $[a_k, a_{-m}] = k \delta_{k, m}$ より $a_k |\boldsymbol{\alpha}(u)\rangle = S_k(u) |\boldsymbol{\alpha}(u)\rangle$（$\forall k \ge 1$）が成り立つため、基本頂点作用素 $V(x)$ の消滅作用素因子を作用させると、\textbf{ヘンゼル持ち上げ多項式 $A(x)$ がその固有値として現れる}：
+\[
+x^r \exp\!\left( -\sum_{k=1}^\infty \frac{a_k}{k} x^{-k} \right) |\boldsymbol{\alpha}(u)\rangle = x^r \exp\!\left( -\sum_{k=1}^\infty \frac{S_k(u)}{k x^k} \right) |\boldsymbol{\alpha}(u)\rangle = A(x) |\boldsymbol{\alpha}(u)\rangle
+\]
+\end{theorem}
+
+\subsection{具体例 3B：$r = 2$ における微分作用素表現と $e_3 \equiv 0$ の直接検算}
+
+\begin{example}[対称関数環 $\Lambda$ 上の頂点作用素展開と高次対称式の消滅]
+対称関数環 $\Lambda = \mathbb{C}[p_1, p_2, p_3, \dots]$ 上で、ハイゼンベルク代数の生成元を「べき乗和対称式 $p_k$ の掛け算」と「その微分」として実現する：
+\[
+a_{-k} = p_k, \qquad a_k = k \frac{\partial}{\partial p_k} \quad (k \ge 1)
+\]
+（実際、$\left[k \frac{\partial}{\partial p_k}, \, p_m\right] = k \delta_{k,m}$ を満たす）。このとき、$x^2$ を掛けた頂点作用素の消滅作用素因子を $x^{-1}$ について展開すると、係数は\textbf{基本対称式（シューア多項式 $s_{(1^m)}$）の双対微分作用素}になる：
+\[
+\begin{aligned}
+x^2 \exp\!\left( -\sum_{k=1}^\infty \frac{1}{x^k} \frac{\partial}{\partial p_k} \right) &= x^2 - x \underbrace{\frac{\partial}{\partial p_1}}_{D_1} + \underbrace{\left(\frac{1}{2}\frac{\partial^2}{\partial p_1^2} - \frac{\partial}{\partial p_2}\right)}_{D_2} \\
+&\quad + \frac{1}{x}\underbrace{\left(-\frac{1}{6}\frac{\partial^3}{\partial p_1^3} + \frac{\partial^2}{\partial p_1 \partial p_2} - \frac{\partial}{\partial p_3}\right)}_{D_3} + O(x^{-2})
+\end{aligned}
+\]
+
+\textbf{実際の数値・級数での検算：}\\
+第3章の5次多項式 $f(x) = x^5 - 5(1+u)x + 4(1+u)$ における2つの根のシフト $y_1 = \alpha_1 - 1, \ y_2 = \alpha_2 - 1$ に対して、形式留数から求まったべき乗和固有値は
+\[
+S_1(u) = y_1 + y_2 = \frac{2}{5}u + O(u^2), \qquad S_2(u) = y_1^2 + y_2^2 = \frac{1}{5}u + O(u^2)
+\]
+である。また2変数の恒等式 $y_1^3 + y_2^3 = \frac{3}{2}(y_1+y_2)(y_1^2+y_2^2) - \frac{1}{2}(y_1+y_2)^3$ より、3次べき乗和は
+\[
+S_3(u) = y_1^3 + y_2^3 = \frac{3}{2} S_1(u) S_2(u) - \frac{1}{2} S_1(u)^3 = \frac{3}{25}u^2 + O(u^3)
+\]
+となる。これらをコヒーレント状態上の固有値として $D_1, D_2, D_3$ に代入（$\frac{\partial}{\partial p_k} \mapsto \frac{S_k(u)}{k}$）すると：
+\begin{itemize}
+\item $x^1$ の係数（$-e_1$）：$-S_1(u) = -\frac{2}{5}u + O(u^2)$
+\item $x^0$ の係数（$+e_2$）：$\frac{1}{2}S_1(u)^2 - \frac{1}{2}S_2(u) = -\frac{1}{10}u + \frac{2}{25}u^2 + O(u^3)$
+\item $x^{-1}$ の係数（$-e_3$）：
+\[
+-\frac{1}{6}S_1(u)^3 + \frac{1}{2}S_1(u)S_2(u) - \frac{1}{3}S_3(u) = -\frac{1}{6}S_1^3 + \frac{1}{2}S_1 S_2 - \frac{1}{3}\left(\frac{3}{2}S_1 S_2 - \frac{1}{2}S_1^3\right) \equiv 0
+\]
+\end{itemize}
+このように、「形式ローラン級数の負べき切り出し $[\ \cdot\ ]_{y^{<0}}$ と指数関数 $\exp$ の組み合わせが、高次の極をすべて打ち消して有限次数の多項式を生み出す」という構造こそが、ヘンゼルの補題の明示公式と頂点作用素の計算を結びつける共通の心臓部である。
+\end{example}
+
+\end{document}

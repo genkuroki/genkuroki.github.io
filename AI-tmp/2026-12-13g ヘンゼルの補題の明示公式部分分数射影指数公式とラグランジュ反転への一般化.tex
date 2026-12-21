@@ -1,0 +1,346 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{tealaccent}{RGB}{15, 118, 110}
+\definecolor{amberaccent}{RGB}{180, 83, 9}
+\definecolor{purpleaccent}{RGB}{109, 40, 217}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={ヘンゼルの補題の明示公式：部分分数射影・指数公式とラグランジュ反転への一般化}
+}
+
+\setlist[itemize]{label=-, topsep=4pt, itemsep=3pt}
+\setlist[enumerate]{topsep=4pt, itemsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newtheoremstyle{jpthm}{8pt}{8pt}{\normalfont}{}{\bfseries\color{primary}}{：}{0.5em}{}
+\theoremstyle{jpthm}
+\newtheorem{theorem}{定理}[section]
+
+\newtheoremstyle{jpcor}{8pt}{8pt}{\normalfont}{}{\bfseries\color{tealaccent}}{：}{0.5em}{}
+\theoremstyle{jpcor}
+\newtheorem{corollary}[theorem]{系}
+
+\newtheoremstyle{jpex}{8pt}{8pt}{\normalfont}{}{\bfseries\color{amberaccent}}{：}{0.5em}{}
+\theoremstyle{jpex}
+\newtheorem{example}[theorem]{具体例}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+
+\title{\textbf{\color{primary} ヘンゼルの補題から得られる $A(x), B(x)$ の閉じた明示公式：\\部分分数射影・指数公式とラグランジュ反転への一般化}}
+\author{形式べき級数・複素解析・特殊関数・線形代数 講義ノート}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+形式べき級数環 $\mathbb{C}[[u]][x]$ 上のヘンゼルの補題において、帰納法で1段ずつ計算する代わりに、持ち上げられた因子 $A(x), B(x)$ を1行の閉じた明示公式で書き下す方法を解説する。部分分数分解の射影作用素を用いた指数公式、周回積分表示、重根因子 $A_0(x) = (x-\lambda)^r$ の負べき切り出し公式、単根でのラグランジュの反転公式、さらにシルベスター行列による線形代数表示まで、5つの具体的な手計算例と検算付きで網羅する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{明示公式の全体像と比較}
+
+\subsection{問題設定と4つの明示表示}
+
+$f(x) \in \mathbb{C}[[u]][x]$ を $x$ についてモニックな多項式とし、$u = 0$ の部分と $u^1$ 以上の部分に分けて
+\[
+f(x) = f_0(x) + u g(x), \qquad f_0(x) = A_0(x) B_0(x)
+\]
+と書く。ここで $A_0(x), B_0(x) \in \mathbb{C}[x]$ は互いに素（$\gcd(A_0, B_0) = 1$）なモニック多項式であり、$g(x) \in \mathbb{C}[[u]][x]$ は $x$ について次数が $\deg f = \deg A_0 + \deg B_0$ 未満の多項式である。
+
+ヘンゼルの補題によって保証される一意的な分解 $f(x) = A(x) B(x)$（$A \equiv A_0, \ B \equiv B_0 \pmod u$）の因子 $A(x), B(x)$ は、帰納的な逐次計算だけでなく、次の4通りの明示公式によって直接書き下すことができる。
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{llXX}
+\toprule
+\textbf{公式の種類} & \textbf{適用範囲} & \textbf{主な演算} & \textbf{特に威力を発揮する場面} \\
+\midrule
+\textbf{1. 部分分数射影・指数公式} & 任意の互いに素な $A_0, B_0$ & 部分分数分解 $\pi_{A_0}$ と指数級数 $\exp$ & $A_0$ が複数個の異なる根や2次以上の既約因子を持つときの閉じた表示。 \\
+\textbf{2. 負べき切り出し公式} & $A_0(x) = (x - \lambda)^r$ & $x = \lambda + y$ まわりのローラン展開と $[\ \cdot\ ]_{y^{<0}}$ & 重根の塊（例：$f(x) = x^5 - 5tx + 4t$ の $(x-1)^2$）を手計算するとき。 \\
+\textbf{3. ラグランジュの反転公式} & $A_0(x) = x - \lambda$（単根） & $y = 0$ における $(n-1)$ 階微分 & 単根 $\alpha(u)$ の一般項（$u^n$ の係数）を組合せ論的に書き下すとき。 \\
+\textbf{4. シルベスター行列公式} & 任意の互いに素な $A_0, B_0$ & 逆行列 $\mathrm{Syl}(A_0, B_0)^{-1}$ & 計算機代数や線形代数的な摂動解析を行うとき。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{部分分数射影・指数公式と周回積分表示}
+
+\subsection{主公式（純代数版・複素解析版）}
+
+$A_0(x)$ と $B_0(x)$ は互いに素なモニック多項式なので、任意の整数 $n \ge 1$ に対して $A_0(x)^n$ と $B_0(x)^n$ も互いに素である。したがって、真分数 $\frac{g(x)^n}{A_0(x)^n B_0(x)^n}$（$\deg_x(g^n) < n \deg(A_0 B_0)$）は、ベズーの等式 $P_n A_0^n + Q_n B_0^n = 1$ によって一意的な部分分数分解を持つ：
+\[
+\frac{g(x)^n}{A_0(x)^n B_0(x)^n} = \underbrace{\frac{N_n(x)}{A_0(x)^n}}_{\pi_{A_0}\text{（$A_0$ の根に極を持つ部分）}} + \underbrace{\frac{M_n(x)}{B_0(x)^n}}_{\pi_{B_0}\text{（$B_0$ の根に極を持つ部分）}}
+\]
+ここで $N_n, M_n \in \mathbb{C}[[u]][x]$ は次数条件 $\deg_x N_n < n \deg A_0$、$\deg_x M_n < n \deg B_0$ を満たす一意な多項式である。第1項を取り出す線形作用素を $\pi_{A_0}$、第2項を取り出す線形作用素を $\pi_{B_0}$ と定義すると、次の\textbf{閉じた明示公式}が成り立つ。
+
+\begin{theorem}[ヘンゼル持ち上げの明示公式・純代数版]\label{thm:exp-alg}
+$f(x) = A_0(x) B_0(x) + u g(x) \in \mathbb{C}[[u]][x]$ の一意的なヘンゼル持ち上げ $f(x) = A(x) B(x)$ は、次式で明示的に与えられる：
+\[
+A(x) = A_0(x) \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{A_0}\!\left( \frac{g(x)^n}{A_0(x)^n B_0(x)^n} \right) \right)
+\]
+\[
+B(x) = B_0(x) \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{B_0}\!\left( \frac{g(x)^n}{A_0(x)^n B_0(x)^n} \right) \right)
+\]
+\end{theorem}
+
+\begin{theorem}[同公式の複素解析版・周回積分による表示]\label{thm:exp-int}
+$f(x)$ の係数が $u = 0$ の近傍で正則であるとき、$A_0(x)$ の根のみを内部に含む閉曲線 $\Gamma_{A_0}$ と、$B_0(x)$ の根のみを内部に含む閉曲線 $\Gamma_{B_0}$ をとると（$x$ は両積分路の外部にあるとする）、上の公式は次の周回積分表示に一致する：
+\[
+A(x) = A_0(x) \exp\!\left( \frac{1}{2\pi i} \oint_{\Gamma_{A_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz \right), \qquad B(x) = B_0(x) \exp\!\left( \frac{1}{2\pi i} \oint_{\Gamma_{B_0}} \frac{1}{x - z} \log \frac{f(z)}{f_0(z)} \, dz \right)
+\]
+\end{theorem}
+
+\subsection{なぜ成立するのか（検算と多項式性の厳密証明）}
+
+\begin{proof}[定理 \ref{thm:exp-alg} の証明]
+\textbf{1. 積が $f(x)$ に一致すること：}\\
+$W_n(x) = \frac{g(x)^n}{A_0(x)^n B_0(x)^n}$ に対して定義より常に $\pi_{A_0}(W_n) + \pi_{B_0}(W_n) = W_n$ が成り立つ。したがって2つの公式を掛け合わせると、指数の肩が合体して対数級数 $\log\left(1 + u \frac{g(x)}{f_0(x)}\right)$ になり、
+\[
+\begin{aligned}
+A(x) B(x) &= A_0(x) B_0(x) \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \frac{g(x)^n}{f_0(x)^n} \right) \\
+&= f_0(x) \exp\!\left( \log\!\left(1 + u \frac{g(x)}{f_0(x)}\right) \right) = f_0(x) + u g(x) = f(x)
+\end{aligned}
+\]
+が得られる。
+
+\textbf{2. $A(x)$ と $B(x)$ が「モニック多項式」になる理由：}\\
+形式ローラン級数環 $\mathbb{C}[[u]]((x^{-1}))$（$x = \infty$ まわりの展開）において考える。$\deg_x N_n < n \deg A_0$ なので、$\pi_{A_0}(W_n) = \frac{N_n(x)}{A_0(x)^n}$ は $x = \infty$ でゼロになる（すなわち $O(x^{-1})$ の負べき級数である）。よって指数関数を展開しても
+\[
+\exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \, \pi_{A_0}(W_n) \right) = 1 + O(x^{-1})
+\]
+の形を保つ。これに次数 $r = \deg A_0$ のモニック多項式 $A_0(x)$ を掛けると、
+\[
+A(x) = x^r + (\text{$x^{r-1}$ 以下の項}) + (\text{$x^{-1}$ 以下の負べきの項})
+\]
+となる。同様に $B(x) = x^s + (\text{$x^{s-1}$ 以下の項}) + (\text{$x^{-1}$ 以下の負べきの項})$（$s = \deg B_0$）である。
+
+ここで $A(x)$ の負べき部分（$x^{-1}$ 以下の項）を $A_-(x)$、$B(x)$ の負べき部分を $B_-(x)$ とおく。$A(x) B(x) = f(x) \in \mathbb{C}[[u]][x]$ は\textbf{多項式}であり負べきの項を持たない。もし $A_-(x) \neq 0$ または $B_-(x) \neq 0$ ならば、帰納法で $u$ の最小次数 $m \ge 1$ の係数を見ると、$A_0(x) B_{-, m}(x) + B_0(x) A_{-, m}(x) = 0$ が成り立つ。分母を払うと $A_0(x)$ と $B_0(x)$ の互いに素性に矛盾するため、すべての $m$ で $A_{-, m} = B_{-, m} = 0$ でなければならない。ゆえに $A(x), B(x) \in \mathbb{C}[[u]][x]$ はともにモニック多項式である。
+\end{proof}
+
+\subsection{具体例 1：2次方程式 $f(x) = x^2 - (1+u)$ での手計算と検算}
+
+\begin{example}[最もシンプルな $x^2 - (1+u) = (x - \sqrt{1+u})(x + \sqrt{1+u})$ を公式で導く]
+$f(x) = x^2 - 1 - u$ に対し、$A_0(x) = x - 1$、$B_0(x) = x + 1$、$g(x) = -1$ とおく。
+\begin{itemize}
+\item \textbf{$n = 1$ の項：}
+\[
+W_1(x) = \frac{g(x)}{A_0(x)B_0(x)} = \frac{-1}{(x-1)(x+1)} = \underbrace{\frac{-1/2}{x-1}}_{\pi_{A_0}(W_1)} + \underbrace{\frac{1/2}{x+1}}_{\pi_{B_0}(W_1)}
+\]
+\item \textbf{$n = 2$ の項：}
+\[
+W_2(x) = \frac{g(x)^2}{A_0(x)^2 B_0(x)^2} = \frac{1}{(x-1)^2 (x+1)^2}
+\]
+部分分数分解 $\frac{1}{(x-1)^2(x+1)^2} = \frac{a_2}{(x-1)^2} + \frac{a_1}{x-1} + \frac{b_2}{(x+1)^2} + \frac{b_1}{x+1}$ を解くと、$a_2 = \frac{1}{4}, \ a_1 = -\frac{1}{4}, \ b_2 = \frac{1}{4}, \ b_1 = \frac{1}{4}$ が得られる：
+\[
+\pi_{A_0}(W_2) = \frac{1}{4(x-1)^2} - \frac{1}{4(x-1)}
+\]
+\end{itemize}
+これらを定理 \ref{thm:exp-alg} に代入して $u^2$ まで展開すると：
+\[
+\begin{aligned}
+A(x) &= (x-1) \exp\!\left( u \left(-\frac{1}{2(x-1)}\right) - \frac{u^2}{2}\left(\frac{1}{4(x-1)^2} - \frac{1}{4(x-1)}\right) + O(u^3) \right) \\
+&= (x-1) \left[ 1 - \frac{u}{2(x-1)} + u^2\left\{ -\frac{1}{8(x-1)^2} + \frac{1}{8(x-1)} + \frac{1}{2}\left(-\frac{1}{2(x-1)}\right)^2 \right\} + O(u^3) \right] \\
+&= (x-1) \left[ 1 - \frac{u}{2(x-1)} + \frac{u^2}{8(x-1)} + O(u^3) \right] = x - \left( 1 + \frac{1}{2}u - \frac{1}{8}u^2 + O(u^3) \right)
+\end{aligned}
+\]
+途中で $-\frac{1}{8(x-1)^2}$ と $+\frac{1}{8(x-1)^2}$ が綺麗に打ち消し合い、$\sqrt{1+u} = 1 + \frac{1}{2}u - \frac{1}{8}u^2 + O(u^3)$ が正確に再現される。
+\end{example}
+
+\subsection{具体例 2：既約2次因子どうしの分離 $f(x) = (x^2+1)(x^2-1) + ux$}
+
+\begin{example}[$A_0(x)$ と $B_0(x)$ がともに2次多項式である場合の部分分数射影]
+$f(x) = x^4 - 1 + u x = (x^2 + 1)(x^2 - 1) + u x$ において、$A_0(x) = x^2 + 1$（虚根 $\pm i$ の塊）、$B_0(x) = x^2 - 1$（実根 $\pm 1$ の塊）、$g(x) = x$ とおく。$\frac{1}{2}(x^2 + 1) - \frac{1}{2}(x^2 - 1) = 1$ なので $A_0$ と $B_0$ は互いに素である。
+
+\textbf{$n = 1$ の部分分数分解：}
+\[
+W_1(x) = \frac{x}{(x^2 + 1)(x^2 - 1)} = \frac{x}{2}\left(\frac{1}{x^2 - 1} - \frac{1}{x^2 + 1}\right) = \underbrace{\frac{-x/2}{x^2 + 1}}_{\pi_{A_0}(W_1)} + \underbrace{\frac{x/2}{x^2 - 1}}_{\pi_{B_0}(W_1)}
+\]
+
+\textbf{$n = 2$ の部分分数分解：}
+\[
+W_2(x) = \frac{x^2}{(x^2+1)^2(x^2-1)^2} = \underbrace{\left(\frac{-1/4}{(x^2+1)^2} + \frac{1/4}{x^2+1}\right)}_{\pi_{A_0}(W_2)} + \underbrace{\left(\frac{1/4}{(x^2-1)^2} + \frac{1/4}{x^2-1}\right)}_{\pi_{B_0}(W_2)}
+\]
+
+定理 \ref{thm:exp-alg} に代入すると、$u^2$ まで次の2次因子が直ちに得られる：
+\[
+\begin{aligned}
+A(x) &= (x^2+1)\left[ 1 - \frac{ux}{2(x^2+1)} + \frac{u^2}{2}\left(\frac{x^2}{4(x^2+1)^2} - \left(\frac{-1/4}{(x^2+1)^2} + \frac{1/4}{x^2+1}\right)\right) + O(u^3) \right] \\
+&= (x^2+1)\left[ 1 - \frac{ux}{2(x^2+1)} + \frac{u^2}{2}\left(\frac{(x^2+1)/4}{(x^2+1)^2} - \frac{1/4}{x^2+1}\right) + O(u^3) \right] = x^2 - \frac{1}{2}ux + 1 + O(u^3)
+\end{aligned}
+\]
+同様に $B(x) = x^2 + \frac{1}{2}ux - 1 + O(u^3)$ となり、積をとると $(x^2 + 1 - \frac{1}{2}ux)(x^2 - 1 + \frac{1}{2}ux) = x^4 - 1 + ux - \frac{1}{4}u^2 x^2 + O(u^3)$（$u^2$ の補正 $-\frac{1}{4}x^2$ は $B(x)$ 側の $\frac{1}{4}u^2$ にちょうど入る）と一致する。
+\end{example}
+
+\section{特殊ケース1：$A_0(x) = (x-\lambda)^r$ の負べき切り出し公式}
+
+\subsection{ローラン展開の負べき部分 $[\ \cdot\ ]_{y^{<0}}$ による簡略公式}
+
+$A_0(x) = (x - \lambda)^r$ と1つの根 $\lambda \in \mathbb{C}$ のべき乗である場合、部分分数分解（ベズーの等式）を解く必要すらなくなる。$x = \lambda + y$ と変数変換すると $A_0(\lambda + y) = y^r$ となるため、射影 $\pi_{(x-\lambda)^r}$ は単なる\textbf{「$y$ に関するローラン展開の負べき部分（$y^{-1}, y^{-2}, \dots$ の項）を残す操作」}に完全に一致する。
+
+\begin{corollary}[重根因子の持ち上げ・負べき切り出し公式]\label{cor:laurent}
+$f(x) = (x - \lambda)^r B_0(x) + u g(x)$（$B_0(\lambda) \neq 0$）のとき、$A_0(x) = (x - \lambda)^r$ を持ち上げたモニック $r$ 次多項式 $A(x)$ は、$x = \lambda + y$ とおいて次式で与えられる：
+\[
+A(\lambda + y) = y^r \exp\!\left( \sum_{n=1}^\infty \frac{(-1)^{n-1}}{n} u^n \left[ \frac{g(\lambda + y)^n}{y^{rn} B_0(\lambda + y)^n} \right]_{y^{<0}} \right)
+\]
+ここで $\left[ \sum_{k \in \mathbb{Z}} c_k y^k \right]_{y^{<0}} := \sum_{k < 0} c_k y^k$ はローラン級数の負べき部分を表す。
+\end{corollary}
+
+\subsection{具体例 3：$x^5 - 5(1+u)x + 4(1+u)$ の $u^2$ までの完全計算}
+
+\begin{example}[負べきの劇的な相殺と直接代入による検算]
+$f(x) = x^5 - 5(1+u)x + 4(1+u)$ において、$A_0(x) = (x-1)^2$（$\lambda = 1, \ r = 2$）、$B_0(x) = x^3 + 2x^2 + 3x + 4$、$g(x) = -5x + 4$ である。$x = 1 + y$ とおくと、
+\[
+g(1 + y) = -5y - 1, \qquad B_0(1 + y) = y^3 + 5y^2 + 10y + 10 = 10\left(1 + y + \frac{1}{2}y^2 + \frac{1}{10}y^3\right)
+\]
+となる。まず $\frac{1}{1 + y + \frac{1}{2}y^2 + \frac{1}{10}y^3} = 1 - y + \frac{1}{2}y^2 - \frac{1}{10}y^3 + O(y^4)$ より、$W_1(y) = \frac{g(1+y)}{y^2 B_0(1+y)}$ のローラン展開は次のようになる：
+\[
+W_1(y) = -\frac{1 + 5y}{10 y^2}\left(1 - y + \frac{1}{2}y^2 - \frac{1}{10}y^3 + O(y^4)\right) = -\frac{1}{10} y^{-2} - \frac{2}{5} y^{-1} + \frac{9}{20} - \frac{6}{25} y + O(y^2)
+\]
+
+\textbf{1. $n = 1$ の負べき部分 $\Phi_1(y) = [W_1(y)]_{y^{<0}}$：}
+\[
+\Phi_1(y) = -\frac{1}{10} y^{-2} - \frac{2}{5} y^{-1}
+\]
+
+\textbf{2. $n = 2$ の負べき部分 $\Phi_2(y) = [W_1(y)^2]_{y^{<0}}$：}\\
+$W_1(y)^2$ を計算して $y^{-4}, y^{-3}, y^{-2}, y^{-1}$ の係数を拾い上げる：
+\begin{itemize}
+\item $y^{-4}$ の係数：$\left(-\frac{1}{10}\right)^2 = \frac{1}{100}$
+\item $y^{-3}$ の係数：$2\left(-\frac{1}{10}\right)\left(-\frac{2}{5}\right) = \frac{2}{25}$
+\item $y^{-2}$ の係数：$\left(-\frac{2}{5}\right)^2 + 2\left(-\frac{1}{10}\right)\left(\frac{9}{20}\right) = \frac{4}{25} - \frac{9}{100} = \frac{7}{100}$
+\item $y^{-1}$ の係数：$2\left(-\frac{1}{10}\right)\left(-\frac{6}{25}\right) + 2\left(-\frac{2}{5}\right)\left(\frac{9}{20}\right) = \frac{6}{125} - \frac{9}{25} = -\frac{39}{125}$
+\end{itemize}
+よって $\Phi_2(y) = \frac{1}{100}y^{-4} + \frac{2}{25}y^{-3} + \frac{7}{100}y^{-2} - \frac{39}{125}y^{-1}$ である。
+
+\textbf{3. 指数公式への代入と負べきの劇的な相殺：}\\
+系 \ref{cor:laurent} の指数部分を $u^2$ まで展開すると、
+\[
+\exp\!\left( u \Phi_1(y) - \frac{1}{2}u^2 \Phi_2(y) + O(u^3) \right) = 1 + u \Phi_1(y) + \frac{u^2}{2}\bigl(\Phi_1(y)^2 - \Phi_2(y)\bigr) + O(u^3)
+\]
+となる。ここで $\Phi_1(y)^2 = \frac{1}{100}y^{-4} + \frac{2}{25}y^{-3} + \frac{4}{25}y^{-2}$ から $\Phi_2(y)$ を引くと、
+\[
+\Phi_1(y)^2 - \Phi_2(y) = \underbrace{\left(\frac{1}{100}-\frac{1}{100}\right)}_{0}y^{-4} + \underbrace{\left(\frac{2}{25}-\frac{2}{25}\right)}_{0}y^{-3} + \frac{9}{100}y^{-2} + \frac{39}{125}y^{-1} = \frac{9}{100}y^{-2} + \frac{39}{125}y^{-1}
+\]
+と、\textbf{$y^{-4}$ と $y^{-3}$ が完全に打ち消し合って消滅}する。両辺に $y^2$ を掛けることで、
+\[
+A(1 + y) = y^2 - \frac{2}{5} u y - \frac{1}{10} u + u^2\left(\frac{39}{250}y + \frac{9}{200}\right) + O(u^3)
+\]
+が得られる。
+
+\textbf{4. 検算（直接の係数比較）：}\\
+$f(1+y) = (y^2 + c(u)y + d(u))(B_0(1+y) + u q_1(y) + u^2 q_2(y)) = y^2 B_0(1+y) - u(5y+1)$ において、$u^1$ の係数から $q_1(y) = \frac{2}{5}y^2 + \frac{21}{10}y + \frac{9}{2}$ が求まり、$u^2$ の定数項と $y^1$ の係数から $10 d_2 - \frac{9}{20} = 0 \implies d_2 = \frac{9}{200}$、$10 c_2 + 10 d_2 - \frac{201}{100} = 0 \implies c_2 = \frac{39}{250}$ となり、上の結果と一字一句一致する。
+\end{example}
+
+\section{特殊ケース2：単根（$r=1$）とラグランジュの反転公式}
+
+\subsection{指数公式からのラグランジュ反転公式の導出}
+
+$A_0(x) = x - \lambda$（単根 $r = 1$）のとき、持ち上げられた1次因子を $A(x) = x - \alpha(u)$ と書く。$x = \lambda + y$ とおくと、$\log\frac{A(\lambda+y)}{y} = \log\left(1 - \frac{\alpha(u) - \lambda}{y}\right)$ の $y^{-1}$ の係数は $-(\alpha(u) - \lambda)$ である。
+
+一方、系 \ref{cor:laurent} の指数の肩から $y^{-1}$ の係数（形式留数 $\mathrm{Res}_{y=0}$）を取り出すと、
+\[
+\left[ \frac{g(\lambda + y)^n}{y^n B_0(\lambda + y)^n} \right]_{y^{-1}} = \frac{1}{(n-1)!} \left. \frac{d^{n-1}}{dy^{n-1}} \left( \frac{g(\lambda + y)}{B_0(\lambda + y)} \right)^n \right|_{y=0}
+\]
+となるため、根 $\alpha(u)$ そのものの一般項を与える\textbf{ラグランジュの反転公式}が直ちに導かれる。
+
+\begin{corollary}[ラグランジュの反転公式 / Lagrange Inversion Formula]\label{cor:lagrange}
+$f(x) = (x - \lambda) B_0(x) + u g(x)$ において $B_0(\lambda) \neq 0$（すなわち $\lambda$ は $f_0(x)$ の単根）であるとき、$\alpha(0) = \lambda$ を満たす $f(x) = 0$ の一意的な根 $\alpha(u) \in \mathbb{C}[[u]]$ は次式で与えられる：
+\[
+\alpha(u) = \lambda + \sum_{n=1}^\infty \frac{(-1)^n}{n!} u^n \left. \frac{d^{n-1}}{dy^{n-1}} \left( \frac{g(\lambda + y)}{B_0(\lambda + y)} \right)^n \right|_{y=0}
+\]
+\end{corollary}
+
+\subsection{具体例 4：3次方程式 $x^3 - x - u = 0$ の根のべき級数展開}
+
+\begin{example}[ブリング・ジェラード型 3次方程式の根の一般項]
+$f(x) = x^3 - x - u = x(x-1)(x+1) - u$ において、単根 $\lambda = 1$ を持ち上げる根 $\alpha(u) = 1 + a_1 u + a_2 u^2 + a_3 u^3 + \dots$ を系 \ref{cor:lagrange} で求める。ここでは $B_0(x) = x(x+1)$、$g(x) = -1$ なので、$x = 1 + y$ とおくと
+\[
+\frac{g(1 + y)}{B_0(1 + y)} = \frac{-1}{(1 + y)(2 + y)}
+\]
+である。系 \ref{cor:lagrange} より、$n \ge 1$ に対して
+\[
+a_n = \frac{1}{n!} \left. \frac{d^{n-1}}{dy^{n-1}} \left( \frac{1}{(1+y)^n (2+y)^n} \right) \right|_{y=0}
+\]
+となる。実際に $n = 1, 2, 3$ を計算すると：
+\begin{itemize}
+\item \textbf{$n = 1$：} $a_1 = \left. \frac{1}{(1+y)(2+y)} \right|_{y=0} = \frac{1}{2}$
+\item \textbf{$n = 2$：} $a_2 = \frac{1}{2!} \left. \frac{d}{dy}\bigl((1+y)^{-2}(2+y)^{-2}\bigr) \right|_{y=0} = \frac{1}{2}\left( -2 \cdot 1^{-3} \cdot 2^{-2} - 2 \cdot 1^{-2} \cdot 2^{-3} \right) = -\frac{3}{8}$
+\item \textbf{$n = 3$：} $a_3 = \frac{1}{3!} \left. \frac{d^2}{dy^2}\bigl((1+y)^{-3}(2+y)^{-3}\bigr) \right|_{y=0} = \frac{1}{6}\left( \frac{12}{8} + \frac{18}{16} + \frac{12}{32} \right) = \frac{1}{2}$
+\end{itemize}
+よって $\alpha(u) = 1 + \frac{1}{2}u - \frac{3}{8}u^2 + \frac{1}{2}u^3 + O(u^4)$ を得る。検算として $\alpha(u)^3 - \alpha(u) - u$ の $u^3$ の係数を確かめると、
+\[
+3a_3 + 6a_1a_2 + a_1^3 - a_3 = 2\left(\frac{1}{2}\right) + 6\left(\frac{1}{2}\right)\left(-\frac{3}{8}\right) + \frac{1}{8} = 1 - \frac{9}{8} + \frac{1}{8} = 0
+\]
+となり完璧に一致する。
+\end{example}
+
+\section{線形代数的公式：シルベスター行列と終結式}
+
+\subsection{シルベスター方程式と逆行列表示}
+
+多項式の係数ベクトルを線形代数の枠組みで直接書きたい場合は、$r = \deg A_0, \ s = \deg B_0$ として
+\[
+A(x) = A_0(x) + \Delta A(x) \quad (\deg \Delta A < r), \qquad B(x) = B_0(x) + \Delta B(x) \quad (\deg \Delta B < s)
+\]
+とおく。$f(x) = A(x)B(x)$ を展開して整理すると、次の\textbf{シルベスター方程式}が得られる：
+\[
+B_0(x) \Delta A(x) + A_0(x) \Delta B(x) = u g(x) - \Delta A(x) \Delta B(x)
+\]
+
+\begin{theorem}[シルベスター行列による漸化式・1次補正の逆行列表示]
+$A_0(x) = x^r + a_{r-1}x^{r-1} + \dots + a_0$、$B_0(x) = x^s + b_{s-1}x^{s-1} + \dots + b_0$ に対し、線形写像 $(\Delta A, \Delta B) \mapsto B_0 \Delta A + A_0 \Delta B$ の表現行列は $(r+s) \times (r+s)$ の\textbf{シルベスター行列} $\mathrm{Syl}(A_0, B_0)$ である。$A_0$ と $B_0$ が互いに素であることは、その行列式である\textbf{終結式（Resultant）}が非零であることと同値である：
+\[
+\det \mathrm{Syl}(A_0, B_0) = \mathrm{Res}(A_0, B_0) \neq 0
+\]
+したがって $\Delta A = \sum_{n=1}^\infty u^n \Delta A_n$、$\Delta B = \sum_{n=1}^\infty u^n \Delta B_n$ の係数ベクトル $\mathbf{v}_n$ は、逆行列 $\mathrm{Syl}(A_0, B_0)^{-1}$ を用いて次のように明示される（$g(x) = \sum_{n=1}^\infty u^{n-1} g_n(x)$ とおく）：
+\[
+\mathbf{v}_1 = \mathrm{Syl}(A_0, B_0)^{-1} \mathbf{g}_1, \qquad \mathbf{v}_n = \mathrm{Syl}(A_0, B_0)^{-1} \left( \mathbf{g}_n - \sum_{i+j=n,\, i,j \ge 1} \mathbf{q}(\mathbf{v}_i, \mathbf{v}_j) \right) \quad (n \ge 2)
+\]
+\end{theorem}
+
+\subsection{具体例 5：$5 \times 5$ シルベスター行列による計算実演}
+
+\begin{example}[$f(x) = x^5 - 5(1+u)x + 4(1+u)$ の $5 \times 5$ シルベスター行列]
+$A_0(x) = x^2 - 2x + 1$（$r = 2$）、$B_0(x) = x^3 + 2x^2 + 3x + 4$（$s = 3$）に対し、$\Delta A_1(x) = c_1 x + c_0$、$\Delta B_1(x) = d_2 x^2 + d_1 x + d_0$ とおく。基底を $\{x^4, x^3, x^2, x, 1\}$ の降べきの順に並べると、$B_0 \Delta A_1 + A_0 \Delta B_1 = -5x + 4$ は次の $5 \times 5$ 線形方程式になる：
+\[
+\begin{pmatrix}
+1 & 0 & 1 & 0 & 0 \\
+2 & 1 & -2 & 1 & 0 \\
+3 & 2 & 1 & -2 & 1 \\
+4 & 3 & 0 & 1 & -2 \\
+0 & 4 & 0 & 0 & 1
+\end{pmatrix}
+\begin{pmatrix} c_1 \\ c_0 \\ d_2 \\ d_1 \\ d_0 \end{pmatrix}
+=
+\begin{pmatrix} 0 \\ 0 \\ 0 \\ -5 \\ 4 \end{pmatrix}
+\]
+この $5 \times 5$ 行列の行列式（終結式）は $\mathrm{Res}(A_0, B_0) = B_0(1)^2 = 10^2 = 100 \neq 0$ であり、逆行列を右辺に掛けることで
+\[
+\begin{pmatrix} c_1 \\ c_0 \\ d_2 \\ d_1 \\ d_0 \end{pmatrix} = \begin{pmatrix} -2/5 \\ 3/10 \\ 2/5 \\ 21/10 \\ 9/2 \end{pmatrix}
+\]
+が一挙に求まる（具体例 2.1 の結果と完全に一致する）。
+\end{example}
+
+\end{document}

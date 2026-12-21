@@ -1,0 +1,231 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{tealaccent}{RGB}{15, 118, 110}
+\definecolor{amberaccent}{RGB}{180, 83, 9}
+\definecolor{roseaccent}{RGB}{190, 18, 60}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={ヘンゼルの補題の明示公式における「多項式性（負べきの消滅）」の完全証明}
+}
+
+\setlist[itemize]{label=-, topsep=4pt, itemsep=3pt}
+\setlist[enumerate]{topsep=4pt, itemsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newtheoremstyle{jpthm}{8pt}{8pt}{\normalfont}{}{\bfseries\color{primary}}{：}{0.5em}{}
+\theoremstyle{jpthm}
+\newtheorem{theorem}{定理}[section]
+
+\newtheoremstyle{jplem}{8pt}{8pt}{\normalfont}{}{\bfseries\color{tealaccent}}{：}{0.5em}{}
+\theoremstyle{jplem}
+\newtheorem{lemma}[theorem]{補題}
+
+\newtheoremstyle{jpex}{8pt}{8pt}{\normalfont}{}{\bfseries\color{amberaccent}}{：}{0.5em}{}
+\theoremstyle{jpex}
+\newtheorem{example}[theorem]{具体例}
+
+\newtheoremstyle{jpce}{8pt}{8pt}{\normalfont}{}{\bfseries\color{roseaccent}}{：}{0.5em}{}
+\theoremstyle{jpce}
+\newtheorem{counterexample}[theorem]{反例}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+
+\title{\textbf{\color{primary} ヘンゼルの補題の明示公式における\\「多項式性（負べきの消滅）」の完全証明}}
+\author{可換環論 × 形式ローラン級数・明示公式 講義ノート}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+明示公式（輪郭積分や頂点作用素による表示）では、持ち上げられた因子 $A(x), B(x)$ が最初は無限遠点 $x = \infty$ での形式ローラン級数環 $\mathbb{C}[[u]]((x^{-1}))$ の元として定義される。本ノートでは、なぜ無限に続くはずの負べき部分 $A_-(x), B_-(x)$（$x^{-1}$ 以下の項）がすべての次数で $0$ になり、結果として $A(x), B(x)$ が有限次のモニック多項式になるのかを4つのステップで完全に解明し、具体例および分母構造が不可欠である理由（反例）とともに詳述する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{前提：なぜ最初は $x^{-1}$ の負べきが現れるのか}
+
+\subsection{多項式部分 $A_+(x)$ と負べき部分 $A_-(x)$ の分解}
+
+ヘンゼルの補題の明示公式（輪郭積分や頂点作用素による表示）では、持ち上げられた因子 $A(x)$ と $B(x)$ をまず\textbf{無限遠点 $x = \infty$ での形式ローラン級数環 $\mathbb{C}[[u]]((x^{-1}))$ の元}として次のように定義する：
+\[
+A(x) = A_0(x)\exp\!\bigl(\text{$O(x^{-1})$ の級数}\bigr), \qquad B(x) = B_0(x)\exp\!\bigl(\text{$O(x^{-1})$ の級数}\bigr)
+\]
+ここで $A_0(x)$ は次数 $r$ のモニック多項式、$B_0(x)$ は次数 $s$ のモニック多項式である。指数関数 $\exp(\cdots) = 1 + c_1(u)x^{-1} + c_2(u)x^{-2} + \dots$ を展開して $A_0(x) = x^r + a_{r-1}x^{r-1} + \dots + a_0$ に掛けると、$A(x)$ は一般に正べき（多項式）部分と負べき部分に分裂する：
+\[
+A(x) = \underbrace{x^r + \tilde{a}_{r-1}(u)x^{r-1} + \dots + \tilde{a}_0(u)}_{A_+(x) \in \mathbb{C}[[u]][x]\text{（多項式部分）}} + \underbrace{\tilde{a}_{-1}(u)x^{-1} + \tilde{a}_{-2}(u)x^{-2} + \dots}_{A_-(x) \in x^{-1}\mathbb{C}[[u]][[x^{-1}]]\text{（負べき部分）}}
+\]
+$B(x) = B_+(x) + B_-(x)$ もまったく同様である。明示公式の定義そのままでは、$x^{-1}, x^{-2}, \dots$ の項が消えるかどうかは自明ではない。
+
+\subsection{重要補題：$A_{-,m}(x)$ と $B_{-,m}(x)$ の分母構造（真分数表示）}
+
+$A_-(x)$ と $B_-(x)$ を摂動パラメータ $u$ のべき級数として
+\[
+A_-(x) = \sum_{m=1}^\infty u^m A_{-,m}(x), \qquad B_-(x) = \sum_{m=1}^\infty u^m B_{-,m}(x)
+\]
+と展開する（$u = 0$ では $A(x) = A_0(x), \ B(x) = B_0(x)$ と多項式に一致するため、$m = 0$ の項 $A_{-,0}, B_{-,0}$ は $0$ である）。
+
+\begin{lemma}[明示公式から従う負べき部分の真分数表示]\label{lem:denom-structure}
+明示公式における指数の中身は部分分数射影 $\pi_{A_0}\!\left(\frac{g(x)^n}{A_0(x)^n B_0(x)^n}\right)$（$A_0(x)$ の根にのみ極を持つ有理式）および $\pi_{B_0}\!\left(\frac{g(x)^n}{A_0(x)^n B_0(x)^n}\right)$（$B_0(x)$ の根にのみ極を持つ有理式）で構成されている。したがって、各 $m \ge 1$ について $A_{-,m}(x)$ と $B_{-,m}(x)$ はそれぞれ \textbf{$A_0(x)^m$ と $B_0(x)^m$ のみを分母に持つ真分数式（分子の次数 $<$ 分母の次数）}になっている：
+\begin{equation}\label{eq:proper-fraction}
+A_{-,m}(x) = \frac{C_m(x)}{A_0(x)^m} \quad \bigl(C_m(x) \in \mathbb{C}[x], \ \deg C_m < mr\bigr), \qquad B_{-,m}(x) = \frac{D_m(x)}{B_0(x)^m} \quad \bigl(D_m(x) \in \mathbb{C}[x], \ \deg D_m < ms\bigr)
+\end{equation}
+\end{lemma}
+
+\section{負べき消滅とモニック性の 4 ステップ完全証明}
+
+\subsection{証明の論理構造（4 段階フロー）}
+
+\begin{enumerate}
+\item \textbf{Step 1（多項式条件・負べき部分の相殺）：} $A(x)B(x) = f(x) \in \mathbb{C}[[u]][x]$ より、展開式の $x^{-1}$ 以下の項は全体として $0$ になる。
+\item \textbf{Step 2（最小反例法・最小次数 $m \ge 1$ の抽出）：} 非線形項 $A_- B_- = O(u^{2m})$ は $u^m$ に寄与せず、線形関係 $A_0 B_{-,m} + B_0 A_{-,m} = Q_m$ を得る。
+\item \textbf{Step 3（分母払いと整除・$\gcd(A_0, B_0) = 1$ の適用）：} $A_0^m B_0^m$ を掛けて分母を払うと $A_0^m \mid C_m$ となり、次数比較 $\deg C_m < mr$ から $C_m = 0$ が強制される。
+\item \textbf{Step 4（有限次・モニック性の確定）：} $A_- = B_- = 0$ により無限級数が打ち切られ、$A_0(x)(1 + O(x^{-1}))$ の定義からモニック多項式となる。
+\end{enumerate}
+
+\subsection{Step 1〜Step 4 の厳密証明}
+
+\begin{theorem}[明示公式で定義された $A(x), B(x)$ のモニック多項式性]
+明示公式により定義された形式ローラン級数 $A(x), B(x) \in \mathbb{C}[[u]]((x^{-1}))$ について、負べき部分は $A_-(x) = B_-(x) = 0$ であり、したがって $A(x), B(x) \in \mathbb{C}[[u]][x]$ はそれぞれ次数 $r, s$ のモニック多項式である。
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1（積 $A(x)B(x) = f(x)$ の展開と「負べきの消滅」）：}\\
+明示公式の代数的性質（あるいは頂点作用素の積の恒等式）から、ローラン級数としての積 $A(x)B(x)$ は元の多項式 $f(x)$ に一致することがすでに分かっている：
+\[
+\bigl(A_+(x) + A_-(x)\bigr)\bigl(B_+(x) + B_-(x)\bigr) = f(x) \in \mathbb{C}[[u]][x]
+\]
+左辺を展開して多項式同士の積 $A_+(x)B_+(x) \in \mathbb{C}[[u]][x]$ を右辺へ移項すると、
+\begin{equation}\label{eq:laurent-diff}
+A_+(x)B_-(x) + B_+(x)A_-(x) + A_-(x)B_-(x) = f(x) - A_+(x)B_+(x) \in \mathbb{C}[[u]][x]
+\end{equation}
+となる。右辺は多項式であるから、\textbf{$x^{-1}, x^{-2}, \dots$ の負べきの項を一切含まない}。
+
+\textbf{Step 2（最小次数 $m \ge 1$ に着目する帰納法・背理法）：}\\
+すべての $m \ge 1$ で $A_{-,m}(x) = B_{-,m}(x) = 0$ であることを示すため、背理法（最小反例法）をとる。もし $A_-(x) \neq 0$ または $B_-(x) \neq 0$ ならば、$A_{-,m}(x) \neq 0$ または $B_{-,m}(x) \neq 0$ となる\textbf{最小の整数 $m \ge 1$} が存在する。
+
+このとき $1 \le k \le m - 1$ に対しては $A_{-,k} = B_{-,k} = 0$ であるから、
+\[
+A_-(x) = u^m A_{-,m}(x) + O(u^{m+1}), \qquad B_-(x) = u^m B_{-,m}(x) + O(u^{m+1})
+\]
+と書ける。これらを式 \eqref{eq:laurent-diff} に代入して両辺の $u^m$ の係数を取り出す：
+\begin{itemize}
+\item $A_-(x)B_-(x) = O(u^{2m})$ であるが、$m \ge 1$ より $2m \ge m + 1 > m$ であるため、\textbf{非線形項 $A_- B_-$ は $u^m$ の係数にまったく寄与しない}。
+\item $A_+(x) = A_0(x) + O(u)$、$B_+(x) = B_0(x) + O(u)$ であるから、$A_+ B_- + B_+ A_-$ の $u^m$ の係数は $u^0$ の部分（$A_0, B_0$）と $u^m$ の部分（$B_{-,m}, A_{-,m}$）の積だけで決まる。
+\end{itemize}
+したがって、式 \eqref{eq:laurent-diff} の両辺の $u^m$ の係数を比較すると、多項式 $Q_m(x) := [f(x) - A_+(x)B_+(x)]_{u^m} \in \mathbb{C}[x]$ を用いて
+\begin{equation}\label{eq:um-balance}
+A_0(x) B_{-,m}(x) + B_0(x) A_{-,m}(x) = Q_m(x) \in \mathbb{C}[x]
+\end{equation}
+が成り立つ（$x^{-1}$ 以下の負べき部分だけを取り出せば $\bigl[A_0(x) B_{-,m}(x) + B_0(x) A_{-,m}(x)\bigr]_{x^{<0}} = 0$ という等式である）。
+
+\textbf{Step 3（「分母を払う」操作と $\gcd(A_0, B_0) = 1$ からの矛盾）：}\\
+式 \eqref{eq:um-balance} に補題 \ref{lem:denom-structure}（式 \eqref{eq:proper-fraction}）の $A_{-,m}(x) = \frac{C_m(x)}{A_0(x)^m}$、$B_{-,m}(x) = \frac{D_m(x)}{B_0(x)^m}$ を代入し、両辺に $A_0(x)^m B_0(x)^m$ を掛けて\textbf{分母を払う}：
+\begin{equation}\label{eq:cleared-denom}
+A_0(x)^{m+1} D_m(x) + B_0(x)^{m+1} C_m(x) = A_0(x)^m B_0(x)^m Q_m(x) \quad \text{in } \mathbb{C}[x]
+\end{equation}
+これは普通の多項式環 $\mathbb{C}[x]$ における等式である。ここから次のように矛盾を導く：
+\begin{enumerate}
+\item \textbf{整除関係：} 式 \eqref{eq:cleared-denom} の左辺第 1 項 $A_0(x)^{m+1} D_m(x)$ と右辺 $A_0(x)^m B_0(x)^m Q_m(x)$ はともに多項式 $A_0(x)^m$ で割り切れる。よって左辺第 2 項も $A_0(x)^m$ で割り切れなければならない：
+\[
+A_0(x)^m \;\Big|\; B_0(x)^{m+1} C_m(x) \quad \text{in } \mathbb{C}[x]
+\]
+\item \textbf{互いに素性の適用：} 仮定より $\gcd(A_0, B_0) = 1$ であるから、それらのべき乗同士も互いに素、すなわち $\gcd\bigl(A_0(x)^m, \, B_0(x)^{m+1}\bigr) = 1$ である。ユークリッドの補題より、$A_0(x)^m$ は $C_m(x)$ 自身を割り切る：
+\[
+A_0(x)^m \;\Big|\; C_m(x) \quad \text{in } \mathbb{C}[x]
+\]
+\item \textbf{次数比較による帰結：} 式 \eqref{eq:proper-fraction} より $\deg C_m < mr = \deg\bigl(A_0(x)^m\bigr)$ である。次数 $mr$ の多項式で割り切れる次数 $mr$ 未満の多項式はゼロ多項式しか存在しないため、
+\[
+C_m(x) = 0 \implies A_{-,m}(x) = 0
+\]
+が強制される。
+\item \textbf{対称性：} まったく同様に、式 \eqref{eq:cleared-denom} を $B_0(x)^m$ で割る整除関係と $\gcd(B_0^m, A_0^{m+1}) = 1$、および $\deg D_m < ms$ を用いると、$D_m(x) = 0$ すなわち $B_{-,m}(x) = 0$ も強制される。
+\end{enumerate}
+これは「$A_{-,m} \neq 0$ または $B_{-,m} \neq 0$」という最小次数 $m$ の仮定に矛盾する。よってすべての $m \ge 1$ で $A_{-,m} = B_{-,m} = 0$、すなわち $A_-(x) = B_-(x) = 0$ である。
+
+\textbf{Step 4（なぜ「モニック多項式」と結論できるのか）：}\\
+$A_-(x) = 0$ が示されたことで、無限に続いていた $x^{-1}, x^{-2}, \dots$ の項がすべて消え、$A(x) = A_+(x) \in \mathbb{C}[[u]][x]$ は\textbf{有限次の多項式}になる。
+
+さらに最高次係数を見ると、$A(x) = A_0(x)\bigl(1 + O(x^{-1})\bigr)$ の定義より、$x^r$（$r = \deg A_0$）よりも高い次数の項は現れず、$x^r$ の係数は $A_0(x)$ の最高次係数 $1$ に一致する。したがって $A(x)$ は次数 $r$ の\textbf{モニック多項式}であり、同様に $B(x)$ は次数 $s$ の\textbf{モニック多項式}であることが確定する。
+\end{proof}
+
+\section{具体的な手計算による追跡例}
+
+\subsection{具体例 1：$f(x) = (x - 1)(x + 1) - u$ での追跡（$m = 1$）}
+
+\begin{example}[1次因子同士の分解における分母払いと定数項の強制消滅]
+$A_0(x) = x - 1$（$r = 1$）、$B_0(x) = x + 1$（$s = 1$）、$g(x) = -1$ とする。$m = 1$ の次の負べき部分に対して、式 \eqref{eq:um-balance} は
+\[
+(x - 1) B_{-,1}(x) + (x + 1) A_{-,1}(x) = Q_1(x) \in \mathbb{C}[x]
+\]
+となる。補題 \ref{lem:denom-structure} の真分数表示より、$A_{-,1}(x) = \frac{c_1}{x - 1}$、$B_{-,1}(x) = \frac{d_1}{x + 1}$（$c_1, d_1 \in \mathbb{C}$ は定数）の形をしているため、両辺に $(x - 1)(x + 1)$ を掛けて分母を払うと
+\[
+(x - 1)^2 d_1 + (x + 1)^2 c_1 = (x - 1)(x + 1) Q_1(x)
+\]
+となる。この多項式等式において、左辺第 1 項 $(x - 1)^2 d_1$ と右辺 $(x - 1)(x + 1)Q_1(x)$ はともに $(x - 1)$ で割り切れるため、$(x - 1) \mid (x + 1)^2 c_1$ が成り立つ。$\gcd(x - 1, (x + 1)^2) = 1$ より $(x - 1) \mid c_1$ となるが、$c_1$ は次数 $0$ の定数なので $c_1 = 0$ しかあり得ない（$x = 1$ を代入すれば $4c_1 = 0$ からも即座に分かる）。同様に $x = -1$ を代入すれば $4d_1 = 0 \implies d_1 = 0$ を得る。
+\end{example}
+
+\subsection{具体例 2：2次因子 $A_0(x) = x^2 + 1$ を含む場合の追跡（$m = 1, 2$）}
+
+\begin{example}[$f(x) = (x^2 + 1)(x - 1) - u x$ における $m = 2$ の分母払い]
+$A_0(x) = x^2 + 1$（$r = 2$）、$B_0(x) = x - 1$（$s = 1$）のとき、$m = 1$ で $A_{-,1} = B_{-,1} = 0$ が示された後、$m = 2$ のステップでは式 \eqref{eq:proper-fraction} により
+\[
+A_{-,2}(x) = \frac{C_2(x)}{(x^2 + 1)^2} \quad (\deg C_2 < 4), \qquad B_{-,2}(x) = \frac{D_2(x)}{(x - 1)^2} \quad (\deg D_2 < 2)
+\]
+と書ける。式 \eqref{eq:um-balance} に両辺 $(x^2 + 1)^2 (x - 1)^2$ を掛けて分母を払うと、
+\[
+(x^2 + 1)^3 D_2(x) + (x - 1)^3 C_2(x) = (x^2 + 1)^2 (x - 1)^2 Q_2(x) \quad \text{in } \mathbb{C}[x]
+\]
+が得られる。ここで $(x^2 + 1)^2$ による整除性を見ると、$\gcd\bigl((x^2 + 1)^2, \, (x - 1)^3\bigr) = 1$ であるから $(x^2 + 1)^2 \mid C_2(x)$ が従う。$C_2(x)$ は高々 3次の多項式（$\deg C_2 < 4$）であるのに対し、除数 $(x^2 + 1)^2 = x^4 + 2x^2 + 1$ は 4次多項式であるため、$C_2(x) = 0$ が強制される。同様に $(x - 1)^2 \mid D_2(x)$ と $\deg D_2 < 2$ から $D_2(x) = 0$ も直ちに従う。
+\end{example}
+
+\section{なぜ「分母の構造（極の分離）」が不可欠なのか}
+
+上の証明の Step 3 で決定的な役割を果たしたのは、\textbf{「$A_{-,m}(x)$ の極は $A_0(x)$ の根に限られ、$B_{-,m}(x)$ の極は $B_0(x)$ の根に限られる」}という補題 \ref{lem:denom-structure} であった。なぜこの仮定なしでは負べきの消滅が言えないのかを、反例で確認する。
+
+\begin{counterexample}[分母に制限のない「任意の」ローラン級数を許した場合の反例]
+仮に $A_{-,1}(x), B_{-,1}(x)$ が単なる $x^{-1}\mathbb{C}[[x^{-1}]]$ の任意の元だとすると、例えば $A_0(x) = x - 1, \ B_0(x) = x + 1$ に対して $A_{-,1}(x) = x^{-1}$ とおき、
+\[
+B_{-,1}(x) := -\frac{x + 1}{x - 1} x^{-1} = -x^{-1} - 2x^{-2} - 2x^{-3} - 2x^{-4} - \dots \in x^{-1}\mathbb{C}[[x^{-1}]]
+\]
+を選べば、
+\[
+(x - 1) B_{-,1}(x) + (x + 1) A_{-,1}(x) = -(x + 1)x^{-1} + (x + 1)x^{-1} = 0
+\]
+を満たす\textbf{非零のローラン級数ペア}が実際に作れてしまう。この $B_{-,1}(x)$ が反例になってしまう理由は、$B_{-,1}(x)$ の分母が $B_0(x) = x + 1$ ではなく $x(x - 1)$ であり、本来 $A_0$ 側にあるはずの極 $x = 1$ や無限遠点由来でない極 $x = 0$ を勝手に取り込んでしまっているためである。明示公式では、輪郭積分 $\oint_{\Gamma_{A_0}}$ や部分分数射影 $\pi_{A_0}$ によって極の位置が $Z(A_0)$ と $Z(B_0)$ に厳密に隔離されているため、このような混合は決して起こらない。
+\end{counterexample}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{比較項目} & \textbf{明示公式のローラン級数 $A_-, B_-$} & \textbf{制限のない一般のローラン級数} \\
+\midrule
+\textbf{$u^m$ 次の係数形} & $A_{-,m} = \frac{C_m}{A_0^m}, \quad B_{-,m} = \frac{D_m}{B_0^m}$ & $x^{-1}\mathbb{C}[[x^{-1}]]$ の任意の無限級数 \\
+\textbf{極（特異点）の位置} & $A_{-,m}$ は $Z(A_0)$ のみ、$B_{-,m}$ は $Z(B_0)$ のみに局在 & $Z(A_0)$ や $x = 0$ などの極が混在可能 \\
+\textbf{分母を払った後の帰結} & $A_0^m \mid C_m$ かつ $\deg C_m < mr \implies C_m = 0$ & 共通分母が約分されず、非零の解が生き残る \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

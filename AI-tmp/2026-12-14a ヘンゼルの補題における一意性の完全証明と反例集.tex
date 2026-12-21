@@ -1,0 +1,306 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{30, 58, 138}
+\definecolor{tealaccent}{RGB}{15, 118, 110}
+\definecolor{amberaccent}{RGB}{180, 83, 9}
+\definecolor{purpleaccent}{RGB}{109, 40, 217}
+\definecolor{roseaccent}{RGB}{190, 18, 60}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  pdftitle={ヘンゼルの補題における「一意性」の完全証明と反例集}
+}
+
+\setlist[itemize]{label=-, topsep=4pt, itemsep=3pt}
+\setlist[enumerate]{topsep=4pt, itemsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newtheoremstyle{jpthm}{8pt}{8pt}{\normalfont}{}{\bfseries\color{primary}}{：}{0.5em}{}
+\theoremstyle{jpthm}
+\newtheorem{theorem}{定理}[section]
+
+\newtheoremstyle{jpex}{8pt}{8pt}{\normalfont}{}{\bfseries\color{amberaccent}}{：}{0.5em}{}
+\theoremstyle{jpex}
+\newtheorem{example}[theorem]{具体例}
+
+\newtheoremstyle{jpce}{8pt}{8pt}{\normalfont}{}{\bfseries\color{roseaccent}}{：}{0.5em}{}
+\theoremstyle{jpce}
+\newtheorem{counterexample}[theorem]{反例}
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+
+\title{\textbf{\color{primary} ヘンゼルの補題における「一意性」の完全証明：\\ベズーの等式による帰納法とシルベスター行列による別証}}
+\author{可換環論・多項式環・線形代数 講義ノート}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+形式べき級数環 $R = \mathbb{C}[[u]]$（より一般に、ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たす極大イデアル $\mathfrak{m}$ を持つ可換環 $R$）上の多項式分解 $f(x) = A(x)B(x)$ において、なぜ分解がただ1通りに決まるのかを2通りの証明で厳密に示す。さらに、実際の多項式での帰納ステップの手計算追跡、および必要条件を外したときに一意性が崩壊する3つの反例を網羅する。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{一意性の定式化と必要条件}
+
+\subsection{主定理（ヘンゼルの補題・一意性パート）}
+
+$R = \mathbb{C}[[u]]$（より一般に、極大イデアル $\mathfrak{m}$ を持ちハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たす可換環 $R$）とし、剰余体 $k = R/\mathfrak{m}$（$R = \mathbb{C}[[u]]$ のときは $\mathfrak{m} = (u), \ k = \mathbb{C}$）への自然な係数還元写像を $\overline{(\cdot)} : R[x] \to k[x]$ と書く。
+
+\begin{theorem}[ヘンゼルの補題における因数分解の一意性]\label{thm:uniqueness}
+可換環 $R$ のイデアル $\mathfrak{m}$ が $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を満たし、$k = R/\mathfrak{m}$ が体であるとする。多項式 $f(x) \in R[x]$ の 2通りの分解
+\[
+f(x) = A(x)B(x) = \tilde{A}(x)\tilde{B}(x)
+\]
+が次の 3条件をともに満たすとする：
+\begin{enumerate}
+\item \textbf{モニック性：} $A(x), \tilde{A}(x)$ はともにモニック多項式（最高次係数が $1$）である。
+\item \textbf{次数の一致：} $\deg A = \deg \tilde{A} = r$（よって $f$ がモニックなら $\deg B = \deg \tilde{B} = \deg f - r$）。
+\item \textbf{法 $\mathfrak{m}$ での一致と互いに素性：} $\overline{A}(x) = \overline{\tilde{A}}(x) = A_0(x)$、$\overline{B}(x) = \overline{\tilde{B}}(x) = B_0(x)$ であり、$k[x]$ において $\gcd(A_0, B_0) = 1$ である。
+\end{enumerate}
+このとき、$R[x]$ において $A(x) = \tilde{A}(x)$ かつ $B(x) = \tilde{B}(x)$ が成り立つ。
+\end{theorem}
+
+\textbf{重要な注意（「存在性」には完備性が要るが、「一意性」には完備性は不要）：}\\
+ヘンゼルの補題の\textbf{存在性}（近似解の極限が $R$ 内に収束すること）を保証するには $R$ の $\mathfrak{m}$-進完備性（例：形式べき級数環 $\mathbb{C}[[u]]$）が必要である。これに対し、\textbf{一意性}は「2つの解の差がすべての $n \ge 1$ に対して $\mathfrak{m}^n$ に入る」ことさえ示せれば $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ から直ちに $0$ と結論できるため、完備ではない多項式環 $\mathbb{C}[u]$ や収束べき級数環 $\mathbb{C}\{u\}$ の上でもそのまま成立する。
+
+\subsection{2通りの証明アプローチの比較}
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{証明手法} & \textbf{適用できる環 $R$} & \textbf{核心となる道具} & \textbf{特徴} \\
+\midrule
+\textbf{証明 1：ベズーの等式＋帰納法} & 一般の可換環 $R$（$R/\mathfrak{m}$ が体、$\bigcap \mathfrak{m}^n = \{0\}$） & $P_0 A_0 + Q_0 B_0 = 1$ とモニック多項式の次数比較 & 最も一般的で、$(R/\mathfrak{m}^{n+1})[x]$ 上の零因子回避が鮮やかな標準証明。 \\
+\textbf{証明 2：シルベスター行列法} & べき級数環 $k[[u]]$（または次数付き構造を持つ環） & 終結式 $\mathrm{Res}(A_0, B_0) \neq 0$ による正則行列性 & 各 $u^n$ の係数の差が同次一次方程式 $\mathrm{Syl}(A_0, B_0)\mathbf{v}_n = \mathbf{0}$ を満たすことから自明解に帰着。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{証明 1：ベズーの等式と法 $\mathfrak{m}^n$ での数学的帰納法}
+
+\subsection{Step 1〜Step 5 の完全証明}
+
+\begin{proof}[定理 \ref{thm:uniqueness} の証明（ベズーの等式と次数比較による証明）]
+\textbf{Step 1（ベズーの等式の持ち上げ）：}\\
+体 $k$ 上の多項式環 $k[x]$ は単項イデアル整域（PID）であり、$\gcd(A_0, B_0) = 1$ であるから、ある多項式 $P_0(x), Q_0(x) \in k[x]$ が存在して
+\[
+P_0(x) A_0(x) + Q_0(x) B_0(x) = 1 \quad \text{in } k[x]
+\]
+が成り立つ。これらの係数を $R$ に任意に持ち上げた多項式 $P(x), Q(x) \in R[x]$ をとると、法 $\mathfrak{m}R[x]$ で $P(x)A(x) + Q(x)B(x) \equiv P_0(x)A_0(x) + Q_0(x)B_0(x) = 1$ となるため、ある誤差多項式 $H(x) \in \mathfrak{m}R[x]$ を用いて
+\[
+P(x) A(x) + Q(x) B(x) = 1 + H(x) \qquad \bigl(H(x) \in \mathfrak{m}R[x]\bigr)
+\]
+と書ける。
+
+\textbf{Step 2（差の多項式と帰納法の準備）：}\\
+2つの分解の差を
+\[
+\Delta A(x) := \tilde{A}(x) - A(x), \qquad \Delta B(x) := \tilde{B}(x) - B(x)
+\]
+とおく。条件 1・2 より $A(x), \tilde{A}(x)$ はともに次数 $r$ のモニック多項式であるから、最高次の項 $x^r$ が相殺し、
+\[
+\deg \Delta A < r
+\]
+が成り立つ（ゼロ多項式の次数は $-\infty$ と約束する）。また、条件 3 より $n = 1$ において
+\[
+\Delta A(x) \in \mathfrak{m}^n R[x], \qquad \Delta B(x) \in \mathfrak{m}^n R[x]
+\]
+が成立している。
+
+\textbf{Step 3（帰納法のステップ：$\mathfrak{m}^n \implies \mathfrak{m}^{n+1}$）：}\\
+ある整数 $n \ge 1$ に対して $\Delta A, \Delta B \in \mathfrak{m}^n R[x]$ と仮定する。等式 $A(x)B(x) = \tilde{A}(x)\tilde{B}(x)$ に $\tilde{A} = A + \Delta A, \ \tilde{B} = B + \Delta B$ を代入して展開すると、
+\[
+A(x)B(x) = \bigl(A(x) + \Delta A(x)\bigr)\bigl(B(x) + \Delta B(x)\bigr) = A(x)B(x) + B(x)\Delta A(x) + A(x)\Delta B(x) + \Delta A(x)\Delta B(x)
+\]
+両辺から $A(x)B(x)$ を引くと
+\[
+B(x)\Delta A(x) + A(x)\Delta B(x) = -\Delta A(x)\Delta B(x)
+\]
+を得る。帰納法の仮定より $\Delta A(x)\Delta B(x) \in \mathfrak{m}^{2n} R[x] \subseteq \mathfrak{m}^{n+1} R[x]$（$n \ge 1$ より $2n \ge n+1$）であるから、
+\begin{equation}\label{eq:mod-mn1}
+B(x)\Delta A(x) + A(x)\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}
+\end{equation}
+が成り立つ。
+
+ここで、Step 1 の等式 $P(x)A(x) + Q(x)B(x) = 1 + H(x)$ の両辺に $\Delta A(x)$ を掛けると、
+\[
+\Delta A(x) + H(x)\Delta A(x) = P(x)A(x)\Delta A(x) + Q(x)B(x)\Delta A(x)
+\]
+となる。右辺第 2項に式 \eqref{eq:mod-mn1} の $B(x)\Delta A(x) \equiv -A(x)\Delta B(x) \pmod{\mathfrak{m}^{n+1} R[x]}$ を代入し、さらに $H(x) \in \mathfrak{m}R[x]$ かつ $\Delta A(x) \in \mathfrak{m}^n R[x]$ より $H(x)\Delta A(x) \in \mathfrak{m}^{n+1} R[x]$ であることに注意すると、
+\begin{equation}\label{eq:div-A}
+\Delta A(x) \equiv A(x)\bigl(P(x)\Delta A(x) - Q(x)\Delta B(x)\bigr) \pmod{\mathfrak{m}^{n+1} R[x]}
+\end{equation}
+が得られる。
+
+\textbf{Step 4（モニック性・次数比較による決着）：}\\
+$C(x) := P(x)\Delta A(x) - Q(x)\Delta B(x)$ とおき、すべての係数を法 $\mathfrak{m}^{n+1}$ で還元した多項式環 $(R/\mathfrak{m}^{n+1})[x]$ において式 \eqref{eq:div-A} を見ると、
+\[
+\Delta A(x) = A(x) C(x) \quad \text{in } (R/\mathfrak{m}^{n+1})[x]
+\]
+が成り立つ。$A(x)$ は\textbf{モニック多項式}（最高次係数が単元 $1$）であるから、$(R/\mathfrak{m}^{n+1})[x]$ において零因子にならず、$C(x) \neq 0$ ならば積 $A(x)C(x)$ の次数は $\deg A + \deg C \ge r$ となる。一方で左辺は $\deg \Delta A < r$ であるから、矛盾を避けるためには $(R/\mathfrak{m}^{n+1})[x]$ において $C(x) = 0$、すなわち
+\[
+\Delta A(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}
+\]
+でなければならない。
+
+これを式 \eqref{eq:mod-mn1} に戻すと $A(x)\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}$ を得る。再び $A(x)$ がモニックであることから $(R/\mathfrak{m}^{n+1})[x]$ におけるモニック多項式の約分（最高次係数 $1$ の可逆性）により、
+\[
+\Delta B(x) \equiv 0 \pmod{\mathfrak{m}^{n+1} R[x]}
+\]
+も直ちに従う。
+
+\textbf{Step 5（結論）：}\\
+数学的帰納法により、すべての $n \ge 1$ に対して $\Delta A(x), \Delta B(x) \in \mathfrak{m}^n R[x]$ が成り立つ。ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$（$R = \mathbb{C}[[u]]$ なら $\bigcap_{n=1}^\infty (u^n) = \{0\}$）より $\Delta A(x) = 0$ かつ $\Delta B(x) = 0$ である。ゆえに $\tilde{A}(x) = A(x)$ かつ $\tilde{B}(x) = B(x)$ が示された。
+\end{proof}
+
+\subsection{具体例 1：帰納ステップ（Step 1〜4）の具体的な手計算追跡}
+
+\begin{example}[$f(x) = x^3 - 1 + u(2x + 1)$ において「2つの分解が $u^2$ の項でも一致せざるを得ない」ことを追う]
+$R = \mathbb{C}[[u]], \ \mathfrak{m} = (u)$ とし、3次多項式 $f(x) = x^3 - 1 + u(2x + 1)$ を考える。$u = 0$ では
+\[
+f_0(x) = x^3 - 1 = \underbrace{(x - 1)}_{A_0(x)} \underbrace{(x^2 + x + 1)}_{B_0(x)}
+\]
+と分解し、$A_0(1) = 0, \ B_0(1) = 3 \neq 0$ なので $\gcd(A_0, B_0) = 1$ である。
+\begin{itemize}
+\item \textbf{Step 1 のベズー等式：} 多項式の割り算より $x^2 + x + 1 = (x + 2)(x - 1) + 3$ なので、
+\[
+\underbrace{\left(-\frac{1}{3}(x + 2)\right)}_{P_0(x)} (x - 1) + \underbrace{\frac{1}{3}}_{Q_0(x)} (x^2 + x + 1) = 1
+\]
+が成り立つ。
+\item \textbf{$n = 1$ までの確定（帰納法の仮定）：} 2つの分解 $f = AB = \tilde{A}\tilde{B}$ が $\bmod\, u^2$ まで一致して、
+\[
+A(x) = x - 1 + u + \alpha_2 u^2 + O(u^3), \qquad \tilde{A}(x) = x - 1 + u + \tilde{\alpha}_2 u^2 + O(u^3)
+\]
+\[
+B(x) = x^2 + x + 1 + u(x - 1) + u^2(b_1 x + b_0) + O(u^3), \qquad \tilde{B}(x) = x^2 + x + 1 + u(x - 1) + u^2(\tilde{b}_1 x + \tilde{b}_0) + O(u^3)
+\]
+と書けているとする。差をとると $\Delta A(x) = c_2 u^2 + O(u^3)$（$c_2 = \tilde{\alpha}_2 - \alpha_2 \in \mathbb{C}$、$\deg \Delta A = 0 < 1$）、$\Delta B(x) = (d_1 x + d_0)u^2 + O(u^3)$ である。
+\item \textbf{Step 3〜4 の適用（$\bmod\, u^3$）：} $\Delta A \Delta B = O(u^4) \equiv 0 \pmod{u^3}$ なので、式 \eqref{eq:mod-mn1} は
+\[
+(x^2 + x + 1) c_2 + (x - 1)(d_1 x + d_0) = 0 \quad \text{in } \mathbb{C}[x]
+\]
+となる。これを式 \eqref{eq:div-A} の形 $\Delta A \equiv A_0(P_0 \Delta A - Q_0 \Delta B) \pmod{u^3}$ に代入すると、
+\[
+c_2 = (x - 1) \left[ -\frac{1}{3}(x + 2) c_2 - \frac{1}{3}(d_1 x + d_0) \right]
+\]
+が得られる。左辺 $c_2$ は\textbf{定数（次数 $0$）}であるのに対し、右辺はモニック1次式 $(x - 1)$ の倍数である。もし右辺の $[\cdots]$ が非零多項式なら右辺の次数は $1$ 以上になってしまい矛盾する。したがって $[\cdots] = 0$ かつ $c_2 = 0$ となり、続けて $(x - 1)(d_1 x + d_0) = 0$ から $d_1 = d_0 = 0$ も強制される。
+\end{itemize}
+\end{example}
+
+\section{証明 2：シルベスター行列と終結式による別証}
+
+\subsection{線形写像の単射性による証明}
+
+基礎環が形式べき級数環 $R = k[[u]]$（$k$ は任意の体）である場合、\textbf{シルベスター行列（Sylvester matrix）}の可逆性を用いると、各次数の差 $\Delta A_n, \Delta B_n$ が同次連立一次方程式の自明解になることから一意性を直接示せる。
+
+\begin{proof}[定理 \ref{thm:uniqueness} の別証（シルベスター行列と終結式 $\mathrm{Res}(A_0, B_0) \neq 0$ による証明）]
+\begin{enumerate}
+\item $r = \deg A_0, \ s = \deg B_0$ とおく。$A, \tilde{A}$ は次数 $r$ のモニック多項式、$B, \tilde{B}$ は次数 $s$ のモニック多項式であるから、差 $\Delta A = \tilde{A} - A$ と $\Delta B = \tilde{B} - B$ は $\deg_x \Delta A < r$、$\deg_x \Delta B < s$ を満たす。これらを $u$ のべき級数として
+\[
+\Delta A(x) = \sum_{n=1}^\infty u^n \Delta A_n(x), \qquad \Delta B(x) = \sum_{n=1}^\infty u^n \Delta B_n(x) \qquad \bigl(\Delta A_n, \Delta B_n \in k[x], \ \deg \Delta A_n < r, \ \deg \Delta B_n < s\bigr)
+\]
+と展開する。
+\item $n$ に関する帰納法で $\Delta A_1 = \dots = \Delta A_{n-1} = 0$ かつ $\Delta B_1 = \dots = \Delta B_{n-1} = 0$ と仮定する（$n = 1$ のときは条件空虚で成立）。このとき $\Delta A = O(u^n)$ かつ $\Delta B = O(u^n)$ なので、積は $\Delta A \Delta B = O(u^{2n})$ となる（$n \ge 1$ より $2n \ge n+1$）。したがって、恒等式
+\[
+B(x)\Delta A(x) + A(x)\Delta B(x) + \Delta A(x)\Delta B(x) = 0
+\]
+の両辺の $u^n$ の係数を取り出すと、$\Delta A \Delta B$ の寄与は消え、$A \equiv A_0, \ B \equiv B_0 \pmod u$ より
+\[
+B_0(x)\Delta A_n(x) + A_0(x)\Delta B_n(x) = 0 \quad \text{in } k[x]
+\]
+が得られる。
+\item $k$-ベクトル空間の同型 $k[x]_{< r} \oplus k[x]_{< s} \to k[x]_{< r+s}$ を $(\Phi, \Psi) \mapsto B_0 \Phi + A_0 \Psi$ で定義すると、標準基底（降べき順）に関する表現行列は $(r+s) \times (r+s)$ の\textbf{シルベスター行列} $\mathrm{Syl}(A_0, B_0)$ であり、その行列式は終結式 $\det \mathrm{Syl}(A_0, B_0) = \mathrm{Res}(A_0, B_0)$ に一致する。$\gcd(A_0, B_0) = 1$ より $\mathrm{Res}(A_0, B_0) \neq 0$ であるから $\mathrm{Syl}(A_0, B_0)$ は正則行列であり、同次一次方程式 $\mathrm{Syl}(A_0, B_0)\mathbf{v}_n = \mathbf{0}$ の解は自明解 $\mathbf{v}_n = \mathbf{0}$（すなわち $\Delta A_n = 0, \ \Delta B_n = 0$）のみに限られる。帰納法によりすべての $n \ge 1$ で $\Delta A_n = \Delta B_n = 0$ となる。
+\end{enumerate}
+\end{proof}
+
+\subsection{具体例 2：$5 \times 5$ シルベスター行列の自明核検証}
+
+\begin{example}[$f(x) = x^5 - 5(1+u)x + 4(1+u)$ における一意性の行列検証]
+$A_0(x) = (x - 1)^2 = x^2 - 2x + 1$（$r = 2$）、$B_0(x) = x^3 + 2x^2 + 3x + 4$（$s = 3$）に対し、2つの持ち上げの $u^n$ 次における差を $\Delta A_n(x) = c_1 x + c_0$、$\Delta B_n(x) = d_2 x^2 + d_1 x + d_0$ とおく。$B_0 \Delta A_n + A_0 \Delta B_n = 0$ は次の $5 \times 5$ 同次連立一次方程式になる：
+\[
+\begin{pmatrix}
+1 & 0 & 1 & 0 & 0 \\
+2 & 1 & -2 & 1 & 0 \\
+3 & 2 & 1 & -2 & 1 \\
+4 & 3 & 0 & 1 & -2 \\
+0 & 4 & 0 & 0 & 1
+\end{pmatrix}
+\begin{pmatrix} c_1 \\ c_0 \\ d_2 \\ d_1 \\ d_0 \end{pmatrix}
+=
+\begin{pmatrix} 0 \\ 0 \\ 0 \\ 0 \\ 0 \end{pmatrix}
+\]
+この行列の行列式（終結式）は $\mathrm{Res}(A_0, B_0) = B_0(1)^2 = 10^2 = 100 \neq 0$ である。$A_0(x)$ が重根 $(x-1)^2$ を持っていても、$B_0(x)$ と共通根を持たない限り終結式は非零であり、カーネル（解空間）は $0$ 次元 $(c_1, c_0, d_2, d_1, d_0)^T = \mathbf{0}$ しか存在しない。
+\end{example}
+
+\section{一意性が破れる境界線（反例集）}
+
+定理 \ref{thm:uniqueness} の 3つの仮定（① $\gcd(A_0, B_0) = 1$、② モニック性、③ ハウスドルフ条件 $\bigcap \mathfrak{m}^n = \{0\}$）のうち\textbf{どれか 1つでも欠けると、一意性は即座に崩壊}する。以下の 3つの反例でその仕組みを確認する。
+
+\subsection{反例 A：$\gcd(A_0, B_0) \neq 1$ による一意性の崩壊}
+
+\begin{counterexample}[共通根を持つ場合に起こる 3つの現象]
+$R = \mathbb{C}[[u]], \ \mathfrak{m} = (u)$ において、$A_0(x) = x, \ B_0(x) = x$（共通根 $x = 0$ を持つ）とすると、$\mathrm{Res}(A_0, B_0) = 0$ となり、摂動項の選び方によって次の 3通りの破綻が起こる：
+\begin{enumerate}
+\item \textbf{有限個（2通り）の異なるモニック分解が存在する例：}\\
+$f(x) = x^2 - u^2$ に対し、次の 2つのモニック分解はどちらも $u = 0$ で $A_0(x) = B_0(x) = x$ に一致するが、$\mathbb{C}[[u]][x]$ 内で異なる分解である：
+\[
+f(x) = \underbrace{(x - u)}_{A(x)} \underbrace{(x + u)}_{B(x)} = \underbrace{(x + u)}_{\tilde{A}(x)} \underbrace{(x - u)}_{\tilde{B}(x)}
+\]
+ここで $\Delta A(x) = \tilde{A}(x) - A(x) = 2u \neq 0$、$\Delta B(x) = -2u \neq 0$ である。$2 \times 2$ シルベスター方程式 $x \Delta A_1 + x \Delta B_1 = 0$ を見ると、行列 $\begin{pmatrix} 1 & 1 \\ 0 & 0 \end{pmatrix}$ のランクが $1$ に退化しているため、$(c_0, d_0) = (2, -2)$ という非自明な解が生き残る。
+\item \textbf{連続無限個の異なるモニック分解が存在する例：}\\
+$f(x) = x^2$（摂動 $0$）に対してさえ、任意の複素数 $c \in \mathbb{C}$（さらには任意の $h(u) \in u\mathbb{C}[[u]]$）に対して
+\[
+x^2 = \bigl(x + c u\bigr)\bigl(x - c u\bigr)
+\]
+となり、無数の異なるモニック分解が存在する。
+\item \textbf{そもそも $\mathbb{C}[[u]][x]$ 内に分解が存在しない例：}\\
+$f(x) = x^2 - u$ は $u = 0$ で $x \cdot x$ に分解するが、根 $\pm \sqrt{u}$ は半整数べきを必要とするため、$\mathbb{C}[[u]][x]$ 内には分解そのものが存在しない。
+\end{enumerate}
+\end{counterexample}
+
+\subsection{反例 B：モニック性を外した場合の単元倍の自由度}
+
+\begin{counterexample}[最高次係数を固定しないと無限個の分解が生じる]
+$f(x) = x^2 - 1 - u$ は $u = 0$ で $(x - 1)(x + 1)$ と互いに素に分解する。モニック分解は $A(x) = x - \sqrt{1+u}$、$B(x) = x + \sqrt{1+u}$ のただ 1通りであるが、モニック条件を外すと、定数項が $1$ である任意の可逆べき級数（単元）$U(u) = 1 + c_1 u + c_2 u^2 + \dots \in \mathbb{C}[[u]]^\times$ を用いて
+\[
+f(x) = \Bigl(U(u)\bigl(x - \sqrt{1+u}\bigr)\Bigr) \Bigl(U(u)^{-1}\bigl(x + \sqrt{1+u}\bigr)\Bigr)
+\]
+と書けるため、$\overline{A}(x) = x - 1, \ \overline{B}(x) = x + 1$ を満たす分解が無限個生じる。証明 1 の Step 4 で「$\Delta A = A C$ かつ $\deg \Delta A < \deg A$ から $C = 0$」を導けたのは、まさに $A, \tilde{A}$ がモニックであるため最高次が打ち消し合って $\deg \Delta A < r$ が保証されていたからである。
+\end{counterexample}
+
+\subsection{反例 C：ハウスドルフ条件 $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ が破れる環}
+
+\begin{counterexample}[無限次まで一致するのに真の分解が異なる例]
+原点 $t = 0$ の近傍で定義された滑らかな関数芽の環 $R = C^\infty(\mathbb{R})_0$ は、極大イデアル $\mathfrak{m} = \{g \in R \mid g(0) = 0\}$ を持つ局所環であるが、コーシーの平らな関数
+\[
+\varepsilon(t) = \begin{cases} e^{-1/t^2} & (t \neq 0), \\ 0 & (t = 0) \end{cases}
+\]
+はすべての $n \ge 1$ に対して $\varepsilon^{(n)}(0) = 0$ となるため、$\varepsilon \in \bigcap_{n=1}^\infty \mathfrak{m}^n$ でありながら $\varepsilon \neq 0$ である。この環上の多項式 $f(x) = x^2 - 1 - \varepsilon(t)(2 + \varepsilon(t))$ を考えると、
+\[
+f(x) = \bigl(x - 1 - \varepsilon(t)\bigr)\bigl(x + 1 + \varepsilon(t)\bigr)
+\]
+という分解を持つ。一方で、すべての $n \ge 1$ に対して法 $\mathfrak{m}^n$ では $\varepsilon(t) \equiv 0 \pmod{\mathfrak{m}^n}$ なので、$(x - 1)(x + 1)$ と $(x - 1 - \varepsilon(t))(x + 1 + \varepsilon(t))$ は\textbf{すべての有限次 $n$ で一致しているにもかかわらず、$R[x]$ の元としては異なる分解}になる（もし $f(x) = x^2 - 1$ ととっても、平らな関数は零因子であり $\varepsilon(t)\eta(t) = 0$ となる非零の平らな関数 $\eta(t)$ をとれば $(x - 1 + \varepsilon)(x + 1 + \eta)$ のような例も構成できる）。これが Step 5 で $\bigcap_{n=1}^\infty \mathfrak{m}^n = \{0\}$ を必要とする理由である。
+\end{counterexample}
+
+\end{document}

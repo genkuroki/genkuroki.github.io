@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ヘンゼルの補題の明示公式における「多項式性（負べきの消滅）」の完全証明</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        tags: 'ams'
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent-teal: #0f766e;
+      --accent-teal-bg: #f0fdfa;
+      --accent-teal-border: #99f6e4;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fffbeb;
+      --accent-amber-border: #fde68a;
+      --accent-purple: #6d28d9;
+      --accent-purple-bg: #f5f3ff;
+      --accent-purple-border: #ddd6fe;
+      --accent-rose: #be123c;
+      --accent-rose-bg: #fff1f2;
+      --accent-rose-border: #fecdd3;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    /* Header */
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 3.2rem 1.5rem 2.7rem;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .hero-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+
+    header.hero h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    header.hero p.subtitle {
+      margin: 0;
+      max-width: 920px;
+      color: #e0f2fe;
+      font-size: 1.01rem;
+      line-height: 1.72;
+    }
+
+    /* Layout */
+    .layout-container {
+      max-width: 1180px;
+      margin: 2.2rem auto 4rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 275px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Sidebar TOC */
+    nav.toc {
+      position: sticky;
+      top: 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 1.25rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+    }
+
+    nav.toc h2 {
+      margin: 0 0 0.75rem;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.45rem;
+    }
+
+    nav.toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav.toc > ul > li {
+      margin-bottom: 0.65rem;
+    }
+
+    nav.toc a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.87rem;
+      font-weight: 600;
+      display: block;
+      padding: 0.25rem 0.45rem;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav.toc a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    nav.toc ul ul {
+      margin-top: 0.22rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border-light);
+    }
+
+    nav.toc ul ul a {
+      font-weight: 400;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      padding: 0.16rem 0.4rem;
+    }
+
+    /* Main Content */
+    main.content {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 2.25rem 2.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    section {
+      margin-bottom: 3.3rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2.chapter-title {
+      font-size: 1.48rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 0.5rem;
+      margin: 0 0 1.4rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .chapter-num {
+      font-size: 0.83rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.15rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.16rem;
+      color: #0f172a;
+      margin: 1.8rem 0 0.8rem;
+      padding-left: 0.7rem;
+      border-left: 4px solid #3b82f6;
+    }
+
+    h4 {
+      font-size: 1.02rem;
+      color: #1e293b;
+      margin: 1.3rem 0 0.55rem;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1.1rem;
+      padding-left: 1.5rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Math Boxes */
+    .math-box {
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin: 1.35rem 0;
+      border: 1px solid var(--border-light);
+      border-left-width: 5px;
+      overflow-x: auto;
+    }
+
+    .box-theorem {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      border-left-color: var(--primary);
+    }
+
+    .box-lemma {
+      background: var(--accent-teal-bg);
+      border-color: var(--accent-teal-border);
+      border-left-color: var(--accent-teal);
+    }
+
+    .box-example {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber-border);
+      border-left-color: var(--accent-amber);
+    }
+
+    .box-remark {
+      background: var(--accent-purple-bg);
+      border-color: var(--accent-purple-border);
+      border-left-color: var(--accent-purple);
+    }
+
+    .box-counter {
+      background: var(--accent-rose-bg);
+      border-color: var(--accent-rose-border);
+      border-left-color: var(--accent-rose);
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.98rem;
+    }
+
+    .box-theorem .box-title { color: var(--primary); }
+    .box-lemma .box-title { color: var(--accent-teal); }
+    .box-example .box-title { color: var(--accent-amber); }
+    .box-remark .box-title { color: var(--accent-purple); }
+    .box-counter .box-title { color: var(--accent-rose); }
+
+    .proof-block {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 1.25rem 1.45rem;
+      margin: 1rem 0 1.5rem;
+      overflow-x: auto;
+    }
+
+    .proof-header {
+      font-weight: 700;
+      font-style: italic;
+      color: #334155;
+      margin-bottom: 0.75rem;
+      font-size: 1.02rem;
+    }
+
+    .step-label {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 5px;
+      margin-right: 0.45rem;
+    }
+
+    .qed {
+      text-align: right;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.5rem;
+    }
+
+    /* Logic Flow Grid */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin: 1.3rem 0;
+    }
+
+    .flow-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--accent-teal);
+      border-radius: 9px;
+      padding: 0.9rem 1rem;
+    }
+
+    .flow-card .flow-step {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      letter-spacing: 0.04em;
+    }
+
+    .flow-card h4 {
+      margin: 0.25rem 0 0.4rem;
+      font-size: 0.94rem;
+      color: #0f172a;
+    }
+
+    .flow-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.4rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border-light);
+      padding: 0.72rem 0.85rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfdfe;
+    }
+
+    /* Interactive Simulator */
+    .sim-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin: 1.5rem 0;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sim-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .sim-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sim-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sim-output-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 1.15rem 1.25rem;
+      overflow-x: auto;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--accent-teal-bg);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.1rem 0.5rem;
+      border-radius: 5px;
+      margin-right: 0.4rem;
+    }
+
+    @media (max-width: 920px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+      nav.toc {
+        position: static;
+        max-height: none;
+      }
+      main.content {
+        padding: 1.6rem 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">可換環論 × 形式ローラン級数・明示公式 講義ノート</div>
+    <h1>ヘンゼルの補題の明示公式における<br>「多項式性（負べきの消滅）」の完全証明</h1>
+    <p class="subtitle">
+      明示公式（輪郭積分や頂点作用素による表示）では、持ち上げられた因子 $A(x), B(x)$ が最初は無限遠点 $x = \infty$ での形式ローラン級数環 $\mathbb{C}[[u]]((x^{-1}))$ の元として定義されます。本ノートでは、なぜ無限に続くはずの負べき部分 $A_-(x), B_-(x)$（$x^{-1}$ 以下の項）がすべての次数で $0$ になり、結果として $A(x), B(x)$ が有限次のモニック多項式になるのかを 4 つのステップで完全に解明します。
+    </p>
+  </div>
+</header>
+
+<div class="layout-container">
+  <nav class="toc" aria-label="目次">
+    <h2>目次</h2>
+    <ul>
+      <li>
+        <a href="#sec-premise">0. 前提：なぜ最初は $x^{-1}$ の負べきが現れるのか</a>
+        <ul>
+          <li><a href="#sec-laurent-decomp">多項式部分 $A_+$ と負べき部分 $A_-$ の分解</a></li>
+          <li><a href="#sec-denom-lemma">重要補題：分母構造（真分数表示）</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-proof">1. 負べき消滅とモニック性の 4 ステップ完全証明</a>
+        <ul>
+          <li><a href="#sec-flow">証明の論理構造（4段階フロー）</a></li>
+          <li><a href="#sec-steps-detail">Step 1〜Step 4 の厳密証明</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-examples">2. 具体的な手計算による追跡例</a>
+        <ul>
+          <li><a href="#sec-ex1">具体例 1：$f(x) = (x - 1)(x + 1) - u$ での追跡</a></li>
+          <li><a href="#sec-ex2">具体例 2：2次因子 $A_0(x) = x^2 + 1$ を含む場合の追跡</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-counterexample">3. なぜ「分母の構造（極の分離）」が不可欠なのか</a>
+      </li>
+      <li><a href="#sec-sim">4. インタラクティブ検証：分母払いと整除関係シミュレータ</a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+
+    <!-- 0. Premise -->
+    <section id="sec-premise">
+      <h2 class="chapter-title"><span class="chapter-num">第0章</span> 前提：なぜ最初は $x^{-1}$ の負べきが現れるのか</h2>
+
+      <h3 id="sec-laurent-decomp">0.1 多項式部分 $A_+(x)$ と負べき部分 $A_-(x)$ の分解</h3>
+      <p>
+        ヘンゼルの補題の明示公式（輪郭積分や頂点作用素による表示）では、持ち上げられた因子 $A(x)$ と $B(x)$ をまず<strong>無限遠点 $x = \infty$ での形式ローラン級数環 $\mathbb{C}[[u]]((x^{-1}))$ の元</strong>として次のように定義します：
+        $$A(x) = A_0(x)\exp\!\bigl(\text{$O(x^{-1})$ の級数}\bigr), \qquad B(x) = B_0(x)\exp\!\bigl(\text{$O(x^{-1})$ の級数}\bigr)$$
+        ここで $A_0(x)$ は次数 $r$ のモニック多項式、$B_0(x)$ は次数 $s$ のモニック多項式です。指数関数 $\exp(\cdots) = 1 + c_1(u)x^{-1} + c_2(u)x^{-2} + \dots$ を展開して $A_0(x) = x^r + a_{r-1}x^{r-1} + \dots + a_0$ に掛けると、$A(x)$ は一般に正べき（多項式）部分と負べき部分に分裂します：
+        $$A(x) = \underbrace{x^r + \tilde{a}_{r-1}(u)x^{r-1} + \dots + \tilde{a}_0(u)}_{A_+(x) \in \mathbb{C}[[u]][x]\text{（多項式部分）}} + \underbrace{\tilde{a}_{-1}(u)x^{-1} + \tilde{a}_{-2}(u)x^{-2} + \dots}_{A_-(x) \in x^{-1}\mathbb{C}[[u]][[x^{-1}]]\text{（負べき部分）}}$$
+        $B(x) = B_+(x) + B_-(x)$ もまったく同様です。明示公式の定義そのままでは、$x^{-1}, x^{-2}, \dots$ の項が消えるかどうかは自明ではありません。
+      </p>
+
+      <h3 id="sec-denom-lemma">0.2 重要補題：$A_{-,m}(x)$ と $B_{-,m}(x)$ の分母構造（真分数表示）</h3>
+      <p>
+        $A_-(x)$ と $B_-(x)$ を摂動パラメータ $u$ のべき級数として
+        $$A_-(x) = \sum_{m=1}^\infty u^m A_{-,m}(x), \qquad B_-(x) = \sum_{m=1}^\infty u^m B_{-,m}(x)$$
+        と展開します（$u = 0$ では $A(x) = A_0(x), \ B(x) = B_0(x)$ と多項式に一致するため、$m = 0$ の項 $A_{-,0}, B_{-,0}$ は $0$ です）。
+      </p>
+
+      <div class="math-box box-lemma">
+        <div class="box-title">補題（明示公式から従う負べき部分の真分数表示）</div>
+        明示公式における指数の中身は部分分数射影 $\pi_{A_0}\!\left(\frac{g(x)^n}{A_0(x)^n B_0(x)^n}\right)$（$A_0(x)$ の根にのみ極を持つ有理式）および $\pi_{B_0}\!\left(\frac{g(x)^n}{A_0(x)^n B_0(x)^n}\right)$（$B_0(x)$ の根にのみ極を持つ有理式）で構成されている。したがって、各 $m \ge 1$ について $A_{-,m}(x)$ と $B_{-,m}(x)$ はそれぞれ <strong>$A_0(x)^m$ と $B_0(x)^m$ のみを分母に持つ真分数式（分子の次数 $&lt;$ 分母の次数）</strong>になっている：
+        $$A_{-,m}(x) = \frac{C_m(x)}{A_0(x)^m} \quad \bigl(C_m(x) \in \mathbb{C}[x], \ \deg C_m &lt; mr\bigr), \qquad B_{-,m}(x) = \frac{D_m(x)}{B_0(x)^m} \quad \bigl(D_m(x) \in \mathbb{C}[x], \ \deg D_m &lt; ms\bigr) \tag{1}$$
+      </div>
+    </section>
+
+    <!-- 1. Proof -->
+    <section id="sec-proof">
+      <h2 class="chapter-title"><span class="chapter-num">第1章</span> 負べき消滅とモニック性の 4 ステップ完全証明</h2>
+
+      <h3 id="sec-flow">1.1 証明の論理構造（4 段階フロー）</h3>
+      <div class="flow-grid">
+        <div class="flow-card">
+          <div class="flow-step">STEP 1：多項式条件</div>
+          <h4>負べき部分の相殺</h4>
+          <p>$A(x)B(x) = f(x) \in \mathbb{C}[[u]][x]$ より、展開式の $x^{-1}$ 以下の項は全体として $0$ になる。</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 2：最小反例法</div>
+          <h4>最小次数 $m \ge 1$ の抽出</h4>
+          <p>非線形項 $A_- B_- = O(u^{2m})$ は $u^m$ に寄与せず、線形関係 $A_0 B_{-,m} + B_0 A_{-,m} = Q_m$ を得る。</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 3：分母払いと整除</div>
+          <h4>$\gcd(A_0, B_0) = 1$ の適用</h4>
+          <p>$A_0^m B_0^m$ を掛けて分母を払うと $A_0^m \mid C_m$ となり、次数比較 $\deg C_m &lt; mr$ から $C_m = 0$ が強制される。</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 4：有限次・モニック性</div>
+          <h4>多項式としての確定</h4>
+          <p>$A_- = B_- = 0$ により無限級数が打ち切られ、$A_0(x)(1 + O(x^{-1}))$ の定義からモニック多項式となる。</p>
+        </div>
+      </div>
+
+      <h3 id="sec-steps-detail">1.2 Step 1〜Step 4 の厳密証明</h3>
+
+      <div class="proof-block">
+        <div class="proof-header">定理（明示公式で定義された $A(x), B(x)$ のモニック多項式性）の証明</div>
+
+        <p>
+          <span class="step-label">Step 1</span><strong>積 $A(x)B(x) = f(x)$ の展開と「負べきの消滅」</strong><br>
+          明示公式の代数的性質（あるいは頂点作用素の積の恒等式）から、ローラン級数としての積 $A(x)B(x)$ は元の多項式 $f(x)$ に一致することがすでに分かっている：
+          $$\bigl(A_+(x) + A_-(x)\bigr)\bigl(B_+(x) + B_-(x)\bigr) = f(x) \in \mathbb{C}[[u]][x]$$
+          左辺を展開して多項式同士の積 $A_+(x)B_+(x) \in \mathbb{C}[[u]][x]$ を右辺へ移項すると、
+          $$A_+(x)B_-(x) + B_+(x)A_-(x) + A_-(x)B_-(x) = f(x) - A_+(x)B_+(x) \in \mathbb{C}[[u]][x] \tag{2}$$
+          となる。右辺は多項式であるから、<strong>$x^{-1}, x^{-2}, \dots$ の負べきの項を一切含まない</strong>。
+        </p>
+
+        <p>
+          <span class="step-label">Step 2</span><strong>最小次数 $m \ge 1$ に着目する帰納法（背理法）</strong><br>
+          すべての $m \ge 1$ で $A_{-,m}(x) = B_{-,m}(x) = 0$ であることを示すため、背理法（最小反例法）をとる。もし $A_-(x) \neq 0$ または $B_-(x) \neq 0$ ならば、$A_{-,m}(x) \neq 0$ または $B_{-,m}(x) \neq 0$ となる<strong>最小の整数 $m \ge 1$</strong> が存在する。<br><br>
+          このとき $1 \le k \le m - 1$ に対しては $A_{-,k} = B_{-,k} = 0$ であるから、
+          $$A_-(x) = u^m A_{-,m}(x) + O(u^{m+1}), \qquad B_-(x) = u^m B_{-,m}(x) + O(u^{m+1})$$
+          と書ける。これらを式 (2) に代入して両辺の $u^m$ の係数を取り出す：
+        </p>
+        <ul>
+          <li>$A_-(x)B_-(x) = O(u^{2m})$ であるが、$m \ge 1$ より $2m \ge m + 1 &gt; m$ であるため、<strong>非線形項 $A_- B_-$ は $u^m$ の係数にまったく寄与しない</strong>。</li>
+          <li>$A_+(x) = A_0(x) + O(u)$、$B_+(x) = B_0(x) + O(u)$ であるから、$A_+ B_- + B_+ A_-$ の $u^m$ の係数は $u^0$ の部分（$A_0, B_0$）と $u^m$ の部分（$B_{-,m}, A_{-,m}$）の積だけで決まる。</li>
+        </ul>
+        <p>
+          したがって、式 (2) の両辺の $u^m$ の係数を比較すると、多項式 $Q_m(x) := [f(x) - A_+(x)B_+(x)]_{u^m} \in \mathbb{C}[x]$ を用いて
+          $$A_0(x) B_{-,m}(x) + B_0(x) A_{-,m}(x) = Q_m(x) \in \mathbb{C}[x] \tag{3}$$
+          が成り立つ（$x^{-1}$ 以下の負べき部分だけを取り出せば $\bigl[A_0(x) B_{-,m}(x) + B_0(x) A_{-,m}(x)\bigr]_{x^{&lt;0}} = 0$ という等式である）。
+        </p>
+
+        <p>
+          <span class="step-label">Step 3</span><strong>「分母を払う」操作と $\gcd(A_0, B_0) = 1$ からの矛盾</strong><br>
+          式 (3) に式 (1) の $A_{-,m}(x) = \frac{C_m(x)}{A_0(x)^m}$、$B_{-,m}(x) = \frac{D_m(x)}{B_0(x)^m}$ を代入し、両辺に $A_0(x)^m B_0(x)^m$ を掛けて<strong>分母を払う</strong>：
+          $$A_0(x)^{m+1} D_m(x) + B_0(x)^{m+1} C_m(x) = A_0(x)^m B_0(x)^m Q_m(x) \quad \text{in } \mathbb{C}[x] \tag{4}$$
+          これは普通の多項式環 $\mathbb{C}[x]$ における等式である。ここから次のように矛盾を導く：
+        </p>
+        <ol>
+          <li>
+            <strong>整除関係：</strong> 式 (4) の左辺第 1 項 $A_0(x)^{m+1} D_m(x)$ と右辺 $A_0(x)^m B_0(x)^m Q_m(x)$ はともに多項式 $A_0(x)^m$ で割り切れる。よって左辺第 2 項も $A_0(x)^m$ で割り切れなければならない：
+            $$A_0(x)^m \;\Big|\; B_0(x)^{m+1} C_m(x) \quad \text{in } \mathbb{C}[x]$$
+          </li>
+          <li>
+            <strong>互いに素性の適用：</strong> 仮定より $\gcd(A_0, B_0) = 1$ であるから、それらのべき乗同士も互いに素、すなわち $\gcd\bigl(A_0(x)^m, \, B_0(x)^{m+1}\bigr) = 1$ である。ユークリッドの補題より、$A_0(x)^m$ は $C_m(x)$ 自身を割り切る：
+            $$A_0(x)^m \;\Big|\; C_m(x) \quad \text{in } \mathbb{C}[x]$$
+          </li>
+          <li>
+            <strong>次数比較による帰結：</strong> 式 (1) より $\deg C_m &lt; mr = \deg\bigl(A_0(x)^m\bigr)$ である。次数 $mr$ の多項式で割り切れる次数 $mr$ 未満の多項式はゼロ多項式しか存在しないため、
+            $$C_m(x) = 0 \implies A_{-,m}(x) = 0$$
+            が強制される。
+          </li>
+          <li>
+            <strong>対称性：</strong> まったく同様に、式 (4) を $B_0(x)^m$ で割る整除関係と $\gcd(B_0^m, A_0^{m+1}) = 1$、および $\deg D_m &lt; ms$ を用いると、$D_m(x) = 0$ すなわち $B_{-,m}(x) = 0$ も強制される。
+          </li>
+        </ol>
+        <p>
+          これは「$A_{-,m} \neq 0$ または $B_{-,m} \neq 0$」という最小次数 $m$ の仮定に矛盾する。よってすべての $m \ge 1$ で $A_{-,m} = B_{-,m} = 0$、すなわち $A_-(x) = B_-(x) = 0$ である。
+        </p>
+
+        <p style="margin-bottom:0;">
+          <span class="step-label">Step 4</span><strong>なぜ「モニック多項式」と結論できるのか</strong><br>
+          $A_-(x) = 0$ が示されたことで、無限に続いていた $x^{-1}, x^{-2}, \dots$ の項がすべて消え、$A(x) = A_+(x) \in \mathbb{C}[[u]][x]$ は<strong>有限次の多項式</strong>になる。<br><br>
+          さらに最高次係数を見ると、$A(x) = A_0(x)\bigl(1 + O(x^{-1})\bigr)$ の定義より、$x^r$（$r = \deg A_0$）よりも高い次数の項は現れず、$x^r$ の係数は $A_0(x)$ の最高次係数 $1$ に一致する。したがって $A(x)$ は次数 $r$ の<strong>モニック多項式</strong>であり、同様に $B(x)$ は次数 $s$ の<strong>モニック多項式</strong>であることが確定する。
+        </p>
+        <div class="qed">$\blacksquare$</div>
+      </div>
+    </section>
+
+    <!-- 2. Concrete Examples -->
+    <section id="sec-examples">
+      <h2 class="chapter-title"><span class="chapter-num">第2章</span> 具体的な手計算による追跡例</h2>
+
+      <h3 id="sec-ex1">2.1 具体例 1：$f(x) = (x - 1)(x + 1) - u$ での追跡（$m = 1$）</h3>
+
+      <div class="math-box box-example">
+        <div class="box-title">具体例 1：1次因子同士の分解における分母払いと定数項の強制消滅</div>
+        <p>
+          $A_0(x) = x - 1$（$r = 1$）、$B_0(x) = x + 1$（$s = 1$）、$g(x) = -1$ とします。$m = 1$ の次の負べき部分に対して、式 (3) は
+          $$(x - 1) B_{-,1}(x) + (x + 1) A_{-,1}(x) = Q_1(x) \in \mathbb{C}[x]$$
+          となります。補題の真分数表示 (1) より、$A_{-,1}(x) = \frac{c_1}{x - 1}$、$B_{-,1}(x) = \frac{d_1}{x + 1}$（$c_1, d_1 \in \mathbb{C}$ は定数）の形をしているため、両辺に $(x - 1)(x + 1)$ を掛けて分母を払うと
+          $$(x - 1)^2 d_1 + (x + 1)^2 c_1 = (x - 1)(x + 1) Q_1(x)$$
+          となります。
+        </p>
+        <p style="margin-bottom:0;">
+          この多項式等式において、左辺第 1 項 $(x - 1)^2 d_1$ と右辺 $(x - 1)(x + 1)Q_1(x)$ はともに $(x - 1)$ で割り切れるため、$(x - 1) \mid (x + 1)^2 c_1$ が成り立ちます。$\gcd(x - 1, (x + 1)^2) = 1$ より $(x - 1) \mid c_1$ となりますが、$c_1$ は次数 $0$ の定数なので $c_1 = 0$ しかあり得ません（$x = 1$ を代入すれば $4c_1 = 0$ からも即座に分かります）。同様に $x = -1$ を代入すれば $4d_1 = 0 \implies d_1 = 0$ を得ます。
+        </p>
+      </div>
+
+      <h3 id="sec-ex2">2.2 具体例 2（追加）：2次因子 $A_0(x) = x^2 + 1$ を含む場合の追跡（$m = 1, 2$）</h3>
+
+      <div class="math-box box-example">
+        <div class="box-title">具体例 2：$f(x) = (x^2 + 1)(x - 1) - u x$ における $m = 2$ の分母払い</div>
+        <p>
+          $A_0(x) = x^2 + 1$（$r = 2$）、$B_0(x) = x - 1$（$s = 1$）のとき、$m = 1$ で $A_{-,1} = B_{-,1} = 0$ が示された後、$m = 2$ のステップでは式 (1) により
+          $$A_{-,2}(x) = \frac{C_2(x)}{(x^2 + 1)^2} \quad (\deg C_2 &lt; 4), \qquad B_{-,2}(x) = \frac{D_2(x)}{(x - 1)^2} \quad (\deg D_2 &lt; 2)$$
+          と書けます。式 (3) に両辺 $(x^2 + 1)^2 (x - 1)^2$ を掛けて分母を払うと、
+          $$(x^2 + 1)^3 D_2(x) + (x - 1)^3 C_2(x) = (x^2 + 1)^2 (x - 1)^2 Q_2(x) \quad \text{in } \mathbb{C}[x]$$
+          が得られます。
+        </p>
+        <p style="margin-bottom:0;">
+          ここで $(x^2 + 1)^2$ による整除性を見ると、$\gcd\bigl((x^2 + 1)^2, \, (x - 1)^3\bigr) = 1$ であるから $(x^2 + 1)^2 \mid C_2(x)$ が従います。$C_2(x)$ は高々 3次の多項式（$\deg C_2 &lt; 4$）であるのに対し、除数 $(x^2 + 1)^2 = x^4 + 2x^2 + 1$ は 4次多項式であるため、$C_2(x) = 0$ が強制されます。同様に $(x - 1)^2 \mid D_2(x)$ と $\deg D_2 &lt; 2$ から $D_2(x) = 0$ も直ちに従います。
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Why Denominator Structure Matters -->
+    <section id="sec-counterexample">
+      <h2 class="chapter-title"><span class="chapter-num">第3章</span> なぜ「分母の構造（極の分離）」が不可欠なのか</h2>
+      <p>
+        上の証明の Step 3 で決定的な役割を果たしたのは、<strong>「$A_{-,m}(x)$ の極は $A_0(x)$ の根に限られ、$B_{-,m}(x)$ の極は $B_0(x)$ の根に限られる」</strong>という補題（式 (1)）でした。なぜこの仮定なしでは負べきの消滅が言えないのかを、反例で確認しましょう。
+      </p>
+
+      <div class="math-box box-counter">
+        <div class="box-title">補足：もし分母に制限のない「任意の」ローラン級数を許すとどうなるか？</div>
+        <p>
+          仮に $A_{-,1}(x), B_{-,1}(x)$ が単なる $x^{-1}\mathbb{C}[[x^{-1}]]$ の任意の元だとすると、例えば $A_0(x) = x - 1, \ B_0(x) = x + 1$ に対して $A_{-,1}(x) = x^{-1}$ とおき、
+          $$B_{-,1}(x) := -\frac{x + 1}{x - 1} x^{-1} = -x^{-1} - 2x^{-2} - 2x^{-3} - 2x^{-4} - \dots \in x^{-1}\mathbb{C}[[x^{-1}]]$$
+          を選べば、
+          $$(x - 1) B_{-,1}(x) + (x + 1) A_{-,1}(x) = -(x + 1)x^{-1} + (x + 1)x^{-1} = 0$$
+          を満たす<strong>非零のローラン級数ペア</strong>が実際に作れてしまいます！
+        </p>
+        <p style="margin-bottom:0;">
+          この $B_{-,1}(x)$ が反例になってしまう理由は、$B_{-,1}(x)$ の分母が $B_0(x) = x + 1$ ではなく $x(x - 1)$ であり、本来 $A_0$ 側にあるはずの極 $x = 1$ や無限遠点由来でない極 $x = 0$ を勝手に取り込んでしまっているためです。明示公式では、輪郭積分 $\oint_{\Gamma_{A_0}}$ や部分分数射影 $\pi_{A_0}$ によって極の位置が $Z(A_0)$ と $Z(B_0)$ に厳密に隔離されているため、このような混合は決して起こりません。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>明示公式のローラン級数 $A_-, B_-$</th>
+              <th>制限のない一般のローラン級数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>$u^m$ 次の係数形</strong></td>
+              <td>$A_{-,m} = \frac{C_m}{A_0^m}, \quad B_{-,m} = \frac{D_m}{B_0^m}$</td>
+              <td>$x^{-1}\mathbb{C}[[x^{-1}]]$ の任意の無限級数</td>
+            </tr>
+            <tr>
+              <td><strong>極（特異点）の位置</strong></td>
+              <td>$A_{-,m}$ は $Z(A_0)$ のみ、$B_{-,m}$ は $Z(B_0)$ のみに局在</td>
+              <td>$Z(A_0)$ や $x = 0$ などの極が混在可能</td>
+            </tr>
+            <tr>
+              <td><strong>分母を払った後の帰結</strong></td>
+              <td>$A_0^m \mid C_m$ かつ $\deg C_m &lt; mr \implies C_m = 0$</td>
+              <td>共通分母が約分されず、非零の解が生き残る</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Simulator -->
+    <section id="sec-sim">
+      <h2 class="chapter-title"><span class="chapter-num">第4章</span> インタラクティブ検証：分母払いと整除関係シミュレータ</h2>
+      <p>
+        下のボタンからモデルを選択すると、$u^m$ 次における負べきの釣り合い方程式（式 (3)）から、$A_0(x)^m B_0(x)^m$ を掛けて分母を払った多項式等式（式 (4)）、そして整除関係と次数比較によって $C_m(x) = D_m(x) = 0$ が強制されるプロセスを段階的に確認できます。
+      </p>
+
+      <div class="sim-panel">
+        <div class="sim-controls" id="neg-preset-bar">
+          <button type="button" class="sim-btn active" data-preset="ex1">
+            モデル1：$A_0 = x - 1, \ B_0 = x + 1$（$m = 1$ 次）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ex2">
+            モデル2：$A_0 = x^2 + 1, \ B_0 = x - 1$（$m = 2$ 次・2次因子）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ex3">
+            モデル3：$A_0 = (x - 1)(x - 2), \ B_0 = x + 3$（$m = 1$ 次・複数根）
+          </button>
+          <button type="button" class="sim-btn" data-preset="ce">
+            反例モデル：極の分離がない場合の非零ローラン級数ペア
+          </button>
+        </div>
+
+        <div class="sim-output-box" id="neg-sim-output"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  (function () {
+    const MODELS = {
+      ex1: {
+        title: 'モデル 1：$A_0(x) = x - 1$（$r=1$）, $\\quad B_0(x) = x + 1$（$s=1$）, $\\quad m = 1$ 次',
+        isValid: true,
+        step1: '$A_{-,1}(x) = \\frac{c_0}{x - 1} \\quad (\\deg C_1 &lt; 1), \\qquad B_{-,1}(x) = \\frac{d_0}{x + 1} \\quad (\\deg D_1 &lt; 1)$',
+        step2: '$(x - 1) \\frac{d_0}{x + 1} + (x + 1) \\frac{c_0}{x - 1} = Q_1(x) \\in \\mathbb{C}[x]$',
+        step3: '$(x - 1)^2 d_0 + (x + 1)^2 c_0 = (x - 1)(x + 1) Q_1(x) \\quad \\text{in } \\mathbb{C}[x]$',
+        step4: '$(x - 1) \\mid (x + 1)^2 c_0$ かつ $\\gcd(x - 1, (x + 1)^2) = 1 \\implies (x - 1) \\mid c_0$。$\\deg c_0 &lt; 1$ より $c_0 = 0$。対称性より $d_0 = 0$。'
+      },
+      ex2: {
+        title: 'モデル 2：$A_0(x) = x^2 + 1$（$r=2$）, $\\quad B_0(x) = x - 1$（$s=1$）, $\\quad m = 2$ 次',
+        isValid: true,
+        step1: '$A_{-,2}(x) = \\frac{C_2(x)}{(x^2 + 1)^2} \\quad (\\deg C_2 &lt; 4), \\qquad B_{-,2}(x) = \\frac{D_2(x)}{(x - 1)^2} \\quad (\\deg D_2 &lt; 2)$',
+        step2: '$(x^2 + 1) \\frac{D_2(x)}{(x - 1)^2} + (x - 1) \\frac{C_2(x)}{(x^2 + 1)^2} = Q_2(x) \\in \\mathbb{C}[x]$',
+        step3: '$(x^2 + 1)^3 D_2(x) + (x - 1)^3 C_2(x) = (x^2 + 1)^2 (x - 1)^2 Q_2(x) \\quad \\text{in } \\mathbb{C}[x]$',
+        step4: '$(x^2 + 1)^2 \\mid C_2(x)$ かつ $\\deg C_2 &lt; 4 = \\deg (x^2 + 1)^2 \\implies C_2(x) = 0$。同様に $(x - 1)^2 \\mid D_2(x)$ かつ $\\deg D_2 &lt; 2 \\implies D_2(x) = 0$。'
+      },
+      ex3: {
+        title: 'モデル 3：$A_0(x) = (x - 1)(x - 2)$（$r=2$）, $\\quad B_0(x) = x + 3$（$s=1$）, $\\quad m = 1$ 次',
+        isValid: true,
+        step1: '$A_{-,1}(x) = \\frac{c_1 x + c_0}{(x - 1)(x - 2)} \\quad (\\deg C_1 &lt; 2), \\qquad B_{-,1}(x) = \\frac{d_0}{x + 3} \\quad (\\deg D_1 &lt; 1)$',
+        step2: '$(x - 1)(x - 2) \\frac{d_0}{x + 3} + (x + 3) \\frac{c_1 x + c_0}{(x - 1)(x - 2)} = Q_1(x) \\in \\mathbb{C}[x]$',
+        step3: '$(x - 1)^2(x - 2)^2 d_0 + (x + 3)^2 (c_1 x + c_0) = (x - 1)(x - 2)(x + 3) Q_1(x)$',
+        step4: '$(x - 1)(x - 2) \\mid (c_1 x + c_0)$ となるが、左辺は 2次式・右辺は高々 1次式なので $c_1 = c_0 = 0$。同様に $d_0 = 0$。'
+      },
+      ce: {
+        title: '反例モデル：分母構造（極の分離）を外した一般のローラン級数ペア',
+        isValid: false,
+        step1: '$A_{-,1}(x) = x^{-1}, \\qquad B_{-,1}(x) = -\\frac{x + 1}{x - 1} x^{-1} = -x^{-1} - 2x^{-2} - 2x^{-3} - \\dots$',
+        step2: '$(x - 1) B_{-,1}(x) + (x + 1) A_{-,1}(x) = -(x + 1)x^{-1} + (x + 1)x^{-1} = 0 \\in \\mathbb{C}[x]$',
+        step3: '$B_{-,1}(x)$ の分母が $B_0(x) = x + 1$ ではなく $x(x - 1)$ であるため、$A_0(x)^1 B_0(x)^1 = (x - 1)(x + 1)$ を掛けても分母 $x$ が消えない！',
+        step4: '明示公式では $B_{-,m}$ の極は $B_0$ の根のみに制限されているため、このような「$A_0$ の根や原点に極を持つローラン級数」は最初から排除されている。'
+      }
+    };
+
+    function renderModel(key) {
+      const m = MODELS[key];
+      const boxBg = m.isValid ? 'var(--primary-light)' : 'var(--accent-rose-bg)';
+      const boxBorder = m.isValid ? 'var(--primary-border)' : 'var(--accent-rose-border)';
+      const badgeBg = m.isValid ? 'var(--primary)' : 'var(--accent-rose)';
+
+      const outDiv = document.getElementById('neg-sim-output');
+      outDiv.innerHTML = `
+        <h4 style="margin-top:0; color:${m.isValid ? 'var(--primary)' : 'var(--accent-rose)'};">${m.title}</h4>
+
+        <div style="margin-bottom:0.75rem;">
+          <span class="step-badge">Step A</span> <strong>$u^m$ 次の真分数表示（式 (1)）：</strong>
+          <div style="margin-top:0.3rem;">${m.step1}</div>
+        </div>
+
+        <div style="margin-bottom:0.75rem;">
+          <span class="step-badge">Step B</span> <strong>負べき消滅の釣り合い式（式 (3)）：</strong>
+          <div style="margin-top:0.3rem;">${m.step2}</div>
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <span class="step-badge">Step C</span> <strong>$A_0^m B_0^m$ を掛けて分母を払った多項式等式（式 (4)）：</strong>
+          <div style="margin-top:0.3rem;">${m.step3}</div>
+        </div>
+
+        <div style="background:${boxBg}; border:1px solid ${boxBorder}; border-radius:8px; padding:0.85rem 1rem; font-size:0.93rem;">
+          <span class="step-badge" style="background:${badgeBg}; color:#fff; border:none;">
+            ${m.isValid ? '結論（強制消滅）' : '反例のメカニズム'}
+          </span>
+          ${m.step4}
+        </div>
+      `;
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([outDiv]);
+      }
+    }
+
+    document.querySelectorAll('#neg-preset-bar .sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#neg-preset-bar .sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderModel(btn.getAttribute('data-preset'));
+      });
+    });
+
+    renderModel('ex1');
+  })();
+</script>
+
+</body>
+</html>

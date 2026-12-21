@@ -1,0 +1,708 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, linkcolor=primaryblue, urlcolor=primaryblue]{hyperref}
+
+\definecolor{primaryblue}{RGB}{27, 73, 101}
+\definecolor{secondarygreen}{RGB}{44, 110, 73}
+\definecolor{examplebrown}{RGB}{127, 79, 36}
+\definecolor{remarkgray}{RGB}{74, 85, 104}
+
+\theoremstyle{definition}
+\newtheorem{definition}{\textcolor{primaryblue}{定義}}[section]
+\newtheorem{example}{\textcolor{examplebrown}{例}}[section]
+\newtheorem{remark}{\textcolor{remarkgray}{注意}}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{\textcolor{secondarygreen}{定理}}[section]
+\newtheorem{proposition}{\textcolor{secondarygreen}{命題}}[section]
+\newtheorem{lemma}{\textcolor{secondarygreen}{補題}}[section]
+
+\renewcommand{\proofname}{\textbf{証明}}
+\renewcommand{\contentsname}{目次}
+
+\setlist[enumerate]{label=(\arabic*)}
+\setlist[itemize]{label=-}
+
+\title{\textcolor{primaryblue}{\textbf{有理関数体 $\mathbb{C}(z)$ の $A_5$ 拡大の構成と完全証明}}}
+\author{自己完結的（self-contained）な基礎理論・具体例・5次多項式の最小分解体および Klein の正二十面体拡大}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{remark}[本稿の構成と方針について]
+本稿では、複素数体 $\mathbb{C}$ 上の1変数有理関数体 $\mathbb{C}(z)$ に対して、Galois 群が $5$ 次交代群 $A_5$ に同型となる Galois 拡大を $2$ 通りの方法で具体的に構成し、必要な補題を含めてすべて自己完結的（self-contained）に証明する。第1の方法は $5$ 次多項式の最小分解体として構成する代数的手法であり、第2の方法は正二十面体群 $A_5 \subset \mathrm{PGL}_2(\mathbb{C})$ の不変体として1つの元の添加のみで $60$ 次拡大を実現する Klein の構成法である。
+\end{remark}
+
+\tableofcontents
+\vspace{1em}
+
+\section{基礎概念の定義と準備定理}
+
+\subsection{最小分解体と Galois 拡大}
+
+\begin{definition}[最小分解体 (splitting field)]
+体 $K$ 上の定数でない多項式 $P(X) \in K[X]$ に対し、拡大体 $L \supset K$ が $P(X)$ の\textbf{最小分解体}であるとは、次の $2$ 条件が成り立つことをいう。
+\begin{enumerate}
+  \item $P(X)$ は $L[X]$ において $1$ 次式の積に完全に分解する。すなわち、$c \in K^\times$ および $\alpha_1, \dots, \alpha_n \in L$ が存在して
+  \[
+    P(X) = c \prod_{i=1}^n (X - \alpha_i)
+  \]
+  と表される。
+  \item $L$ は $K$ 上で根 $\alpha_1, \dots, \alpha_n$ により生成される。すなわち $L = K(\alpha_1, \dots, \alpha_n)$ である。
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Galois 拡大 (Galois extension) と Galois 群 (Galois group)]
+体の代数拡大 $L/K$ に対し、$K$ の元をすべて固定する $L$ の自己同型全体のなす群を
+\[
+  \mathrm{Aut}_K(L) = \{ \sigma \in \mathrm{Aut}(L) \mid \forall a \in K,\; \sigma(a) = a \}
+\]
+とおく。部分群 $H \subset \mathrm{Aut}(L)$ に対して、その固定体を $L^H = \{ x \in L \mid \forall \sigma \in H,\; \sigma(x) = x \}$ と定める。固定体 $L^{\mathrm{Aut}_K(L)}$ が $K$ に一致するとき、$L/K$ を \textbf{Galois 拡大}といい、$\mathrm{Gal}(L/K) = \mathrm{Aut}_K(L)$ を $L/K$ の \textbf{Galois 群}という。さらに有限群 $G$ に対し、$\mathrm{Gal}(L/K) \cong G$ であるとき、$L/K$ を \textbf{$G$ 拡大}という。
+\end{definition}
+
+\begin{lemma}[標数 $0$ における分離多項式の最小分解体]
+標数 $0$ の体 $K$ 上の重根を持たない $n$ 次多項式 $P(X) \in K[X]$ の最小分解体を $L$ とする。このとき、$L/K$ は有限次 Galois 拡大であり、$P(X)$ の $L$ における相異なる根全体の集合 $\Omega = \{ \alpha_1, \dots, \alpha_n \}$ への制限によって単射群準同型
+\[
+  \rho : \mathrm{Gal}(L/K) \hookrightarrow \mathrm{Bij}(\Omega) \cong S_n
+\]
+が定まる。
+\end{lemma}
+
+\begin{proof}
+任意の $\sigma \in \mathrm{Aut}_K(L)$ と $\alpha \in \Omega$ に対し、$P(X) = \sum_{k=0}^n c_k X^k$（$c_k \in K$）に $\sigma$ を作用させると
+\[
+  P(\sigma(\alpha)) = \sum_{k=0}^n \sigma(c_k)\sigma(\alpha)^k = \sigma(P(\alpha)) = \sigma(0) = 0
+\]
+となるため、$\sigma(\alpha) \in \Omega$ である。同様に $\sigma^{-1}(\Omega) \subset \Omega$ であるから、制限写像 $\rho(\sigma) = \sigma|_{\Omega}$ は $\Omega$ 上の全単射を定め、$\rho : \mathrm{Aut}_K(L) \to \mathrm{Bij}(\Omega)$ は群準同型となる。また $\sigma|_{\Omega} = \mathrm{id}_{\Omega}$ ならば、$\sigma$ は $K$ と $\Omega$ のすべての元を固定するため、それらが生成する体 $L = K(\Omega)$ 全体で恒等写像となる。よって $\rho$ は単射である。
+
+次に $L/K$ が Galois 拡大であることを示す。体論の基本事実として、任意の有限次拡大 $E/K$ に対して $|\mathrm{Aut}_K(E)| \le [E : K]$ が成り立つ（拡大次数 $[E : K]$ に関する帰納法による：$E = K(\beta)$ のとき、$\beta$ の最小多項式 $m_\beta(X) \in K[X]$ は $\deg m_\beta = [E : K]$ であり、$\sigma \in \mathrm{Aut}_K(E)$ は $\sigma(\beta)$ によって一意に定まり、$\sigma(\beta)$ は $m_\beta(X)$ の $E$ における根でなければならないためである）。
+
+一方、$L/K$ に対しては、中間体 $K = E_0 \subset E_1 \subset \dots \subset E_m = L$ を $E_k = E_{k-1}(\alpha_{i_k})$（$\alpha_{i_k} \notin E_{k-1}$）ととると、各ステップにおける $\alpha_{i_k}$ の $E_{k-1}$ 上の最小多項式 $m_k(X)$ は $P(X)$ を割り切る。仮定より $P(X)$ は重根を持たないため、$m_k(X)$ も $L$ において相異なる $d_k = [E_k : E_{k-1}]$ 個の根を持つ。したがって、任意の $\tau \in \mathrm{Aut}_K(E_{k-1})$ を $E_k \to L$ へ延長する準同型はちょうど $d_k$ 個存在する。帰納的に、$K$ を固定する体の埋め込み $L \hookrightarrow L$ はちょうど $\prod_{k=1}^m d_k = [L : K]$ 個存在するが、$L/K$ は有限次拡大なので任意の $K$ 準同型 $L \hookrightarrow L$ は全単射すなわち自己同型である。ゆえに $|\mathrm{Aut}_K(L)| = [L : K]$ が成り立つ。中間体 $F = L^{\mathrm{Aut}_K(L)}$ に対し、$\mathrm{Aut}_F(L) = \mathrm{Aut}_K(L)$ であるから $[L : F] \ge |\mathrm{Aut}_F(L)| = [L : K]$ となり、$[F : K] = 1$ すなわち $F = K$ を得る。
+\end{proof}
+
+\subsection{判別式と交代群 $A_n$}
+
+\begin{definition}[判別式 (discriminant)]
+体 $K$ 上のモニック多項式 $P(X) \in K[X]$ が分解体 $L$ において $P(X) = \prod_{i=1}^n (X - \alpha_i)$ と分解するとき、$P(X)$ の\textbf{差積} $\delta(P)$ と\textbf{判別式} $D(P)$ をそれぞれ
+\[
+  \delta(P) = \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j), \qquad D(P) = \delta(P)^2 = \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2
+\]
+と定める。
+\end{definition}
+
+\begin{proposition}[判別式の基本性質と微分による表示]
+標数 $0$ の体 $K$ 上のモニック $n$ 次多項式 $P(X) = \prod_{i=1}^n (X - \alpha_i)$ について、次が成り立つ。
+\begin{enumerate}
+  \item $D(P) \in K$ であり、$D(P) \neq 0 \iff P(X)$ は重根を持たない。
+  \item 形式微分 $P'(X) = \sum_{i=1}^n \prod_{j \neq i} (X - \alpha_j)$ を用いると、
+  \[
+    D(P) = (-1)^{n(n-1)/2} \prod_{i=1}^n P'(\alpha_i)
+  \]
+  が成り立つ。
+  \item $P'(X) = n \prod_{k=1}^{n-1} (X - \gamma_k)$ と分解するとき、
+  \[
+    D(P) = (-1)^{n(n-1)/2} n^n \prod_{k=1}^{n-1} P(\gamma_k)
+  \]
+  が成り立つ。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $P(X)$ が重根を持てば $\alpha_i = \alpha_j$（$i < j$）となる組が存在し $D(P) = 0$ である。逆に $P(X)$ が重根を持たなければ $L/K$ は Galois 拡大であり、任意の $\sigma \in \mathrm{Gal}(L/K)$ は根の集合 $\{\alpha_1, \dots, \alpha_n\}$ を置換する。各差 $\alpha_i - \alpha_j$ は符号を除いて置換されるため、その平方の積 $D(P)$ は $\sigma(D(P)) = D(P)$ を満たす。よって $D(P) \in L^{\mathrm{Gal}(L/K)} = K$ である。またすべての $i < j$ で $\alpha_i \neq \alpha_j$ なので $D(P) \neq 0$ である。
+
+(2) 各 $i \in \{1, \dots, n\}$ に対して $P'(\alpha_i) = \prod_{j \neq i} (\alpha_i - \alpha_j)$ であるから、
+\[
+  \prod_{i=1}^n P'(\alpha_i) = \prod_{i=1}^n \prod_{j \neq i} (\alpha_i - \alpha_j) = \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)(\alpha_j - \alpha_i) = (-1)^{n(n-1)/2} \prod_{1 \le i < j \le n} (\alpha_i - \alpha_j)^2
+\]
+が成り立つ。両辺に $(-1)^{n(n-1)/2}$ を掛ければ所望の式を得る。
+
+(3) $P'(X) = n \prod_{k=1}^{n-1} (X - \gamma_k)$ を代入すると、
+\[
+  \prod_{i=1}^n P'(\alpha_i) = \prod_{i=1}^n \left( n \prod_{k=1}^{n-1} (\alpha_i - \gamma_k) \right) = n^n \prod_{k=1}^{n-1} \prod_{i=1}^n (\alpha_i - \gamma_k) = n^n \prod_{k=1}^{n-1} (-1)^n P(\gamma_k) = (-1)^{n(n-1)} n^n \prod_{k=1}^{n-1} P(\gamma_k)
+\]
+となる。$n(n-1)$ は常に偶数なので $(-1)^{n(n-1)} = 1$ であり、(2) と合わせて結論を得る。
+\end{proof}
+
+\begin{theorem}[判別式と交代群 $A_n$]
+標数 $0$ の体 $K$ 上の重根を持たないモニック $n$ 次多項式 $P(X) \in K[X]$ の最小分解体を $L$ とし、補題 1.1 により $\mathrm{Gal}(L/K) \subset S_n$ とみなす。このとき、
+\[
+  \mathrm{Gal}(L/K) \subset A_n \iff \sqrt{D(P)} \in K
+\]
+が成り立つ（ここで $\sqrt{D(P)} \in K$ とは、ある $d \in K$ が存在して $d^2 = D(P)$ となることを意味する）。特に $\mathrm{Gal}(L/K) = S_n$ であるとき、中間体 $E = K(\delta(P))$ に対して $\mathrm{Gal}(L/E) = A_n$ が成り立つ。
+\end{theorem}
+
+\begin{proof}
+任意の $\sigma \in \mathrm{Gal}(L/K)$ と根の置換 $\pi = \rho(\sigma) \in S_n$（すなわち $\sigma(\alpha_i) = \alpha_{\pi(i)}$）に対し、差積 $\delta = \delta(P)$ への作用は
+\[
+  \sigma(\delta) = \prod_{1 \le i < j \le n} (\alpha_{\pi(i)} - \alpha_{\pi(j)}) = \mathrm{sgn}(\pi)\, \delta
+\]
+である（実際、互換 $(k\; k+1)$ を施すと $\alpha_k - \alpha_{k+1}$ の符号のみが反転し、一般の置換は互換の積に分解されるため符号 $\mathrm{sgn}(\pi) \in \{\pm 1\}$ が現れる）。
+
+$P(X)$ は重根を持たないので $\delta \neq 0$ である。したがって、$\sigma(\delta) = \delta \iff \mathrm{sgn}(\pi) = 1 \iff \pi \in A_n$ が成り立つ。Galois 拡大 $L/K$ において $\delta \in K \iff \forall \sigma \in \mathrm{Gal}(L/K),\; \sigma(\delta) = \delta$ であるから、$\delta \in K \iff \mathrm{Gal}(L/K) \subset A_n$ を得る。なお $d^2 = D(P) = \delta^2$ を満たす $d \in K$ は $d = \pm \delta$ に限られるため、$\sqrt{D(P)} \in K$ は $\delta \in K$ と同値である。
+
+さらに $\mathrm{Gal}(L/K) = S_n$ のとき、中間体 $E = K(\delta)$ 上で $P(X)$ を考えると、$\delta \in E$ より $\mathrm{Gal}(L/E) \subset A_n$ である。一方 $\delta \notin K$ かつ $\delta^2 = D(P) \in K$ より $[E : K] = 2$ であるから、
+\[
+  |\mathrm{Gal}(L/E)| = [L : E] = \frac{[L : K]}{[E : K]} = \frac{n!}{2} = |A_n|
+\]
+となる。有限集合の包含と位数の等式より $\mathrm{Gal}(L/E) = A_n$ が従う。
+\end{proof}
+
+\subsection{終結式と判別式の積の公式}
+
+\begin{definition}[終結式 (resultant)]
+体 $K$ 上のモニック多項式 $F(X), G(X) \in K[X]$ が分解体において $F(X) = \prod_{i=1}^m (X - \alpha_i)$ および $G(X) = \prod_{j=1}^n (X - \beta_j)$ と分解するとき、$F$ と $G$ の\textbf{終結式}を
+\[
+  \mathrm{Res}(F, G) = \prod_{i=1}^m \prod_{j=1}^n (\alpha_i - \beta_j)
+\]
+と定める。
+\end{definition}
+
+\begin{proposition}[終結式の基本性質と判別式の積の公式]
+体 $K$ 上のモニック多項式 $F(X), G(X) \in K[X]$（次数をそれぞれ $m, n$ とする）について、次が成り立つ。
+\begin{enumerate}
+  \item $\mathrm{Res}(F, G) = \prod_{i=1}^m G(\alpha_i) = (-1)^{mn} \prod_{j=1}^n F(\beta_j) \in K$。
+  \item $D(FG) = D(F)\, D(G)\, \mathrm{Res}(F, G)^2$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) 定義より $\prod_{j=1}^n (\alpha_i - \beta_j) = G(\alpha_i)$ であるから、$\mathrm{Res}(F, G) = \prod_{i=1}^m G(\alpha_i)$ が成り立つ。同様に $\prod_{i=1}^m (\alpha_i - \beta_j) = (-1)^m \prod_{i=1}^m (\beta_j - \alpha_i) = (-1)^m F(\beta_j)$ であるから、$j = 1, \dots, n$ にわたって積をとると $\mathrm{Res}(F, G) = (-1)^{mn} \prod_{j=1}^n F(\beta_j)$ を得る。また $\prod_{i=1}^m G(\alpha_i)$ は $\alpha_1, \dots, \alpha_m$ の基本対称式の多項式であるため $K$ に属する。
+
+(2) $F(X)G(X)$ の根は $\alpha_1, \dots, \alpha_m, \beta_1, \dots, \beta_n$ であるから、判別式の定義より差の平方の積を $3$ つのグループに分解できる：
+\[
+  D(FG) = \left( \prod_{1 \le i < i' \le m} (\alpha_i - \alpha_{i'})^2 \right) \left( \prod_{1 \le j < j' \le n} (\beta_j - \beta_{j'})^2 \right) \left( \prod_{i=1}^m \prod_{j=1}^n (\alpha_i - \beta_j)^2 \right) = D(F)\, D(G)\, \mathrm{Res}(F, G)^2.
+\]
+これで主張が示された。
+\end{proof}
+
+\subsection{素数次対称群の生成元に関する補題}
+
+\begin{lemma}[素数次対称群 $S_p$ の生成元]
+$p$ を素数とする。$p$ 次対称群 $S_p$ の部分群 $H$ が、$p$ 巡回置換と互換をそれぞれ少なくとも $1$ つ含むならば、$H = S_p$ である。
+\end{lemma}
+
+\begin{proof}
+集合 $\{1, 2, \dots, p\}$ の元を適切に番号付け直すことにより、$H$ に含まれる互換が $(1\; 2)$ であると仮定してよい。$H$ に含まれる $p$ 巡回置換を $\tau = (b_1\; b_2\; \dots\; b_p)$ とする。$p$ は素数であるから、$1 \le k \le p - 1$ を満たす任意の整数 $k$ に対して $\tau^k$ もまた長さ $p$ の巡回置換である。$\tau$ が推移的に作用するため、ある $k \in \{1, \dots, p - 1\}$ が存在して $\tau^k(1) = 2$ となる。
+
+$\sigma = \tau^k$ とおくと、$\sigma$ は $(1\; 2\; a_3\; \dots\; a_p)$ の形に書ける。ここで $\{3, \dots, p\}$ の元を再び番号付け直して $\sigma = (1\; 2\; 3\; \dots\; p)$ としてよい（この番号付け直しは $1$ と $2$ を動かさないため、互換 $(1\; 2)$ は不変である）。
+
+このとき、$H$ の元による共役をとることで、すべての隣接互換が $H$ に属することが従う：
+\[
+  \sigma (1\; 2) \sigma^{-1} = (2\; 3), \quad \sigma (2\; 3) \sigma^{-1} = (3\; 4), \quad \dots, \quad \sigma (p-2\; p-1) \sigma^{-1} = (p-1\; p).
+\]
+任意の互換 $(i\; j)$（$1 \le i < j \le p$）は隣接互換の積
+\[
+  (i\; j) = (i\; i+1)(i+1\; i+2) \cdots (j-1\; j)(j-2\; j-1) \cdots (i\; i+1)
+\]
+として表され、$S_p$ の任意の元は互換の積であるから、$H = S_p$ が成り立つ。
+\end{proof}
+
+\subsection{形式 Laurent 級数体、Hensel の補題、および Galois 群の制限定理}
+
+\begin{definition}[形式冪級数環と形式 Laurent 級数体]
+変数 $u$ に関する\textbf{形式冪級数環}を
+\[
+  \mathbb{C}[[u]] = \left\{ \sum_{k=0}^\infty c_k u^k \;\middle|\; c_k \in \mathbb{C} \right\}
+\]
+とし、その商体である\textbf{形式 Laurent 級数体}を
+\[
+  \mathbb{C}((u)) = \left\{ \sum_{k=N}^\infty c_k u^k \;\middle|\; N \in \mathbb{Z},\; c_k \in \mathbb{C} \right\}
+\]
+とする。$0$ でない元 $f = \sum_{k=N}^\infty c_k u^k$（$c_N \neq 0$）に対して $v_u(f) = N$ と定めると、$v_u : \mathbb{C}((u))^\times \to \mathbb{Z}$ は離散付値を定め、$\mathbb{C}[[u]] = \{ f \in \mathbb{C}((u))^\times \mid v_u(f) \ge 0 \} \cup \{0\}$ は主イデアル整域（単一の極大イデアル $(u)$ を持つ離散付値環）である。特に $\mathbb{C}[[u]]$ の単元群は $\mathbb{C}[[u]]^\times = \{ f \in \mathbb{C}[[u]] \mid c_0 \neq 0 \} = \{ f \in \mathbb{C}((u))^\times \mid v_u(f) = 0 \}$ である。また多項式環 $\mathbb{C}[u]$ は $\mathbb{C}[[u]]$ の部分環であるから、商体の普遍性により標準的な体の単射準同型 $\mathbb{C}(u) \hookrightarrow \mathbb{C}((u))$ が定まる。
+\end{definition}
+
+\begin{lemma}[Galois 群の制限単射性]
+標数 $0$ の体 $K$ 上の重根を持たない多項式 $P(X) \in K[X]$ の最小分解体を $L$ とする。$K$ を含む任意の拡大体 $K' \supset K$ をとり、$K'$ 上での $P(X)$ の最小分解体を $L'$ とする（$L$ と $L'$ を共通の大きな拡大体の中で考えれば $L' = L K'$ であり、$L \subset L'$ とみなせる）。このとき、制限写像
+\[
+  \mathrm{res} : \mathrm{Gal}(L'/K') \to \mathrm{Gal}(L/K), \qquad \sigma \mapsto \sigma|_L
+\]
+は well-defined な単射群準同型である。
+\end{lemma}
+
+\begin{proof}
+$P(X)$ の $L$ における根の集合を $\Omega = \{\alpha_1, \dots, \alpha_n\}$ とすると、$L = K(\Omega)$ かつ $L' = K'(\Omega)$ である。任意の $\sigma \in \mathrm{Gal}(L'/K')$ は $K'$ の元を固定するため、特に部分体 $K$ の元をすべて固定する。また補題 1.1 の証明と同様に $\sigma(\Omega) = \Omega$ であるから、$\sigma(L) = \sigma(K(\Omega)) = K(\sigma(\Omega)) = K(\Omega) = L$ が成り立つ。したがって制限写像 $\sigma|_L$ は $L$ の $K$ 上の自己同型を定め、$\mathrm{res} : \mathrm{Gal}(L'/K') \to \mathrm{Gal}(L/K)$ は well-defined な群準同型である。
+
+さらに $\sigma|_L = \mathrm{id}_L$ ならば、$\sigma$ は $L$ の元（特に $\Omega$ のすべての元）と $K'$ の元をすべて固定する。$L' = K'(\Omega)$ は $K'$ と $\Omega$ によって生成される体であるため、$\sigma = \mathrm{id}_{L'}$ である。よって $\mathrm{res}$ は単射である。
+\end{proof}
+
+\begin{lemma}[{$\mathbb{C}[[u]]$ における Eisenstein の既約判定法}]
+モニック多項式 $P(X) = X^n + a_{n-1}(u)X^{n-1} + \dots + a_1(u)X + a_0(u) \in \mathbb{C}[[u]][X]$ において、すべての $0 \le k \le n - 1$ に対して $v_u(a_k) \ge 1$ であり、かつ $v_u(a_0) = 1$ であるとする。このとき、$P(X)$ は $\mathbb{C}((u))$ 上既約である。
+\end{lemma}
+
+\begin{proof}
+$\mathbb{C}[[u]]$ は一意分解整域であるから、Gauss の補題により、モニック多項式 $P(X) \in \mathbb{C}[[u]][X]$ が $\mathbb{C}((u))[X]$ において可約ならば、$\mathbb{C}[[u]][X]$ においても次数 $1$ 以上のモニック多項式の積 $P(X) = G(X)H(X)$（$\deg G = r \ge 1,\; \deg H = s \ge 1,\; r + s = n$）に分解する。
+
+$G(X) = \sum_{i=0}^r b_i(u) X^i$、$H(X) = \sum_{j=0}^s c_j(u) X^j$（$b_r = c_s = 1$）とおく。定数項の比較 $a_0(u) = b_0(u)c_0(u)$ において $v_u(a_0) = v_u(b_0) + v_u(c_0) = 1$ かつ $v_u(b_0), v_u(c_0) \ge 0$ であるから、対称性により $v_u(b_0) = 1$ かつ $v_u(c_0) = 0$ としてよい。
+
+$b_r = 1$ より $v_u(b_r) = 0$ であるから、$v_u(b_i) = 0$ となる最小の添字 $m \in \{1, \dots, r\}$ が存在する（すなわち $i < m$ に対して $v_u(b_i) \ge 1$）。このとき $X^m$ の係数を比較すると
+\[
+  a_m(u) = b_m(u) c_0(u) + \sum_{i=0}^{m-1} b_i(u) c_{m-i}(u)
+\]
+となる（ただし $m - i > s$ のときは $c_{m-i} = 0$ とする）。右辺の第 $1$ 項は $v_u(b_m c_0) = 0 + 0 = 0$ であり、和の中の各項は $v_u(b_i c_{m-i}) \ge 1 + 0 = 1$ である。したがって $v_u(a_m) = 0$ となるが、$m \le r < n$ なので仮定 $v_u(a_m) \ge 1$ に矛盾する。ゆえに $P(X)$ は $\mathbb{C}((u))$ 上既約である。
+\end{proof}
+
+\begin{theorem}[{$\mathbb{C}[[u]]$ における Hensel の補題}]
+モニック多項式 $F(X) \in \mathbb{C}[[u]][X]$ に対し、剰余環 $\mathbb{C}[[u]]/(u) \cong \mathbb{C}$ への係数還元を $\bar{F}(X) \in \mathbb{C}[X]$ と書く。$\bar{F}(X)$ がモニック多項式 $\bar{G}(X), \bar{H}(X) \in \mathbb{C}[X]$ を用いて
+\[
+  \bar{F}(X) = \bar{G}(X)\bar{H}(X)
+\]
+と分解し、かつ $\gcd(\bar{G}(X), \bar{H}(X)) = 1$ であるとする（$\deg \bar{G} = r \ge 1,\; \deg \bar{H} = s \ge 1$）。このとき、モニック多項式 $G(X), H(X) \in \mathbb{C}[[u]][X]$ であって、
+\[
+  F(X) = G(X)H(X), \qquad \bar{G}_{\mathrm{red}}(X) = \bar{G}(X), \qquad \bar{H}_{\mathrm{red}}(X) = \bar{H}(X)
+\]
+を満たすものが一意に存在する。
+\end{theorem}
+
+\begin{proof}
+各 $k \ge 0$ に対して、次数 $r$ のモニック多項式 $G_k(X) \in \mathbb{C}[u][X]$（$u$ に関する次数は高々 $k$）と次数 $s$ のモニック多項式 $H_k(X) \in \mathbb{C}[u][X]$（$u$ に関する次数は高々 $k$）を、次の条件を満たすように帰納的に構成する：
+\[
+  F(X) \equiv G_k(X)H_k(X) \pmod{u^{k+1}}, \qquad G_k \equiv G_{k-1} \pmod{u^k}, \qquad H_k \equiv H_{k-1} \pmod{u^k}.
+\]
+$k = 0$ のときは $G_0(X) = \bar{G}(X)$、$H_0(X) = \bar{H}(X)$ とおけば仮定より成り立つ。
+
+$k - 1$（$k \ge 1$）まで構成されたと仮定する。$F(X) - G_{k-1}(X)H_{k-1}(X)$ の係数はすべて $u^k$ で割り切れ、しかも $F, G_{k-1}, H_{k-1}$ はすべてモニック（次数はそれぞれ $r + s, r, s$）であるから、差の $X$ に関する次数は高々 $r + s - 1$ である。したがって、ある多項式 $R_k(X) \in \mathbb{C}[X]$（$\deg R_k \le r + s - 1$）が存在して
+\[
+  F(X) - G_{k-1}(X)H_{k-1}(X) \equiv u^k R_k(X) \pmod{u^{k+1}}
+\]
+と書ける。
+
+$G_k(X) = G_{k-1}(X) + u^k U_k(X)$、$H_k(X) = H_{k-1}(X) + u^k V_k(X)$（$U_k, V_k \in \mathbb{C}[X],\; \deg U_k < r,\; \deg V_k < s$）とおくと、法 $u^{k+1}$ の条件は
+\[
+  \bar{G}(X) V_k(X) + \bar{H}(X) U_k(X) = R_k(X)
+\]
+と同値である。$\gcd(\bar{G}, \bar{H}) = 1$ より、Bezout の等式から $A(X)\bar{G}(X) + B(X)\bar{H}(X) = 1$ を満たす $A(X), B(X) \in \mathbb{C}[X]$ が存在する。両辺に $R_k(X)$ を掛け、$B(X)R_k(X)$ をモニック多項式 $\bar{G}(X)$ で割った商を $Q(X)$、余りを $U_k(X)$（$\deg U_k < r$）とする：
+\[
+  B(X)R_k(X) = Q(X)\bar{G}(X) + U_k(X).
+\]
+さらに $V_k(X) = A(X)R_k(X) + Q(X)\bar{H}(X)$ と定めると、
+\[
+  \bar{G}(X)V_k(X) + \bar{H}(X)U_k(X) = (A\bar{G} + B\bar{H})R_k(X) = R_k(X)
+\]
+が成り立つ。また $\deg(\bar{H}U_k) < s + r$ かつ $\deg R_k < r + s$ より $\deg(\bar{G}V_k) < r + s$ であり、$\deg \bar{G} = r$ なので $\deg V_k < s$ となる（一意性も $\bar{G}V_k + \bar{H}U_k = 0 \implies \bar{G} \mid U_k \implies U_k = 0 \implies V_k = 0$ より従う）。
+
+こうして得られた列 $\{G_k(X)\}_{k \ge 0}$, $\{H_k(X)\}_{k \ge 0}$ の $u$ 進極限 $G(X) = \lim_{k \to \infty} G_k(X)$、$H(X) = \lim_{k \to \infty} H_k(X) \in \mathbb{C}[[u]][X]$ が求める一意的な持ち上げを与える。
+\end{proof}
+
+\section{理解を助ける準備的実例}
+
+本題である $A_5$ 拡大の構成に進む前に、まったく同じ原理をより小さな群に対して適用した2つの基本例を確認する。これにより、第3章および第4章の証明の骨格が明瞭になる。
+
+\subsection{ミニチュアモデル：$\mathbb{C}(z)$ の $S_3$ 拡大と $A_3$ 拡大}
+
+\begin{example}[第3章の縮図：判別式による $S_3$ から $A_3$ への制限]
+有理関数体 $\mathbb{C}(t)$ 上の $3$ 次多項式
+\[
+  Q_t(X) = X^3 - 3tX + 2t \in \mathbb{C}(t)[X]
+\]
+の最小分解体を $L$ とする。このとき、次が成り立つ：
+\begin{enumerate}
+  \item $\mathrm{Gal}(L/\mathbb{C}(t)) \cong S_3$ である。
+  \item $t = 1 - z^2$ とおいて $\mathbb{C}(t) \subset \mathbb{C}(z)$ とみなすとき、$\mathrm{Gal}(L/\mathbb{C}(z)) \cong A_3$ である（ここで $A_3$ は位数 $3$ の交代群である）。
+\end{enumerate}
+
+\textbf{検証}：まず $Q_t'(X) = 3(X^2 - t)$ の根は $\gamma_{\pm} = \pm \sqrt{t}$ であるから、命題 1.2 (3)（$n = 3$, $(-1)^{3 \cdot 2 / 2} = -1$）により判別式は
+\[
+  D(Q_t) = -3^3 Q_t(\sqrt{t})Q_t(-\sqrt{t}) = -27(-2t\sqrt{t} + 2t)(2t\sqrt{t} + 2t) = -27 \cdot 4t^2(1 - t) = -108\, t^2(1 - t)
+\]
+と計算される。
+
+次に、$t = 0$ における局所化 $\mathbb{C}((t))$ 上で $Q_t(X) = X^3 - 3tX + 2t$ は補題 1.6（Eisenstein の既約判定法）により既約であるから、補題 1.5 より $\mathrm{Gal}(L/\mathbb{C}(t))$ は $3$ 巡回置換を含む。また $u = t - 1$ とおいて $t = 1$（$u = 0$）を代入すると
+\[
+  Q_1(X) = X^3 - 3X + 2 = (X - 1)^2(X + 2)
+\]
+と分解する。定理 1.7（Hensel の補題）により $\mathbb{C}[[u]][X]$ 上で $Q_t(X) = R_2(X)(X - \tilde{\beta})$（$R_2 \equiv (X-1)^2 \pmod{u}$, $\tilde{\beta} \equiv -2 \pmod{u}$）と持ち上がり、命題 1.4 (2) より
+\[
+  D(Q_t) = D(R_2)\, D(X - \tilde{\beta})\, \mathrm{Res}(R_2, X - \tilde{\beta})^2 = D(R_2) \cdot 1 \cdot R_2(\tilde{\beta})^2
+\]
+となる。$u = 0$ で $R_2(\tilde{\beta}) = (-2 - 1)^2 = 9 \neq 0$ なので $R_2(\tilde{\beta}) \in \mathbb{C}[[u]]^\times$ であり、一方 $D(Q_t) = 108(1+u)^2 u$ より $v_u(D(R_2)) = v_u(D(Q_t)) = 1$ である。よって $\sqrt{D(R_2)} \notin \mathbb{C}((u))$ となり、$R_2(X)$ は $\mathbb{C}((u))$ 上既約で、$\mathrm{Gal}(L/\mathbb{C}(t))$ は互換を含む。補題 1.4（$p = 3$）より $\mathrm{Gal}(L/\mathbb{C}(t)) \cong S_3$ である。
+
+最後に $t = 1 - z^2$ とおくと、$D(Q_t) = -108(1 - z^2)^2 z^2 = \left( 6\sqrt{3}\, i\, z(1 - z^2) \right)^2$ となるため、$\mathbb{C}(t)(\sqrt{D(Q_t)}) = \mathbb{C}(t)(\sqrt{1 - t}) = \mathbb{C}(z)$ である。定理 1.3 より $\mathrm{Gal}(L/\mathbb{C}(z)) \cong A_3$ が従う。
+\end{example}
+
+\subsection{不変体による構成の入門：巡回群 $C_n$ と二面体群 $D_n$}
+
+\begin{example}[第4章の縮図：一次分数変換の有限部分群による不変体構成]
+1変数有理関数体 $L = \mathbb{C}(x)$ 上の $\mathbb{C}$ 自己同型群 $\mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ を考える（第4章命題 4.3 で示すように、これは一次分数変換の群 $\mathrm{PGL}_2(\mathbb{C})$ に同型である）。
+\begin{enumerate}
+  \item \textbf{巡回群 $C_n$ 拡大}：$\zeta_n = e^{2\pi i / n}$ とし、$\sigma(x) = \zeta_n x$ で定まる位数 $n$ の自己同型が生成する群を $G_1 = \langle \sigma \rangle \cong C_n$ とする。有理関数 $z = x^n$ は $\sigma(z) = (\zeta_n x)^n = x^n = z$ を満たすため $\mathbb{C}(z) \subset L^{G_1}$ である。一方、多項式 $X^n - z \in \mathbb{C}(z)[X]$ は $x$ を根に持つため $[L : \mathbb{C}(z)] \le n$ であり、Artin の定理（定理 4.1）より $[L : L^{G_1}] = |G_1| = n$ であるから、$\mathbb{C}(z) = L^{G_1}$ かつ $\mathrm{Gal}(\mathbb{C}(x)/\mathbb{C}(x^n)) \cong C_n$ が成り立つ。
+  \item \textbf{二面体群 $D_n$ 拡大}：上の $\sigma$ に $\tau(x) = x^{-1}$ を加えると、$\tau^2 = \mathrm{id}$ および $\tau \sigma \tau^{-1}(x) = \tau(\zeta_n x^{-1}) = \zeta_n^{-1} x = \sigma^{-1}(x)$ より、$G_2 = \langle \sigma, \tau \rangle$ は位数 $2n$ の二面体群 $D_n$ に同型である。有理関数 $z = x^n + x^{-n} = \frac{x^{2n} + 1}{x^n}$ は $\sigma(z) = z$ かつ $\tau(z) = x^{-n} + x^n = z$ を満たすため $\mathbb{C}(z) \subset L^{G_2}$ である。$x$ は $\mathbb{C}(z)$ 上の $2n$ 次方程式 $X^{2n} - z X^n + 1 = 0$ を満たすため $[L : \mathbb{C}(z)] \le 2n = |G_2| = [L : L^{G_2}]$ となり、$\mathbb{C}(z) = L^{G_2}$ かつ $\mathrm{Gal}(\mathbb{C}(x)/\mathbb{C}(x^n + x^{-n})) \cong D_n$ を得る。
+\end{enumerate}
+\end{example}
+
+\section{第1の構成法：5次多項式の最小分解体による $A_5$ 拡大}
+
+\begin{theorem}[5次多項式の最小分解体による $A_5$ 拡大]
+有理関数体 $\mathbb{C}(z)$ 上の $5$ 次多項式
+\[
+  P(X) = X^5 - 5(1 - z^2)X + 4(1 - z^2) \in \mathbb{C}(z)[X]
+\]
+の最小分解体 $L$ は、$\mathbb{C}(z)$ の $A_5$ 拡大である。
+\end{theorem}
+
+\begin{proof}
+$t = 1 - z^2$ とおく。$z$ は $\mathbb{C}$ 上超越的であるから $t$ も $\mathbb{C}$ 上超越的であり、$\mathbb{C}(t) \subset \mathbb{C}(z)$ は $[\mathbb{C}(z) : \mathbb{C}(t)] = 2$ の $2$ 次拡大である（$z^2 = 1 - t \notin \mathbb{C}(t)$ による）。まず $\mathbb{C}(t)$ 上の $5$ 次多項式
+\[
+  P_t(X) = X^5 - 5tX + 4t \in \mathbb{C}(t)[X]
+\]
+の最小分解体 $L$ に対して $\mathrm{Gal}(L/\mathbb{C}(t)) \cong S_5$ であることを以下の4段階で証明する。
+
+\textbf{第1段階（判別式の計算）}：$P_t(X)$ の形式微分は $P_t'(X) = 5(X^4 - t)$ である。$P_t'(X)$ の $4$ つの根を $\gamma_0, \gamma_1, \gamma_2, \gamma_3$ とおくと、これらは $X^4 - t = 0$ の根であるから、任意の $k \in \{0, 1, 2, 3\}$ に対して $\gamma_k^4 = t$ が成り立つ。したがって
+\[
+  P_t(\gamma_k) = \gamma_k^5 - 5t\gamma_k + 4t = t\gamma_k - 5t\gamma_k + 4t = 4t(1 - \gamma_k)
+\]
+である。命題 1.2 (3)（$n = 5$, $(-1)^{5 \cdot 4 / 2} = (-1)^{10} = 1$）を適用すると、
+\[
+  D(P_t) = 5^5 \prod_{k=0}^3 P_t(\gamma_k) = 5^5 \prod_{k=0}^3 4t(1 - \gamma_k) = 5^5 \cdot 4^4 t^4 \prod_{k=0}^3 (1 - \gamma_k)
+\]
+となる。ここで $\prod_{k=0}^3 (X - \gamma_k) = X^4 - t$ に $X = 1$ を代入すれば $\prod_{k=0}^3 (1 - \gamma_k) = 1 - t$ であるから、
+\[
+  D(P_t) = 5^5 \cdot 4^4 t^4(1 - t) = 800000\, t^4(1 - t)
+\]
+を得る。$D(P_t) \neq 0$ であるから、命題 1.2 (1) により $P_t(X)$ は $\mathbb{C}(t)$ 上重根を持たない。
+
+\textbf{第2段階（$t = 0$ における局所化と $5$ 巡回置換の存在）}：定義 1.5 により、$\mathbb{C}(t)$ を形式 Laurent 級数体 $K_0 = \mathbb{C}((t))$ の部分体とみなす。$K_0$ 上の $P_t(X)$ の最小分解体を $L_0$ とすると、補題 1.5 により $\mathrm{Gal}(L_0/K_0)$ は $\mathrm{Gal}(L/\mathbb{C}(t))$ の部分群に単射で埋め込まれる。多項式 $P_t(X) = X^5 - 5tX + 4t \in \mathbb{C}[[t]][X]$ は、$X^5$ 以外の係数がすべて $t$ で割り切れ、定数項 $4t$ について $v_t(4t) = 1$ を満たす。よって補題 1.6（Eisenstein の既約判定法）により、$P_t(X)$ は $K_0$ 上既約である。$P_t(X)$ の1つの根 $\alpha \in L_0$ をとると $[K_0(\alpha) : K_0] = 5$ であり、$[L_0 : K_0] = [L_0 : K_0(\alpha)][K_0(\alpha) : K_0]$ より $|\mathrm{Gal}(L_0/K_0)| = [L_0 : K_0]$ は素数 $5$ で割り切れる。Cauchy の定理により、$\mathrm{Gal}(L_0/K_0)$ は位数 $5$ の元を含む。$S_5$ において位数 $5$ の元は $5$ 巡回置換に限られるため、$\mathrm{Gal}(L/\mathbb{C}(t)) \subset S_5$ は $5$ 巡回置換を含む。
+
+\textbf{第3段階（$t = 1$ における局所化と互換の存在）}：$u = t - 1$ とおくと $\mathbb{C}(t) = \mathbb{C}(u)$ であり、定義 1.5 により $\mathbb{C}(u)$ を $K_1 = \mathbb{C}((u))$ の部分体とみなす。$K_1$ 上の $P_t(X)$ の最小分解体を $L_1$ とすると、補題 1.5 より $\mathrm{Gal}(L_1/K_1) \hookrightarrow \mathrm{Gal}(L/\mathbb{C}(t))$ である。$t = 1 + u$ を代入した多項式 $F(X) = X^5 - 5(1 + u)X + 4(1 + u) \in \mathbb{C}[[u]][X]$ を法 $u$ で還元すると、
+\[
+  \bar{F}(X) = X^5 - 5X + 4 = (X - 1)^2 (X^3 + 2X^2 + 3X + 4)
+\]
+と因数分解される。$Q(X) = X^3 + 2X^2 + 3X + 4$ とおくと、$Q(1) = 10 \neq 0$ であるから $\gcd((X - 1)^2, Q(X)) = 1$ である。また $\bar{F}'(X) = 5(X^4 - 1)$ の根は $\pm 1, \pm i$ であるが、$Q(-1) = 2 \neq 0$、$Q(i) = 2 + 2i \neq 0$、$Q(-i) = 2 - 2i \neq 0$ であるため、$Q(X)$ は $\bar{F}'(X)$ と共通根を持たず、したがって $\mathbb{C}$ 上に相異なる $3$ つの根 $\beta_1, \beta_2, \beta_3$ を持つ。
+
+定理 1.7（Hensel の補題）を $\bar{F}(X) = (X - 1)^2 Q(X)$ に適用すると、$\mathbb{C}[[u]][X]$ において
+\[
+  F(X) = R_2(X) R_3(X), \qquad \bar{R}_2(X) = (X - 1)^2, \qquad \bar{R}_3(X) = Q(X)
+\]
+を満たすモニック多項式 $R_2(X)$（$2$ 次）と $R_3(X)$（$3$ 次）が得られる。さらに $Q(X) = (X - \beta_1)(X - \beta_2)(X - \beta_3)$ の各 $1$ 次因子に対して再び定理 1.7 を繰り返し適用することにより、$R_3(X) = (X - \tilde{\beta}_1)(X - \tilde{\beta}_2)(X - \tilde{\beta}_3)$（$\tilde{\beta}_1, \tilde{\beta}_2, \tilde{\beta}_3 \in \mathbb{C}[[u]]$）と $1$ 次式の積に分解する。
+
+命題 1.4 (2) の判別式の積の公式を $F(X) = R_2(X)R_3(X)$ に適用すると、
+\[
+  D(F) = D(R_2)\, D(R_3)\, \mathrm{Res}(R_2, R_3)^2
+\]
+が成り立つ。$D(R_3)$ と $\mathrm{Res}(R_2, R_3)$ はともに $\mathbb{C}[[u]]$ の元であり、$u = 0$ における値はそれぞれ $D(Q) \neq 0$（$Q$ が重根を持たないため）および $\mathrm{Res}((X - 1)^2, Q) = Q(1)^2 = 100 \neq 0$（命題 1.4 (1) による）である。したがって $D(R_3), \mathrm{Res}(R_2, R_3) \in \mathbb{C}[[u]]^\times$ であり、付値は $v_u(D(R_3)) = v_u(\mathrm{Res}(R_2, R_3)) = 0$ である。一方、第1段階より $D(F) = -800000(1 + u)^4 u$ であるから $v_u(D(F)) = 1$ であり、
+\[
+  1 = v_u(D(F)) = v_u(D(R_2)) + v_u(D(R_3)) + 2 v_u(\mathrm{Res}(R_2, R_3)) = v_u(D(R_2))
+\]
+を得る。$K_1 = \mathbb{C}((u))$ の任意の元 $g \neq 0$ に対して $v_u(g^2) = 2v_u(g)$ は偶数であるため、$v_u(D(R_2)) = 1$ より $\sqrt{D(R_2)} \notin K_1$ である。ゆえに $2$ 次多項式 $R_2(X)$ は $K_1$ 上既約であり、$L_1 = K_1(\sqrt{D(R_2)})$ は $K_1$ の $2$ 次拡大となる。$\mathrm{Gal}(L_1/K_1)$ の非自明な元 $\tau$ は $R_2(X)$ の $2$ 根を互換し、$K_1$ に属する他の $3$ 根 $\tilde{\beta}_1, \tilde{\beta}_2, \tilde{\beta}_3$ をすべて固定する。よって $\mathrm{Gal}(L/\mathbb{C}(t)) \subset S_5$ は互換を含む。
+
+\textbf{第4段階（結論）}：第2段階と第3段階、および補題 1.4（$p = 5$）により、$\mathrm{Gal}(L/\mathbb{C}(t)) \cong S_5$ が確定する。さらに第1段階より $D(P_t) = 800000\, t^4(1 - t) = \left( 400\sqrt{5}\, t^2 \sqrt{1 - t} \right)^2$ であるから、中間体は
+\[
+  \mathbb{C}(t)(\delta(P_t)) = \mathbb{C}(t)(\sqrt{1 - t}) = \mathbb{C}(t)(z) = \mathbb{C}(z)
+\]
+に一致する（$t = 1 - z^2 \in \mathbb{C}(z)$ より $\mathbb{C}(t)(z) = \mathbb{C}(z)$）。定理 1.3 により $\mathrm{Gal}(L/\mathbb{C}(z)) \cong A_5$ が従う。
+\end{proof}
+
+\begin{example}[無限遠点 $t = \infty$ における分岐と分岐データの整合性]
+定理 3.1 の証明では $t = 0$ と $t = 1$ の $2$ 点のみを用いたが、判別式 $D(P_t) = 800000\, t^4(1 - t)$ の形から、リーマン球面 $\mathbb{P}^1(\mathbb{C}) = \mathbb{C} \cup \{\infty\}$ 上における被覆の分岐点は $t = 0, 1, \infty$ の $3$ 点のみである。$t = \infty$ における局所構造も次のように直接計算できる。
+
+$s = t^{-1}$ とおき、$P_t(X) = 0$ すなわち $X^5 - \frac{5}{s}X + \frac{4}{s} = 0$ を考える。$s = w^4$ とおいて変数変換 $X = w^{-1} Y$ を施すと、両辺に $w^5$ を掛けて
+\[
+  Y^5 - 5Y + 4w = 0
+\]
+となる。$w = 0$ においてこれは $Y(Y^4 - 5) = 0$ と単根 $5$ 個に分解し、定理 1.7（Hensel の補題）により $\mathbb{C}[[w]][Y]$ 上で $5$ つの $1$ 次式に完全に分解する。元の変数 $X = s^{-1/4} Y$ に戻すと、$1$ つの根は $X_0 = \frac{4}{5} + O(s)$ として $\mathbb{C}((s))$ に属し、残り $4$ つの根は $X_k = \zeta_4^k \sqrt[4]{5}\, s^{-1/4} + O(1)$（$k = 0, 1, 2, 3$）として $4$ 次巡回拡大 $\mathbb{C}((s^{1/4})) / \mathbb{C}((s))$ を生成する。したがって $t = \infty$ での惰性群の生成元は $4$ 巡回置換である。
+
+以上より、$3$ つの分岐点 $t = 0, 1, \infty$ における分岐の型（巡回置換のサイクル型）はそれぞれ $(5)$、$(2, 1, 1, 1)$、$(4, 1)$ であり、たとえば
+\[
+  \sigma_0 = (1\; 2\; 3\; 4\; 5), \qquad \sigma_1 = (1\; 2), \qquad \sigma_\infty = (\sigma_0 \sigma_1)^{-1} = (1\; 5\; 4\; 3)
+\]
+のように積関係式 $\sigma_0 \sigma_1 \sigma_\infty = 1$ を満たす $3$ つ組で実現される（この分岐データに対応する $5$ 次被覆曲線の種数 $g$ は Riemann-Hurwitz の公式 $2g - 2 = 5(-2) + (4 + 1 + 3) = -2$ より $g = 0$ であり、実際 $t = \frac{X^5}{5X - 4}$ と $t$ について解けることから $1$ 根添加体 $\mathbb{C}(t)(\alpha) = \mathbb{C}(\alpha)$ 自体が有理関数体であることも直ちにわかる）。
+\end{example}
+
+\section{第2の構成法：Klein の正二十面体拡大}
+
+第1の構成法では $5$ 次方程式の最小分解体（$5$ 根すべての添加体）として $60$ 次拡大を得た。本章では、$1$ つの元の添加だけで直接 $60$ 次の $A_5$ 拡大となる Klein の正二十面体拡大を、不変体理論の基礎定理からすべて完全に証明する。
+
+\subsection{Artin の定理と Lüroth の定理の完全証明}
+
+\begin{lemma}[Dedekind の指標の線型独立性]
+任意の体 $L$ に対し、相異なる群準同型 $\sigma_1, \dots, \sigma_m : L^\times \to L^\times$（特に相異なる体自己同型 $\sigma_1, \dots, \sigma_m \in \mathrm{Aut}(L)$）は $L$ 上線型独立である。すなわち、$c_1, \dots, c_m \in L$ についてすべての $x \in L^\times$ で $\sum_{i=1}^m c_i \sigma_i(x) = 0$ が成り立つならば、$c_1 = \dots = c_m = 0$ である。
+\end{lemma}
+
+\begin{proof}
+非自明な線型関係式が存在すると仮定し、非零係数の個数 $m$ が最小となる関係式 $\sum_{i=1}^m c_i \sigma_i(x) = 0$（すべての $c_i \neq 0$）をとる。$m = 1$ ならば $c_1 \sigma_1(1) = c_1 = 0$ となり矛盾するから $m \ge 2$ である。$\sigma_1 \neq \sigma_2$ より $\sigma_1(a) \neq \sigma_2(a)$ を満たす $a \in L^\times$ が存在する。任意の $x \in L^\times$ に対して $ax$ を代入した式 $\sum_{i=1}^m c_i \sigma_i(a)\sigma_i(x) = 0$ から、元の式に $\sigma_1(a)$ を掛けた式 $\sum_{i=1}^m c_i \sigma_1(a)\sigma_i(x) = 0$ を辺々引くと、
+\[
+  \sum_{i=2}^m c_i (\sigma_i(a) - \sigma_1(a)) \sigma_i(x) = 0
+\]
+を得る。$i = 2$ の係数は $c_2(\sigma_2(a) - \sigma_1(a)) \neq 0$ であるため、これは長さ高々 $m - 1$ の非自明な線型関係式となり、$m$ の最小性に矛盾する。
+\end{proof}
+
+\begin{theorem}[Artin の定理]
+体 $L$ の自己同型群の有限部分群 $G \subset \mathrm{Aut}(L)$ に対し、不変体 $K = L^G$ を考える。このとき $L/K$ は有限次 Galois 拡大であり、$[L : K] = |G|$ および $\mathrm{Gal}(L/K) = G$ が成り立つ。
+\end{theorem}
+
+\begin{proof}
+$G = \{\sigma_1, \dots, \sigma_n\}$（$n = |G|$）とおく。まず $[L : K] \ge n$ を示す。背理法により $[L : K] = r < n$ と仮定し、$L$ の $K$ 上の基底を $\omega_1, \dots, \omega_r$ とする。連立一次方程式系
+\[
+  \sum_{j=1}^n \sigma_j(\omega_i) X_j = 0 \qquad (i = 1, \dots, r)
+\]
+は未知数 $n$ 個、方程式 $r$ 本（$r < n$）の $L$ 上の斉次線型方程式系であるから、非自明解 $(x_1, \dots, x_n) \in L^n \smallsetminus \{0\}$ を持つ。任意の $y \in L$ は $y = \sum_{i=1}^r a_i \omega_i$（$a_i \in K$）と書け、$\sigma_j(a_i) = a_i$ であるから、
+\[
+  \sum_{j=1}^n x_j \sigma_j(y) = \sum_{i=1}^r a_i \left( \sum_{j=1}^n \sigma_j(\omega_i) x_j \right) = 0
+\]
+がすべての $y \in L$ について成り立つ。これは補題 4.1 に矛盾する。よって $[L : K] \ge n$ である。
+
+一方、任意の $\alpha \in L$ に対し、その $G$ 軌道 $\{\alpha_1, \dots, \alpha_d\}$（$d \le n$）を根とするモニック多項式 $P_\alpha(X) = \prod_{k=1}^d (X - \alpha_k)$ は、任意の $\sigma \in G$ に対して係数が不変であるため $K[X]$ に属する。ゆえに $[K(\alpha) : K] \le d \le n$ である。$\alpha$ を $[K(\alpha) : K]$ が最大となるように選ぶと、任意の $\beta \in L$ に対して $K(\alpha, \beta) = K(\gamma)$ となる単拡大の生成元 $\gamma \in L$ が存在する（$K$ は無限体であるため、無限個の $c \in K$ のうち $\gamma = \alpha + c\beta$ が $K(\alpha, \beta)$ を生成するものが存在する）。最大性より $[K(\alpha, \beta) : K] = [K(\gamma) : K] \le [K(\alpha) : K]$ となり、$\beta \in K(\alpha)$ を得る。よって $L = K(\alpha)$ であり、$[L : K] \le n$ となる。以上より $[L : K] = n = |G|$ であり、$G \subset \mathrm{Aut}_K(L)$ かつ $|\mathrm{Aut}_K(L)| \le [L : K] = |G|$ から $\mathrm{Aut}_K(L) = G$ および $L^{\mathrm{Aut}_K(L)} = L^G = K$ が従う。
+\end{proof}
+
+\begin{theorem}[Lüroth の定理と拡大次数公式]
+体 $k$ 上の $1$ 変数有理関数体 $k(x)$ において、$k \subsetneq K \subset k(x)$ を満たす任意の中間体 $K$ は、ある有理関数 $z \in k(x)$ を用いて $K = k(z)$ と表される。さらに、$z = \frac{A(x)}{B(x)}$ を互いに素な多項式 $A(x), B(x) \in k[x]$（$B(x) \neq 0$）による既約分数表示とするとき、拡大次数は
+\[
+  [k(x) : k(z)] = \max(\deg A, \deg B)
+\]
+で与えられる。
+\end{theorem}
+
+\begin{proof}
+まず任意の $z = \frac{A(x)}{B(x)} \in k(x) \smallsetminus k$（$\gcd(A, B) = 1$）に対して次数公式を示す。多項式 $F(T) = A(T) - z B(T) \in k(z)[T]$ を考える。$F(x) = 0$ であり、$z \notin k$ なので $F(T)$ は $0$ でない。$F(T)$ の $T$ に関する次数は $m = \max(\deg A, \deg B) \ge 1$ である。$k[z][T] = k[T][z]$ において、$F(T)$ は $z$ に関する $1$ 次多項式 $A(T) - B(T)z$ であり、$\gcd(A(T), B(T)) = 1$ より $k[T]$ において原始的（係数の最大公約数が $1$）である。Gauss の補題により、$F(T)$ は $k[T, z]$ において既約であり、したがってその商体 $k(z)$ 上の多項式環 $k(z)[T]$ においても既約である。よって $F(T)$ は $x$ の $k(z)$ 上の最小多項式であり、$[k(x) : k(z)] = \deg_T F = m = \max(\deg A, \deg B)$ を得る。
+
+次に、任意の中間体 $k \subsetneq K \subset k(x)$ に対して $K = k(z)$ の存在を示す。$K \smallsetminus k$ の元 $w$ をとると、$x$ は $k(w)$ 上代数的であるため、$K$ 上でも代数的である。$x$ の $K$ 上のモニック最小多項式を
+\[
+  M(T) = T^n + c_{n-1}T^{n-1} + \dots + c_0 \in K[T] \qquad (n = [k(x) : K])
+\]
+とする。すべての係数 $c_i$ が $k$ に属するとすれば $x$ は $k$ 上代数的となり矛盾するため、ある係数 $c_{i_0} \notin k$ が存在する。$z = c_{i_0} = \frac{A(x)}{B(x)} \in K \smallsetminus k$（$\gcd(A, B) = 1$）とおくと、$k(z) \subset K$ より $m = \max(\deg A, \deg B) = [k(x) : k(z)] \ge [k(x) : K] = n$ である。
+
+一方、$k[x][T]$ において $M(T)$ の分母を払うことで、原始多項式 $\tilde{M}(x, T) = d_0(x)T^n + \dots + d_n(x) \in k[x][T]$（$\gcd(d_0, \dots, d_n) = 1$, $\deg_x \tilde{M} \ge \max(\deg A, \deg B) = m$）が得られる。$A(x) - z B(x)$ は $K[x]$ において $0$ であり、Gauss の補題により原始多項式 $A(T) - B(T)x \in k[x][T]$ は $\tilde{M}(x, T)$ を $k[x][T]$ において割り切る。$x$ に関する次数を比較すると $m = \deg_x(A(T) - B(T)x) \le \deg_x \tilde{M}$ であり、$T$ に関する次数を比較すると $\deg_T \tilde{M} = n$ である。さらに $\tilde{M}(x, T)$ は $T$ に関して次数 $n$ であるが、$x$ と $T$ に関して対称な役割により $\deg_x \tilde{M} \le n$ が導かれる（$A(T)B(x) - A(x)B(T)$ が $\tilde{M}(x, T)$ で割り切れ、$T$ の次数を比較すると $m \le n$ となるためである）。したがって $m = n$ すなわち $[k(x) : k(z)] = [k(x) : K]$ となり、$K = k(z)$ を得る。
+\end{proof}
+
+\subsection{一次分数変換の作用と $A_5$ の実現}
+
+\begin{proposition}[$\mathrm{PGL}_2(\mathbb{C})$ の $\mathbb{C}(x)$ への忠実作用]
+行列 $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{GL}_2(\mathbb{C})$ に対し、$\mathbb{C}$ 自己同型 $\sigma_M \in \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ を
+\[
+  \sigma_M(x) = \frac{dx - b}{-cx + a}
+\]
+によって定める。このとき、写像 $\Phi : \mathrm{GL}_2(\mathbb{C}) \to \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x)),\; M \mapsto \sigma_M$ は well-defined な群準同型であり、その核はスカラー行列全体 $\mathbb{C}^\times I_2$ に一致する。したがって単射群準同型 $\mathrm{PGL}_2(\mathbb{C}) \hookrightarrow \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ が誘導される。
+\end{proposition}
+
+\begin{proof}
+$ad - bc \neq 0$ より有理関数 $\frac{dx - b}{-cx + a}$ は定数ではなく、$x$ は $\mathbb{C}$ 上超越的であるから $\frac{dx - b}{-cx + a}$ も $\mathbb{C}$ 上超越的である。よって $\mathbb{C}[x] \to \mathbb{C}(x),\; P(x) \mapsto P\left(\frac{dx - b}{-cx + a}\right)$ は単射環準同型であり、商体の普遍性により体の自己準同型 $\sigma_M : \mathbb{C}(x) \to \mathbb{C}(x)$ に一意に延長される。
+
+行列の逆元は $M^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$ であるから、一次分数変換の左作用 $N \cdot x = \frac{p x + q}{r x + s}$（$N = \begin{pmatrix} p & q \\ r & s \end{pmatrix}$）を用いると $\sigma_M(x) = M^{-1} \cdot x$ と書ける。任意の $M_1, M_2 \in \mathrm{GL}_2(\mathbb{C})$ に対して
+\[
+  (\sigma_{M_1} \circ \sigma_{M_2})(x) = \sigma_{M_1}(M_2^{-1} \cdot x) = M_2^{-1} \cdot (M_1^{-1} \cdot x) = (M_2^{-1} M_1^{-1}) \cdot x = (M_1 M_2)^{-1} \cdot x = \sigma_{M_1 M_2}(x)
+\]
+が成り立つため、$\sigma_{M_1} \circ \sigma_{M_2} = \sigma_{M_1 M_2}$ であり、特に $\sigma_M^{-1} = \sigma_{M^{-1}}$ より $\sigma_M \in \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ である。また $\sigma_M(x) = x \iff dx - b = -cx^2 + ax \iff b = c = 0 \text{ かつ } a = d \iff M \in \mathbb{C}^\times I_2$ であるから、$\ker \Phi = \mathbb{C}^\times I_2$ を得る。
+\end{proof}
+
+\begin{proposition}[$A_5$ の生成元と関係式による特徴付け]
+任意の有限群 $H$ が位数 $5$ の元 $s$ と位数 $2$ の元 $t$ によって生成され、関係式 $(st)^3 = 1$ を満たすならば、$H \cong A_5$ である。
+\end{proposition}
+
+\begin{proof}
+まず $A_5$ において $s_0 = (1\; 2\; 3\; 4\; 5)$、$t_0 = (1\; 2)(3\; 4)$ とおくと、$s_0^5 = t_0^2 = 1$ であり、$s_0 t_0 = (1\; 3\; 5)$ より $(s_0 t_0)^3 = 1$ を満たす。さらに $t_0 s_0 t_0^{-1} = (2\; 1\; 4\; 3\; 5)$ と $s_0$ の積などをとることで $3$ 巡回置換 $(1\; 3\; 5)$ とその共役が得られ、すべての $3$ 巡回置換が生成されるため $\langle s_0, t_0 \rangle = A_5$ である。
+
+次に、$s^5 = t^2 = (st)^3 = 1$ を満たす任意の群 $H = \langle s, t \rangle$ に対して $|H| \le 60$ を示す。部分群 $K = \langle s \rangle$（$|K| \le 5$）の左剰余類の集合 $H/K$ への $H$ の左作用を考える。関係式より $ststst = 1 \implies tst = s^{-1}ts^{-1}$、および $ts^2t = (tst)(tst) = s^{-1}ts^{-2}ts^{-1}$ が従う。
+
+$H/K$ の剰余類として次の $12$ 個をとる：
+\[
+  E_0 = K, \quad F_i = s^i t K \;\; (i = 0, \dots, 4), \qquad G_i = s^i t s^2 t K \;\; (i = 0, \dots, 4), \qquad H_0 = t s^2 t s^2 t K.
+\]
+この $12$ 個の剰余類からなる集合 $\mathcal{X}$ が左からの $s$ および $t$ の作用で閉じていることを確かめる：
+\begin{itemize}
+  \item $s$ の作用：$s E_0 = E_0$、$s F_i = F_{i+1}$、$s G_i = G_{i+1}$（添字は $\bmod\; 5$）、および $s H_0 = s t s^2 t s^2 t K = s (s^{-1} t s^{-2} t s^{-1}) s^2 t K = t s^{-2} t s t K = t s^{-2} (s^{-1} t s^{-1}) K = t s^2 t K = G_0$。
+  \item $t$ の作用：直接計算により $t E_0 = F_0$、$t F_0 = E_0$、$t F_1 = t s t K = s^{-1} t s^{-1} K = F_4$（よって $t F_4 = F_1$）、$t F_2 = t s^2 t K = G_0$（よって $t G_0 = F_2$）、$t F_3 = t s^{-2} t K = s t s^2 t s K = G_1$（よって $t G_1 = F_3$）、$t G_2 = t s^2 t s^2 t K = H_0$（よって $t H_0 = G_2$）、および $t G_3 = t s^{-2} t s^2 t K = s t s^2 t s^3 t K = G_4$（よって $t G_4 = G_3$）。
+\end{itemize}
+以上より $H$ は高々 $12$ 個の左剰余類を推移的に置換するため $[H : K] \le 12$ であり、$|H| = [H : K] |K| \le 12 \times 5 = 60$ を得る。したがって自然な全射準同型 $H \to A_5$（$s \mapsto s_0,\; t \mapsto t_0$）は位数比較より同型射である。
+\end{proof}
+
+\begin{proposition}[正二十面体群 $A_5 \hookrightarrow \mathrm{PGL}_2(\mathbb{C})$ の具体的構成]
+$\zeta = e^{2\pi i / 5}$ とおき、$\omega = \zeta + \zeta^4 = \frac{\sqrt{5} - 1}{2}$、$\omega' = \zeta^2 + \zeta^3 = -\frac{\sqrt{5} + 1}{2}$ と定める。$\mathrm{PGL}_2(\mathbb{C})$（したがって命題 4.3 により $\mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$）の2つの元
+\[
+  S(x) = \zeta x, \qquad T(x) = \frac{\omega x + 1}{x - \omega}
+\]
+が生成する部分群 $G = \langle S, T \rangle \subset \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ は $A_5$ に同型である。
+\end{proposition}
+
+\begin{proof}
+$1 + \zeta + \zeta^2 + \zeta^3 + \zeta^4 = 0$ より、$\omega$ と $\omega'$ は次の基本関係式を満たす：
+\[
+  \omega + \omega' = -1, \qquad \omega \omega' = (\zeta + \zeta^4)(\zeta^2 + \zeta^3) = \zeta^3 + \zeta^4 + \zeta + \zeta^2 = -1.
+\]
+したがって $\omega, \omega'$ は $2$ 次方程式 $X^2 + X - 1 = 0$ の2根であり、特に $\omega^2 = 1 - \omega$ および $\omega^2 + 1 = 2 - \omega = \frac{5 - \sqrt{5}}{2} > 0$ である。
+
+$S$ と $T$ に対応する $\mathrm{SL}_2(\mathbb{C})$ の行列として、$c = \frac{1}{\sqrt{2 - \omega}} > 0$ とおいて
+\[
+  A = \begin{pmatrix} \zeta^2 & 0 \\ 0 & \zeta^3 \end{pmatrix}, \qquad B = i c \begin{pmatrix} \omega & 1 \\ 1 & -\omega \end{pmatrix}
+\]
+をとる（$\det A = \zeta^5 = 1$、$\det B = -c^2(-\omega^2 - 1) = c^2(2 - \omega) = 1$）。命題 4.3 の定義より $\sigma_A(x) = \frac{\zeta^3 x}{\zeta^2} = \zeta x = S(x)$ および $\sigma_B(x) = \frac{-ic\omega x - ic}{-icx + ic\omega} = \frac{\omega x + 1}{x - \omega} = T(x)$ である。
+
+ここで $S_0 = S^2$（すなわち $S_0(x) = \zeta^2 x$、対応する行列は $A^2 = \begin{pmatrix} \zeta^4 & 0 \\ 0 & \zeta \end{pmatrix}$）とおくと、$\gcd(2, 5) = 1$ より $\langle S \rangle = \langle S_0 \rangle$ なので $G = \langle S_0, T \rangle$ である。関係式を検証する：
+\begin{enumerate}
+  \item $S_0^5 = \mathrm{id}$ であり、$S_0(x) = \zeta^2 x \neq x$ より $S_0$ の位数は $5$ である。
+  \item $B^2 = -c^2 \begin{pmatrix} \omega^2 + 1 & 0 \\ 0 & \omega^2 + 1 \end{pmatrix} = -I_2 \in \mathbb{C}^\times I_2$ であるから $T^2 = \mathrm{id}$ であり、$T \neq \mathrm{id}$ より $T$ の位数は $2$ である。
+  \item 積 $A^2 B = i c \begin{pmatrix} \zeta^4 \omega & \zeta^4 \\ \zeta & -\zeta \omega \end{pmatrix}$ のトレースを計算すると、
+  \[
+    \mathrm{tr}(A^2 B) = i c \omega (\zeta^4 - \zeta) = i c (\zeta + \zeta^4)(\zeta^4 - \zeta) = i c (\zeta^3 - \zeta^2)
+  \]
+  となる。両辺を平方すると
+  \[
+    \mathrm{tr}(A^2 B)^2 = -c^2 (\zeta^3 - \zeta^2)^2 = -c^2 (\zeta - 2 + \zeta^4) = -c^2(\omega - 2) = c^2(2 - \omega) = 1
+  \]
+  であるから、$\mathrm{tr}(A^2 B) = \varepsilon \in \{1, -1\}$ である。$\det(A^2 B) = 1$ より Cayley-Hamilton の定理を適用すると $(A^2 B)^2 - \varepsilon (A^2 B) + I_2 = 0$ となり、両辺に $A^2 B + \varepsilon I_2$ を掛ければ $(A^2 B)^3 = \varepsilon^3 I_2 = \pm I_2 \in \mathbb{C}^\times I_2$ を得る。よって $(S_0 T)^3 = \mathrm{id}$ である。
+\end{enumerate}
+以上より、命題 4.4 を $H = G$、$s = S_0$、$t = T$ に適用することで $G \cong A_5$ が証明された。
+\end{proof}
+
+\subsection{Klein の基本不変式と正二十面体拡大の定理}
+
+$x$ の多項式 $f(x), H(x) \in \mathbb{C}[x]$ およびそれらの斉次化 $F(X, Y), \tilde{H}(X, Y) \in \mathbb{C}[X, Y]$ を次のように定める：
+\[
+  f(x) = x(x^{10} + 11x^5 - 1), \qquad F(X, Y) = X Y (X^{10} + 11 X^5 Y^5 - Y^{10}),
+\]
+\[
+  H(x) = -(x^{20} + 1) + 228(x^{15} - x^5) - 494 x^{10}, \qquad \tilde{H}(X, Y) = -(X^{20} + Y^{20}) + 228(X^{15}Y^5 - X^5 Y^{15}) - 494 X^{10} Y^{10}.
+\]
+
+\begin{proposition}[頂点多項式 $f(x)$ の半不変性]
+命題 4.5 で構成した群 $G = \langle S, T \rangle \subset \mathrm{Aut}_{\mathbb{C}}(\mathbb{C}(x))$ の各元 $g \in G$ に対し、ある定数 $\chi_f(g) \in \mathbb{C}^\times$ が存在して、
+\[
+  g(f(x)) = \chi_f(g)\, (cx + d)^{-12} f(x) \qquad \left( g(x) = \frac{ax + b}{cx + d} \right)
+\]
+が成り立つ。すなわち、斉次多項式 $F(X, Y)$ は $\mathrm{SL}_2(\mathbb{C})$ の対応する元による一次変数変換で定数倍のみ変化する。
+\end{proposition}
+
+\begin{proof}
+生成元 $S$ と $T$ について示せば十分である。まず $S(x) = \zeta x$ については、$\zeta^5 = 1$ より
+\[
+  S(f(x)) = f(\zeta x) = \zeta x (\zeta^{10} x^{10} + 11 \zeta^5 x^5 - 1) = \zeta f(x)
+\]
+であるから、$\chi_f(S) = \zeta$ として成り立つ。
+
+次に $T(x) = \frac{\omega x + 1}{x - \omega}$ について示す。まず $f(x)$ の根の分解を調べる。$\omega^2 = 1 - \omega$ を順次用いると、$\omega^3 = 2\omega - 1$、$\omega^4 = 2 - 3\omega$、$\omega^5 = 5\omega - 3$、さらに $\omega^{10} = (5\omega - 3)^2 = 25(1 - \omega) - 30\omega + 9 = 34 - 55\omega$ である。同様に $\omega' = -1 - \omega$ に対して $(\omega')^5 = 5\omega' - 3$ であるから、
+\[
+  \omega^5 + (\omega')^5 = 5(\omega + \omega') - 6 = -11, \qquad \omega^5 (\omega')^5 = (\omega \omega')^5 = (-1)^5 = -1
+\]
+となる。よって $x^{10} + 11x^5 - 1 = (x^5 - \omega^5)(x^5 - (\omega')^5)$ と因数分解され、リーマン球面 $\mathbb{P}^1(\mathbb{C}) = \mathbb{C} \cup \{\infty\}$ 上における $F(X, Y) = 0$ の $12$ 個の相異なる零点は、$r_k = \omega \zeta^k$、$s_k = \omega' \zeta^k$（$k \in \{0, 1, 2, 3, 4\}$）とおくとき、
+\[
+  \mathcal{V} = \{ 0, \infty \} \cup \{ r_0, r_1, r_2, r_3, r_4 \} \cup \{ s_0, s_1, s_2, s_3, s_4 \}
+\]
+の $12$ 点である。
+
+対合 $T(x) = \frac{\omega x + 1}{x - \omega}$（$T^2 = \mathrm{id}$）がこの $12$ 点集合 $\mathcal{V}$ を全単射に置換することを直接代入で確かめる：
+\begin{enumerate}
+  \item $T(\infty) = \omega = r_0$（よって $T(r_0) = \infty$）。
+  \item $T(0) = -\frac{1}{\omega} = \omega' = s_0$（よって $T(s_0) = 0$）。
+  \item $r_1 = \omega \zeta$ に対し、$\omega^2 = 1 - \omega$ を用いると、
+  \[
+    T(r_1) = \frac{\omega^2 \zeta + 1}{\omega(\zeta - 1)} = \frac{(1 - \omega)\zeta + 1}{\omega(\zeta - 1)} = \frac{1 + \zeta - (\zeta + \zeta^4)\zeta}{\omega(\zeta - 1)} = \frac{\zeta(1 - \zeta)}{-\omega(1 - \zeta)} = -\frac{\zeta}{\omega} = \omega' \zeta = s_1
+  \]
+  であり、よって $T(s_1) = r_1$ である。また複素共役（$\zeta \mapsto \zeta^4$）をとることで $T(r_4) = s_4$ かつ $T(s_4) = r_4$ が従う。
+  \item $r_2 = \omega \zeta^2$ に対し、$1 + \zeta^2 = \zeta(\zeta^4 + \zeta) = \zeta \omega$ および $1 + \zeta = \zeta^3(\zeta^2 + \zeta^3) = \zeta^3 \omega'$ に注意すると、
+  \[
+    T(r_2) = \frac{(1 - \omega)\zeta^2 + 1}{\omega(\zeta^2 - 1)} = \frac{1 + \zeta^2 - \zeta^3 - \zeta}{\omega(\zeta^2 - 1)} = \frac{(1 - \zeta)(1 + \zeta^2)}{-\omega(1 - \zeta)(1 + \zeta)} = -\frac{\zeta \omega}{\omega \zeta^3 \omega'} = -\frac{1}{\omega'} \zeta^{-2} = \omega \zeta^3 = r_3
+  \]
+  であり、よって $T(r_3) = r_2$ である。
+  \item $s_2 = \omega' \zeta^2$ に対し、$\omega'\zeta^2 - \omega = (\zeta^2 + \zeta^3)\zeta^2 - (\zeta + \zeta^4) = \zeta^4 + 1 - \zeta - \zeta^4 = 1 - \zeta$ であるから、
+  \[
+    T(s_2) = \frac{\omega \omega' \zeta^2 + 1}{\omega' \zeta^2 - \omega} = \frac{1 - \zeta^2}{1 - \zeta} = 1 + \zeta = \zeta^3(\zeta^2 + \zeta^3) = \omega' \zeta^3 = s_3
+  \]
+  であり、よって $T(s_3) = s_2$ である。
+\end{enumerate}
+以上より $T(\mathcal{V}) = \mathcal{V}$ である。したがって $12$ 次斉次多項式 $F(\omega X + Y, X - \omega Y)$ は $F(X, Y)$ とまったく同じ $12$ 個の単純零点を持つため、ある定数 $\lambda \in \mathbb{C}^\times$ が存在して $F(\omega X + Y, X - \omega Y) = \lambda F(X, Y)$ が成り立つ。$Y = 1$ とおけば $(x - \omega)^{12} f(T(x)) = \lambda f(x)$ を得る。
+\end{proof}
+
+\begin{proposition}[Hesse 共変式 $H(x)$ の半不変性]
+多項式 $\tilde{H}(X, Y)$ は $F(X, Y)$ の Hesse 行列式と
+\[
+  \tilde{H}(X, Y) = \frac{1}{121} \det \begin{pmatrix} F_{XX} & F_{XY} \\ F_{YX} & F_{YY} \end{pmatrix}
+\]
+の関係にあり、群 $G$ の各元 $g \in G$ に対してある定数 $\chi_H(g) \in \mathbb{C}^\times$ が存在し、
+\[
+  g(H(x)) = \chi_H(g)\, (cx + d)^{-20} H(x) \qquad \left( g(x) = \frac{ax + b}{cx + d} \right)
+\]
+が成り立つ。
+\end{proposition}
+
+\begin{proof}
+$F(X, Y) = X^{11}Y + 11 X^6 Y^6 - X Y^{11}$ の2階偏導関数を計算すると、
+\[
+  F_{XX} = 110 X^9 Y + 330 X^4 Y^6, \qquad F_{XY} = 11 X^{10} + 396 X^5 Y^5 - 11 Y^{10}, \qquad F_{YY} = 330 X^6 Y^4 - 110 X Y^9
+\]
+である。行列式を展開すると
+\begin{align*}
+  F_{XX} F_{YY} - F_{XY}^2 &= (110 X^9 Y + 330 X^4 Y^6)(330 X^6 Y^4 - 110 X Y^9) - 121(X^{10} + 36 X^5 Y^5 - Y^{10})^2 \\
+  &= 121 \left[ (10 X^9 Y + 30 X^4 Y^6)(30 X^6 Y^4 - 10 X Y^9) - (X^{10} + 36 X^5 Y^5 - Y^{10})^2 \right] \\
+  &= 121 \left[ (300 X^{15} Y^5 + 800 X^{10} Y^{10} - 300 X^5 Y^{15}) - (X^{20} + 72 X^{15} Y^5 + 1294 X^{10} Y^{10} - 72 X^5 Y^{15} + Y^{20}) \right] \\
+  &= 121 \left[ -(X^{20} + Y^{20}) + 228(X^{15} Y^5 - X^5 Y^{15}) - 494 X^{10} Y^{10} \right] = 121\, \tilde{H}(X, Y)
+\end{align*}
+となり、最初の等式が完全に確認された。
+
+次に、任意の一次変換 $\begin{pmatrix} X' \\ Y' \end{pmatrix} = M \begin{pmatrix} X \\ Y \end{pmatrix}$（$M \in \mathrm{GL}_2(\mathbb{C})$）に対して $\hat{F}(X, Y) = F(X', Y')$ とおくと、連鎖律により Hesse 行列は $\mathrm{Hess}(\hat{F})(X, Y) = M^T \, \mathrm{Hess}(F)(X', Y') \, M$ と変換される。両辺の行列式をとると
+\[
+  \det \mathrm{Hess}(\hat{F})(X, Y) = (\det M)^2 \det \mathrm{Hess}(F)(X', Y')
+\]
+である。命題 4.6 より $g \in G$ に対応する行列 $M \in \mathrm{SL}_2(\mathbb{C})$ について $F(X', Y') = \mu(g) F(X, Y)$（$\mu(g) \in \mathbb{C}^\times$）であるから、偏微分は定数倍 $\mu(g)$ を出し、$\mathrm{Hess}(\hat{F}) = \mu(g) \mathrm{Hess}(F)$ となる。$2 \times 2$ 行列の行列式より $\det \mathrm{Hess}(\hat{F}) = \mu(g)^2 \det \mathrm{Hess}(F)$ であるから、$\tilde{H}(X', Y') = \mu(g)^2 (\det M)^{-2} \tilde{H}(X, Y)$ を得る。$Y = 1$ とおけば主張が従う。
+\end{proof}
+
+\begin{theorem}[Klein の正二十面体拡大]
+有理関数
+\[
+  z = \frac{H(x)^3}{1728\, f(x)^5} \in \mathbb{C}(x)
+\]
+に対して、$\mathbb{C}(z) = \mathbb{C}(x)^G$ が成り立ち、拡大 $\mathbb{C}(x) / \mathbb{C}(z)$ は Galois 群が $A_5$ に同型な Galois 拡大である。また $x$ は $\mathbb{C}(z)$ 上の $60$ 次既約方程式
+\[
+  H(X)^3 - 1728\, z\, f(X)^5 = 0
+\]
+の根であり、$\mathbb{C}(x) = \mathbb{C}(z)(x)$ は単拡大として実現される。
+\end{theorem}
+
+\begin{proof}
+\textbf{第1段階（$G$ 不変性の証明）}：命題 4.6 および命題 4.7 より、任意の $g \in G$ に対して $\chi_f : G \to \mathbb{C}^\times$ および $\chi_H : G \to \mathbb{C}^\times$ は群準同型（$1$ 次元指標）を定め、
+\[
+  g\left(\frac{H(x)^3}{1728\, f(x)^5}\right) = \frac{\chi_H(g)^3 (cx + d)^{-60} H(x)^3}{1728\, \chi_f(g)^5 (cx + d)^{-60} f(x)^5} = \frac{\chi_H(g)^3}{\chi_f(g)^5} \, z
+\]
+が成り立つ。写像 $\psi : G \to \mathbb{C}^\times,\; g \mapsto \frac{\chi_H(g)^3}{\chi_f(g)^5}$ は $G \cong A_5$ から可換群 $\mathbb{C}^\times$ への群準同型である。よく知られているように $5$ 次交代群 $A_5$ は単純群（特に交換子部分群 $[A_5, A_5] = A_5$ であり、非自明な可換商群を持たない）であるから、準同型 $\psi$ は自明である。すなわちすべての $g \in G$ に対して $\psi(g) = 1$ であり、$g(z) = z$ を得る（なお生成元について直接確かめることも容易である：$S$ に対しては $\chi_f(S) = \zeta$ かつ $H(\zeta x) = H(x)$ より $\chi_H(S) = 1$ なので $\frac{1^3}{\zeta^5} = 1$ であり、対合 $T$ に対しては $\psi(T)^2 = \psi(T^2) = 1$ かつ $\psi(S_0 T)^3 = 1$ より $\psi(T) = 1$ である）。ゆえに $\mathbb{C}(z) \subset \mathbb{C}(x)^G$ である。
+
+\textbf{第2段階（拡大次数の比較と結論）}：多項式 $H(x)^3$ と $1728\, f(x)^5$ が $\mathbb{C}[x]$ において互いに素であることを確かめる。$f(x) = 0$ の根は $0$ および $x^{10} + 11x^5 - 1 = 0$ の根である。$x = 0$ のとき $H(0) = -1 \neq 0$ である。また $x^{10} = 1 - 11x^5$ を満たす根においては、$x^{15} = x^5(1 - 11x^5) = x^5 - 11(1 - 11x^5) = 122x^5 - 11$ かつ $x^{20} = (1 - 11x^5)^2 = 1 - 22x^5 + 121(1 - 11x^5) = 122 - 1353x^5$ であるから、
+\begin{align*}
+  H(x) &= -(122 - 1353x^5 + 1) + 228((122x^5 - 11) - x^5) - 494x^5 \\
+  &= (-123 - 2508) + (1353 + 228 \cdot 121 - 494)x^5 = -2631 + 28447x^5
+\end{align*}
+となる。$H(x) = 0$ とすると $x^5 = \frac{2631}{28447} \in \mathbb{Q}$ となるが、$x^{10} + 11x^5 - 1 = 0$ の根は $x^5 = \frac{-11 \pm 5\sqrt{5}}{2} \notin \mathbb{Q}$ であるから矛盾する。したがって $\gcd(H(x)^3, 1728\, f(x)^5) = 1$ である。
+
+既約分数表示 $z = \frac{H(x)^3}{1728\, f(x)^5}$ において、$\deg(H(x)^3) = 20 \times 3 = 60$ であり、$\deg(1728\, f(x)^5) = 11 \times 5 = 55$ である。定理 4.2（Lüroth の定理の次数公式）を適用すると、
+\[
+  [\mathbb{C}(x) : \mathbb{C}(z)] = \max(60, 55) = 60
+\]
+である。一方、定理 4.1（Artin の定理）および命題 4.5 より
+\[
+  [\mathbb{C}(x) : \mathbb{C}(x)^G] = |G| = |A_5| = 60
+\]
+である。体の包含関係 $\mathbb{C}(z) \subset \mathbb{C}(x)^G \subset \mathbb{C}(x)$ と拡大次数の一致から $\mathbb{C}(z) = \mathbb{C}(x)^G$ であり、$\mathrm{Gal}(\mathbb{C}(x)/\mathbb{C}(z)) = G \cong A_5$ が従う。また $x$ は $\mathbb{C}(z)$ 上の $60$ 次多項式 $H(X)^3 - 1728\, z\, f(X)^5$ の根であり、$[\mathbb{C}(z)(x) : \mathbb{C}(z)] = [\mathbb{C}(x) : \mathbb{C}(z)] = 60$ であるため、この多項式は $\mathbb{C}(z)$ 上既約である。
+\end{proof}
+
+\begin{example}[特殊値 $z = 0, 1, \infty$ におけるファイバー構造と正二十面体の対称性]
+定数 $1728 = 12^3$ の意味は、30次多項式 $T_{\mathrm{edge}}(x)$ を $F$ と $\tilde{H}$ の Jacobi 行列式（関数行列式）
+\[
+  T_{\mathrm{edge}}(x) = \left. \frac{1}{20} \det \begin{pmatrix} F_X & F_Y \\ \tilde{H}_X & \tilde{H}_Y \end{pmatrix} \right|_{Y=1} = -(x^{30} + 1) - 522(x^{25} - x^5) + 10005(x^{20} + x^{10})
+\]
+によって定義するとき、次の多項式恒等式が成り立つことにある：
+\[
+  H(x)^3 - 1728\, f(x)^5 = -T_{\mathrm{edge}}(x)^2.
+\]
+これにより、有理写像 $\pi : \mathbb{P}^1(\mathbb{C}) \to \mathbb{P}^1(\mathbb{C}),\; x \mapsto z = \frac{H(x)^3}{1728\, f(x)^5}$（次数 $60$ の Galois 被覆）は $z = 0, 1, \infty$ の3点のみを分岐値とし、幾何学的には単位球面 $S^2 \cong \mathbb{P}^1(\mathbb{C})$ に内接する正二十面体の回転対称群の商写像に対応する。
+
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+分岐値 $z$ & 対応する方程式 & ファイバーの点数 & 分岐指数 & 正二十面体における幾何学的意味 \\
+\midrule
+$z = \infty$ & $f(x) = 0$（および $x = \infty$） & $12$ 点 & $5$（$12 \times 5 = 60$） & $12$ 個の頂点（位数 $5$ の回転軸） \\
+$z = 0$ & $H(x) = 0$ & $20$ 点 & $3$（$20 \times 3 = 60$） & $20$ 個の面の中心（位数 $3$ の回転軸） \\
+$z = 1$ & $T_{\mathrm{edge}}(x) = 0$ & $30$ 点 & $2$（$30 \times 2 = 60$） & $30$ 個の辺の中点（位数 $2$ の回転軸） \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{example}
+
+\end{document}
