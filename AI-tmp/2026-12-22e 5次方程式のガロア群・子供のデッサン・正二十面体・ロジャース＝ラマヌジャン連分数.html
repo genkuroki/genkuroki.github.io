@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5次方程式のガロア群・子供のデッサン・正二十面体・ロジャース＝ラマヌジャン連分数 — 全9ターン合体版</title>
+<script>
+(() => {
+  try {
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  } catch (_) {}
+})();
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    tags: 'none'
+  },
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore|no-mathjax',
+    processHtmlClass: 'tex2jax_process',
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: {
+    scale: 1.0,
+    matchFontHeight: false,
+    mtextInheritFont: true
+  },
+  startup: {
+    pageReady: () => {
+      return MathJax.startup.defaultPageReady().then(() => {
+        window.__mjxReady = true;
+      });
+    }
+  }
+};
+window.__mjxFailed = () => {
+  document.body && document.body.classList.add('raw-latex');
+  const b = document.getElementById('mjx-offline-banner');
+  if (b) b.hidden = false;
+  const btn = document.getElementById('toggle-math-btn');
+  if (btn) {
+    btn.textContent = '数式：生LaTeX（オフライン）';
+    btn.disabled = true;
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" onerror="window.__mjxFailed()"></script>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-muted: #f8f9fd;
+  --border: #dfe4f0;
+  --text: #1c2333;
+  --text-muted: #56607a;
+  --accent: #3651d4;
+  --accent-soft: #eef2ff;
+  --user-bg: #e7eeff;
+  --user-border: #c3d2fa;
+  --user-text: #16244f;
+  --gemini-bg: #ffffff;
+  --gemini-border: #dfe4f0;
+  --gemini-bar: #3651d4;
+  --asst2-bar: #0ca678;
+  --math-bg: #f5f7fc;
+  --math-border: #e1e6f2;
+  --quote-bg: #f6f8fe;
+  --quote-border: #4c6ef5;
+  --pill-bg: #f1f4fb;
+  --pill-border: #d5ddec;
+  --shadow: 0 2px 10px rgba(22, 36, 79, 0.06);
+  --radius: 14px;
+  --ok-bg: #e6fcf5;
+  --ok-fg: #087f5b;
+  --ok-border: #63e6be;
+  --warn-bg: #fff4e6;
+  --warn-border: #f08c00;
+  --toolbar-bg: rgba(244, 246, 251, 0.92);
+  --canvas-bg: #fbfcff;
+}
+html[data-theme="dark"] {
+  --bg: #0f131d;
+  --surface: #171d2b;
+  --surface-muted: #1e2536;
+  --border: #2a334a;
+  --text: #e6ebf5;
+  --text-muted: #9aa7c4;
+  --accent: #7c96ff;
+  --accent-soft: #1f2947;
+  --user-bg: #1f2d52;
+  --user-border: #33487d;
+  --user-text: #edf2ff;
+  --gemini-bg: #171d2b;
+  --gemini-border: #2a334a;
+  --gemini-bar: #7c96ff;
+  --asst2-bar: #34d399;
+  --math-bg: #1c2436;
+  --math-border: #2d3852;
+  --quote-bg: #1b2438;
+  --quote-border: #7c96ff;
+  --pill-bg: #20283c;
+  --pill-border: #34405c;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --ok-bg: #0d2b24;
+  --ok-fg: #63e6be;
+  --ok-border: #1e5948;
+  --warn-bg: #332711;
+  --warn-border: #f59f00;
+  --toolbar-bg: rgba(15, 19, 29, 0.92);
+  --canvas-bg: #0d121d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.78;
+  font-size: 15.5px;
+  -webkit-font-smoothing: antialiased;
+}
+.page-header {
+  background: linear-gradient(135deg, #1d2f6f 0%, #3651d4 60%, #4b68e8 100%);
+  color: #fff;
+  padding: 2.15rem 1.25rem 1.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.header-inner { max-width: 980px; margin: 0 auto; }
+.header-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  margin-bottom: 0.65rem;
+}
+.page-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.32rem, 2.7vw, 1.9rem);
+  line-height: 1.35;
+  font-weight: 700;
+}
+.page-header .subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--toolbar-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 1.25rem;
+}
+.toolbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.toolbar-meta { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.34rem 0.72rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.active:hover { background: var(--accent); color: #fff; }
+.offline-banner {
+  max-width: 980px;
+  margin: 0.9rem auto 0;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  font-size: 0.85rem;
+}
+.toc-card { max-width: 980px; margin: 1.4rem auto 0; padding: 0 1.25rem; }
+.toc-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.3rem;
+  box-shadow: var(--shadow);
+}
+.toc-box h2 { margin: 0 0 0.7rem; font-size: 1rem; color: var(--accent); }
+.toc-list {
+  margin: 0; padding: 0; list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.42rem 0.9rem;
+}
+.toc-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.4rem 0.62rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.87rem;
+  line-height: 1.42;
+  border: 1px solid transparent;
+  color: var(--text);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.toc-list a:hover { background: var(--accent-soft); border-color: var(--user-border); color: var(--accent); }
+.toc-num {
+  flex-shrink: 0;
+  display: inline-block;
+  min-width: 1.65rem;
+  text-align: center;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.toc-num.part2 {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+.toc-legend {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+.chat-container {
+  max-width: 980px;
+  margin: 1.5rem auto 2.2rem;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.turn { display: flex; flex-direction: column; gap: 0.85rem; scroll-margin-top: 68px; }
+.turn-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.turn-divider::before, .turn-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.message { display: flex; flex-direction: column; gap: 0.3rem; }
+.message.user { align-items: flex-end; }
+.message.gemini { align-items: flex-start; }
+.speaker {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-size: 0.78rem; font-weight: 700; color: var(--text-muted); padding: 0 0.25rem;
+}
+.avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: #fff;
+}
+.message.user .avatar { background: #2b449e; }
+.message.gemini .avatar { background: linear-gradient(135deg, #3b5bdb, #6741d9); }
+.message.gemini.part2 .avatar { background: linear-gradient(135deg, #0ca678, #1971c2); }
+.bubble {
+  border-radius: var(--radius);
+  padding: 1.05rem 1.25rem;
+  box-shadow: var(--shadow);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.message.user .bubble {
+  background: var(--user-bg);
+  border: 1px solid var(--user-border);
+  color: var(--user-text);
+  border-top-right-radius: 4px;
+  max-width: min(86%, 720px);
+}
+.message.user .bubble p { margin: 0.25rem 0; }
+.message.user .bubble p:first-child { margin-top: 0; }
+.message.user .bubble p:last-child { margin-bottom: 0; }
+.message.gemini .bubble {
+  background: var(--gemini-bg);
+  border: 1px solid var(--gemini-border);
+  border-left: 4px solid var(--gemini-bar);
+  border-top-left-radius: 4px;
+  width: 100%;
+  padding: 1.35rem 1.45rem;
+}
+.message.gemini.part2 .bubble {
+  border-left-color: var(--asst2-bar);
+}
+.bubble h2 {
+  font-size: 1.18rem;
+  margin: 1.55rem 0 0.68rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--accent-soft);
+  color: var(--text);
+  line-height: 1.4;
+}
+.bubble h3 { font-size: 1.04rem; margin: 1.3rem 0 0.5rem; color: var(--accent); line-height: 1.4; }
+.bubble h4 { font-size: 0.96rem; margin: 1.1rem 0 0.42rem; color: var(--text); font-weight: 700; }
+.bubble > :first-child { margin-top: 0; }
+.bubble > :last-child { margin-bottom: 0; }
+.bubble p { margin: 0.72rem 0; }
+.bubble ul, .bubble ol { margin: 0.6rem 0 0.85rem; padding-left: 1.45rem; }
+.bubble li { margin: 0.36rem 0; }
+.bubble li > ul, .bubble li > ol { margin: 0.28rem 0 0.32rem; }
+.bubble hr { border: 0; border-top: 1px solid var(--border); margin: 1.35rem 0; }
+.bubble blockquote, .callout {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--quote-bg);
+  border-left: 4px solid var(--quote-border);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.94rem;
+}
+.callout.ok {
+  background: var(--ok-bg);
+  border-left-color: var(--ok-fg);
+}
+.bubble blockquote p { margin: 0.3rem 0; }
+.bubble blockquote p:first-child { margin-top: 0; }
+.bubble blockquote p:last-child { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: 10px; }
+.bubble table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); }
+.bubble th, .bubble td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.55;
+}
+.bubble th:last-child, .bubble td:last-child { border-right: 0; }
+.bubble tr:last-child td { border-bottom: 0; }
+.bubble thead th { background: var(--surface-muted); font-weight: 700; white-space: nowrap; }
+.bubble tbody tr:nth-child(even) { background: rgba(54, 81, 212, 0.025); }
+.math-block {
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.95rem;
+  background: var(--math-bg);
+  border: 1px solid var(--math-border);
+  border-radius: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+mjx-container[display="true"] { margin: 0.15em 0 !important; max-width: 100%; }
+.raw-tex-inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--math-bg);
+  border: 1px solid var(--math-border);
+  padding: 0.04em 0.3em;
+  border-radius: 4px;
+}
+.raw-tex-block {
+  display: block;
+  margin: 0;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.raw-tex-box {
+  display: none;
+  margin-top: 0.95rem;
+  background: var(--math-bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+}
+body.raw-latex .raw-tex-box { display: block; }
+/* Interactive Cards */
+.interactive-card {
+  margin: 1.2rem 0;
+  padding: 1rem 1.1rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.ic-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.ic-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.ic-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--user-border);
+}
+.ic-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+.ic-slider-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.5rem 0 0.8rem;
+  font-size: 0.84rem;
+}
+.ic-slider-row input[type="range"] { flex: 1 1 160px; accent-color: var(--accent); cursor: pointer; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.canvas-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.dessin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+.viz-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+canvas.viz {
+  background: var(--canvas-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: block;
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.plot-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0.45rem;
+}
+.plot-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 0 0 0.3rem 0.15rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.plot-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.plot-canvas.dessin-canvas { aspect-ratio: 1.05 / 1; cursor: pointer; }
+.status-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  flex: 1 1 250px;
+}
+.status-row { margin-bottom: 0.48rem; }
+.status-row:last-child { margin-bottom: 0; }
+.status-key { font-weight: 700; color: var(--text-muted); font-size: 0.76rem; display: block; }
+.cycle-pill {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--user-border);
+  color: var(--accent);
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+}
+.ok-pill {
+  display: inline-block;
+  padding: 0.18rem 0.52rem;
+  border-radius: 7px;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ok-fg);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.root-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+.root-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  cursor: pointer;
+}
+.root-chip.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.dot-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.edge-btns { display: flex; flex-wrap: wrap; gap: 0.32rem; margin-top: 0.35rem; }
+.edge-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.18rem 0.52rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.edge-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mini-table { width: 100%; border-collapse: collapse; margin-top: 0.55rem; font-size: 0.79rem; }
+.mini-table th, .mini-table td {
+  padding: 0.28rem 0.42rem;
+  border: 1px solid var(--border);
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.mini-table th { background: var(--surface-muted); }
+.mini-table td.filled { background: var(--ok-bg); color: var(--ok-fg); font-weight: 700; }
+.mini-table td.diag { background: var(--surface-muted); color: var(--text-muted); }
+.perm-expr {
+  min-height: 2.1rem;
+  padding: 0.4rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.status-note {
+  padding: 0.95rem 1.15rem;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn-border);
+  border-radius: 12px;
+  font-size: 0.87rem;
+  color: var(--text);
+}
+.pre-wrap { white-space: pre-wrap; }
+aside.elicitations {
+  margin-top: 1.1rem;
+  padding: 0.78rem 0.95rem;
+  background: var(--surface-muted);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.83rem;
+}
+aside.elicitations .elicit-title { font-weight: 700; color: var(--text-muted); margin-bottom: 0.45rem; }
+aside.elicitations ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.42rem; }
+aside.elicitations li {
+  margin: 0;
+  padding: 0.4rem 0.66rem;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 8px;
+  line-height: 1.45;
+}
+aside.elicitations .elicit-label { font-weight: 700; color: var(--accent); display: block; }
+aside.elicitations .elicit-query { color: var(--text-muted); font-size: 0.79rem; display: block; margin-top: 0.12rem; }
+.page-footer {
+  max-width: 980px;
+  margin: 0 auto 2.5rem;
+  padding: 0 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+@media (max-width: 760px) {
+  body { font-size: 14.5px; }
+  .canvas-grid-2, .dessin-layout { grid-template-columns: 1fr; }
+  .page-header { padding: 1.5rem 1rem 1.3rem; }
+  .toolbar, .toc-card, .chat-container, .page-footer { padding-left: 0.8rem; padding-right: 0.8rem; }
+  .message.user .bubble { max-width: 96%; }
+  .message.gemini .bubble { padding: 1rem 0.95rem; }
+  .toc-list { grid-template-columns: 1fr; }
+}
+@media print {
+  .toolbar, .ic-controls, .ic-slider-row { display: none !important; }
+  body { background: #fff; color: #000; }
+  .bubble, .interactive-card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="page-header" id="top">
+  <div class="header-inner">
+    <div class="header-badge">Complete 9-Turn Edition — MathJax v3 &amp; Interactive Visualizations</div>
+    <h1>5次方程式のガロア群・子供のデッサン・正二十面体・ロジャース＝ラマヌジャン連分数</h1>
+    <p class="subtitle">F(x) = x<sup>5</sup> − 5tx + 4t の代数的証明から、分岐被覆・グロタンディークの「子供のデッサン」・クラインの正二十面体解法・j(τ) とロジャース＝ラマヌジャン連分数特殊値まで（全9ターン合体・検証済）</p>
+  </div>
+</header>
+
+<nav class="toolbar" aria-label="表示操作バー">
+  <div class="toolbar-inner">
+    <div class="toolbar-meta">全 9 ターン収録（MathJax v3 ＋ インタラクティブ可視化 10 種）</div>
+    <div class="toolbar-actions">
+      <button class="btn" id="toggle-math-btn" type="button">数式：MathJax整形</button>
+      <button class="btn" id="toggle-theme-btn" type="button">テーマ切替</button>
+      <a class="btn" href="#toc">目次へ</a>
+      <a class="btn" href="#top">先頭へ</a>
+    </div>
+  </div>
+</nav>
+
+<div class="offline-banner" id="mjx-offline-banner" hidden>
+  MathJax CDN（インターネット接続）を読み込めなかったため、生の LaTeX 記法で表示しています。インタラクティブな図表・数値シミュレーションはすべてオフラインのまま動作します。
+</div>
+
+<section class="toc-card" id="toc" aria-label="目次">
+  <div class="toc-box">
+    <h2>目次（全9ターン）</h2>
+    <ol class="toc-list">
+      <li><a href="#turn-1"><span class="toc-num">1</span><span>F(x) = x⁵ − 5tx + 4t の既約性と Gal(L/ℂ(t)) ≅ S₅ の代数的証明</span></a></li>
+      <li><a href="#turn-2"><span class="toc-num">2</span><span>リーマン球面の分岐被覆とモノドロミー群からの幾何学的解説</span></a></li>
+      <li><a href="#turn-3"><span class="toc-num">3</span><span>f(x) = x⁵/(5x−4) の「子供のデッサン」とモノドロミー群 S₅</span></a></li>
+      <li><a href="#turn-4"><span class="toc-num">4</span><span>面の次数 (3, 2) の別デッサン f(x) = 4x⁵/(5x−3)²</span></a></li>
+      <li><a href="#turn-5"><span class="toc-num part2">5</span><span>モノドロミー群が真部分群になる5次デッサン</span></a></li>
+      <li><a href="#turn-6"><span class="toc-num part2">6</span><span>正二十面体 A₅ 被覆の A₄ 商デッサン</span></a></li>
+      <li><a href="#turn-7"><span class="toc-num part2">7</span><span>クラインの正二十面体による5次方程式解法</span></a></li>
+      <li><a href="#turn-8"><span class="toc-num part2">8</span><span>j(τ) = 1728t とロジャース＝ラマヌジャン連分数</span></a></li>
+      <li><a href="#turn-9"><span class="toc-num part2">9</span><span>R(e⁻²π) や R(e⁻²π√5) などの特殊値導出</span></a></li>
+    </ol>
+    <div class="toc-legend">
+      <span><span class="toc-num">1–4</span> 元チャットアーカイブ収録分</span>
+      <span><span class="toc-num part2">5–9</span> 続編として新規執筆された完結編（数式検証・修正済）</span>
+    </div>
+  </div>
+</section>
+
+<main class="chat-container">
+  <!-- ==================== TURN 1 ==================== -->
+  <section class="turn" id="turn-1">
+    <div class="turn-divider">TURN 1 — 代数的証明</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>ℂ(t)上の多項式 F(x)=x^5-5tx+4t の最小分解体をLと書く。以下を示せ。</p>
+        <p>(1) F(x)はℂ(t)上既約である。</p>
+        <p>(2) Gal(L/ℂ(t))≅S_5.</p>
+      </div>
+    </article>
+    <article class="message gemini">
+      <div class="speaker"><span class="avatar">G</span><span>Gemini</span></div>
+      <div class="bubble">
+        <h3>(1) $F(x)$ の $\mathbb{C}(t)$ 上の既約性</h3>
+        <p>多項式環 $\mathbb{C}[t]$ は一意分解整域（UFD）であり，その商体は $\mathbb{C}(t)$ である。また $t \in \mathbb{C}[t]$ は素元である。</p>
+        <p>$F(x) = x^5 - 5tx + 4t \in \mathbb{C}[t][x]$ に対して，素元 $t$ に関する<strong>アイゼンシュタインの既約判定法</strong>の条件を確かめる。</p>
+        <ul>
+          <li>最高次係数 $1$ は $t$ で割り切れない。</li>
+          <li>$x^4, x^3, x^2, x^1, x^0$ の係数 $0, 0, 0, -5t, 4t$ はすべて $t$ で割り切れる。</li>
+          <li>定数項 $4t$ は $t^2$ で割り切れない（$4 \neq 0$）。</li>
+        </ul>
+        <p>さらに $F(x)$ はモニック（特に原始多項式）であるため，アイゼンシュタインの既約判定法およびガウスの補題より，$F(x)$ は $\mathbb{C}(t)$ 上既約である。 $\square$</p>
+        <hr>
+        <h3>(2) $\operatorname{Gal}(L/\mathbb{C}(t)) \cong S_5$ の証明</h3>
+        <p>$\operatorname{char}(\mathbb{C}(t)) = 0$ かつ (1) より $F(x)$ は既約なので，$F(x)$ は $\mathbb{C}(t)$ 上分離的であり，$L$ 内に相異なる $5$ 個の根をもつ。よって $L/\mathbb{C}(t)$ はガロア拡大である。</p>
+        <p>$G = \operatorname{Gal}(L/\mathbb{C}(t))$ とおく。$L$ は $\mathbb{C}(t)$ に $F(x)$ の $5$ 根を添加した体であるため，$G$ の $5$ 根への作用は単射準同型 $G \hookrightarrow S_5$ を誘導する。以下，この単射により $G$ を $S_5$ の部分群とみなす。</p>
+        <h4>ステップ 1：$G$ は $5$ 次巡回置換を含む</h4>
+        <p>(1) より $F(x)$ は $\mathbb{C}(t)$ 上既約であるから，$G$ は $F(x)$ の $5$ 根に推移的に作用する。軌道・安定化群定理より $5 \mid |G|$ となるため，コーシーの定理によって $G$ は位数 $5$ の元 $\rho$ をもつ。$S_5$ において位数 $5$ の元は $5$ 次巡回置換である。</p>
+        <h4>ステップ 2：$G$ は互換を含む</h4>
+        <p>$s = t - 1$ とおくと $\mathbb{C}(t) = \mathbb{C}(s)$ である。形式的冪級数環 $R = \mathbb{C}[[s]]$（極大イデアル $(s)$，剰余体 $R/(s) \cong \mathbb{C}$ をもつ完備離散付値環）とその商体である形式的ローラン級数体 $K = \mathbb{C}((s))$ を考える。自然に $\mathbb{C}(t) = \mathbb{C}(s) \subset K$ である。</p>
+        <p>$t = s + 1$ を代入して $F(x) \in R[x]$ を表すと，</p>
+        <div class="math-block">$$F(x) = x^5 - 5(s+1)x + 4(s+1) = (x^5 - 5x + 4) - s(5x - 4)$$</div>
+        <p>となる。これを $\bmod\, s$ で還元すると，</p>
+        <div class="math-block">$$\overline{F}(x) = x^5 - 5x + 4 = (x - 1)^2 g(x), \qquad g(x) = x^3 + 2x^2 + 3x + 4 \in \mathbb{C}[x]$$</div>
+        <p>を得る。ここで $\overline{F}'(x) = 5x^4 - 5 = 5(x-1)(x+1)(x-i)(x+i)$ の $4$ 根における $g(x)$ の値を計算すると，</p>
+        <div class="math-block">$$g(1) = 10, \qquad g(-1) = 2, \qquad g(i) = 2 + 2i, \qquad g(-i) = 2 - 2i$$</div>
+        <p>といずれも $0$ でない。</p>
+        <ul>
+          <li>$g(1) \neq 0$ より $1$ は $g(x)$ の根ではない。</li>
+          <li>もし $g(x)$ が重根 $\alpha \in \mathbb{C}$ をもてば，$\alpha$ は $\overline{F}(x)$ の重根でもあるから $\overline{F}'(\alpha) = 0$ となり，上の計算に反する。</li>
+        </ul>
+        <p>ゆえに $g(x)$ は $\mathbb{C}$ 内に $1$ とは異なる相異なる $3$ 根 $\alpha_1, \alpha_2, \alpha_3$ をもち，</p>
+        <div class="math-block">$$\overline{F}(x) = (x - 1)^2(x - \alpha_1)(x - \alpha_2)(x - \alpha_3)$$</div>
+        <p>は $\mathbb{C}[x]$ における互いに素なモニック多項式への分解である。完備離散付値環 $R = \mathbb{C}[[s]]$ に対する<strong>ヘンゼルの補題</strong>より，この分解は $R[x]$ に持ち上がり，</p>
+        <div class="math-block">$$F(x) = Q(x)(x - \beta_1)(x - \beta_2)(x - \beta_3)$$</div>
+        <p>となる。ここで $\beta_1, \beta_2, \beta_3 \in R$ は $\beta_j \equiv \alpha_j \pmod{s}$ を満たし，$Q(x) \in R[x]$ は $Q(x) \equiv (x - 1)^2 \pmod{s}$ を満たすモニックな $2$ 次多項式である。</p>
+        <p>次に，$Q(x)$ が $K = \mathbb{C}((s))$ 上既約であることを示す。$y = x - 1$ として</p>
+        <div class="math-block">$$Q(y + 1) = y^2 + a(s)y + b(s) \qquad (a(s), b(s) \in R)$$</div>
+        <p>とおく。</p>
+        <ol>
+          <li>$Q(y + 1) \equiv y^2 \pmod{s}$ より，$s \mid a(s)$ かつ $s \mid b(s)$ である。</li>
+          <li>$F(x) = Q(x)(x - \beta_1)(x - \beta_2)(x - \beta_3)$ に $x = 1$ を代入すると，左辺は $F(1) = 1 - 5(s+1) + 4(s+1) = -s$，右辺は $b(s)u(s)$（ただし $u(s) = (1 - \beta_1)(1 - \beta_2)(1 - \beta_3) \in R$）となる。</li>
+          <li>$u(s) \equiv (1 - \alpha_1)(1 - \alpha_2)(1 - \alpha_3) = g(1) = 10 \neq 0 \pmod{s}$ より $u(s) \in R^\times$ である。したがって $b(s) = -s\,u(s)^{-1}$ となり，$s$-進付値 $v_s$ について $v_s(b(s)) = 1$ である。</li>
+        </ol>
+        <p>よって $Q(y + 1)$ の判別式 $\Delta = a(s)^2 - 4b(s)$ は $v_s(a(s)^2) \ge 2$，$v_s(-4b(s)) = 1$ より $v_s(\Delta) = 1$（奇数）となる。$K^\times$ の平方元の $s$-進付値は偶数であるため $\Delta$ は $K$ 内の平方元ではなく，$Q(y + 1)$（したがって $Q(x)$）は $K$ 上既約である。</p>
+        <p>$M$ を $K$ 上の $F(x)$ の最小分解体とする。$F(x)$ の $5$ 根は $\beta_1, \beta_2, \beta_3 \in K$ と既約 $2$ 次多項式 $Q(x)$ の $2$ 根 $\beta_4, \beta_5 \in M \setminus K$ から成る（$F(x)$ は分離的なのでこれら $5$ 個は相異なる）。よって $[M : K] = 2$ であり，$\operatorname{Gal}(M/K)$ の非自明元 $\tau$ は $\beta_1, \beta_2, \beta_3$ を固定し，$\beta_4$ と $\beta_5$ を入れ替える。</p>
+        <p>ここで $L' = \mathbb{C}(t)(\beta_1, \dots, \beta_5) \subset M$ とおくと，$L'$ は $\mathbb{C}(t)$ 上の $F(x)$ の最小分解体であるから，$L \cong L'$（$\mathbb{C}(t)$ 上同型）である。$\tau$ は $\mathbb{C}(t) \subset K$ を固定し，$F(x)$ の根の集合 $\{\beta_1, \dots, \beta_5\}$ を保つため，制限 $\sigma = \tau|_{L'}$ は $\operatorname{Gal}(L'/\mathbb{C}(t)) \cong G$ の元を定める。$\sigma$ の $5$ 根への作用は $\tau$ と一致するため，$\sigma$ は互換 $(\beta_4\ \beta_5)$ である。</p>
+        <h4>ステップ 3：$G = S_5$</h4>
+        <p>ステップ 1, 2 より，$G$ は $5$ 次巡回置換 $\rho$ と互換 $\sigma = (a\ b)$ を含む。$\rho$ の作用の推移性より $\rho^k(a) = b$ を満たす $k \in \{1, 2, 3, 4\}$ が存在する。$5$ は素数なので $\gcd(k, 5) = 1$ であり，$\rho' = \rho^k \in G$ も $5$ 次巡回置換である。</p>
+        <p>$5$ 根を $1 = a,\ 2 = \rho'(a) = b,\ 3 = (\rho')^2(a),\ 4 = (\rho')^3(a),\ 5 = (\rho')^4(a)$ と番号付け直せば，$\rho' = (1\ 2\ 3\ 4\ 5)$，$\sigma = (1\ 2)$ となる。このとき共役をとることで，すべての隣接互換が $G$ に属する：</p>
+        <div class="math-block">$$(\rho')^m (1\ 2) (\rho')^{-m} = (m+1 \ \ m+2) \in G \qquad (m = 0, 1, 2, 3).$$</div>
+        <p>さらに逐次共役をとると，</p>
+        <div class="math-block">$$(2\ 3)(1\ 2)(2\ 3) = (1\ 3), \quad (3\ 4)(1\ 3)(3\ 4) = (1\ 4), \quad (4\ 5)(1\ 4)(4\ 5) = (1\ 5)$$</div>
+        <p>がいずれも $G$ に属し，任意の相異なる $i, j \in \{2, 3, 4, 5\}$ に対して $(1\ i)(1\ j)(1\ i) = (i\ j) \in G$ を得る。よって $G$ は $S_5$ のすべての互換を含むため $G = S_5$，すなわち $\operatorname{Gal}(L/\mathbb{C}(t)) \cong S_5$ である。 $\square$</p>
+
+        <div class="interactive-card tex2jax_ignore" id="s5-gen-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ確認：ρ′ = (1 2 3 4 5) と σ = (1 2) からの全 10 互換の生成 <span class="ic-badge">LIVE</span></div>
+          </div>
+          <div class="ic-controls">
+            <button class="btn" id="s5-step-btn" type="button">次のステップを実行</button>
+            <button class="btn" id="s5-all-btn" type="button">全 10 互換を一括生成</button>
+            <button class="btn" id="s5-reset-btn" type="button">リセット</button>
+          </div>
+          <div class="status-panel">
+            <div class="status-row" id="s5-log">初期元: σ = (1 2)（生成済み互換: 1 / 10）</div>
+            <table class="mini-table" id="s5-matrix"></table>
+          </div>
+        </div>
+
+        <aside class="elicitations">
+          <div class="elicit-title">元のチャットでの提案：この証明をさらに深掘りする場合：</div>
+          <ul>
+            <li><span class="elicit-label">分岐被覆とモノドロミー群による幾何学的な別証を見る</span><span class="elicit-query">F(x)=x^5-5tx+4t のガロア群が S_5 になることを、リーマン球面の分岐被覆とモノドロミー群の観点から幾何学的に解説してください。</span></li>
+            <li><span class="elicit-label">一般次数 x^p-ptx+(p-1)t へ同じ手法が一般化できるか確認する</span><span class="elicit-query">素数 p に対して C(t) 上の多項式 x^p - ptx + (p-1)t のガロア群が S_p になることを、同様の手法で示せますか？</span></li>
+          </ul>
+        </aside>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 2 ==================== -->
+  <section class="turn" id="turn-2">
+    <div class="turn-divider">TURN 2 — 分岐被覆とモノドロミー群</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>F(x)=x^5-5tx+4t のガロア群が S_5 になることを、リーマン球面の分岐被覆とモノドロミー群の観点から幾何学的に解説してください。</p>
+      </div>
+    </article>
+    <article class="message gemini">
+      <div class="speaker"><span class="avatar">G</span><span>Gemini</span></div>
+      <div class="bubble">
+        <p>方程式 $F(x) = x^5 - 5tx + 4t = 0$ を $t$ について解くと，$5$ 次有理関数によるリーマン球面間の正則写像（<strong>$5$ 次分岐被覆</strong>）が得られます。ガロア群が $S_5$ になることは，この被覆の<strong>分岐点 $t \in \{0, 1, \infty\}$ の周りを $1$ 周したときに $5$ 個の根がどう入れ替わるか（モノドロミー）</strong>を追うだけで，直感的に見通すことができます。</p>
+        <hr>
+        <h2>1. 方程式をリーマン球面の $5$ 次分岐被覆とみなす</h2>
+        <p>$x^5 - 5tx + 4t = 0$ を変形すると，</p>
+        <div class="math-block">$$t = f(x) = \frac{x^5}{5x - 4}$$</div>
+        <p>となります。これはリーマン球面からリーマン球面への $5$ 次正則写像</p>
+        <div class="math-block">$$f : \mathbb{P}^1_x \longrightarrow \mathbb{P}^1_t$$</div>
+        <p>を定めます。一般の点 $t_0 \in \mathbb{P}^1_t$ に対するファイバー（逆像）$f^{-1}(t_0)$ が，ちょうど方程式 $F(x) = 0$ の $5$ 個の相異なる根に相当します。</p>
+        <hr>
+        <h2>2. 分岐点と分岐指数の決定</h2>
+        <p>根が重なる点（分岐点）を調べるため，$f(x)$ を微分します。</p>
+        <div class="math-block">$$f'(x) = \frac{5x^4(5x - 4) - 5x^5}{(5x - 4)^2} = \frac{20x^4(x - 1)}{(5x - 4)^2}$$</div>
+        <p>臨界点（$f'(x) = 0$ となる点）および極（$f(x) = \infty$ となる点）における分岐指数 $e(P)$ をすべて求めます。</p>
+        <ul>
+          <li><strong>$t = 0$ の上</strong>：$f(x) = 0 \iff x^5 = 0$ より，逆像は $x = 0$ のみで重複度 $5$ です（$e(0) = 5$）。分岐型は <strong>$(5)$</strong>。</li>
+          <li><strong>$t = 1$ の上</strong>：
+            <div class="math-block">$$f(x) - 1 = \frac{x^5 - 5x + 4}{5x - 4} = \frac{(x - 1)^2(x^3 + 2x^2 + 3x + 4)}{5x - 4}$$</div>
+            $g(x) = x^3 + 2x^2 + 3x + 4$ に対し $g(1) = 10 \neq 0$ なので $e(1) = 2$ です。もし $g(x)$ が重根 $\alpha$ をもてば $f'(\alpha) = 0$ より $\alpha \in \{0, 1\}$ となりますが，$g(0) = 4 \neq 0,\ g(1) = 10 \neq 0$ より矛盾します。よって残りの $3$ 根はすべて相異なる非分岐点（$e = 1$）となり，分岐型は <strong>$(2, 1, 1, 1)$</strong>。
+          </li>
+          <li><strong>$t = \infty$ の上</strong>：極は $x = 4/5$（$1$ 位の極，$e(4/5) = 1$）と $x = \infty$ です。無限遠点の局所座標 $w = 1/x$ で書くと $1/f(1/w) = w^4(5 - 4w)$ となるため，$e(\infty) = 4$。分岐型は <strong>$(4, 1)$</strong>。</li>
+        </ul>
+        <p>ここで<strong>リーマン＝フルヴィッツの公式</strong>で検算すると，</p>
+        <div class="math-block">$$2g(\mathbb{P}^1_x) - 2 = \deg(f)\bigl(2g(\mathbb{P}^1_t) - 2\bigr) + \sum_{P \in \mathbb{P}^1_x} \bigl(e(P) - 1\bigr)$$</div>
+        <div class="math-block">$$-2 = 5(-2) + (5 - 1) + (2 - 1) + (4 - 1) = -10 + 4 + 1 + 3 = -2$$</div>
+        <p>となり，分岐点集合はちょうど $B = \{0, 1, \infty\}$ の $3$ 点のみであることが確定します（このように $\{0, 1, \infty\}$ のみで分岐する写像は<strong>ベリー写像</strong>と呼ばれます）。</p>
+        <hr>
+        <h2>3. モノドロミー群とガロア群の一致</h2>
+        <p>分岐点を除いた制限写像</p>
+        <div class="math-block">$$f_0 : \mathbb{P}^1_x \setminus f^{-1}(B) \longrightarrow \mathbb{P}^1_t \setminus \{0, 1, \infty\}$$</div>
+        <p>は $5$ 葉の不分岐被覆です。基点 $t_0 \in \mathbb{P}^1_t \setminus B$ を固定し，$5$ 個の根 $f^{-1}(t_0) = \{x_1, \dots, x_5\}$ に番号を付けます。</p>
+        <p>$t_0$ を出発して $t_0$ に戻るループ $\gamma \in \pi_1(\mathbb{P}^1_t \setminus B, t_0)$ に沿って，各根 $x_i(t)$ を連続的に（解析接続によって）追跡すると，終点では根の集合が並べ替わり，置換 $\mu(\gamma) \in S_5$ が得られます。この準同型</p>
+        <div class="math-block">$$\mu : \pi_1(\mathbb{P}^1_t \setminus \{0, 1, \infty\}, t_0) \longrightarrow S_5$$</div>
+        <p>の像 $M = \operatorname{Im}(\mu)$ が<strong>モノドロミー群</strong>です。</p>
+        <p>解析接続は $t$ を固定しつつ根の間のすべての多項式関係式を保つため，$\mathbb{C}(t)$ 上の体同型を与えます。さらに<strong>リーマンの存在定理</strong>（コンパクト・リーマン面の被覆と代数関数体の有限拡大の対応）により，モノドロミー群 $M$ は最小分解体 $L$ のガロア群 $\operatorname{Gal}(L/\mathbb{C}(t))$ と（$S_5$ 内の共役を除いて）完全に一致します。</p>
+        <hr>
+        <h2>4. 局所モノドロミーから $\operatorname{Gal}(L/\mathbb{C}(t)) \cong S_5$ を導く</h2>
+        <p>分岐点 $b \in B$ の近傍で分岐指数 $e$ の点の上では，局所座標を適切に選ぶと写像は $t - b = z^e$ と書けます。$t$ が $b$ の周りを反時計回りに $1$ 周すると $z \mapsto e^{2\pi i/e} z$ と動くため，その上の $e$ 枚の葉は長さ $e$ の巡回置換として入れ替わります。</p>
+        <p>したがって，各分岐点の周りを $1$ 周する小さなループ $\gamma_0, \gamma_1, \gamma_\infty$ が誘導する局所モノドロミー $\sigma_b = \mu(\gamma_b)$ の巡回型は，そのまま分岐型と一致します。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>分岐点</th><th>ファイバーの分岐型</th><th>誘導される置換 $\sigma_b \in M$</th><th>幾何学的な意味</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$t = 0$</td><td>$(5)$</td><td><strong>$5$ 次巡回置換</strong> $\sigma_0$</td><td>$5$ 根すべてが $x=0$ で合流し，$1$ 周で循環する</td></tr>
+              <tr><td>$t = 1$</td><td>$(2, 1, 1, 1)$</td><td><strong>互換</strong> $\sigma_1$</td><td>$x=1$ で合流する $2$ 根だけが入れ替わり，残り $3$ 根は元の位置に戻る</td></tr>
+              <tr><td>$t = \infty$</td><td>$(4, 1)$</td><td><strong>$4$ 次巡回置換</strong> $\sigma_\infty$</td><td>$x=4/5$ 近傍の $1$ 根が留まり，遠くの $4$ 根が循環する</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>ここで基本群の関係式 $\gamma_0 \gamma_1 \gamma_\infty = 1$ に対応して $\sigma_0 \sigma_1 \sigma_\infty = 1$ も成り立ちます（たとえば $\sigma_0 = (1\ 2\ 3\ 4\ 5),\ \sigma_1 = (1\ 2)$ とすれば，その積の逆元は $4$ 次巡回置換になります）。</p>
+        <ol>
+          <li><strong>既約性</strong>：$\sigma_0$ が $5$ 次巡回置換であるため $M$ は $5$ 根に推移的に作用します（被覆の定義域 $\mathbb{P}^1_x$ が連結であること自体からも直接従います）。ゆえに $F(x)$ は $\mathbb{C}(t)$ 上既約です。</li>
+          <li><strong>$M = S_5$</strong>：$M \subset S_5$ は $5$ 次巡回置換 $\sigma_0$ と互換 $\sigma_1$ を両方含むため，素数次対称群の生成条件より $M = S_5$，すなわち $\operatorname{Gal}(L/\mathbb{C}(t)) \cong S_5$ が従います。</li>
+        </ol>
+        <blockquote>
+          <p><strong>前回の代数的証明との対応</strong>：前回の証明で行った「$t = 0$ でのアイゼンシュタイン判定法」は $t = 0$ での全分岐（$\sigma_0$）に，「$s = t - 1$ での完備化 $\mathbb{C}((s))$ とヘンゼルの補題」は $t = 1$ の周りの穴あき円板における局所モノドロミー（$\sigma_1$）に，それぞれ代数的に対応しています。</p>
+        </blockquote>
+        <hr>
+        <p>実際に複素 $t$ 平面上で分岐点の周りを $1$ 周させたとき，$F(x) = x^5 - 5tx + 4t = 0$ の $5$ 根が複素 $x$ 平面上でどう動いて入れ替わるかを，下のインタラクティブ可視化で確認できます。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="monodromy-widget">
+          <div class="ic-header">
+            <div class="ic-title">モノドロミー可視化：F(x) = x⁵ − 5tx + 4t = 0 の 5 根の連続追跡 <span class="ic-badge">LIVE</span></div>
+          </div>
+          <div class="ic-controls" id="mono-loop-btns">
+            <button class="btn active" data-loop="t1" type="button">t = 1 周回（互換 σ₁）</button>
+            <button class="btn" data-loop="t0" type="button">t = 0 周回（5次巡回 σ₀）</button>
+            <button class="btn" data-loop="inf05" type="button">∞ 周回（共通基点 t₀=0.5・σ∞）</button>
+            <button class="btn" data-loop="inf21" type="button">∞ 周回（大円・t₀=2.1）</button>
+          </div>
+          <div class="ic-controls">
+            <button class="btn" id="mono-play-btn" type="button">▶ 再生</button>
+            <button class="btn" id="mono-reset-btn" type="button">↺ 最初へ</button>
+            <button class="btn" id="mono-end-btn" type="button">⏭ 1周完了</button>
+          </div>
+          <div class="ic-slider-row">
+            <label for="mono-slider"><strong>進行度 u / θ：</strong></label>
+            <input id="mono-slider" type="range" min="0" max="480" value="0">
+            <span class="mono" id="mono-theta-label">0° (0.00 rad)</span>
+          </div>
+          <div class="canvas-grid-2">
+            <div class="plot-box">
+              <div class="plot-label"><span>複素 t 平面（ループ軌道）</span><span class="mono" id="mono-t-val">t = 0.50 + 0.00i</span></div>
+              <canvas class="plot-canvas" id="mono-t-canvas"></canvas>
+            </div>
+            <div class="plot-box">
+              <div class="plot-label"><span>複素 x 平面（5 根の軌跡）</span><span class="mono" id="mono-x-hover">根チップをクリックで強調</span></div>
+              <canvas class="plot-canvas" id="mono-x-canvas"></canvas>
+            </div>
+          </div>
+          <div class="status-panel" style="margin-top:0.75rem;">
+            <div class="status-row">
+              <span class="status-key">誘導される置換（数値追跡から自動計算）</span>
+              <span class="cycle-pill" id="mono-cycle">(1 5)</span>
+              <span style="margin-left:0.5rem;font-size:0.8rem;color:var(--text-muted);" id="mono-desc"></span>
+            </div>
+            <div class="status-row">
+              <span class="status-key">現在の 5 根の座標（クリックで軌跡を強調表示）</span>
+              <div class="root-chips" id="mono-root-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="elicitations">
+          <div class="elicit-title">元のチャットでの提案：この幾何学的な視点をさらに広げるなら：</div>
+          <ul>
+            <li><span class="elicit-label">このベリー写像の「子供のデッサン」を描いて構造を読む</span><span class="elicit-query">有理関数 f(x) = x^5 / (5x - 4) が定めるベリー写像について、グロタンディークの「子供のデッサン」（f^{-1}([0,1]) の二部グラフ）の構造と、そこからモノドロミー群 S_5 を読み取る方法を解説してください。</span></li>
+            <li><span class="elicit-label">素数次 x^p - ptx + (p-1)t への一般化を確認する</span><span class="elicit-query">素数 p に対して多項式 x^p - ptx + (p-1)t のガロア群が S_p になることを、分岐被覆とモノドロミー群の観点から示してください。</span></li>
+          </ul>
+        </aside>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 3 ==================== -->
+  <section class="turn" id="turn-3">
+    <div class="turn-divider">TURN 3 — f(x) = x⁵/(5x−4) の子供のデッサン</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>有理関数 f(x) = x^5 / (5x - 4) が定めるベリー写像について、グロタンディークの「子供のデッサン」（f^{-1}([0,1]) の二部グラフ）の構造と、そこからモノドロミー群 S_5 を読み取る方法を解説してください。</p>
+      </div>
+    </article>
+    <article class="message gemini">
+      <div class="speaker"><span class="avatar">G</span><span>Gemini</span></div>
+      <div class="bubble">
+        <p>グロタンディークの<strong>「子供のデッサン」（dessin d'enfant）</strong>とは，ベリー写像 $f : \mathbb{P}^1_x \to \mathbb{P}^1_t$ による閉区間 $[0, 1]$ の逆像 $D = f^{-1}([0, 1])$ がリーマン球面 $\mathbb{P}^1_x$ 上に描く<strong>二部グラフ</strong>のことです。$f(x) = \dfrac{x^5}{5x - 4}$ の場合，このグラフは「<strong>$1$ つの輪（ループ）から $3$ 本のヒゲが生えた図形</strong>」になり，頂点の周りの辺の並び順を読むだけでモノドロミー群（＝ガロア群）$S_5$ がそのまま取り出せます。</p>
+        <hr>
+        <h2>1. 「子供のデッサン」の定義と基本ルール</h2>
+        <p>リーマン球面 $\mathbb{P}^1_t$ 上の閉区間 $[0, 1]$ の端点 $t = 0$ に<strong>黒頂点（$\bullet$）</strong>，$t = 1$ に<strong>白頂点（$\circ$）</strong>を置きます。ベリー写像 $f : \mathbb{P}^1_x \to \mathbb{P}^1_t$ による引き戻し $D = f^{-1}([0, 1]) \subset \mathbb{P}^1_x$ は，球面 $\mathbb{P}^1_x$ に埋め込まれた連結な二部グラフ（地図）を定めます。</p>
+        <ul>
+          <li><strong>黒頂点（$\bullet$）</strong>：$f^{-1}(0)$ の各点。頂点の次数（集まる辺の本数）は分岐指数 $e(P)$ に一致します。</li>
+          <li><strong>白頂点（$\circ$）</strong>：$f^{-1}(1)$ の各点。頂点の次数は分岐指数 $e(P)$ に一致します。</li>
+          <li><strong>辺</strong>：開区間 $(0, 1)$ の逆像 $f^{-1}((0, 1))$ の各連結成分。本数は写像の次数 $\deg(f)$ に一致し，必ず黒頂点と白頂点を $1$ つずつ結びます。</li>
+          <li><strong>面</strong>：$\mathbb{P}^1_x \setminus D$ の各連結成分。各面は極 $P \in f^{-1}(\infty)$ をちょうど $1$ つ含み，面の境界を $1$ 周するときに現れる「黒頂点の角の個数（＝辺の片側の本数の半分）」は極での分岐指数 $e(P)$ に一致します。</li>
+        </ul>
+        <hr>
+        <h2>2. $f(x) = \dfrac{x^5}{5x - 4}$ のデッサンの具体的な構造</h2>
+        <p>前回の分岐データの計算から，$D = f^{-1}([0, 1])$ を構成する頂点・辺・面は次のように完全に決まります。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>要素</th><th>位置（$\mathbb{P}^1_x$ 上）</th><th>個数</th><th>次数・分岐指数</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>黒頂点（$\bullet$）</strong></td><td>$x = 0$</td><td>$1$</td><td>次数 $5$</td></tr>
+              <tr><td><strong>白頂点（$\circ$）</strong></td><td>$x = 1$</td><td>$1$</td><td>次数 $2$</td></tr>
+              <tr><td><strong>白頂点（$\circ$）</strong></td><td>$x^3 + 2x^2 + 3x + 4 = 0$ の $3$ 根<br>（$\alpha_1 \approx -1.651,\ \alpha_{2,3} \approx -0.175 \pm 1.547i$）</td><td>$3$</td><td>各次数 $1$（端点）</td></tr>
+              <tr><td><strong>辺</strong></td><td>$f^{-1}((0, 1))$ の $5$ 成分</td><td>$5$</td><td>すべて $x = 0$ から出発</td></tr>
+              <tr><td><strong>面（極）</strong></td><td>内側の面（$x = 4/5$ を含む）<br>外側の面（$x = \infty$ を含む）</td><td>$2$</td><td>次数 $1$（境界の辺の片側 $2$ 本）<br>次数 $4$（境界の辺の片側 $8$ 本）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>オイラー標数も $V - E + F = (1 + 4) - 5 + 2 = 2 = \chi(\mathbb{P}^1)$ と一致します。</p>
+        <h3>複素平面上での具体的な形</h3>
+        <p>局所展開を調べると，辺の出発角と接続の仕方がはっきり見えます。</p>
+        <ol>
+          <li><strong>$x = 0$ の近傍</strong>：$f(x) \approx -\dfrac{1}{4}x^5$ なので，$f(x) \in (0, 1)$ となるのは $x^5 &lt; 0$ の方向です。したがって $5$ 本の辺は $x = 0$ から偏角
+            <div class="math-block">$$\arg(x) = \frac{\pi}{5},\ \frac{3\pi}{5},\ \pi,\ -\frac{3\pi}{5},\ -\frac{\pi}{5} \qquad (36^\circ,\ 108^\circ,\ 180^\circ,\ -108^\circ,\ -36^\circ)$$</div>
+            の $5$ 方向へ等間隔に出発します。
+          </li>
+          <li><strong>$x = 1$ の近傍</strong>：$f(x) - 1 \approx 10(x - 1)^2$ なので，$f(x) \in (0, 1) \iff f(x) - 1 &lt; 0$ となるのは $(x - 1)^2 &lt; 0$，すなわち $\arg(x - 1) = \pm 90^\circ$（真上と真下）です。</li>
+          <li><strong>実軸上の挙動と大域的な形</strong>：実数 $x$ に対して $f(x) \in (0, 1)$ となる区間は $\alpha_1 &lt; x &lt; 0$ のみであり，$0 &lt; x &lt; 4/5$ では $f(x) &lt; 0$，$4/5 &lt; x &lt; 1$ では $f(x) &gt; 1$ です。また係数が実数なのでデッサンは実軸に関して上下対称です。</li>
+        </ol>
+        <p>これより，$x = 0$ の周りに反時計回りに $1, 2, 3, 4, 5$ と辺に番号を振ると，デッサンは次の構造をとります。</p>
+        <ul>
+          <li><strong>辺 $1$（$+36^\circ$）と辺 $5$（$-36^\circ$）</strong>：それぞれ上半平面・下半平面を通って $x = 1$ の真上・真下へつながり，極 $x = 4/5$ を内部に囲む<strong>涙滴型のループ（$2$ 角形）</strong>をつくります。</li>
+          <li><strong>辺 $2$（$+108^\circ$），辺 $3$（$180^\circ$），辺 $4$（$-108^\circ$）</strong>：ループの外側（$x = \infty$ を含む面）へ放射状に伸び，それぞれ次数 $1$ の白頂点 $\alpha_2, \alpha_1, \alpha_3$ で止まる <strong>$3$ 本の「ヒゲ」</strong>になります。</li>
+        </ul>
+        <hr>
+        <h2>3. デッサンからモノドロミー群 $S_5$ を読み取る</h2>
+        <p>デッサンの最大の魅力は，<strong>複素解析的な解析接続を計算しなくても，グラフ上の「反時計回りの巡回順」を読むだけでモノドロミー置換が完全に決まる</strong>点にあります。</p>
+        <p>$5$ 本の辺を $1, 2, 3, 4, 5$ とラベル付けし，置換の積を写像の合成 $(\tau\sigma)(i) = \tau(\sigma(i))$（右から左）で表します。</p>
+        <h3>ステップ 1：黒頂点と白頂点から $\sigma_0, \sigma_1$ を読む</h3>
+        <p>複素正則写像は向き（反時計回り）を保つため，$t$ が分岐点の周りを反時計回りに $1$ 周すると，その上の頂点に集まる辺も<strong>反時計回りに $1$ つ隣へ送られます</strong>。</p>
+        <ul>
+          <li><strong>$t = 0$ のモノドロミー $\sigma_0$（黒頂点の周り）</strong>：<br>黒頂点は $x = 0$ のみで，辺は反時計回りに $1 \to 2 \to 3 \to 4 \to 5 \to 1$ と並んでいます。よって
+            <div class="math-block">$$\sigma_0 = (1\ 2\ 3\ 4\ 5).$$</div>
+          </li>
+          <li><strong>$t = 1$ のモノドロミー $\sigma_1$（白頂点の周り）</strong>：<br>次数 $2$ の白頂点 $x = 1$ には辺 $1$（上）と辺 $5$（下）の $2$ 本が集まり，他の $3$ つの白頂点 $\alpha_2, \alpha_1, \alpha_3$ は次数 $1$（辺 $2, 3, 4$ が単独で接続）です。よって
+            <div class="math-block">$$\sigma_1 = (1\ 5)(2)(3)(4) = (1\ 5).$$</div>
+          </li>
+        </ul>
+        <h3>ステップ 2：面の境界から $\sigma_\infty$ を検算する</h3>
+        <p>$\mathbb{P}^1_t$ 上で $0$ を反時計回りに回ったあと $1$ を反時計回りに回るループは，$\infty$ を時計回りに $1$ 周するループとホモトープです。したがって $\infty$ を反時計回りに $1$ 周するモノドロミー $\sigma_\infty$ は関係式 $\sigma_\infty \sigma_1 \sigma_0 = \mathrm{id}$ を満たし，</p>
+        <div class="math-block">$$\sigma_\infty = (\sigma_1 \sigma_0)^{-1} = \bigl((1\ 5)(1\ 2\ 3\ 4\ 5)\bigr)^{-1} = \bigl((1\ 2\ 3\ 4)(5)\bigr)^{-1} = (1\ 4\ 3\ 2)(5)$$</div>
+        <p>となります。</p>
+        <p>これをデッサンの<strong>面</strong>からも直接確認できます。各辺を「黒 $\to$ 白」に向きづけると，その<strong>左側</strong>が上半平面 $f^{-1}(\mathbb{H}^+)$ に接します（辺 $5$ の左側はループの内側，辺 $1, 2, 3, 4$ の左側は外側の面です）。各面の内部を極の周りに反時計回りにたどると，</p>
+        <ul>
+          <li><strong>内側の面</strong>（$x = 4/5$ の周り）：接する「辺の左側」は辺 $5$ のみ $\longrightarrow$ $1$-サイクル <strong>$(5)$</strong>。</li>
+          <li><strong>外側の面</strong>（$x = \infty$ の周り，$\mathbb{C}_x$ 上ではデッサンの外側を時計回りに回る）：接する「辺の左側」は順に $1 \to 4 \to 3 \to 2 \to 1$ $\longrightarrow$ $4$-サイクル <strong>$(1\ 4\ 3\ 2)$</strong>。</li>
+        </ul>
+        <p>こうして幾何学的な面の巡回順と代数的計算が完全に一致します。</p>
+        <h3>ステップ 3：モノドロミー群 $M = \langle \sigma_0, \sigma_1 \rangle = S_5$</h3>
+        <p>デッサンが連結であるため $M = \langle \sigma_0, \sigma_1 \rangle$ は推移的であり，しかも $5$ 次巡回置換 $\sigma_0 = (1\ 2\ 3\ 4\ 5)$ と，その巡回順で隣り合う $2$ 元の互換 $\sigma_1 = (1\ 5)$ を含みます。$\sigma_1$ を $\sigma_0$ のべき乗で共役にとると，</p>
+        <div class="math-block">$$\sigma_0 (1\ 5) \sigma_0^{-1} = (2\ 1), \quad \sigma_0^2 (1\ 5) \sigma_0^{-2} = (3\ 2), \quad \sigma_0^3 (1\ 5) \sigma_0^{-3} = (4\ 3), \quad \sigma_0^4 (1\ 5) \sigma_0^{-4} = (5\ 4)$$</div>
+        <p>とすべての隣接互換が得られるため，直ちに</p>
+        <div class="math-block">$$\operatorname{Gal}(L/\mathbb{C}(t)) \cong M = \langle (1\ 2\ 3\ 4\ 5),\ (1\ 5) \rangle = S_5$$</div>
+        <p>が結論されます。</p>
+        <hr>
+        <h2>4. 「子供のデッサン」の視点から見たさらなる特徴</h2>
+        <p>この例は，分岐型（パスポート）$\bigl((5),\ (2,1,1,1),\ (4,1)\bigr)$ をもつデッサンの<strong>一意性</strong>もよく見せてくれます。</p>
+        <p>次数 $5$ の黒頂点 $1$ つと，次数 $2$ の白頂点 $1$ つ・次数 $1$ の白頂点 $3$ つを球面上に描くには，まず黒頂点と次数 $2$ の白頂点を $2$ 本の辺で結んで $1$ つのループを作り，残る $3$ 本のヒゲを「内側」と「外側」の $2$ つの面に振り分けるしかありません。内側に $a$ 本，外側に $b$ 本（$a + b = 3$）を置くと，面の次数は $(1 + a,\ 1 + b)$ になります。したがって面の次数が $(4, 1)$ になる配置は $\{a, b\} = \{3, 0\}$（$3$ 本とも同じ側）の <strong>$1$ 通りしか存在しません</strong>。</p>
+        <p>グロタンディークの理論では絶対ガロア群 $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ がデッサンの同型類に忠実に作用し，分岐型を保ちます。このパスポートをもつデッサンが球面上の同型を除いて唯一であることは，対応するベリー写像 $f(x) = \dfrac{x^5}{5x - 4}$ が（代数拡大を必要とせず）有理数体 $\mathbb{Q}$ 上で定義できることの幾何学的な裏付けにもなっています。</p>
+        <hr>
+        <p>下のインタラクティブ図で，$f(x) = \dfrac{x^5}{5x - 4}$ の実際のデッサン $f^{-1}([0, 1])$，上半平面・下半平面の市松模様（$f^{-1}(\mathbb{H}^\pm)$），および $\sigma_0, \sigma_1, \sigma_\infty$ が各辺をどう移すかを確認できます。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="dessin-widget-1"></div>
+
+        <aside class="elicitations">
+          <div class="elicit-title">元のチャットでの提案：さらに発展させる場合：</div>
+          <ul>
+            <li><span class="elicit-label">同じ次数 5 で別のデッサン（ヒゲ 2 本＋1 本）に対応する多項式を見る</span><span class="elicit-query">黒頂点 1 つ（次数 5）、白頂点（次数 2,1,1,1）で、ループの内側にヒゲ 1 本・外側にヒゲ 2 本がある別の「子供のデッサン」（面の次数が (3,2)）に対応するベリー写像と、そのモノドロミー群を教えてください。</span></li>
+            <li><span class="elicit-label">素数次 x^p - ptx + (p-1)t のデッサンとガロア群 S_p へ一般化する</span><span class="elicit-query">素数 p に対して有理関数 f(x) = x^p / (px - (p-1)) の子供のデッサンと、そこからガロア群が S_p になることの証明を解説してください。</span></li>
+          </ul>
+        </aside>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 4 ==================== -->
+  <section class="turn" id="turn-4">
+    <div class="turn-divider">TURN 4 — 面の次数 (3, 2) の別デッサン</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>黒頂点 1 つ（次数 5）、白頂点（次数 2,1,1,1）で、ループの内側にヒゲ 1 本・外側にヒゲ 2 本がある別の「子供のデッサン」（面の次数が (3,2)）に対応するベリー写像と、そのモノドロミー群を教えてください。</p>
+      </div>
+    </article>
+    <article class="message gemini">
+      <div class="speaker"><span class="avatar">G</span><span>Gemini</span></div>
+      <div class="bubble">
+        <p>ループの内側にヒゲ $1$ 本・外側にヒゲ $2$ 本をもち，面の次数が $(3, 2)$ となる「子供のデッサン」に対応するベリー写像は，リーマン球面の座標変換（メビウス変換）を除いて一意に決まり，具体的には</p>
+        <div class="math-block">$$f(x) = \frac{4x^5}{(5x - 3)^2}$$</div>
+        <p>（対応する多項式方程式は $4x^5 - 25tx^2 + 30tx - 9t = 0$）と表せます。そして，そのモノドロミー群（＝ガロア群）は前回と同じく<strong>対称群 $S_5$</strong> になります。</p>
+        <hr>
+        <h2>1. ベリー写像 $f(x)$ の構成と分岐型の確認</h2>
+        <p>分岐型（パスポート）$\bigl((5),\ (2,1,1,1),\ (3,2)\bigr)$ を実現する $5$ 次有理関数を求めます。リーマン球面 $\mathbb{P}^1_x$ の座標はメビウス変換で $3$ 点まで自由に指定できるため，次の $3$ 点を固定します。</p>
+        <ul>
+          <li>唯一の黒頂点（$5$ 重零点）を $x = 0$ に置く。</li>
+          <li>外側の面に対応する極（$3$ 位の極）を $x = \infty$ に置く。</li>
+          <li>内側の面に対応する極（$2$ 位の極）を $x = 1$（仮の座標 $u$）に置く。</li>
+        </ul>
+        <p>すると $f$ は定数 $c \neq 0$ を用いて</p>
+        <div class="math-block">$$\tilde{f}(u) = \frac{c\, u^5}{(u - 1)^2}$$</div>
+        <p>の形に限られます。微分すると</p>
+        <div class="math-block">$$\tilde{f}'(u) = c\,\frac{5u^4(u - 1)^2 - 2u^5(u - 1)}{(u - 1)^4} = c\,\frac{u^4(3u - 5)}{(u - 1)^3}$$</div>
+        <p>となるため，$\{0, 1, \infty\}$ 以外の唯一の臨界点は $u = \dfrac{5}{3}$ です。ここに次数 $2$ の白頂点が来る条件 $\tilde{f}(5/3) = 1$ から，</p>
+        <div class="math-block">$$c = \frac{(5/3 - 1)^2}{(5/3)^5} = \frac{4/9}{3125/243} = \frac{108}{3125}$$</div>
+        <p>が決まり，$\tilde{f}(u) = \dfrac{108 u^5}{3125(u - 1)^2}$ が得られます。ここで $u = \dfrac{5}{3}x$ とスケール変換して次数 $2$ の白頂点を $x = 1$ に移すと，係数のきれいな</p>
+        <div class="math-block">$$f(x) = \frac{4x^5}{(5x - 3)^2}$$</div>
+        <p>になります（$2$ 位の極は $x = \dfrac{3}{5}$）。</p>
+        <h3>分岐点の確認</h3>
+        <div class="math-block">$$f'(x) = \frac{60x^4(x - 1)}{(5x - 3)^3}$$</div>
+        <p>および</p>
+        <div class="math-block">$$f(x) - 1 = \frac{4x^5 - 25x^2 + 30x - 9}{(5x - 3)^2} = \frac{(x - 1)^2 g(x)}{(5x - 3)^2}, \qquad g(x) = 4x^3 + 8x^2 + 12x - 9$$</div>
+        <p>から，各ファイバーの分岐型は次のように確定します。</p>
+        <ul>
+          <li><strong>$t = 0$ の上</strong>：$x = 0$ のみで $e(0) = 5$ $\longrightarrow$ 分岐型 <strong>$(5)$</strong>。</li>
+          <li><strong>$t = 1$ の上</strong>：$g(0) = -9 \neq 0,\ g(1) = 15 \neq 0,\ g(3/5) = \dfrac{243}{125} \neq 0$。もし $g(x)$ が重根をもてば $f'(x) = 0$ の根（$0$ または $1$）と一致する必要があり矛盾するため，$g(x)$ は相異なる $3$ 根（いずれも $e = 1$）をもち，$x = 1$ と合わせて分岐型 <strong>$(2, 1, 1, 1)$</strong>。</li>
+          <li><strong>$t = \infty$ の上</strong>：$x = \infty$（$3$ 位の極，$e(\infty) = 3$）と $x = \dfrac{3}{5}$（$2$ 位の極，$e(3/5) = 2$）$\longrightarrow$ 分岐型 <strong>$(3, 2)$</strong>。</li>
+        </ul>
+        <p>リーマン＝フルヴィッツの公式も $(5-1) + (2-1) + (3-1) + (2-1) = 8 = 2\cdot 5 - 2$ で一致し，分岐集合が $\{0, 1, \infty\}$ のみであることが確かめられます。</p>
+        <hr>
+        <h2>2. デッサン $D = f^{-1}([0, 1])$ の具体的な構造</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>要素</th><th>位置（$\mathbb{P}^1_x$ 上）</th><th>個数</th><th>次数・分岐指数</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>黒頂点（$\bullet$）</strong></td><td>$x = 0$</td><td>$1$</td><td>次数 $5$</td></tr>
+              <tr><td><strong>白頂点（$\circ$）</strong></td><td>$x = 1$</td><td>$1$</td><td>次数 $2$</td></tr>
+              <tr><td><strong>白頂点（$\circ$）</strong></td><td>$4x^3 + 8x^2 + 12x - 9 = 0$ の $3$ 根<br>（$\alpha_1 \approx 0.5215,\ \alpha_{2,3} \approx -1.2607 \pm 1.6509i$）</td><td>$3$</td><td>各次数 $1$（端点）</td></tr>
+              <tr><td><strong>辺</strong></td><td>$f^{-1}((0, 1))$ の $5$ 成分</td><td>$5$</td><td>すべて $x = 0$ から出発</td></tr>
+              <tr><td><strong>面（極）</strong></td><td>内側の面（$x = 3/5$ を含む）<br>外側の面（$x = \infty$ を含む）</td><td>$2$</td><td>次数 $2$（内側にヒゲ $1$ 本）<br>次数 $3$（外側にヒゲ $2$ 本）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>局所展開と実軸上の値から，複素 $x$ 平面上での配置が明確にわかります。</p>
+        <ol>
+          <li><strong>$x = 0$ からの出発角</strong>：$f(x) \approx \dfrac{4}{9}x^5$（係数が正）なので，$f(x) \in (0, 1)$ となるのは $x^5 &gt; 0$ の方向です。よって $5$ 本の辺は反時計回りに
+            <div class="math-block">$$\arg(x) = 0^\circ,\ +72^\circ,\ +144^\circ,\ -144^\circ,\ -72^\circ$$</div>
+            の $5$ 方向へ等間隔に出発します。これらの辺を順に <strong>辺 $1, 2, 3, 4, 5$</strong> と番号付けします。
+          </li>
+          <li><strong>$x = 1$ への到着角</strong>：$f(x) - 1 \approx \dfrac{15}{4}(x - 1)^2$（係数が正）なので，$f(x) - 1 &lt; 0$ となるのは $\arg(x - 1) = \pm 90^\circ$（真上と真下）です。</li>
+          <li><strong>実軸上の様子</strong>：$g'(x) = 4(3x^2 + 4x + 3) &gt; 0$ より $g$ の実根は $\alpha_1 \approx 0.5215$ のみ（$0 &lt; \alpha_1 &lt; 3/5$）です。区間 $(0, \alpha_1)$ では $f$ が $0$ から $1$ へ単調増加するため，<strong>辺 $1$（$0^\circ$）は実軸上をまっすぐ $\alpha_1$ へ伸びます</strong>。</li>
+          <li><strong>ループとヒゲの配置</strong>：デッサンは実軸に関して上下対称です。もし辺 $3, 4$（$\pm 144^\circ$）が $x = 1$ でループを作れば，辺 $1, 2, 5$ の $3$ 本すべてがループ内部に入り面の次数が $(4, 1)$ になってしまいます。したがって，
+            <ul>
+              <li><strong>辺 $2$（$+72^\circ$）と辺 $5$（$-72^\circ$）</strong>：それぞれ $x = \dfrac{3}{5} \pm 0.436i$（$t \approx 0.189$）付近を通って極 $x = \dfrac{3}{5}$ を上下から回り込み，$x = 1$ の真上・真下でつながる<strong>ループ</strong>を作ります。</li>
+              <li><strong>辺 $1$（$0^\circ$）</strong>：ループの内側に収まり，$\alpha_1 \approx 0.5215$ で止まる <strong>$1$ 本のヒゲ</strong>になります。</li>
+              <li><strong>辺 $3$（$+144^\circ$）と辺 $4$（$-144^\circ$）</strong>：ループの外側へ伸び，それぞれ $\alpha_2, \alpha_3 \approx -1.2607 \pm 1.6509i$ で止まる <strong>$2$ 本のヒゲ</strong>になります。</li>
+            </ul>
+          </li>
+        </ol>
+        <hr>
+        <h2>3. モノドロミー群の読み取りと $S_5$ であることの証明</h2>
+        <p>置換の積は右から左 $(\tau\sigma)(i) = \tau(\sigma(i))$ の規則で書きます。</p>
+        <h3>ステップ 1：頂点と面から $\sigma_0, \sigma_1, \sigma_\infty$ を読む</h3>
+        <ul>
+          <li><strong>$t = 0$ のモノドロミー $\sigma_0$（黒頂点 $x = 0$ の反時計回り順）</strong>：
+            <div class="math-block">$$\sigma_0 = (1\ 2\ 3\ 4\ 5).$$</div>
+          </li>
+          <li><strong>$t = 1$ のモノドロミー $\sigma_1$（白頂点の反時計回り順）</strong>：<br>次数 $2$ の白頂点 $x = 1$ に集まるのは辺 $2$ と辺 $5$ だけで，辺 $1, 3, 4$ はそれぞれ次数 $1$ の白頂点に接続しています。
+            <div class="math-block">$$\sigma_1 = (2\ 5)(1)(3)(4) = (2\ 5).$$</div>
+          </li>
+          <li><strong>$t = \infty$ のモノドロミー $\sigma_\infty$（関係式と面境界からの検算）</strong>：<br>関係式 $\sigma_\infty \sigma_1 \sigma_0 = \mathrm{id}$ より，$\sigma_1 \sigma_0 = (2\ 5)(1\ 2\ 3\ 4\ 5) = (1\ 5)(2\ 3\ 4)$ の逆元をとって
+            <div class="math-block">$$\sigma_\infty = (1\ 5)(2\ 4\ 3)$$</div>
+            を得ます。実際，各辺を「黒 $\to$ 白」に向きづけ，面を左手に見て境界をたどると：
+            <ul>
+              <li><strong>内側の面</strong>（$x = 3/5$ の周りを反時計回り）：辺 $1$ の左側 $\to$（$\alpha_1$ で折り返し，$0$ を時計回りに）辺 $5$ の左側 $\to$（$1$ を回り，$0$ を時計回りに）辺 $1$ の左側 $\longrightarrow$ <strong>$(1\ 5)$</strong>（長さ $2$）。</li>
+              <li><strong>外側の面</strong>（$x = \infty$ の周りを反時計回り，すなわち $\mathbb{C}_x$ 上でデッサンの外周を時計回り）：辺 $2 \to$ 辺 $4 \to$ 辺 $3 \to$ 辺 $2$ $\longrightarrow$ <strong>$(2\ 4\ 3)$</strong>（長さ $3$）。</li>
+            </ul>
+          </li>
+        </ul>
+        <h3>ステップ 2：$M = \langle \sigma_0, \sigma_1 \rangle = S_5$</h3>
+        <p>$\sigma_0 = (1\ 2\ 3\ 4\ 5)$ は素数長 $5$ の巡回置換，$\sigma_1 = (2\ 5)$ は互換です。特に $\rho = \sigma_0^3 = (1\ 4\ 2\ 5\ 3) \in M$ をとると $\rho(2) = 5$ となるため，$\rho$ のべき乗で $\sigma_1 = (2\ 5)$ を共役にすれば，</p>
+        <div class="math-block">$$\rho^3(2\ 5)\rho^{-3} = (1\ 4), \quad \rho^4(2\ 5)\rho^{-4} = (4\ 2), \quad (2\ 5), \quad \rho(2\ 5)\rho^{-1} = (5\ 3)$$</div>
+        <p>と，順序 $(1, 4, 2, 5, 3)$ に沿った<strong>すべての隣接互換</strong>が $M$ に属します。ゆえに</p>
+        <div class="math-block">$$\operatorname{Gal}(L/\mathbb{C}(t)) \cong M = \langle (1\ 2\ 3\ 4\ 5),\ (2\ 5) \rangle = S_5$$</div>
+        <p>となります（なお，対応する多項式 $4x^5 - 25tx^2 + 30tx - 9t$ でも，$t$ でのアイゼンシュタイン判定法が既約性と $\sigma_0$ に，$s = t - 1$ でのヘンゼルの補題が互換 $\sigma_1$ にそのまま対応します）。</p>
+        <hr>
+        <h2>4. 前回のデッサン $\bigl((5),\ (2,1,1,1),\ (4,1)\bigr)$ との比較</h2>
+        <p>黒頂点 $1$ 個（次数 $5$）と白頂点（次数 $2, 1, 1, 1$）からなるデッサンでは，まず黒頂点と次数 $2$ の白頂点が必ず $1$ つのループを作り，残る $3$ 本のヒゲを内側と外側の $2$ つの面に振り分けます。したがって，リーマン球面上の同型を除いて可能な配置は<strong>次の $2$ 種類しか存在しません</strong>。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>項目</th><th>前回のデッサン</th><th>今回のデッサン</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ヒゲの分配（内, 外）</td><td>$(0, 3)$</td><td>$(1, 2)$</td></tr>
+              <tr><td>面の次数（分岐型）</td><td>$(4, 1)$</td><td>$(3, 2)$</td></tr>
+              <tr><td>ベリー写像</td><td>$\dfrac{x^5}{5x - 4}$</td><td>$\dfrac{4x^5}{(5x - 3)^2}$</td></tr>
+              <tr><td>置換 $(\sigma_0,\ \sigma_1,\ \sigma_\infty)$</td><td>$\bigl((12345),\ (15),\ (1432)\bigr)$</td><td>$\bigl((12345),\ (25),\ (15)(243)\bigr)$</td></tr>
+              <tr><td>モノドロミー群</td><td>$S_5$</td><td>$S_5$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>どちらのパスポートも同型類がただ $1$ つしかなく，絶対ガロア群 $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ の作用で動かないため，両方とも $\mathbb{Q}$ 上で定義できるベリー写像として実現されています。</p>
+        <hr>
+        <p>下のインタラクティブ図で，$f(x) = \dfrac{4x^5}{(5x - 3)^2}$ の実際のデッサン（ループ内に辺 $1$，ループ外に辺 $3, 4$），市松模様 $f^{-1}(\mathbb{H}^\pm)$，および $\sigma_0, \sigma_1, \sigma_\infty$ による辺の巡回を確認できます。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="dessin-widget-2"></div>
+
+        <div class="interactive-card tex2jax_ignore" id="perm-calc-card">
+          <div class="ic-header">
+            <div class="ic-title">モノドロミー置換の合成計算＆生成群チェック（右から左に作用） <span class="ic-badge">LIVE</span></div>
+          </div>
+          <div class="ic-controls">
+            <button class="btn active" id="pc-mode-41" type="button">(4, 1) 型：f(x) = x⁵/(5x−4)</button>
+            <button class="btn" id="pc-mode-32" type="button">(3, 2) 型：f(x) = 4x⁵/(5x−3)²</button>
+          </div>
+          <div class="ic-controls">
+            <button class="btn" data-gen="s0" type="button">σ₀ を左から掛ける</button>
+            <button class="btn" data-gen="s1" type="button">σ₁ を左から掛ける</button>
+            <button class="btn" data-gen="si" type="button">σ∞ を左から掛ける</button>
+            <button class="btn" data-gen="rel" type="button">σ∞ σ₁ σ₀ を計算</button>
+            <button class="btn" data-gen="clr" type="button">id にリセット</button>
+          </div>
+          <div class="status-panel">
+            <div class="status-row">
+              <span class="status-key">置換の積</span>
+              <div class="perm-expr" id="pc-expr">id</div>
+            </div>
+            <div class="status-row" id="pc-result"></div>
+            <div class="status-row" id="pc-group"></div>
+          </div>
+        </div>
+
+        <aside class="elicitations">
+          <div class="elicit-title">元のチャットでの提案：さらに探究を広げるなら：</div>
+          <ul>
+            <li><span class="elicit-label">モノドロミー群が S_5 より小さくなる 5 次デッサンを見る</span><span class="elicit-query">次数 5 のベリー写像（子供のデッサン）の中で、モノドロミー群が S_5 ではなく D_5 や Z/5Z、A_5 などの真部分群になる具体例と、そのデッサンの対称性との関係を解説してください。</span></li>
+            <li><span class="elicit-label">定義体が有理数体 Q を超えるデッサンの具体例を見る</span><span class="elicit-query">同じ分岐型（パスポート）を持つ非同型な子供のデッサンが複数あり、対応するベリー写像の定義体が 2 次体などの拡大体になる簡単な具体例と、絶対ガロア群の作用を解説してください。</span></li>
+          </ul>
+        </aside>
+      </div>
+    </article>
+  </section>
+
+  <!-- Transition Banner -->
+  <div class="status-note">
+    <strong>収録注記（第5〜9ターン）：</strong>元チャットの逐語テキスト（第5〜9ターン）は前編 HTML に含まれていなかったため、第4ターン末尾の誘導質問と目次タイトルに沿って続編 HTML で新規執筆された内容をここに合体しています。あわせて、数式処理・多倍長検証で見つかった細部（Turn 5 の $F_{20}$ パスポート表記、Turn 8 の $q$-展開符号とスライダー範囲、Turn 9 の主値枝符号）も修正済みです。
+  </div>
+
+  <!-- ==================== TURN 5 ==================== -->
+  <section class="turn" id="turn-5">
+    <div class="turn-divider">TURN 5 — 真部分群になる5次デッサン</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>次数 5 のベリー写像（子供のデッサン）の中で、モノドロミー群が $S_5$ ではなく $D_5$ や $\mathbb{Z}/5\mathbb{Z}$、$A_5$ などの真部分群になる具体例と、そのデッサンの対称性との関係を解説してください。</p>
+      </div>
+    </article>
+    <article class="message gemini part2">
+      <div class="speaker"><span class="avatar">A</span><span>Assistant（続編執筆）</span></div>
+      <div class="bubble">
+        <p>5次の連結な子供のデッサンに対応するモノドロミー群 $G = \langle \sigma_0, \sigma_1 \rangle \le S_5$ は、5点集合に<strong>推移的</strong>に作用する $S_5$ の部分群です。そのような群は同型を除いてちょうど次の<strong>5種類</strong>しかありません。</p>
+
+        <div class="math-block">
+          $$\mathbb{Z}/5\mathbb{Z}\ (5) \;\subset\; D_5\ (10) \;\subset\; F_{20} = \mathrm{AGL}(1,5)\ (20) \;\subset\; S_5\ (120), \qquad A_5\ (60) \;\subset\; S_5\ (120)$$
+        </div>
+
+        <p>特に真部分群は $\mathbb{Z}/5\mathbb{Z},\ D_5,\ F_{20},\ A_5$ の4つです。種数 $0$（つまり $\mathbb{P}^1_x \to \mathbb{P}^1_t$ の5次有理関数）の場合、リーマン・フルヴィッツ公式</p>
+        <div class="math-block">
+          $$\bigl(5 - c(\sigma_0)\bigr) + \bigl(5 - c(\sigma_1)\bigr) + \bigl(5 - c(\sigma_\infty)\bigr) = 2\cdot 5 - 2 = 8$$
+        </div>
+        <p>（$c(\sigma)$ は巡回置換の個数）と $\sigma_\infty\sigma_1\sigma_0 = \mathrm{id}$ を満たす具体例をすべて列挙できます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>群 $G$（位数）</th>
+                <th>パスポート $(0, 1, \infty)$</th>
+                <th>代表的な5次ベリー写像 $f(x)$</th>
+                <th>幾何・対称性の特徴</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$\mathbb{Z}/5\mathbb{Z}$（5）</td>
+                <td>$\bigl((5),\,(1^5),\,(5)\bigr)$</td>
+                <td>$f(x) = x^5$</td>
+                <td>5本足の星型。5回回転対称（ガロア被覆、$\mathrm{Aut}(f)\cong\mathbb{Z}/5\mathbb{Z}$）。</td>
+              </tr>
+              <tr>
+                <td>$D_5$（10）</td>
+                <td>$\bigl((2,2,1),\,(2,2,1),\,(5)\bigr)$</td>
+                <td>$f(x) = \dfrac{T_5(x)+1}{2} = \dfrac{16x^5 - 20x^3 + 5x + 1}{2}$</td>
+                <td>5辺の道グラフ。$x\mapsto -x$ が白黒反転（$f(-x)=1-f(x)$）。</td>
+              </tr>
+              <tr>
+                <td>$F_{20}$（20）</td>
+                <td>$\bigl((4,1),\,(2,2,1),\,(4,1)\bigr)$</td>
+                <td>$f(x) = \dfrac{x^4(x + 1 + 2i)}{1 + (1+2i)x}$</td>
+                <td>種数0の5次 $F_{20}$ パスポートは $\{ (4,1),(4,1),(2,2,1) \}$ の並替のみ。$\mathbb{Q}(i)$ 上定義のキラル対。</td>
+              </tr>
+              <tr>
+                <td>$A_5$（60）</td>
+                <td>$\bigl((3,1,1),\,(2,2,1),\,(5)\bigr)$</td>
+                <td>$f(u) = \dfrac{u^3(u^2+5u+40)}{1728}$</td>
+                <td>正二十面体 $A_5$ 被覆の $A_4$ 商（第6ターンで詳解）。</td>
+              </tr>
+              <tr>
+                <td>$A_5$（60, 別例）</td>
+                <td>$\bigl((3,1,1),\,(3,1,1),\,(5)\bigr)$</td>
+                <td>$f_{\mathrm{alt}}(u) = -\dfrac{u^3(3u^2+15u+20)}{16}$</td>
+                <td>もう一つの種数0の5次 $A_5$ デッサン。$f_{\mathrm{alt}}(-2-u)=1-f_{\mathrm{alt}}(u)$ の対称性。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>1. 巡回群 $\mathbb{Z}/5\mathbb{Z}$：$f(x)=x^5$（唯一の5次ガロア被覆）</h3>
+        <p>$f(x)=x^5$ は $t=0$ と $t=\infty$ のみで完全分岐し、$t=1$ は非分岐です（1の5乗根が5個の単根）。置換は</p>
+        <div class="math-block">
+          $$\sigma_0 = (1\ 2\ 3\ 4\ 5),\qquad \sigma_1 = \mathrm{id},\qquad \sigma_\infty = (1\ 5\ 4\ 3\ 2)$$
+        </div>
+        <p>となり、$x \mapsto \zeta_5 x$（$\zeta_5 = e^{2\pi i/5}$）がデッサン全体を回す回転自己同型になります。次数5の連結デッサンでは、$|G|=5$ のときに限って被覆自身がガロアになり、<strong>幾何的な回転対称群 $\mathrm{Aut}(f)$ とモノドロミー群 $G$ が一致</strong>します。</p>
+
+        <h3>2. 二面体群 $D_5$：チェビシェフ多項式 $f(x)=\dfrac{T_5(x)+1}{2}$</h3>
+        <p>第1種チェビシェフ多項式 $T_5(x)=16x^5-20x^3+5x$ を $[0,1]$ に正規化すると</p>
+        <div class="math-block">
+          $$f(x) = \frac{16x^5 - 20x^3 + 5x + 1}{2} = \frac{(x+1)(4x^2-2x-1)^2}{2}$$
+          $$f(x) - 1 = \frac{(x-1)(4x^2+2x-1)^2}{2},\qquad f'(x) = \frac{5(4x^2-2x-1)(4x^2+2x-1)}{2}$$
+        </div>
+        <p>と因数分解されます。臨界点はすべて実数で、$-1 &lt; \cos\frac{4\pi}{5} &lt; \cos\frac{3\pi}{5} &lt; \cos\frac{2\pi}{5} &lt; \cos\frac{\pi}{5} &lt; 1$ の順に黒（●）と白（○）が交互に並ぶ<strong>5辺の道グラフ</strong>です。左から順に辺を $1,2,3,4,5$ と番号付けると</p>
+        <div class="math-block">
+          $$\sigma_0 = (2\ 3)(4\ 5),\qquad \sigma_1 = (1\ 2)(3\ 4),\qquad \sigma_\infty = (\sigma_1\sigma_0)^{-1} = (1\ 3\ 5\ 4\ 2)$$
+        </div>
+        <p>となります。$\sigma_0$ と $\sigma_1$ はともに位数 $2$ の対合で、その積 $\sigma_1\sigma_0$ が位数 $5$ なので、群論の基本事実（2つの対合が生成する群は二面体群）から即座に $\langle\sigma_0,\sigma_1\rangle \cong D_5$（位数10）が従います。なお、ここでのデッサンの<strong>色保存</strong>自己同型群は自明ですが、$x = \frac{1}{2}(u + u^{-1})$ の引き戻しで次数10の正10辺形（$\mathbb{Z}/5\mathbb{Z}$ 回転対称＋鏡映対称 $D_5$）へ上げると、二面体対称性が目に見える形で現れます。</p>
+
+        <h3>3. フロベニウス群 $F_{20} = \mathrm{AGL}(1,5)$：定義体が $\mathbb{Q}(i)$ になるキラル対</h3>
+        <p>$F_{20} \cong \mathbb{Z}/5\mathbb{Z} \rtimes \mathbb{Z}/4\mathbb{Z}$ は、有限体 $\mathbb{F}_5$ 上のアフィン変換 $y \mapsto \alpha y + \beta$（$\alpha \in \mathbb{F}_5^\times,\ \beta \in \mathbb{F}_5$）の群で、互換や3次巡回置換を含みません。元は恒等元、5次巡回置換（4個）、4次巡回置換（10個）、二重互換（5個）だけです。したがって種数0の条件 $\sum(5-c(\sigma))=8$ を満たすパスポートは（$0,1,\infty$ の並べ替えを除いて）<strong>$\{(4,1),(2,2,1),(4,1)\}$ だけ</strong>です。</p>
+        <p>さらに $S_5$ 全体でこのパスポートの共役類軌道を全列挙すると、全3軌道のうち<strong>2軌道が $F_{20}$（位数20）、残り1軌道が非推移的な $\mathbb{Z}/4\mathbb{Z}$（位数4）</strong>で、$S_5$ になる軌道は存在しません。つまり、連結であればパスポートだけでモノドロミー群が $F_{20}$ に強制されます。</p>
+        <p>反転対称 $f(1/x) = 1/f(x)$ を課して $f(x) = \dfrac{x^4(x-a)}{1-ax}$ と置くと（$t=0$ と $t=\infty$ の分岐型がともに $(4,1)$、$t=1$ が $(2,2,1)$）、$f(x)-1$ の分子が $(x-1)(x^4 + (1-a)x^3 + (1-a)x^2 + (1-a)x + 1)$ となります。後半の4次式が $(x^2+kx+1)^2$ になる条件は $2k = 1-a$ かつ $k^2+2 = 1-a$、すなわち $k^2 - 2k + 2 = 0 \implies k = 1 \pm i,\ a = -1 \mp 2i$ です。$a = -1-2i$ を採れば</p>
+        <div class="math-block">
+          $$f(x) = \frac{x^4(x + 1 + 2i)}{1 + (1+2i)x},\qquad f(x) - 1 = \frac{1-2i}{5}\cdot\frac{(x-1)\bigl(x^2 + (1+i)x + 1\bigr)^2}{x + \frac{1-2i}{5}}$$
+        </div>
+        <p>となり、$k=1+i$ と $k=1-i$ の2つのデッサンは互いに<strong>複素共役（鏡像）</strong>のペアです。絶対ガロア群 $\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ が複素共役によって2つのデッサンを入れ替える、グロタンディークの「子供のデッサン」らしい好例です。</p>
+
+        <h3>4. 交代群 $A_5$：すべて偶置換であることと $3 \cdot 5 \mid |G|$</h3>
+        <p>$A_5$ に含まれる非自明な巡回型は $(5),\ (3,1,1),\ (2,2,1)$ のみです。種数0の条件を満たす5次 $A_5$ パスポートは</p>
+        <ul>
+          <li>$\bigl((3,1,1),\,(2,2,1),\,(5)\bigr)$ — 正二十面体 $A_5$ 被覆の $A_4$ 商（第6ターンで詳しく解析）。</li>
+          <li>$\bigl((3,1,1),\,(3,1,1),\,(5)\bigr)$ — $f_{\mathrm{alt}}(u) = -\dfrac{u^3(3u^2+15u+20)}{16}$、$f_{\mathrm{alt}}(u)-1 = -\dfrac{(u+2)^3(3u^2-3u+2)}{16}$。</li>
+        </ul>
+        <p>の2種類だけです。$D_5$ や $F_{20}$ の位数は $3$ で割れないので、偶置換だけで構成され3次巡回置換と5次巡回置換を同時に含む推移的部分群は、自動的に $A_5$ 全体になります。</p>
+
+        <div class="callout ok">
+          <strong>「デッサンの対称性」と「モノドロミー群」の違い：</strong>
+          多くの初学者が混同しやすい点ですが、$\mathrm{Aut}(f)$（図形そのものの回転対称性）は<strong>$S_5$ におけるモノドロミー群 $G$ の中心化群 $C_{S_5}(G)$</strong> に対応します。ガロア被覆（$\mathbb{Z}/5\mathbb{Z}$）では $|G|=\deg f=5$ で図形にも5回回転が見えますが、$D_5, F_{20}, A_5$ の5次デッサン自体は非ガロア被覆であるため $C_{S_5}(G)$ は自明です。真の対称性は、それぞれの<strong>ガロア閉包</strong>（次数 $10, 20, 60$）へ持ち上げて初めて現れます（$A_5$ のガロア閉包こそが第6〜7ターンの正二十面体被覆です）。
+        </div>
+
+        <div class="interactive-card tex2jax_ignore" id="t5-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ：真部分群になる5次デッサン・ギャラリー <span class="ic-badge">LIVE</span></div>
+            <div class="ic-controls" id="t5-btns" style="margin-bottom:0;">
+              <button class="btn active" data-mode="z5" type="button">Z/5Z (x⁵)</button>
+              <button class="btn" data-mode="d5" type="button">D₅ (チェビシェフ)</button>
+              <button class="btn" data-mode="f20" type="button">F₂₀ (Q(i)キラル)</button>
+              <button class="btn" data-mode="a5alt" type="button">A₅ 別例 (3,1,1)²(5)</button>
+            </div>
+          </div>
+          <div class="viz-flex">
+            <canvas class="viz" id="t5-canvas" width="460" height="360"></canvas>
+            <div class="status-panel">
+              <div class="status-row"><span class="status-key">写像 f(x)</span><span id="t5-formula" class="mono"></span></div>
+              <div class="status-row"><span class="status-key">パスポート (0, 1, ∞)</span><span id="t5-passport" class="mono"></span></div>
+              <div class="status-row"><span class="status-key">モノドロミー置換（数値追跡計算）</span><span id="t5-perms" class="mono pre-wrap"></span></div>
+              <div class="status-row"><span class="status-key">関係式検証 σ∞ σ₁ σ₀</span><span id="t5-check" class="mono"></span></div>
+              <div class="status-row"><span class="status-key">生成群の位数 |⟨σ₀, σ₁⟩|（BFS計算）</span><span id="t5-order" class="mono"></span></div>
+              <div class="status-row"><span class="status-key">面の塗り分け</span><span>薄青 = Im(f)&gt;0（辺の左側）／薄黄 = Im(f)&lt;0（辺の右側）</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="raw-tex-box tex2jax_ignore">G = \langle \sigma_0, \sigma_1 \rangle \le S_5
+Z/5Z: f(x) = x^5, ((5),(1^5),(5))
+D_5:  f(x) = (T_5(x)+1)/2 = (x+1)(4x^2-2x-1)^2/2, ((2,2,1),(2,2,1),(5))
+F_20: f(x) = x^4(x+1+2i)/(1+(1+2i)x), ((4,1),(2,2,1),(4,1))
+A_5:  f_alt(u) = -u^3(3u^2+15u+20)/16, ((3,1,1),(3,1,1),(5))</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 6 ==================== -->
+  <section class="turn" id="turn-6">
+    <div class="turn-divider">TURN 6 — 正二十面体 A₅ 被覆の A₄ 商デッサン</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>正二十面体の $A_5$ 被覆を部分群 $A_4 \subset A_5$ で割って得られる次数 5 のデッサン $\bigl((3,1,1),(2,2,1),(5)\bigr)$ について、具体的な有理関数（多項式）、置換の読み取り、そして正二十面体の頂点・辺・面との対応を詳しく教えてください。</p>
+      </div>
+    </article>
+    <article class="message gemini part2">
+      <div class="speaker"><span class="avatar">A</span><span>Assistant（続編執筆）</span></div>
+      <div class="bubble">
+        <p>正二十面体の回転対称群 $A_5$（位数60）はリーマン球面 $\mathbb{P}^1_z$ に作用し、商写像 $\pi: \mathbb{P}^1_z \to \mathbb{P}^1_z/A_5 \cong \mathbb{P}^1_t$ は分岐型 $\bigl((3^{20}),\,(2^{30}),\,(5^{12})\bigr)$ の<strong>60次ガロア被覆</strong>になります。</p>
+        <p>ここで、正二十面体に内接する<strong>5つの正八面体</strong>（双対の正十二面体で見れば5つの内接立方体）のうち1つを保つ安定化部分群をとると、それは指数 $5$ の部分群 $A_4 \subset A_5$（位数12、正四面体群）です。この $A_4$ で商をとると被覆が次のように分解します。</p>
+        <div class="math-block">
+          $$\mathbb{P}^1_z \;\xrightarrow{\;12\text{次 }(A_4\text{商})\;}\; \mathbb{P}^1_u = \mathbb{P}^1_z/A_4 \;\xrightarrow{\;5\text{次 }(f_{A_5})\;}\; \mathbb{P}^1_t = \mathbb{P}^1_z/A_5$$
+        </div>
+
+        <h3>1. 具体的な5次シャバ多項式 $f_{A_5}(u)$ の導出</h3>
+        <p>パスポート $\bigl((3,1,1),\,(2,2,1),\,(5)\bigr)$ では $t=\infty$ の原像が5重極1点だけなので、その点を $u=\infty$ に置けば<strong>5次多項式（シャバ多項式）</strong>になり、デッサンは平面上の<strong>木（tree）</strong>になります。</p>
+        <p>3重零点を $u=0$ に置いて $f(u) = c\,u^3(u^2 + au + b)$ とすると、導関数は</p>
+        <div class="math-block">
+          $$f'(u) = c\,u^2(5u^2 + 4au + 3b)$$
+        </div>
+        <p>です。$t=1$ でのパスポートが $(2,2,1)$ になるには、$5u^2 + 4au + 3b = 0$ の2根がともに $f(u)=1$ を満たす、すなわち $u^3(u^2+au+b)$ を $5u^2+4au+3b$ で割った余りの1次係数が $0$ であれば十分です。計算するとその1次係数は</p>
+        <div class="math-block">
+          $$-\frac{2}{625}(4a^2 - 15b)(8a^2 - 5b) = 0$$
+        </div>
+        <p>となります。$b = \frac{4}{15}a^2$ は前ターンの別例 $\bigl((3,1,1),(3,1,1),(5)\bigr)$ を与え、<strong>$b = \frac{8}{5}a^2$</strong> が目的の $\bigl((3,1,1),(2,2,1),(5)\bigr)$ を与えます。$a = 5,\ b = 40$ とスケールして定数 $c$ を正規化すると、見事なことに分母に $1728 = 12^3$ が自然に現れます。</p>
+        <div class="math-block">
+          $$f_{A_5}(u) = \frac{u^3(u^2 + 5u + 40)}{1728}$$
+          $$f_{A_5}(u) - 1 = \frac{(u - 3)(u^2 + 4u + 24)^2}{1728},\qquad f'_{A_5}(u) = \frac{5u^2(u^2 + 4u + 24)}{1728}$$
+        </div>
+
+        <h3>2. 臨界点とデッサンの木構造</h3>
+        <ul>
+          <li><strong>黒頂点（$f_{A_5}(u)=0$）</strong>：$u=0$（次数3）、および $u_\pm = \dfrac{-5 \pm 3\sqrt{15}\,i}{2}$（次数1が2個）。</li>
+          <li><strong>白頂点（$f_{A_5}(u)=1$）</strong>：$u=3$（次数1）、および $u_{1,\pm} = -2 \pm 2\sqrt{5}\,i$（次数2が2個）。</li>
+          <li><strong>無限遠点（$f_{A_5}(u)=\infty$）</strong>：$u=\infty$（5重極、面は外側の1面のみ）。</li>
+        </ul>
+        <p>辺の数は5本で、中央の3価の黒頂点 $u=0$ から右へ実軸上を1本の枝が $u=3$（1価の白頂点）へ伸び、上下に2本の枝が2価の白頂点 $u_{1,\pm}$ を経由して葉の黒頂点 $u_\pm$ へと伸びる<strong>Y字型の木</strong>です（オイラー標数 $V - E + F = 6 - 5 + 1 = 2$）。</p>
+
+        <h3>3. モノドロミー置換の読み取りと $G = A_5$ の証明</h3>
+        <p>5本の辺を次のように番号付けます。</p>
+        <ul>
+          <li>辺 $1$：$u_+$ — $u_{1,+}$（左上外側の枝）</li>
+          <li>辺 $2$：$u_-$ — $u_{1,-}$（左下外側の枝）</li>
+          <li>辺 $3$：$0$ — $u_{1,+}$（右上内側の枝、$0$ から $+120^\circ$ 方向）</li>
+          <li>辺 $4$：$0$ — $u_{1,-}$（右下内側の枝、$0$ から $-120^\circ$ 方向）</li>
+          <li>辺 $5$：$0$ — $3$（実軸右向きの枝、$0$ から $0^\circ$ 方向）</li>
+        </ul>
+        <p>各頂点の周りで辺を<strong>反時計回り</strong>に読むと、</p>
+        <div class="math-block">
+          $$\sigma_0 = (3\ 4\ 5),\qquad \sigma_1 = (1\ 3)(2\ 4),\qquad \sigma_\infty = (\sigma_1\sigma_0)^{-1} = (1\ 5\ 4\ 2\ 3)$$
+        </div>
+        <p>検算すると $\sigma_1\sigma_0$ は $1\mapsto 3,\ 3\mapsto 2,\ 2\mapsto 4,\ 4\mapsto 5,\ 5\mapsto 1$ なので $(1\ 3\ 2\ 4\ 5)$、その逆元は確かに $(1\ 5\ 4\ 2\ 3)$ で $\sigma_\infty\sigma_1\sigma_0 = \mathrm{id}$ が成り立ちます。</p>
+        <p><strong>群の決定（3行証明）：</strong>$\sigma_0$ と $\sigma_1$ はともに偶置換なので $G = \langle\sigma_0,\sigma_1\rangle \subseteq A_5$。$G$ は位数3の元 $\sigma_0$ と位数5の元 $\sigma_\infty$ を含むので $15 \mid |G| \mid 60$（つまり指数 $[A_5:G] \in \{1,2,4\}$）。ところが $A_5$ は非可換単純群なので $S_2, S_4$ への非自明準同型を持たず、指数2や4の部分群は存在しません。よって <strong>$G = A_5$</strong>（位数60）です。</p>
+
+        <h3>4. 正二十面体（$A_5$）と内接正四面体／正八面体（$A_4$）の精密な対応</h3>
+        <p>$A_4$ 商 $\mathbb{P}^1_z \xrightarrow{12} \mathbb{P}^1_u$ の分岐構造（正四面体の頂点4個・面心4個・辺中点6個）を、$f_{A_5}$ のファイバーと掛け合わせると、正二十面体の $20$ 面心・$30$ 辺中点・$12$ 頂点が寸分違わず復元されます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$t$ の値</th>
+                <th>正二十面体上の軌道</th>
+                <th>$u$ での内訳（$f_{A_5}$ の重複度）</th>
+                <th>$A_4$ 商での分岐（12次）</th>
+                <th>合計点数</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$t = 0$</td>
+                <td>20 面心（3価）</td>
+                <td>$u=0$（重複度3）<br>$u_+,\ u_-$（各重複度1）</td>
+                <td>非分岐 $(1^{12})$ → $3\times 1=3$<br>各 $(3^4)$ → $1\times 3=3$</td>
+                <td>$12 + 4 + 4 = 20$</td>
+              </tr>
+              <tr>
+                <td>$t = 1$</td>
+                <td>30 辺中点（2価）</td>
+                <td>$u=3$（重複度1）<br>$u_{1,+},\ u_{1,-}$（各重複度2）</td>
+                <td>$(2^6)$ → $1\times 2=2$（内接正八面体の6頂点）<br>各非分岐 $(1^{12})$ → $2\times 1=2$</td>
+                <td>$6 + 12 + 12 = 30$</td>
+              </tr>
+              <tr>
+                <td>$t = \infty$</td>
+                <td>12 頂点（5価）</td>
+                <td>$u=\infty$（重複度5）</td>
+                <td>非分岐 $(1^{12})$ → $5\times 1=5$</td>
+                <td>$12$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>正四面体の基本不変式 $\Phi_4(z)=z^4+2\sqrt{3}iz^2+1$, $\Psi_4(z)=z^4-2\sqrt{3}iz^2+1$, $\chi_6(z)=z(z^4-1)$ の間には $\Phi_4^3-\Psi_4^3 = 12\sqrt{3}i\,\chi_6^2$ が成り立ち、比 $s = \Phi_4^3/\Psi_4^3$ のメビウス変換で $s=0,\infty \mapsto u_\pm$、$s=1 \mapsto u=3$ を結ぶと、定数 $c_{\mathrm{tet}} = \dfrac{7+33\sqrt{15}i}{128}$（$|c_{\mathrm{tet}}|^2=1$）の変換によってこの12次商写像が実現されます。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="t6-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ：A₄ 商デッサン f_A5(u) = u³(u²+5u+40)/1728 ライブビューアー <span class="ic-badge">LIVE</span></div>
+            <div class="ic-controls" style="margin-bottom:0;">
+              <button class="btn" id="t6-btn-s0" type="button">σ₀ をハイライト</button>
+              <button class="btn" id="t6-btn-s1" type="button">σ₁ をハイライト</button>
+              <button class="btn" id="t6-btn-si" type="button">σ∞ をハイライト</button>
+              <button class="btn" id="t6-btn-clr" type="button">解除</button>
+            </div>
+          </div>
+          <div class="viz-flex">
+            <canvas class="viz" id="t6-canvas" width="460" height="390" style="cursor:pointer;"></canvas>
+            <div class="status-panel">
+              <div class="status-row"><span class="status-key">選択中の操作／辺</span><span id="t6-sel">辺をクリックすると詳細を表示します</span></div>
+              <div class="status-row"><span class="status-key">σ₀（t=0 の反時計回り）</span><span class="mono" id="t6-s0"></span></div>
+              <div class="status-row"><span class="status-key">σ₁（t=1 の反時計回り）</span><span class="mono" id="t6-s1"></span></div>
+              <div class="status-row"><span class="status-key">σ∞ = (σ₁σ₀)⁻¹</span><span class="mono" id="t6-si"></span></div>
+              <div class="status-row"><span class="status-key">検算 σ∞ σ₁ σ₀</span><span class="mono" id="t6-chk"></span></div>
+              <div class="status-row"><span class="status-key">生成群位数 |⟨σ₀, σ₁⟩|（BFS計算）</span><span class="mono" id="t6-ord"></span></div>
+              <div class="status-row"><span class="status-key">点の意味</span><span>● 黒：u=0（3価）, u± = (-5±3√15 i)/2（1価）<br>○ 白：u=3（1価）, u₁,± = -2±2√5 i（2価）</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="raw-tex-box tex2jax_ignore">f_{A_5}(u) = \frac{u^3(u^2 + 5u + 40)}{1728}
+f_{A_5}(u) - 1 = \frac{(u-3)(u^2 + 4u + 24)^2}{1728}
+\sigma_0 = (3\ 4\ 5),\quad \sigma_1 = (1\ 3)(2\ 4),\quad \sigma_\infty = (1\ 5\ 4\ 2\ 3)</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 7 ==================== -->
+  <section class="turn" id="turn-7">
+    <div class="turn-divider">TURN 7 — クラインの正二十面体による5次方程式解法</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>フェリックス・クラインは正二十面体の対称性を使って一般の5次方程式をどのように解いたのですか？基本不変式 $f, H, T$、シジジー、ブリオスキー標準形、そして超幾何級数との関係まで体系的に解説してください。</p>
+      </div>
+    </article>
+    <article class="message gemini part2">
+      <div class="speaker"><span class="avatar">A</span><span>Assistant（続編執筆）</span></div>
+      <div class="bubble">
+        <p>アーベル＝ルフィニとガロアによって「一般5次方程式は<strong>四則演算と冪根</strong>だけでは解けない」ことが示された後、クラインは1884年の名著『正二十面体と5次方程式の解法に関する講義』で、<strong>「冪根の代わりに正二十面体方程式という1変数の標準問題をただ1つ解けば、一般の5次方程式がすべて解ける」</strong>という驚くべき幾何学的解法を完成させました。</p>
+
+        <h3>1. 正二十面体の3大基本不変式 $F, H, T$ と基本シジジー</h3>
+        <p>リーマン球面 $\mathbb{P}^1$ 上の正二十面体を、相対する2頂点が $z=0$ と $z=\infty$ に来て、$z \mapsto \zeta_5 z$ が5回回転対称になる位置に配置します。斉次座標 $(z_1:z_2)$（$z = z_1/z_2$）において、2重被覆群 $2I \cong \mathrm{SL}_2(\mathbb{F}_5)$（位数120）の相対不変式は、次の3つの斉次多項式によって生成されます。</p>
+        <ul>
+          <li><strong>頂点形式（12次）</strong>：12個の頂点を零点にもつ
+            <div class="math-block">$$F(z_1, z_2) = z_1 z_2 \bigl(z_1^{10} + 11 z_1^5 z_2^5 - z_2^{10}\bigr)$$</div>
+          </li>
+          <li><strong>面心形式＝ヘッシアン（20次）</strong>：20個の面心を零点にもつ $H = \frac{1}{121}(F_{11}F_{22} - F_{12}^2)$
+            <div class="math-block">$$H(z_1, z_2) = -\bigl(z_1^{20} - 228 z_1^{15} z_2^5 + 494 z_1^{10} z_2^{10} + 228 z_1^5 z_2^{15} + z_2^{20}\bigr)$$</div>
+          </li>
+          <li><strong>辺中点形式＝ヤコビアン（30次）</strong>：30個の辺中点を零点にもつ $T = \frac{1}{20}(F_1 H_2 - F_2 H_1)$
+            <div class="math-block">$$T(z_1, z_2) = z_1^{30} + 522 z_1^{25} z_2^5 - 10005 z_1^{20} z_2^{10} - 10005 z_1^{10} z_2^{20} - 522 z_1^5 z_2^{25} + z_2^{30}$$</div>
+          </li>
+        </ul>
+        <p>これら3つはいずれも60次（$F^5, H^3, T^2$）で<strong>完全不変</strong>になり、その間には次の恒等式（<strong>シジジー</strong>）が成り立ちます。</p>
+        <div class="math-block">
+          $$T^2 + H^3 - 1728 F^5 = 0$$
+        </div>
+        <p>したがって、非斉次変数 $z = z_1/z_2$ による60次有理関数（<strong>正二十面体方程式</strong>）</p>
+        <div class="math-block">
+          $$t = \frac{H(z)^3}{1728\,F(z)^5} = -\frac{(z^{20} - 228z^{15} + 494z^{10} + 228z^5 + 1)^3}{1728\,z^5(z^{10} + 11z^5 - 1)^5}, \qquad 1 - t = \frac{T(z)^2}{1728\,F(z)^5}$$
+        </div>
+        <p>は、$t=0$（20面心・3価）、$t=1$（30辺中点・2価）、$t=\infty$（12頂点・5価）で分岐するガロア群 $A_5$ の基本被覆そのものです。</p>
+
+        <h3>2. 一般5次方程式から正二十面体方程式への帰着</h3>
+        <ol>
+          <li><strong>チルンハウス変換による簡約</strong>：一般5次 $x^5 + a_4x^4 + a_3x^3 + a_2x^2 + a_1x + a_0 = 0$ に、2次変換 $y = x^2 + p x + q$（係数 $p, q$ は2次方程式を解いて決定）を施すと $y^4, y^3$ の係数を同時に消した<strong>主5次方程式</strong> $y^5 + 5\alpha y^2 + 5\beta y + \gamma = 0$ が得られます。</li>
+          <li><strong>判別式の平方根 $\sqrt{\Delta}$ の添加</strong>：$\sqrt{\Delta}$ を添加することで、ガロア群が $S_5$ から<strong>交代群 $A_5$</strong> へと縮約されます。</li>
+          <li><strong>ブリオスキー標準形と1パラメータ化</strong>：主5次方程式はさらに有理変換（と補助平方根）によって1パラメータの<strong>ブリオスキー5次方程式</strong>
+            <div class="math-block">$$y^5 - 10 C y^3 + 45 C^2 y - C^2 = 0$$</div>
+            へ帰着できます。その判別式は
+            <div class="math-block">$$\Delta = 5^5 C^8 (1 - 1728 C)^2$$</div>
+            であり、$C = \dfrac{1}{1728 t}$ と置くと $\Delta$ は $\mathbb{Q}(\sqrt{5}, t)$ 上で平方数になって、ガロア群が $A_5$ に一致します。正二十面体方程式 $H(z)^3 = 1728\,t\,F(z)^5$ の1つの解 $z$ を得れば、5個の $A_4$ 剰余類に対応する5次レゾルベントを通じて、ブリオスキー方程式の5根（ひいては元の5次方程式の5根）がすべて有理計算で復元されます。
+          </li>
+        </ol>
+        <div class="callout">
+          <strong>付帯的非有理量（accessory irrationality）についての注意：</strong>
+          ブリング＝ジェラード形 $x^5 - 5tx + 4t = 0$ は4次チルンハウス変換（3次方程式と2次方程式を要する）で得られますが、クラインの主5次形→正二十面体方程式の還元では、$\sqrt{\Delta}$ を含む<strong>2次拡大だけ</strong>で真に1パラメータの問題に到達します（逆に、$\mathbb{C}$ 上の有理操作だけで正二十面体方程式に落とすことは不可能であることもクライン自身が証明しています）。
+        </div>
+
+        <h3>3. 超幾何級数による正二十面体方程式の解</h3>
+        <p>正二十面体の1枚の球面三角形（面心・辺中点・頂点を結ぶ）は内角 $\bigl(\frac{\pi}{3},\, \frac{\pi}{2},\, \frac{\pi}{5}\bigr)$ の<strong>シュヴァルツ三角形</strong>です。その逆写像 $z(t)$ は、$t=0,1,\infty$ で指数差がそれぞれ $\frac{1}{3},\ \frac{1}{2},\ \frac{1}{5}$ であるガウスの超幾何微分方程式の2つの独立解の比で与えられます。とくに $s = 1/t$（$t=\infty$ の近傍）では</p>
+        <div class="math-block">
+          $$z = \left(\frac{1}{1728\,t}\right)^{1/5}\frac{{}_2F_1\!\left(\tfrac{11}{60},\,\tfrac{31}{60};\,\tfrac{6}{5};\,\tfrac{1}{t}\right)}{{}_2F_1\!\left(-\tfrac{1}{60},\,\tfrac{19}{60};\,\tfrac{4}{5};\,\tfrac{1}{t}\right)}$$
+        </div>
+        <p>が成り立ちます。先頭2項を展開して検算すると</p>
+        <div class="math-block">
+          $$\frac{1 + \frac{11\cdot 31}{60\cdot 72}s + \cdots}{1 - \frac{1\cdot 19}{60\cdot 48}s + \cdots} = 1 + \left(\frac{341}{4320} + \frac{19}{2880}\right)s + \cdots = 1 + \frac{739}{8640}s + \cdots$$
+        </div>
+        <p>となり、5乗すれば $1 + \frac{739}{1728}s + \cdots$、一方 $t = \frac{H^3}{1728F^5} = \frac{(1+228z^5+\cdots)^3}{1728z^5(1-55z^5+\cdots)} = \frac{1+739z^5+\cdots}{1728z^5}$ と係数 $739 = 684 + 55$ まで完全に一致します。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="t7-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ：3D 正二十面体と不変式（F=0, H=0, T=0, 内接正八面体） <span class="ic-badge">LIVE</span></div>
+            <div class="ic-controls" id="t7-btns" style="margin-bottom:0;">
+              <button class="btn active" data-mode="none" type="button">通常表示</button>
+              <button class="btn" data-mode="F" type="button">F=0（12頂点・5価）</button>
+              <button class="btn" data-mode="H" type="button">H=0（20面心・3価）</button>
+              <button class="btn" data-mode="T" type="button">T=0（30辺中点・2価）</button>
+              <button class="btn" data-mode="oct" type="button">A₄ 内接正八面体</button>
+              <button class="btn active" id="t7-spin" type="button">自動回転</button>
+            </div>
+          </div>
+          <div class="viz-flex">
+            <canvas class="viz" id="t7-canvas" width="440" height="380" style="cursor:grab;"></canvas>
+            <div class="status-panel">
+              <div class="status-row"><span class="status-key">操作</span><span>ドラッグで自由に回転できます。</span></div>
+              <div class="status-row"><span class="status-key">現在の強調表示</span><span id="t7-desc">正二十面体（頂点12・辺30・面20、回転群 A₅ の位数60）。</span></div>
+              <div class="status-row"><span class="status-key">基本シジジー</span><span class="mono">T² + H³ − 1728 F⁵ = 0</span></div>
+              <div class="status-row"><span class="status-key">対応する分岐点</span><span id="t7-branch">t = 0（H=0）、t = 1（T=0）、t = ∞（F=0）</span></div>
+              <div class="status-row"><span class="status-key">A₄ 商の幾何</span><span>A₄（正四面体群）は1つの内接正八面体（赤線で強調：6辺中点）を保ち、A₅ は5つの内接正八面体に偶置換で作用します。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="raw-tex-box tex2jax_ignore">F(z_1,z_2) = z_1 z_2(z_1^{10}+11z_1^5 z_2^5 - z_2^{10})
+H(z_1,z_2) = -(z_1^{20}-228z_1^{15}z_2^5+494z_1^{10}z_2^{10}+228z_1^5 z_2^{15}+z_2^{20})
+T(z_1,z_2) = z_1^{30}+522z_1^{25}z_2^5-10005z_1^{20}z_2^{10}-10005z_1^{10}z_2^{20}-522z_1^5 z_2^{25}+z_2^{30}
+T^2 + H^3 - 1728 F^5 = 0
+y^5 - 10 C y^3 + 45 C^2 y - C^2 = 0,\quad \Delta = 5^5 C^8 (1 - 1728 C)^2</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 8 ==================== -->
+  <section class="turn" id="turn-8">
+    <div class="turn-divider">TURN 8 — j(τ) = 1728t とロジャース＝ラマヌジャン連分数</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>正二十面体方程式のパラメータ $1728t$ がモジュラー $j$-不変量 $j(\tau)$ と結びつき、解 $z$ がロジャース＝ラマヌジャン連分数 $R(q)$ で表される仕組みを導出してください。</p>
+      </div>
+    </article>
+    <article class="message gemini part2">
+      <div class="speaker"><span class="avatar">A</span><span>Assistant（続編執筆）</span></div>
+      <div class="bubble">
+        <p>第7ターンの正二十面体方程式 $H(z)^3 = 1728\,t\,F(z)^5$ のパラメータを $j = 1728t$ と置くと、実は<strong>まったく同じ式がモジュラー曲線 $X(5) \to X(1)$ の被覆方程式</strong>になります。</p>
+
+        <h3>1. 主合同部分群 $\Gamma(5)$ と正二十面体群 $A_5$</h3>
+        <p>上半平面 $\mathbb{H} = \{\tau \in \mathbb{C} : \mathrm{Im}(\tau) &gt; 0\}$ 上で、$q = e^{2\pi i\tau}$ として定義される $j$-不変量</p>
+        <div class="math-block">
+          $$j(\tau) = \frac{E_4(\tau)^3}{\Delta(\tau)} = \frac{\bigl(1 + 240\sum_{n=1}^\infty \sigma_3(n)q^n\bigr)^3}{q\prod_{n=1}^\infty (1-q^n)^{24}} = q^{-1} + 744 + 196884q + \cdots$$
+        </div>
+        <p>は $\mathrm{PSL}_2(\mathbb{Z}) = \mathrm{SL}_2(\mathbb{Z})/\{\pm I\}$ に関するモジュラー関数で、$X(1) = \overline{\mathrm{SL}_2(\mathbb{Z})\backslash\mathbb{H}} \cong \mathbb{P}^1_j$ を一意化します。一方、レベル $5$ の主合同部分群 $\Gamma(5) = \{M \in \mathrm{SL}_2(\mathbb{Z}) : M \equiv I \pmod{5}\}$ は正規部分群であり、その商群は</p>
+        <div class="math-block">
+          $$\mathrm{SL}_2(\mathbb{Z}) / \{\pm I\}\Gamma(5) \;\cong\; \mathrm{PSL}_2(\mathbb{F}_5) \;\cong\; A_5$$
+        </div>
+        <p>（位数 $60$）です。モジュラー曲線 $X(5) = \overline{\Gamma(5)\backslash\mathbb{H}}$ のカスプは12個（幅5）、楕円点 $\tau \sim e^{2\pi i/3}$ の軌道は20個（分岐3）、$\tau \sim i$ の軌道は30個（分岐2）なので、リーマン・フルヴィッツ公式から $X(5)$ の種数は $0$（つまり $X(5) \cong \mathbb{P}^1_w$）であり、被覆 $X(5) \to X(1)$ は<strong>正二十面体被覆と解析的に同型</strong>です。</p>
+
+        <h3>2. ロジャース＝ラマヌジャン連分数 $R(q)$ のモジュラー性</h3>
+        <p>種数0の曲線 $X(5)$ の生成元（主モジュラス Hauptmodul）こそが、<strong>ロジャース＝ラマヌジャン連分数</strong>です（$|q|&lt;1$ で収束）：</p>
+        <div class="math-block">
+          $$R(q) = \cfrac{q^{1/5}}{1 + \cfrac{q}{1 + \cfrac{q^2}{1 + \cfrac{q^3}{1 + \cdots}}}} = q^{1/5}\prod_{n=1}^{\infty}\frac{(1-q^{5n-4})(1-q^{5n-1})}{(1-q^{5n-3})(1-q^{5n-2})}$$
+        </div>
+        <p>この $w = R(q)$ は $\Gamma(5)$ に対して不変であり、$\mathrm{SL}_2(\mathbb{Z})$ の2つの生成元 $T:\tau\mapsto\tau+1$ と $S:\tau\mapsto -1/\tau$ の下で、ちょうど正二十面体群 $A_5$ の一次分数変換として振る舞います（$\varphi = \frac{1+\sqrt{5}}{2}$）：</p>
+        <div class="math-block">
+          $$T:\quad R\bigl(e^{2\pi i(\tau+1)}\bigr) = \zeta_5\,R(q)\quad (\zeta_5 = e^{2\pi i/5})$$
+          $$S:\quad R\bigl(e^{-2\pi i/\tau}\bigr) = \frac{1 - \varphi\,R(q)}{\varphi + R(q)} \iff \bigl(\varphi + R(q)\bigr)\bigl(\varphi + R(q')\bigr) = \sqrt{5}\,\varphi$$
+        </div>
+        <p>さらにラマヌジャンが発見したデデキント $\eta$ 関数（$\eta(\tau) = q^{1/24}\prod_{n=1}^\infty(1-q^n)$）との2つの恒等式も成り立ちます。</p>
+        <div class="math-block">
+          $$\frac{1}{R(q)} - 1 - R(q) = \frac{\eta(\tau/5)}{\eta(5\tau)}, \qquad \frac{1}{R(q)^5} - 11 - R(q)^5 = \left(\frac{\eta(\tau)}{\eta(5\tau)}\right)^6$$
+        </div>
+
+        <h3>3. $j(\tau) = 1728t$ の $w = R(q)$ による明示表示</h3>
+        <p>第7ターンの正二十面体方程式に $z = w = R(q)$ をそのまま代入すると、$X(5) \to X(1)$ の正確な関数関係が得られます。</p>
+        <div class="math-block">
+          $$j(\tau) = 1728t = -\frac{(w^{20} - 228 w^{15} + 494 w^{10} + 228 w^5 + 1)^3}{w^5(w^{10} + 11 w^5 - 1)^5}$$
+        </div>
+        <p><strong>$q$-展開の検算：</strong>$w = q^{1/5}(1 - q + q^2 - \cdots)$ を入れると $w^5 = q(1 - 5q + \cdots)$ となり、分子のカッコ内は $(1+228q+\cdots)^3 = 1+684q+\cdots$、分母は $q(1-5q+\cdots)(-1+11q+\cdots)^5 = -q(1-60q+\cdots)$ です。したがって</p>
+        <div class="math-block">
+          $$-\frac{1 + 684q + \cdots}{-q(1 - 60q + \cdots)} = \frac{1 + 684q + \cdots}{q(1 - 60q + \cdots)} = q^{-1} + (684 + 60) + \cdots = q^{-1} + 744 + \cdots$$
+        </div>
+        <p>となり、$j(\tau) = q^{-1} + 744 + \cdots$ と定数項 $744$ までピタリと一致します（先頭の負号と分母の $(-1)^5 = -1$ が打ち消し合って $+q^{-1}$ になります）。</p>
+
+        <h3>4. 5次方程式の超越解法（エルミート＝クロネッカー＝クライン）</h3>
+        <ol>
+          <li>一般5次方程式から第7ターンの手順で $t$（すなわち $j = 1728t$）を求める。</li>
+          <li>ルジャンドルの関係 $j = 256\dfrac{(1 - k^2 + k^4)^3}{k^4(1-k^2)^2}$ を満たす母数 $k$ をとり、楕円積分比 $\tau = i\dfrac{K'(k)}{K(k)}$（第7ターンの超幾何関数の比と同じ！）と $q = e^{2\pi i\tau}$ を計算する。</li>
+          <li>ロジャース＝ラマヌジャン連分数 $w = R(q)$ を評価する（基本領域内では $\mathrm{Im}(\tau) \ge \frac{\sqrt{3}}{2}$ なので $|q| \le e^{-\pi\sqrt{3}} \approx 0.00433$ と超高速収束！）。</li>
+          <li>$w = R(q)$ は正二十面体方程式の1解であり、これに $A_5$ の一次分数変換を作用させて60解（および5個の $A_4$ 不変組合せ）を作れば、ブリオスキー5次方程式・元の5次方程式の5根がすべて得られます。</li>
+        </ol>
+
+        <div class="interactive-card tex2jax_ignore" id="t8-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ：τ = x + iy から R(q) と j(τ) = 1728t をリアルタイム検算 <span class="ic-badge">LIVE</span></div>
+            <div class="ic-controls" id="t8-presets" style="margin-bottom:0;">
+              <button class="btn active" data-x="0" data-y="1" type="button">τ = i</button>
+              <button class="btn" data-x="0.5" data-y="0.8660254" type="button">τ = (1+i√3)/2</button>
+              <button class="btn" data-x="0" data-y="1.4142136" type="button">τ = i√2</button>
+              <button class="btn" data-x="0" data-y="1.7320508" type="button">τ = i√3</button>
+              <button class="btn" data-x="0" data-y="2" type="button">τ = 2i</button>
+              <button class="btn" data-x="0" data-y="2.236068" type="button">τ = i√5</button>
+              <button class="btn" data-x="0" data-y="0.4472136" type="button">τ = i/√5</button>
+            </div>
+          </div>
+          <div class="ic-slider-row">
+            <label for="t8-x"><strong>Re(τ) = x：</strong></label>
+            <input type="range" id="t8-x" min="-0.5" max="0.5" step="any" value="0">
+            <span class="mono" id="t8-x-val">0.000</span>
+            <label for="t8-y"><strong>Im(τ) = y：</strong></label>
+            <input type="range" id="t8-y" min="0.40" max="2.60" step="any" value="1">
+            <span class="mono" id="t8-y-val">1.000</span>
+          </div>
+          <div class="status-panel">
+            <div class="status-row"><span class="status-key">q = exp(2πiτ)</span><span class="mono" id="t8-q"></span></div>
+            <div class="status-row"><span class="status-key">w = R(q)（連分数 N=80 項）</span><span class="mono" id="t8-w"></span></div>
+            <div class="status-row"><span class="status-key">j(τ)（w = R(q) のクライン公式から算出）</span><span class="mono" id="t8-jw"></span></div>
+            <div class="status-row"><span class="status-key">j(τ)（E₄³/Δ の q 級数から直接算出）</span><span class="mono" id="t8-jd"></span></div>
+            <div class="status-row"><span class="status-key">両者の差 |j_R(w) − j_q(τ)|</span><span class="mono" id="t8-err"></span></div>
+            <div class="status-row"><span class="status-key">パラメータ t = j(τ)/1728</span><span class="mono" id="t8-t"></span></div>
+            <div class="status-row"><span class="status-key">S-変換検証 |(φ + R(τ))(φ + R(−1/τ)) − √5·φ|</span><span class="mono" id="t8-serr"></span></div>
+          </div>
+        </div>
+
+        <div class="raw-tex-box tex2jax_ignore">R(q) = \frac{q^{1/5}}{1 + \frac{q}{1 + \frac{q^2}{1 + \cdots}}}
+j(\tau) = 1728t = -\frac{(w^{20} - 228w^{15} + 494w^{10} + 228w^5 + 1)^3}{w^5(w^{10} + 11w^5 - 1)^5}
+R(e^{-2\pi i/\tau}) = \frac{1 - \varphi R(q)}{\varphi + R(q)}
+\frac{1}{R(q)} - 1 - R(q) = \frac{\eta(\tau/5)}{\eta(5\tau)},\quad \frac{1}{R(q)^5} - 11 - R(q)^5 = \left(\frac{\eta(\tau)}{\eta(5\tau)}\right)^6</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ==================== TURN 9 ==================== -->
+  <section class="turn" id="turn-9">
+    <div class="turn-divider">TURN 9 — R(e⁻²π), R(e⁻²π√5) などの特殊値導出</div>
+    <article class="message user">
+      <div class="speaker"><span class="avatar">U</span><span>ユーザー</span></div>
+      <div class="bubble">
+        <p>モジュラー変換則や $\eta$ 関数の恒等式を使って、$R(e^{-2\pi})$ や $R(-e^{-\pi})$、$R(e^{-2\pi\sqrt{5}})$、$R(e^{-2\pi/\sqrt{5}})$ などのラマヌジャンの有名な特殊値を厳密に導出してください。</p>
+      </div>
+    </article>
+    <article class="message gemini part2">
+      <div class="speaker"><span class="avatar">A</span><span>Assistant（続編執筆）</span></div>
+      <div class="bubble">
+        <p>第8ターンの $S$-変換則と $\eta$ 関数恒等式が手に入ると、ラマヌジャンが1913年にハーディへ送った手紙に記した驚くべき閉形式の特殊値が、驚くほど短い代数計算で導けます。以下では黄金比を $\varphi = \dfrac{1+\sqrt{5}}{2}$ と書きます。</p>
+
+        <h3>1. $R(e^{-2\pi})$ の導出（$\tau = i$, $j(i)=1728$）</h3>
+        <p>$\tau = i$ は $S:\tau\mapsto -1/\tau$ の不動点です。第8ターンの $S$-変換則 $\bigl(\varphi + R(\tau)\bigr)\bigl(\varphi + R(-1/\tau)\bigr) = \sqrt{5}\,\varphi$ に $\tau = i$ を代入すると、ただちに</p>
+        <div class="math-block">
+          $$\bigl(\varphi + R(e^{-2\pi})\bigr)^2 = \sqrt{5}\,\varphi = \frac{5 + \sqrt{5}}{2}$$
+        </div>
+        <p>が得られます。$R(e^{-2\pi}) &gt; 0$ なので正の平方根をとって</p>
+        <div class="math-block">
+          $$R(e^{-2\pi}) = \sqrt{\frac{5 + \sqrt{5}}{2}} - \frac{\sqrt{5} + 1}{2} \approx 0.2840790438404122960282918\ldots$$
+        </div>
+        <p>が得られます。また展開すると $r^2 + 2\varphi r - 1 = 0$、すなわち $\dfrac{1}{r} - r = 1 + \sqrt{5}$ を満たしており、$j(i) = 1728 \iff T(r) = 0$ の正の実根そのものです。</p>
+
+        <h3>2. $R(-e^{-\pi})$ の導出（$\tau = \frac{1+i}{2}$, $q = -e^{-\pi}$）</h3>
+        <p>負の $q = -e^{-\pi}$ に対しては実数の5乗根の規約 $q^{1/5} = -e^{-\pi/5}$ を採用します。$\tau = \frac{1+i}{2}$ も $\mathrm{SL}_2(\mathbb{Z})$-同値類で $i$ に等しいため $j\!\left(\frac{1+i}{2}\right) = 1728$ です。$R(e^{-2\pi})$ の最小多項式の $\mathbb{Q}(\sqrt{5})$ 共役（$\sigma:\sqrt{5}\mapsto -\sqrt{5}$）は $r' = \sqrt{\frac{5-\sqrt{5}}{2}} + \frac{\sqrt{5}-1}{2}$ であり、$-1/r'$ をとると</p>
+        <div class="math-block">
+          $$R(-e^{-\pi}) = \frac{\sqrt{5} - 1}{2} - \sqrt{\frac{5 - \sqrt{5}}{2}} \approx -0.5575365158350514101328251\ldots$$
+        </div>
+        <p>が得られます。これは $r^2 - (\sqrt{5}-1)r - 1 = 0$（つまり $\dfrac{1}{r} - r = 1 - \sqrt{5}$）の負の実根であり、$T(r) = 0$ を満たします。</p>
+
+        <h3>3. $R(e^{-2\pi/\sqrt{5}})$ と $R(e^{-2\pi\sqrt{5}})$ の導出（$\eta$ 公式の威力）</h3>
+        <p>$\tau = i/\sqrt{5}$ のとき $5\tau = i\sqrt{5} = -1/\tau$ なので、デデキント $\eta$ 関数の変換則 $\eta(-1/\tau) = \sqrt{-i\tau}\,\eta(\tau)$ を適用すると</p>
+        <div class="math-block">
+          $$\eta(i\sqrt{5}) = \sqrt{\frac{1}{\sqrt{5}}}\,\eta(i/\sqrt{5}) \implies \frac{\eta(i/\sqrt{5})}{\eta(i\sqrt{5})} = 5^{1/4}$$
+        </div>
+        <p>と劇的に簡単化されます。これを第8ターンの第2恒等式 $\dfrac{1}{R(q)^5} - 11 - R(q)^5 = \left(\dfrac{\eta(\tau)}{\eta(5\tau)}\right)^6$ に代入すると、</p>
+        <div class="math-block">
+          $$\frac{1}{R(e^{-2\pi/\sqrt{5}})^5} - 11 - R(e^{-2\pi/\sqrt{5}})^5 = (5^{1/4})^6 = 5\sqrt{5}$$
+        </div>
+        <p>という驚くほど単純な2次方程式に帰着します。$X = R(e^{-2\pi/\sqrt{5}})^5 &gt; 0$ と置けば $X^2 + (11+5\sqrt{5})X - 1 = 0$ です。ここで $\varphi^5 = \dfrac{11+5\sqrt{5}}{2}$ に気づくと、判別式は</p>
+        <div class="math-block">
+          $$(11+5\sqrt{5})^2 + 4 = 250 + 110\sqrt{5} = 4\cdot 5\sqrt{5}\cdot\frac{11+5\sqrt{5}}{2} = 4\cdot 5^{3/2}\varphi^5$$
+        </div>
+        <p>と綺麗にまとまります。したがって正根は</p>
+        <div class="math-block">
+          $$X = 5^{3/4}\varphi^{5/2} - \varphi^5 = \varphi^5\Bigl(5^{3/4}(\varphi - 1)^{5/2} - 1\Bigr)$$
+        </div>
+        <p>（$\varphi^{-1} = \varphi - 1 = \frac{\sqrt{5}-1}{2}$ を利用）となり、5乗根をとることでただちに</p>
+        <div class="math-block">
+          $$R(e^{-2\pi/\sqrt{5}}) = \varphi\left(5^{3/4}\left(\frac{\sqrt{5}-1}{2}\right)^{5/2} - 1\right)^{1/5} \approx 0.5378118193466855598734851\ldots$$
+        </div>
+        <p>が得られます。さらにこれを $S$-変換則 $\bigl(\varphi + R(e^{-2\pi\sqrt{5}})\bigr)\bigl(\varphi + R(e^{-2\pi/\sqrt{5}})\bigr) = \sqrt{5}\,\varphi$ に代入すると、$\varphi$ が両辺で約分されてラマヌジャン最大の傑作公式</p>
+        <div class="math-block">
+          $$R(e^{-2\pi\sqrt{5}}) = \frac{\sqrt{5}}{1 + \left(5^{3/4}\left(\dfrac{\sqrt{5}-1}{2}\right)^{5/2} - 1\right)^{1/5}} - \frac{\sqrt{5}+1}{2} \approx 0.06020940656245182043572968\ldots$$
+        </div>
+        <p>が完成します。なおこのときの $j$-不変量は虚数乗法（類数 $h(-20)=2$）のCM値であり、</p>
+        <div class="math-block">
+          $$j(i\sqrt{5}) = j(i/\sqrt{5}) = (50 + 26\sqrt{5})^3 = 632000 + 282880\sqrt{5} \approx 1264538.90947514\ldots$$
+        </div>
+        <p>（最小多項式 $x^2 - 1264000x - 681472000 = 0$）という整な代数的整数です。</p>
+
+        <h3>4. 倍角公式とその他の代表的な特殊値</h3>
+        <p>$u = R(q)$ と $v = R(q^2)$ の間には、ラマヌジャンの倍角公式</p>
+        <div class="math-block">
+          $$\frac{v - u^2}{v + u^2} = u v^2 \iff u^3 v^2 + u v^3 + u^2 - v = 0$$
+        </div>
+        <p>が成り立つため、$R(e^{-2\pi})$ から $R(e^{-4\pi})$ や $R(e^{-\pi})$ が3次方程式の解として順次求まります。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>$\tau$</th>
+                <th>$q = e^{2\pi i\tau}$</th>
+                <th>$j(\tau)$（CM値）</th>
+                <th>$R(q)$ の値（倍精度〜多倍長検算済）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>$i$</td><td>$e^{-2\pi}$</td><td>$1728$</td><td class="mono">0.2840790438404123…</td></tr>
+              <tr><td>$(1+i)/2$</td><td>$-e^{-\pi}$</td><td>$1728$</td><td class="mono">−0.5575365158350514…（実5乗根）</td></tr>
+              <tr><td>$i\sqrt{5}$</td><td>$e^{-2\pi\sqrt{5}}$</td><td>$(50+26\sqrt{5})^3$</td><td class="mono">0.0602094065624518…</td></tr>
+              <tr><td>$i/\sqrt{5}$</td><td>$e^{-2\pi/\sqrt{5}}$</td><td>$(50+26\sqrt{5})^3$</td><td class="mono">0.5378118193466856…</td></tr>
+              <tr><td>$i\sqrt{2}$</td><td>$e^{-2\pi\sqrt{2}}$</td><td>$20^3 = 8000$</td><td class="mono">0.169095521141…</td></tr>
+              <tr><td>$2i$</td><td>$e^{-4\pi}$</td><td>$66^3 = 287496$</td><td class="mono">0.0810023096751577…</td></tr>
+              <tr><td>$i/2$</td><td>$e^{-\pi}$</td><td>$66^3 = 287496$</td><td class="mono">0.511428455404…</td></tr>
+              <tr><td>$(1+i\sqrt{3})/2$</td><td>$-e^{-\pi\sqrt{3}}$</td><td>$0$</td><td class="mono">0.273659069627 + 0.198824952258i（主値枝 $e^{2\pi i\tau/5}$）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);">※なお $\tau = (-1+i\sqrt{3})/2$ では共役値 $0.273659069627 - 0.198824952258i$、また $q=-e^{-\pi\sqrt{3}}$ に実数の負の5乗根を採ると $-0.338261212718\ldots$ になります。</p>
+
+        <div class="interactive-card tex2jax_ignore" id="t9-card">
+          <div class="ic-header">
+            <div class="ic-title">インタラクティブ：特殊値閉形式と連分数近似 R_N(q) の収束検証 <span class="ic-badge">LIVE</span></div>
+            <div class="ic-controls" id="t9-btns" style="margin-bottom:0;">
+              <button class="btn active" data-k="e2pi" type="button">R(e⁻²π)</button>
+              <button class="btn" data-k="negepi" type="button">R(−e⁻π)</button>
+              <button class="btn" data-k="e2pis5" type="button">R(e⁻²π√5)</button>
+              <button class="btn" data-k="e2piis5" type="button">R(e⁻²π/√5)</button>
+              <button class="btn" data-k="e4pi" type="button">R(e⁻⁴π)</button>
+            </div>
+          </div>
+          <div class="status-panel">
+            <div class="status-row"><span class="status-key">厳密値／参照値</span><span class="mono" id="t9-exact"></span></div>
+            <div class="status-row"><span class="status-key">q の値／j(τ)</span><span class="mono" id="t9-meta"></span></div>
+            <div class="table-wrap" style="margin:0.6rem 0 0;">
+              <table id="t9-table">
+                <thead>
+                  <tr>
+                    <th>打切り項数 N</th>
+                    <th>連分数近似 R_N(q)</th>
+                    <th>誤差 |R_N(q) − R_ref|</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="raw-tex-box tex2jax_ignore">R(e^{-2\pi}) = \sqrt{\frac{5+\sqrt{5}}{2}} - \frac{\sqrt{5}+1}{2}
+R(-e^{-\pi}) = \frac{\sqrt{5}-1}{2} - \sqrt{\frac{5-\sqrt{5}}{2}}
+R(e^{-2\pi/\sqrt{5}}) = \varphi\left(5^{3/4}(\varphi-1)^{5/2} - 1\right)^{1/5}
+R(e^{-2\pi\sqrt{5}}) = \frac{\sqrt{5}}{1 + \left(5^{3/4}(\varphi-1)^{5/2} - 1\right)^{1/5}} - \frac{\sqrt{5}+1}{2}
+u^3 v^2 + u v^3 + u^2 - v = 0 \quad (u=R(q),\ v=R(q^2))</div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="page-footer">
+  5次方程式のガロア群・子供のデッサン・正二十面体・ロジャース＝ラマヌジャン連分数（全9ターン合体・MathJax v3 ＋ インタラクティブ可視化完結編）
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== 0. Theme & Redraw Registry ===== */
+  const themeRedraws = [];
+  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const themeBtn = document.getElementById('toggle-theme-btn');
+  function syncThemeBtnLabel() {
+    themeBtn.textContent = isDark() ? 'ライトモードへ' : 'ダークモードへ';
+  }
+  syncThemeBtnLabel();
+  themeBtn.addEventListener('click', () => {
+    document.documentElement.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+    syncThemeBtnLabel();
+    themeRedraws.forEach(fn => fn());
+  });
+
+  /* ===== 1. MathJax <-> Raw LaTeX Toggle ===== */
+  let rawMode = false;
+  let rawWrapped = false;
+  const toggleBtn = document.getElementById('toggle-math-btn');
+  function ensureRawWrappers() {
+    if (rawWrapped || !window.MathJax || !MathJax.startup || !MathJax.startup.document) return false;
+    const items = Array.from(MathJax.startup.document.math || []);
+    if (!items.length) return false;
+    for (const item of items) {
+      const node = item.typesetRoot;
+      if (!node || !node.parentNode) continue;
+      const el = document.createElement(item.display ? 'pre' : 'span');
+      el.className = (item.display ? 'raw-tex-block' : 'raw-tex-inline') + ' tex2jax_ignore mjx-raw-mirror';
+      el.textContent = (item.display ? '$$' : '$') + item.math + (item.display ? '$$' : '$');
+      el.style.display = 'none';
+      node.parentNode.insertBefore(el, node);
+      item.__rawEl = el;
+    }
+    rawWrapped = true;
+    return true;
+  }
+  toggleBtn.addEventListener('click', () => {
+    const ok = ensureRawWrappers();
+    rawMode = !rawMode;
+    document.body.classList.toggle('raw-latex', rawMode);
+    if (ok) {
+      for (const item of MathJax.startup.document.math) {
+        if (item.typesetRoot) item.typesetRoot.style.display = rawMode ? 'none' : '';
+        if (item.__rawEl) item.__rawEl.style.display = rawMode ? (item.display ? 'block' : 'inline') : 'none';
+      }
+    }
+    toggleBtn.textContent = rawMode ? '数式：生のLaTeX表示' : '数式：MathJax整形';
+    toggleBtn.classList.toggle('active', rawMode);
+  });
+
+  /* ===== 2. Shared Complex Math, Permutations & Solvers ===== */
+  const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const cdiv = (a, b) => {
+    const d = b[0] * b[0] + b[1] * b[1];
+    return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+  };
+  const cabs = (a) => Math.hypot(a[0], a[1]);
+  const cabs2 = (a) => a[0] * a[0] + a[1] * a[1];
+  const cexp = (a) => {
+    const r = Math.exp(a[0]);
+    return [r * Math.cos(a[1]), r * Math.sin(a[1])];
+  };
+  const cpowInt = (a, n) => {
+    let r = [1, 0], b = a, k = n;
+    if (k < 0) { b = cdiv([1, 0], b); k = -k; }
+    while (k > 0) {
+      if (k & 1) r = cmul(r, b);
+      b = cmul(b, b);
+      k >>= 1;
+    }
+    return r;
+  };
+  const cfmt = (z, dp = 3) => {
+    const re = Math.abs(z[0]) < 1e-12 ? 0 : z[0];
+    const im = Math.abs(z[1]) < 1e-12 ? 0 : z[1];
+    if (im === 0) return re.toFixed(dp);
+    return `${re.toFixed(dp)} ${im >= 0 ? '+' : '−'} ${Math.abs(im).toFixed(dp)}i`;
+  };
+  const cfmtCompact = (z, dp = 2) => {
+    const re = Math.abs(z[0]) < 1e-4 ? 0 : z[0];
+    const im = Math.abs(z[1]) < 1e-4 ? 0 : z[1];
+    if (im === 0) return re.toFixed(dp);
+    return `${re.toFixed(dp)}${im >= 0 ? '+' : '−'}${Math.abs(im).toFixed(dp)}i`;
+  };
+  const cfmtSci = (a) => {
+    if (Math.abs(a[1]) < 1e-9 * Math.max(1, Math.abs(a[0]))) return a[0].toPrecision(10);
+    return `${a[0].toPrecision(7)} ${a[1] >= 0 ? '+' : '−'} ${Math.abs(a[1]).toPrecision(7)}i`;
+  };
+  const normAngle = (z) => {
+    const y = Math.abs(z[1]) < 1e-7 ? 0 : z[1];
+    let a = Math.atan2(y, z[0]);
+    if (a < -1e-7) a += Math.PI * 2;
+    if (Math.abs(a) < 1e-7 || Math.abs(a - Math.PI * 2) < 1e-7) a = 0;
+    return a;
+  };
+
+  function solvePoly(coeffs, init) {
+    const n = coeffs.length - 1;
+    const lc = coeffs[0];
+    const p = coeffs.map(c => cdiv(c, lc));
+    let z;
+    if (init && init.length === n) {
+      z = init.map(r => [r[0], r[1]]);
+    } else {
+      let maxA = 0;
+      for (let k = 1; k <= n; k++) maxA = Math.max(maxA, cabs(p[k]));
+      const R = 1 + maxA;
+      z = [];
+      for (let k = 0; k < n; k++) {
+        const ang = (2 * Math.PI * k) / n + 0.1357;
+        z.push([R * Math.cos(ang), R * Math.sin(ang)]);
+      }
+    }
+    for (let it = 0; it < 140; it++) {
+      let maxStep = 0;
+      for (let k = 0; k < n; k++) {
+        const zk = z[k];
+        let val = p[0], der = [0, 0];
+        for (let i = 1; i <= n; i++) {
+          der = cadd(cmul(der, zk), val);
+          val = cadd(cmul(val, zk), p[i]);
+        }
+        if (cabs(val) < 1e-13) continue;
+        if (cabs(der) < 1e-15) {
+          z[k] = [zk[0] + 1e-5, zk[1] + 1.3e-5];
+          continue;
+        }
+        const w = cdiv(val, der);
+        let sum = [0, 0];
+        for (let j = 0; j < n; j++) {
+          if (j === k) continue;
+          const d = csub(zk, z[j]);
+          if (cabs(d) > 1e-14) sum = cadd(sum, cdiv([1, 0], d));
+        }
+        const den = csub([1, 0], cmul(w, sum));
+        if (cabs(den) < 1e-15) continue;
+        const step = cdiv(w, den);
+        z[k] = csub(zk, step);
+        const sabs = cabs(step);
+        if (sabs > maxStep) maxStep = sabs;
+      }
+      if (maxStep < 1e-12) break;
+    }
+    return z;
+  }
+
+  const PERMS5 = [];
+  (function genP(arr, l) {
+    if (l === 5) { PERMS5.push(arr.slice()); return; }
+    for (let i = l; i < 5; i++) {
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+      genP(arr, l + 1);
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+    }
+  })([0, 1, 2, 3, 4], 0);
+
+  function matchRoots(prev, curr) {
+    let bestP = PERMS5[0], bestC = Infinity;
+    for (let m = 0; m < 120; m++) {
+      const p = PERMS5[m];
+      let c = 0;
+      for (let i = 0; i < 5; i++) {
+        const dx = prev[i][0] - curr[p[i]][0];
+        const dy = prev[i][1] - curr[p[i]][1];
+        c += dx * dx + dy * dy;
+      }
+      if (c < bestC) { bestC = c; bestP = p; }
+    }
+    return bestP.map(idx => curr[idx]);
+  }
+  const composePerm = (tau, sigma) => sigma.map(v => tau[v]);
+  const invPerm = (p) => { const out = new Array(5); p.forEach((v, i) => out[v] = i); return out; };
+  function cycleStr(perm) {
+    const seen = [false, false, false, false, false];
+    const parts = [];
+    for (let i = 0; i < 5; i++) {
+      if (seen[i]) continue;
+      const cyc = [];
+      let j = i;
+      while (!seen[j]) { seen[j] = true; cyc.push(j + 1); j = perm[j]; }
+      if (cyc.length > 1) parts.push('(' + cyc.join(' ') + ')');
+    }
+    return parts.length ? parts.join('') : 'id';
+  }
+  function permOrder(perm) {
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    const lcm = (a, b) => (a / gcd(a, b)) * b;
+    const seen = [false, false, false, false, false];
+    let o = 1;
+    for (let i = 0; i < 5; i++) {
+      if (seen[i]) continue;
+      let len = 0, j = i;
+      while (!seen[j]) { seen[j] = true; j = perm[j]; len++; }
+      o = lcm(o, len);
+    }
+    return o;
+  }
+  function permSign(perm) {
+    let inv = 0;
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (perm[i] > perm[j]) inv++;
+    return inv % 2 === 0 ? +1 : -1;
+  }
+  function subgroupSize(gens) {
+    const seen = new Set(['0,1,2,3,4']);
+    const q = [[0, 1, 2, 3, 4]];
+    while (q.length) {
+      const cur = q.shift();
+      for (const g of gens) {
+        const nxt = composePerm(g, cur);
+        const key = nxt.join(',');
+        if (!seen.has(key)) { seen.add(key); q.push(nxt); }
+      }
+    }
+    return seen.size;
+  }
+  function computeMonodromyFromPoly(polyFn, baseRoots) {
+    const steps = 180;
+    let r0 = baseRoots.map(r => [r[0], r[1]]);
+    for (let k = 1; k <= steps; k++) {
+      const th = 2 * Math.PI * k / steps;
+      const t = [0.5 * Math.cos(th), 0.5 * Math.sin(th)];
+      r0 = matchRoots(r0, solvePoly(polyFn(t), r0));
+    }
+    let r1 = baseRoots.map(r => [r[0], r[1]]);
+    for (let k = 1; k <= steps; k++) {
+      const th = 2 * Math.PI * k / steps;
+      const t = [1 - 0.5 * Math.cos(th), -0.5 * Math.sin(th)];
+      r1 = matchRoots(r1, solvePoly(polyFn(t), r1));
+    }
+    const findP = (arr) => arr.map(z => {
+      let bi = 0, bd = Infinity;
+      for (let j = 0; j < 5; j++) {
+        const d = cabs2(csub(z, baseRoots[j]));
+        if (d < bd) { bd = d; bi = j; }
+      }
+      return bi;
+    });
+    const s0 = findP(r0), s1 = findP(r1), si = invPerm(composePerm(s1, s0));
+    return { s0, s1, si, prod: composePerm(si, composePerm(s1, s0)), ord: subgroupSize([s0, s1]) };
+  }
+  function traceBranches(polyFn, baseRoots, nHalf = 90) {
+    const curves = Array.from({ length: 5 }, () => []);
+    let rLo = baseRoots.map(r => [r[0], r[1]]);
+    const loList = [];
+    for (let k = 1; k <= nHalf; k++) {
+      const t = 0.5 * (1 - k / (nHalf + 0.5));
+      rLo = matchRoots(rLo, solvePoly(polyFn([t, 0]), rLo));
+      loList.push(rLo.map(z => [z[0], z[1]]));
+    }
+    for (let k = loList.length - 1; k >= 0; k--) for (let e = 0; e < 5; e++) curves[e].push(loList[k][e]);
+    for (let e = 0; e < 5; e++) curves[e].push(baseRoots[e]);
+    let rHi = baseRoots.map(r => [r[0], r[1]]);
+    for (let k = 1; k <= nHalf; k++) {
+      const t = 0.5 + 0.5 * (k / (nHalf + 0.5));
+      rHi = matchRoots(rHi, solvePoly(polyFn([t, 0]), rHi));
+      for (let e = 0; e < 5; e++) curves[e].push(rHi[e]);
+    }
+    return curves;
+  }
+  function resizeCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.round(rect.width * dpr));
+    const h = Math.max(200, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    return { w, h, dpr };
+  }
+  function drawCheckerboard(ctx, w, h, toC, evalF) {
+    const step = 3, dark = isDark();
+    const img = ctx.createImageData(w, h), d = img.data;
+    for (let py = 0; py < h; py += step) {
+      for (let px = 0; px < w; px += step) {
+        const z = toC(px + step / 2, py + step / 2);
+        const f = evalF(z);
+        const pos = f[1] >= 0;
+        const col = dark
+          ? (pos ? [28, 49, 86] : [64, 53, 24])
+          : (pos ? [219, 234, 254] : [254, 243, 199]);
+        for (let dy = 0; dy < step && py + dy < h; dy++) {
+          for (let dx = 0; dx < step && px + dx < w; dx++) {
+            const idx = ((py + dy) * w + (px + dx)) * 4;
+            d[idx] = col[0]; d[idx + 1] = col[1]; d[idx + 2] = col[2]; d[idx + 3] = 255;
+          }
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* ===== 3. Turn 1: S_5 Transposition Generator ===== */
+  (function initS5Gen() {
+    const steps = [
+      { pair: [1, 2], label: 'σ = (1 2) ∈ G（ステップ 2）' },
+      { pair: [2, 3], label: 'ρ′ (1 2) (ρ′)⁻¹ = (2 3) ∈ G' },
+      { pair: [3, 4], label: '(ρ′)² (1 2) (ρ′)⁻² = (3 4) ∈ G' },
+      { pair: [4, 5], label: '(ρ′)³ (1 2) (ρ′)⁻³ = (4 5) ∈ G' },
+      { pair: [1, 3], label: '(2 3)(1 2)(2 3) = (1 3) ∈ G' },
+      { pair: [1, 4], label: '(3 4)(1 3)(3 4) = (1 4) ∈ G' },
+      { pair: [1, 5], label: '(4 5)(1 4)(4 5) = (1 5) ∈ G' },
+      { pair: [2, 4], label: '(1 2)(1 4)(1 2) = (2 4) ∈ G' },
+      { pair: [2, 5], label: '(1 2)(1 5)(1 2) = (2 5) ∈ G' },
+      { pair: [3, 5], label: '(1 3)(1 5)(1 3) = (3 5) ∈ G → 全 10 互換が揃い G = S₅！' }
+    ];
+    let idx = 1;
+    const logEl = document.getElementById('s5-log');
+    const tbl = document.getElementById('s5-matrix');
+    const render = () => {
+      const done = new Set(steps.slice(0, idx).map(s => s.pair.join('-')));
+      logEl.textContent = `${steps[idx - 1].label}（生成済み互換: ${idx} / 10）`;
+      let html = '<thead><tr><th>i \\ j</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>';
+      for (let i = 1; i <= 5; i++) {
+        html += `<tr><th>${i}</th>`;
+        for (let j = 1; j <= 5; j++) {
+          if (i === j) html += '<td class="diag">—</td>';
+          else {
+            const k = i < j ? `${i}-${j}` : `${j}-${i}`;
+            html += done.has(k) ? `<td class="filled">(${Math.min(i,j)} ${Math.max(i,j)})</td>` : '<td>·</td>';
+          }
+        }
+        html += '</tr>';
+      }
+      html += '</tbody>';
+      tbl.innerHTML = html;
+    };
+    document.getElementById('s5-step-btn').addEventListener('click', () => { if (idx < steps.length) idx++; render(); });
+    document.getElementById('s5-all-btn').addEventListener('click', () => { idx = steps.length; render(); });
+    document.getElementById('s5-reset-btn').addEventListener('click', () => { idx = 1; render(); });
+    render();
+  })();
+
+  /* ===== 4. Turn 2: Monodromy Linked Complex Planes ===== */
+  (function initMonodromy() {
+    const COLORS = ['#e03131', '#1971c2', '#2f9e44', '#9c36b5', '#e67700'];
+    const STEPS = 480;
+    const LOOPS = {
+      t1: {
+        name: 't = 1 の周回（反時計回り・始点 t₀ = 0.5）',
+        tAt: (u) => { const th = 2 * Math.PI * u; return [1 - 0.5 * Math.cos(th), -0.5 * Math.sin(th)]; },
+        tBounds: [-0.9, 2.3, -1.6, 1.6], xBounds: [-2.1, 2.1, -2.1, 2.1]
+      },
+      t0: {
+        name: 't = 0 の周回（反時計回り・始点 t₀ = 0.5）',
+        tAt: (u) => { const th = 2 * Math.PI * u; return [0.5 * Math.cos(th), 0.5 * Math.sin(th)]; },
+        tBounds: [-0.9, 1.5, -1.2, 1.2], xBounds: [-1.8, 1.8, -1.8, 1.8]
+      },
+      inf05: {
+        name: '∞ の周回（共通基点 t₀ = 0.5 → 上半平面経由で時計回り＝∞ 周りに反時計回り）',
+        tAt: (u) => {
+          if (u < 0.14) return [0.5, 1.6 * (u / 0.14)];
+          if (u <= 0.86) { const ang = Math.PI / 2 - 2 * Math.PI * ((u - 0.14) / 0.72); return [0.5 + 1.6 * Math.cos(ang), 1.6 * Math.sin(ang)]; }
+          return [0.5, 1.6 * (1 - (u - 0.86) / 0.14)];
+        },
+        tBounds: [-1.6, 2.6, -2.1, 2.1], xBounds: [-2.4, 2.4, -2.4, 2.4]
+      },
+      inf21: {
+        name: '∞ の周回（大円 t(θ) = 0.5 + 1.6 e^(iθ)・始点 t₀ = 2.1・ℂ_t 上反時計回り）',
+        tAt: (u) => { const th = 2 * Math.PI * u; return [0.5 + 1.6 * Math.cos(th), 1.6 * Math.sin(th)]; },
+        tBounds: [-1.6, 2.6, -2.1, 2.1], xBounds: [-2.4, 2.4, -2.4, 2.4]
+      }
+    };
+    const cache = {};
+    function computeLoop(key) {
+      if (cache[key]) return cache[key];
+      const spec = LOOPS[key], ts = [], rs = [];
+      const t0 = spec.tAt(0);
+      let r0 = solvePoly([[1,0],[0,0],[0,0],[0,0],[-5*t0[0],-5*t0[1]],[4*t0[0],4*t0[1]]]);
+      r0.sort((a, b) => {
+        const da = normAngle(a), db = normAngle(b);
+        return Math.abs(da - db) > 1e-5 ? da - db : cabs(a) - cabs(b);
+      });
+      ts.push(t0); rs.push(r0);
+      let prev = r0;
+      for (let k = 1; k <= STEPS; k++) {
+        const t = spec.tAt(k / STEPS);
+        ts.push(t);
+        prev = matchRoots(prev, solvePoly([[1,0],[0,0],[0,0],[0,0],[-5*t[0],-5*t[1]],[4*t[0],4*t[1]]], prev));
+        rs.push(prev);
+      }
+      const perm = prev.map(endZ => {
+        let bi = 0, bd = Infinity;
+        for (let j = 0; j < 5; j++) { const d = cabs(csub(endZ, r0[j])); if (d < bd) { bd = d; bi = j; } }
+        return bi;
+      });
+      return (cache[key] = { ts, rs, perm });
+    }
+    const tCanvas = document.getElementById('mono-t-canvas');
+    const xCanvas = document.getElementById('mono-x-canvas');
+    const slider = document.getElementById('mono-slider');
+    const thetaLabel = document.getElementById('mono-theta-label');
+    const tValEl = document.getElementById('mono-t-val');
+    const cycleEl = document.getElementById('mono-cycle');
+    const descEl = document.getElementById('mono-desc');
+    const chipsEl = document.getElementById('mono-root-chips');
+    const playBtn = document.getElementById('mono-play-btn');
+    let curKey = 't1', curStep = 0, selRoot = -1, playing = false, rafId = 0, lastTs = 0;
+    const mapCoord = (bounds, w, h, z) => [((z[0] - bounds[0]) / (bounds[1] - bounds[0])) * w, (1 - (z[1] - bounds[2]) / (bounds[3] - bounds[2])) * h];
+    function drawAxes(ctx, bounds, w, h, dpr, dark) {
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(20,30,60,0.1)';
+      ctx.lineWidth = 1 * dpr;
+      const [x0, y0] = mapCoord(bounds, w, h, [0, 0]);
+      ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.moveTo(x0, 0); ctx.lineTo(x0, h); ctx.stroke();
+    }
+    function draw() {
+      const dark = isDark(), spec = LOOPS[curKey], data = computeLoop(curKey);
+      const tCur = data.ts[curStep], rCur = data.rs[curStep];
+      thetaLabel.textContent = `${((curStep / STEPS) * 360).toFixed(0)}° (${((curStep / STEPS) * 2 * Math.PI).toFixed(2)} rad)`;
+      tValEl.textContent = `t = ${cfmtCompact(tCur, 2)}`;
+      cycleEl.textContent = cycleStr(data.perm);
+      descEl.textContent = spec.name + ' 対応: ' + data.perm.map((v, i) => `${i+1}↦${v+1}`).join(', ');
+      {
+        const { w, h, dpr } = resizeCanvas(tCanvas), ctx = tCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h); ctx.fillStyle = dark ? '#131826' : '#fbfcff'; ctx.fillRect(0, 0, w, h);
+        drawAxes(ctx, spec.tBounds, w, h, dpr, dark);
+        ctx.beginPath();
+        for (let k = 0; k <= STEPS; k++) { const [px, py] = mapCoord(spec.tBounds, w, h, data.ts[k]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.setLineDash([5 * dpr, 4 * dpr]); ctx.strokeStyle = dark ? 'rgba(124,150,255,0.4)' : 'rgba(54,81,212,0.35)'; ctx.lineWidth = 1.6 * dpr; ctx.stroke(); ctx.setLineDash([]);
+        if (curStep > 0) {
+          ctx.beginPath();
+          for (let k = 0; k <= curStep; k++) { const [px, py] = mapCoord(spec.tBounds, w, h, data.ts[k]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+          ctx.strokeStyle = dark ? '#7c96ff' : '#3651d4'; ctx.lineWidth = 2.6 * dpr; ctx.stroke();
+        }
+        const drawMark = (z, txt, col) => {
+          const [px, py] = mapCoord(spec.tBounds, w, h, z), s = 5.5 * dpr;
+          ctx.strokeStyle = col; ctx.lineWidth = 2 * dpr;
+          ctx.beginPath(); ctx.moveTo(px-s,py-s); ctx.lineTo(px+s,py+s); ctx.moveTo(px+s,py-s); ctx.lineTo(px-s,py+s); ctx.stroke();
+          ctx.fillStyle = dark ? '#e6ebf5' : '#1c2333'; ctx.font = `700 ${11*dpr}px system-ui, sans-serif`; ctx.fillText(txt, px + 7*dpr, py - 6*dpr);
+        };
+        drawMark([0, 0], 't=0 (5)', '#e03131');
+        drawMark([1, 0], 't=1 (2)', '#e67700');
+        const [sx, sy] = mapCoord(spec.tBounds, w, h, data.ts[0]);
+        ctx.beginPath(); ctx.arc(sx, sy, 4*dpr, 0, Math.PI*2); ctx.fillStyle = dark ? '#9aa7c4' : '#56607a'; ctx.fill();
+        const [tx, ty] = mapCoord(spec.tBounds, w, h, tCur);
+        ctx.beginPath(); ctx.arc(tx, ty, 6.5*dpr, 0, Math.PI*2); ctx.fillStyle = dark ? '#7c96ff' : '#3651d4'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2*dpr; ctx.stroke();
+      }
+      {
+        const { w, h, dpr } = resizeCanvas(xCanvas), ctx = xCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h); ctx.fillStyle = dark ? '#131826' : '#fbfcff'; ctx.fillRect(0, 0, w, h);
+        drawAxes(ctx, spec.xBounds, w, h, dpr, dark);
+        [{ z:[0,0], lbl:'0', col: dark?'#e6ebf5':'#1c2333', kind:'dot' }, { z:[0.8,0], lbl:'4/5', col:'#d9480f', kind:'x' }, { z:[1,0], lbl:'1', col: dark?'#74c0fc':'#1971c2', kind:'ring' }].forEach(sp => {
+          const [px, py] = mapCoord(spec.xBounds, w, h, sp.z);
+          ctx.font = `700 ${10*dpr}px system-ui, sans-serif`;
+          if (sp.kind === 'dot') { ctx.beginPath(); ctx.arc(px, py, 4*dpr, 0, Math.PI*2); ctx.fillStyle = sp.col; ctx.fill(); }
+          else if (sp.kind === 'ring') { ctx.beginPath(); ctx.arc(px, py, 4.8*dpr, 0, Math.PI*2); ctx.strokeStyle = sp.col; ctx.lineWidth = 1.8*dpr; ctx.stroke(); }
+          else { const s = 4*dpr; ctx.strokeStyle = sp.col; ctx.lineWidth = 1.8*dpr; ctx.beginPath(); ctx.moveTo(px-s,py-s); ctx.lineTo(px+s,py+s); ctx.moveTo(px+s,py-s); ctx.lineTo(px-s,py+s); ctx.stroke(); }
+          ctx.fillStyle = dark ? '#9aa7c4' : '#56607a'; ctx.fillText(sp.lbl, px + 5*dpr, py + 12*dpr);
+        });
+        for (let i = 0; i < 5; i++) {
+          ctx.save(); ctx.globalAlpha = selRoot >= 0 && selRoot !== i ? 0.2 : 0.92;
+          const [sx, sy] = mapCoord(spec.xBounds, w, h, data.rs[0][i]);
+          ctx.beginPath(); ctx.arc(sx, sy, 5*dpr, 0, Math.PI*2); ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.4*dpr; ctx.stroke();
+          if (curStep > 0) {
+            ctx.beginPath();
+            for (let k = 0; k <= curStep; k++) { const [px, py] = mapCoord(spec.xBounds, w, h, data.rs[k][i]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+            ctx.strokeStyle = COLORS[i]; ctx.lineWidth = (selRoot === i ? 3.2 : 2.1)*dpr; ctx.stroke();
+          }
+          const [px, py] = mapCoord(spec.xBounds, w, h, rCur[i]);
+          ctx.beginPath(); ctx.arc(px, py, (selRoot === i ? 10.5 : 8.5)*dpr, 0, Math.PI*2);
+          ctx.fillStyle = COLORS[i]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6*dpr; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = `700 ${10*dpr}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(i + 1), px, py + 0.5*dpr);
+          ctx.restore();
+        }
+      }
+      chipsEl.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'root-chip' + (selRoot === i ? ' selected' : '');
+        btn.innerHTML = `<span class="dot-swatch" style="background:${COLORS[i]}"></span>${i+1}: ${cfmtCompact(rCur[i], 2)}`;
+        btn.addEventListener('click', () => { selRoot = selRoot === i ? -1 : i; draw(); });
+        chipsEl.appendChild(btn);
+      }
+    }
+    function tick(ts) {
+      if (!playing) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      curStep += Math.max(1, Math.round(dt * 90));
+      if (curStep >= STEPS) { curStep = STEPS; playing = false; playBtn.textContent = '▶ 再生'; }
+      slider.value = String(curStep); draw();
+      if (playing) rafId = requestAnimationFrame(tick);
+    }
+    document.querySelectorAll('#mono-loop-btns button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mono-loop-btns button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); curKey = btn.dataset.loop; curStep = 0; slider.value = '0';
+        playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '▶ 再生'; draw();
+      });
+    });
+    playBtn.addEventListener('click', () => {
+      if (playing) { playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '▶ 再生'; }
+      else { if (curStep >= STEPS) { curStep = 0; slider.value = '0'; } playing = true; lastTs = 0; playBtn.textContent = '⏸ 停止'; rafId = requestAnimationFrame(tick); }
+    });
+    document.getElementById('mono-reset-btn').addEventListener('click', () => { playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '▶ 再生'; curStep = 0; slider.value = '0'; draw(); });
+    document.getElementById('mono-end-btn').addEventListener('click', () => { playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '▶ 再生'; curStep = STEPS; slider.value = String(STEPS); draw(); });
+    slider.addEventListener('input', () => { playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '▶ 再生'; curStep = Number(slider.value); draw(); });
+    window.addEventListener('resize', draw);
+    themeRedraws.push(draw);
+    draw();
+  })();
+
+  /* ===== 5. Turns 3 & 4: Shared Dessin d'enfant Interactive Engine ===== */
+  function createDessinWidget(containerId, cfg) {
+    const root = document.getElementById(containerId);
+    const EDGE_COLORS = ['#e03131', '#1971c2', '#2f9e44', '#9c36b5', '#e67700'];
+    const gRoots = solvePoly(cfg.gCoeffs.map(c => [c, 0]));
+    gRoots.sort((a, b) => (Math.abs(a[1]) < 1e-6 ? 0 : 1) - (Math.abs(b[1]) < 1e-6 ? 0 : 1) || b[1] - a[1]);
+    const whiteVerts = [{ z: [1, 0], deg: 2, label: 'x = 1（次数 2）' }]
+      .concat(gRoots.map((z, i) => ({ z, deg: 1, label: `α${i+1} ≈ ${cfmtCompact(z, 3)}（次数 1）` })));
+    const tMid = 0.5, tSamplesLo = [], tSamplesHi = [];
+    for (let k = 0; k <= 65; k++) tSamplesLo.push(tMid * Math.pow(1 - k / 65, 3.2));
+    for (let k = 1; k <= 65; k++) tSamplesHi.push(tMid + (1 - tMid) * (1 - Math.pow(1 - k / 65, 2.4)));
+    const rMid = solvePoly(cfg.polyAtT(tMid));
+    const curves = [[], [], [], [], []];
+    let prevLo = rMid; const loSeq = [rMid];
+    for (let k = 1; k < tSamplesLo.length; k++) {
+      const t = tSamplesLo[k];
+      if (t < 1e-9) loSeq.push([[0,0],[0,0],[0,0],[0,0],[0,0]]);
+      else { prevLo = matchRoots(prevLo, solvePoly(cfg.polyAtT(t), prevLo)); loSeq.push(prevLo); }
+    }
+    const refPts = loSeq[Math.max(0, loSeq.length - 8)];
+    const order = [0, 1, 2, 3, 4].sort((a, b) => normAngle(refPts[a]) - normAngle(refPts[b]));
+    const reorder = (arr) => order.map(i => arr[i]);
+    for (let k = loSeq.length - 1; k >= 0; k--) { const pts = reorder(loSeq[k]); for (let e = 0; e < 5; e++) curves[e].push(pts[e]); }
+    let prevHi = rMid;
+    for (let k = 0; k < tSamplesHi.length; k++) {
+      const t = tSamplesHi[k];
+      if (t > 0.9997) continue;
+      prevHi = matchRoots(prevHi, solvePoly(cfg.polyAtT(t), prevHi));
+      const pts = reorder(prevHi); for (let e = 0; e < 5; e++) curves[e].push(pts[e]);
+    }
+    const endPts = reorder(prevHi), snapped = [], usedDeg = whiteVert
