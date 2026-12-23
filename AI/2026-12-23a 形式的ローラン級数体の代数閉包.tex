@@ -1,0 +1,517 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.1cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accentblue}{RGB}{29, 78, 216}
+\definecolor{theorembg}{RGB}{239, 246, 255}
+\definecolor{lemmabg}{RGB}{253, 250, 245}
+\definecolor{defbg}{RGB}{240, 253, 244}
+\definecolor{examplebg}{RGB}{248, 250, 252}
+\definecolor{counterbg}{RGB}{254, 242, 242}
+\definecolor{notebg}{RGB}{241, 245, 249}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentblue,
+  urlcolor=accentblue,
+  pdftitle={形式的 Laurent 級数体 C((t)) および正標数 k((t)) の代数閉包}
+}
+
+\title{\textbf{形式的 Laurent 級数体 $\mathbb{C}((t))$ および正標数 $k((t))$ の代数閉包}}
+\author{Puiseux の定理の多様な完全証明・応用例・正標数における Hahn 級数体}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\vspace{1em}
+\hrule
+\vspace{1.2em}
+
+% ===================================================================
+% PART 1
+% ===================================================================
+\section{第 1 部：$\mathbb{C}((t))$ の代数閉包の構成と Hensel の補題による証明}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{主結果：Puiseux の定理 (Puiseux's theorem)}\\[0.3em]
+    複素数体 $\mathbb{C}$ 上の形式的 Laurent 級数体 $\mathbb{C}((t))$ の代数閉包は、\textbf{Puiseux 級数体 (field of Puiseux series)}
+    \[
+      P = \mathbb{C}\langle\langle t \rangle\rangle := \bigcup_{n=1}^{\infty} \mathbb{C}((t^{1/n}))
+    \]
+    である。
+  }%
+}
+
+\subsection{形式的 Laurent 級数体と Puiseux 級数体の構成}
+
+\noindent\colorbox{defbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定義（形式的べき級数環・形式的 Laurent 級数体・$t$ 進付値）}\\[0.3em]
+    $\mathbb{C}[[t]]$ を $\mathbb{C}$ 係数の形式的べき級数環とし、その商体 $\mathbb{C}((t)) = \mathbb{C}[[t]][t^{-1}]$ を\textbf{形式的 Laurent 級数体 (field of formal Laurent series)} という。$\mathbb{C}((t))$ の任意の元は
+    \[
+      f(t) = \sum_{k=m}^{\infty} c_k t^k \quad (m \in \mathbb{Z},\ c_k \in \mathbb{C})
+    \]
+    の形に表される。$f \neq 0$ に対し、$c_k \neq 0$ となる最小の整数 $k$ を $f$ の \textbf{$t$ 進付値 ($t$-adic valuation)} といい、$v_t(f)$ と書く。また $v_t(0) := +\infty$ と定める。このとき任意の $f, g \in \mathbb{C}((t))$ に対して
+    \[
+      v_t(fg) = v_t(f) + v_t(g), \qquad v_t(f + g) \ge \min\{v_t(f), v_t(g)\}
+    \]
+    が成り立ち、さらに $v_t(f) \neq v_t(g)$ ならば $v_t(f + g) = \min\{v_t(f), v_t(g)\}$（強三角不等式）が成り立つ。
+  }%
+}
+
+\medskip
+\noindent\colorbox{defbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定義（Puiseux 級数体 $P$）}\\[0.3em]
+    各正整数 $n \in \mathbb{Z}_{> 0}$ に対し、新たな不定元 $t^{1/n}$ を $(t^{1/n})^n = t$ を満たすように導入し、形式的 Laurent 級数体 $K_n := \mathbb{C}((t^{1/n}))$ を考える。正整数 $m, n$ が $m \mid n$ を満たすとき、環準同型
+    \[
+      \iota_{m, n} : \mathbb{C}((t^{1/m})) \hookrightarrow \mathbb{C}((t^{1/n})), \qquad \sum_{k=k_0}^{\infty} c_k (t^{1/m})^k \longmapsto \sum_{k=k_0}^{\infty} c_k (t^{1/n})^{(n/m)k}
+    \]
+    は単射な体準同型であり、$m \mid n \mid l$ のとき $\iota_{n, l} \circ \iota_{m, n} = \iota_{m, l}$ を満たす。整除関係 $\mid$ に関して正整数全体の集合 $\mathbb{Z}_{> 0}$ は有向集合をなすから、この有向帰納系の余極限 (colimit) として
+    \[
+      P = \mathbb{C}\langle\langle t \rangle\rangle := \varinjlim_{n \in \mathbb{Z}_{> 0}} \mathbb{C}((t^{1/n})) = \bigcup_{n=1}^{\infty} \mathbb{C}((t^{1/n}))
+    \]
+    を定義する。$P$ の元は、共通の分母 $n \in \mathbb{Z}_{> 0}$ と整数 $m \in \mathbb{Z}$ を用いて
+    \[
+      \sum_{k=m}^{\infty} c_k t^{k/n} \quad (c_k \in \mathbb{C})
+    \]
+    と表される形式的級数（有理数指数を持ち、指数の分母が有界かつ指数集合が下に有界な級数）全体である。任意の 2 元 $x \in \mathbb{C}((t^{1/n_1})),\ y \in \mathbb{C}((t^{1/n_2}))$ は共通の体 $\mathbb{C}((t^{1/(n_1 n_2)}))$ に属し、演算は埋め込み $\iota_{m, n}$ と両立するため、$P$ は well-defined に体となる。
+  }%
+}
+
+\subsection{Hensel の補題とその完全証明}
+
+\noindent\colorbox{lemmabg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{補題 1.1（Hensel の補題 / Hensel's lemma）}\\[0.3em]
+    $F(Y) \in \mathbb{C}[[t]][Y]$ を次数 $d$ のモニック多項式とし、$\bar{F}(Y) := F(Y) \bmod t \in \mathbb{C}[Y]$ とおく。もし $\bar{F}(Y)$ が $\mathbb{C}[Y]$ において
+    \[
+      \bar{F}(Y) = g_0(Y) h_0(Y)
+    \]
+    と互いに素なモニック多項式 $g_0, h_0 \in \mathbb{C}[Y]$（$\deg g_0 = r \ge 1,\ \deg h_0 = s \ge 1,\ r + s = d$）の積に分解されるならば、モニック多項式 $G(Y), H(Y) \in \mathbb{C}[[t]][Y]$ が存在して
+    \[
+      F(Y) = G(Y) H(Y), \qquad G(Y) \equiv g_0(Y) \pmod t, \qquad H(Y) \equiv h_0(Y) \pmod t
+    \]
+    を満たす。
+  }%
+}
+
+\paragraph{証明}
+各 $k \ge 0$ に対し、次数 $r, s$ のモニック多項式 $g_k(Y), h_k(Y) \in \mathbb{C}[[t]][Y]$ であって
+\[
+  F(Y) \equiv g_k(Y) h_k(Y) \pmod{t^{k+1}}
+\]
+および $g_{k+1}(Y) \equiv g_k(Y) \pmod{t^{k+1}}$、$h_{k+1}(Y) \equiv h_k(Y) \pmod{t^{k+1}}$ を満たすものを、$k$ に関する帰納法で構成する。
+
+$k = 0$ のときは仮定より $g_0, h_0 \in \mathbb{C}[Y] \subset \mathbb{C}[[t]][Y]$ が条件を満たす。ある $k \ge 0$ まで $g_k, h_k$ が構成されたとする。このとき $F(Y) - g_k(Y) h_k(Y) \in t^{k+1} \mathbb{C}[[t]][Y]$ であるから、ある多項式 $R(Y) \in \mathbb{C}[Y]$ が一意に存在して
+\[
+  F(Y) - g_k(Y) h_k(Y) \equiv t^{k+1} R(Y) \pmod{t^{k+2}}
+\]
+と表される。$F(Y)$ と $g_k(Y) h_k(Y)$ はともに次数 $d$ のモニック多項式であるから、その差の $Y^d$ の係数は $0$ であり、したがって $\deg R < d = r + s$ である。
+
+$\gcd(g_0, h_0) = 1$ より、$\mathbb{C}[Y]$ における Bézout の等式から $u(Y) h_0(Y) + v(Y) g_0(Y) = R(Y)$ を満たす $u(Y), v(Y) \in \mathbb{C}[Y]$ が存在する。$u(Y)$ をモニック多項式 $g_0(Y)$ で割った商と余りをそれぞれ $q(Y), a(Y) \in \mathbb{C}[Y]$ とし（$u = q g_0 + a,\ \deg a < r$）、$b(Y) := v(Y) + q(Y) h_0(Y)$ とおけば、
+\[
+  a(Y) h_0(Y) + b(Y) g_0(Y) = (u(Y) - q(Y) g_0(Y)) h_0(Y) + (v(Y) + q(Y) h_0(Y)) g_0(Y) = R(Y)
+\]
+が成り立つ。ここで $\deg(a h_0) < r + s$ かつ $\deg R < r + s$ であるから、$\deg(b g_0) = \deg(R - a h_0) < r + s$ となり、$\deg g_0 = r$ より $\deg b < s$ を得る。
+
+そこで $g_{k+1}(Y) := g_k(Y) + t^{k+1} a(Y)$、$h_{k+1}(Y) := h_k(Y) + t^{k+1} b(Y)$ と定義する。$\deg a < r,\ \deg b < s$ であるから、$g_{k+1}, h_{k+1}$ はそれぞれ次数 $r, s$ のモニック多項式であり、かつ $g_{k+1} \equiv g_k \pmod{t^{k+1}}$、$h_{k+1} \equiv h_k \pmod{t^{k+1}}$ を満たす。さらに、帰納法の仮定より $g_k \equiv g_0 \pmod t$、$h_k \equiv h_0 \pmod t$ であるから、
+\begin{align*}
+  F - g_{k+1} h_{k+1} &= (F - g_k h_k) - t^{k+1}(a h_k + b g_k) - t^{2k+2} ab \\
+  &\equiv t^{k+1}(R - a h_0 - b g_0) = 0 \pmod{t^{k+2}}
+\end{align*}
+が成り立つ（$2k + 2 \ge k + 2$ を用いた）。以上で帰納法による構成が完了する。
+
+各 $j$ に対し、$g_k(Y)$ における $Y^j$ の係数は $t^{k+1}$ を法として安定するため、$\mathbb{C}[[t]]$ の $t$ 進位相における極限 $G(Y) := \lim_{k \to \infty} g_k(Y) \in \mathbb{C}[[t]][Y]$ が一意に定まる。同様に $H(Y) := \lim_{k \to \infty} h_k(Y) \in \mathbb{C}[[t]][Y]$ が定まる。任意の $k \ge 0$ に対して $F - GH \equiv F - g_k h_k \equiv 0 \pmod{t^{k+1}}$ であるから $F(Y) = G(Y) H(Y)$ であり、$G \equiv g_0 \pmod t$、$H \equiv h_0 \pmod t$ も満たされる。\hfill $\square$
+
+\subsection{Puiseux の定理の証明（Hensel の補題を用いる方法）}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定理 1.2（Puiseux の定理）：} $P = \bigcup_{n=1}^{\infty} \mathbb{C}((t^{1/n}))$ は $\mathbb{C}((t))$ の代数閉包である。
+  }%
+}
+
+\paragraph{Step 1：$P$ は $\mathbb{C}((t))$ の代数拡大である}
+任意の $x \in P$ に対し、ある正整数 $n \ge 1$ が存在して $x \in \mathbb{C}((t^{1/n}))$ となる。任意の元 $f = \sum_{k=m}^{\infty} c_k (t^{1/n})^k \in \mathbb{C}((t^{1/n}))$ は、指数 $k$ を $n$ で割った余り $j \in \{0, 1, \dots, n - 1\}$ ごとにまとめることで
+\[
+  f = \sum_{j=0}^{n-1} f_j(t) (t^{1/n})^j \qquad (f_j(t) \in \mathbb{C}((t)))
+\]
+と表されるから、$\mathbb{C}((t^{1/n}))$ は $\mathbb{C}((t))$ 上ベクトル空間として $1, t^{1/n}, \dots, t^{(n-1)/n}$ で生成され、拡大次数は $[\mathbb{C}((t^{1/n})) : \mathbb{C}((t))] \le n < \infty$ である。ゆえに $x$ は $\mathbb{C}((t))$ 上代数的である。
+
+\paragraph{Step 2：$P$ は代数閉体である}
+$P$ 係数の任意の次数 $d \ge 1$ のモニック多項式 $f(Y) \in P[Y]$ が $P$ 内に根を持つことを、次数 $d$ に関する強い帰納法で示す。$d = 1$ のときは明らかである。$d \ge 2$ とし、次数が $d$ 未満のすべてのモニック多項式は $P$ 内に根を持つと仮定する。
+
+\begin{enumerate}
+  \item \textbf{係数の分母の統一：} $f(Y)$ の係数は有限個であるから、それらの分母の公倍数となる正整数 $n \ge 1$ が存在して $f(Y) \in \mathbb{C}((t^{1/n}))[Y]$ となる。変数 $s := t^{1/n}$ とおくと、$f(Y) \in \mathbb{C}((s))[Y]$ かつ $P = \bigcup_{m=1}^{\infty} \mathbb{C}((s^{1/m}))$ である。
+  \item \textbf{Tschirnhaus 変換（$Y^{d-1}$ の項の消去）：} $f(Y) = Y^d + a_{d-1} Y^{d-1} + \cdots + a_0$（$a_i \in \mathbb{C}((s))$）とおく。$\mathrm{char}(\mathbb{C}) = 0$ より $d \neq 0$ であるから、変数変換 $Y = \tilde{Y} - \frac{a_{d-1}}{d}$ を行うことで、最初から $a_{d-1} = 0$ と仮定して一般性を失わない：
+  \[
+    f(Y) = Y^d + a_{d-2} Y^{d-2} + \cdots + a_0 \in \mathbb{C}((s))[Y].
+  \]
+  もしすべての $0 \le i \le d - 2$ に対して $a_i = 0$ ならば、$Y = 0$ が根となるので証明は終わる。以下、ある $a_i \neq 0$ が存在すると仮定する。
+  \item \textbf{付値によるスケーリング：} 有理数 $\mu$ を
+  \[
+    \mu := \min_{0 \le i \le d - 2} \frac{v_s(a_i)}{d - i} \in \mathbb{Q}
+  \]
+  と定義する（$a_i = 0$ のときは $v_s(a_i) = +\infty$ とみなす）。既約分数表示 $\mu = \frac{p}{q}$（$p \in \mathbb{Z},\ q \in \mathbb{Z}_{> 0}$）をとり、新たな変数 $u := s^{1/q} \in P$（すなわち $s = u^q$）を導入する。このとき任意の $a \in \mathbb{C}((s))$ に対して $v_u(a) = q v_s(a)$ である。さらに $Y = u^p Z$ とおき、多項式
+  \[
+    g(Z) := u^{-dp} f(u^p Z) = Z^d + \sum_{i=0}^{d-2} b_i Z^i, \qquad b_i := a_i u^{-(d - i)p}
+  \]
+  を考える。各 $b_i$ の $u$ 進付値は
+  \[
+    v_u(b_i) = q v_s(a_i) - (d - i)p = q(d - i)\left(\frac{v_s(a_i)}{d - i} - \mu\right) \ge 0
+  \]
+  であり、$\mu$ の最小性から\textbf{少なくとも 1 つの $i_0 \in \{0, \dots, d - 2\}$ に対して $v_u(b_{i_0}) = 0$} となる。よって $g(Z) \in \mathbb{C}[[u]][Z]$ はモニック多項式であり、$\bar{g}(Z) := g(Z) \bmod u \in \mathbb{C}[Z]$ は $Z^{i_0}$ の係数が非ゼロである。
+  \item \textbf{Hensel の補題の適用：} $\mathbb{C}$ は代数閉体であるから、$\bar{g}(Z)$ は $\mathbb{C}[Z]$ で 1 次式の積に分解する。もし $\bar{g}(Z)$ がただ 1 つの根 $c \in \mathbb{C}$ しか持たないとすると、$\bar{g}(Z) = (Z - c)^d$ となる。このとき $Z^{d-1}$ の係数は $-dc$ であるが、$b_{d-1} = 0$ かつ $\mathrm{char}(\mathbb{C}) = 0$ より $c = 0$、すなわち $\bar{g}(Z) = Z^d$ となる。これは $b_{i_0} \bmod u \neq 0$ に矛盾する。
+
+  したがって $\bar{g}(Z)$ は少なくとも 2 つの相異なる根を持ち、互いに素なモニック多項式 $g_0, h_0 \in \mathbb{C}[Z]$（$1 \le \deg g_0, \deg h_0 < d$）の積 $\bar{g}(Z) = g_0(Z) h_0(Z)$ に分解される。補題 1.1（Hensel の補題）より、$g(Z) = G(Z) H(Z)$ となる次数 $d$ 未満のモニック多項式 $G, H \in \mathbb{C}[[u]][Z] \subset P[Z]$ が存在する。帰納法の仮定により $G(Z)$ は $P$ に根 $z_0$ を持つ。このとき $y_0 := u^p z_0 \in P$ は $f(y_0) = u^{dp} g(z_0) = 0$ を満たす。\hfill $\square$
+\end{enumerate}
+
+\medskip
+\noindent\colorbox{notebg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{補足（正標数の場合との対比）：} 上の証明では「Tschirnhaus 変換（$d$ で割る操作）」と「$-dc = 0 \Rightarrow c = 0$」の 2 箇所で $\mathrm{char}(\mathbb{C}) = 0$ を本質的に使用した。実際、標数 $p > 0$ の代数閉体 $k$ 上では、Artin–Schreier 方程式 $Y^p - Y - t^{-1} = 0$ の根 $y = t^{-1/p} + t^{-1/p^2} + t^{-1/p^3} + \cdots$ は指数の分母が非有界になるため、Puiseux 級数体では代数閉にならない（詳細は第 3 部を参照）。
+  }%
+}
+
+% ===================================================================
+% PART 2
+% ===================================================================
+\section{第 2 部：Puiseux の定理の応用例}
+
+\subsection{代数曲線の特異点解析（局所分枝と Newton 多角形）}
+平面代数曲線 $C : F(x, y) = 0$（$F \in \mathbb{C}[x, y]$）の原点付近の局所構造を調べる際、$F(x, y)$ を $\mathbb{C}((x))[y]$ の多項式とみなす。Puiseux の定理により、$F(x, y) = 0$ の根は
+\[
+  y = \sum_{k=m}^{\infty} c_k x^{k/n}
+\]
+という Puiseux 級数として展開できる（さらに第 7 部で証明するように、係数が収束級数であれば収束半径も正になる）。
+\begin{itemize}
+  \item \textbf{尖点 (cusp)：} $y^2 - x^3 = 0$ は $y = \pm x^{3/2}$ となり、$t = x^{1/2}$ によるパラメータ表示 $(x, y) = (t^2, t^3)$ を与える。原点で 1 つの局所分枝 (branch) を持つ。
+  \item \textbf{節点 (node)：} $y^2 - x^2 - x^3 = 0$ は $y = \pm x \sqrt{1 + x} = \pm \left(x + \frac{1}{2} x^2 - \frac{1}{8} x^3 + \cdots\right)$ となり、2 つの滑らかな分枝が原点で横断的に交差していることがわかる。
+\end{itemize}
+これにより、特異点の位相型（小さな 3 次元球面 $S^3_\epsilon \subset \mathbb{C}^2$ との交わりとして定まる結び目・絡み目としての構造）、交点数、Milnor 数などの不変量を計算できる。
+
+\subsection{複素解析と Riemann 面の分岐被覆}
+代数方程式 $F(z, w) = 0$ が定める多価関数 $w(z)$ の Riemann 面 $X \to \mathbb{P}^1(\mathbb{C})$ を考える。分岐点 $z = 0$ の周りでは、$w(z)$ の Puiseux 展開 $w = \sum c_k z^{k/n}$ が局所座標 $t = z^{1/n}$ を与える。$z$ が原点の周りを反時計回りに 1 周すると $t \mapsto e^{2\pi i / n} t$ と変換されるため、Puiseux 展開の最小分母 $n$ がそのまま\textbf{分岐指数 (ramification index)} および局所モノドロミーの位数と一致する。
+
+\subsection{行列の摂動論（固有値の解析的摂動と例外点）}
+複素パラメータ $t$ に正則に依存する $N \times N$ 行列 $A(t)$ の固有値 $\lambda(t)$ は、特性多項式 $\det(\lambda I - A(t)) = 0$ の根である。固有値が縮退していない点（あるいは $A(t)$ が実パラメータ上で Hermite 行列である場合）では $\lambda(t)$ は $t$ のべき級数になるが、\textbf{非 Hermite 行列の縮退点（例外点 / exceptional point）}では、固有値は $t^{1/n}$ の Puiseux 級数として展開される。例として $A(t) = \begin{pmatrix} 0 & 1 \\ t & 0 \end{pmatrix}$ の特性多項式は $\lambda^2 - t = 0$ であり、固有値は $\lambda(t) = \pm t^{1/2}$ となる。量子力学や光学の非 Hermite 系における感度増強の解析に用いられる。
+
+\subsection{トロピカル幾何学 (tropical geometry)}
+Puiseux 級数体 $P$ には自然な非 Archimedes 付値 $v : P^\times \to \mathbb{Q}$（最低次の指数を返す写像）が備わっている。$P$ 上の代数多様体 $V \subset (P^\times)^n$ の各点に座標ごとの付値 $v$ を施した像の閉包 $\mathrm{Trop}(V) := \overline{v(V)} \subset \mathbb{R}^n$ は、多面体複体（トロピカル多様体）になる。$P$ が代数閉体かつ付値群 $\mathbb{Q}$ が $\mathbb{R}$ で稠密であるため、代数幾何学の定理（交点理論や Bézout の定理など）を組合せ論的なトロピカル幾何学へ翻訳する標準的な基礎体として使われる。
+
+% ===================================================================
+% PART 3
+% ===================================================================
+\section{第 3 部：正標数 $p > 0$ の場合（$k((t))$ の代数閉包と Hahn 級数体）}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{正標数 $p > 0$ における主結果}\\[0.3em]
+    標数 $p > 0$ の代数閉体 $k$ 上の形式的 Laurent 級数体 $k((t))$ では、\textbf{Puiseux 級数体 $\bigcup_{n \ge 1} k((t^{1/n}))$ は代数閉体にならない}。代わりに、指数集合に整列集合を許した \textbf{Hahn 級数体 (field of Hahn series)} $k((t^{\mathbb{Q}}))$ が代数閉体となり、$k((t))$ の代数閉包 $\overline{k((t))}$ はその真部分体として実現される。
+  }%
+}
+
+\subsection{野生分岐と Artin–Schreier 方程式による反例}
+標数 $0$ ではすべての有限次拡大が\textbf{順分岐 (tame ramification)}（分岐指数が標数で割り切れない）であったのに対し、標数 $p > 0$ では\textbf{野生分岐 (wild ramification)} が生じる。
+
+\medskip
+\noindent\colorbox{counterbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{反例（Artin–Schreier 方程式）}\\[0.3em]
+    $k((t))$ 上の多項式 $f(Y) = Y^p - Y - t^{-1} = 0$ を考える。この方程式の形式的な根は
+    \[
+      y = t^{-1/p} + t^{-1/p^2} + t^{-1/p^3} + \cdots = \sum_{n=1}^{\infty} t^{-1/p^n}
+    \]
+    である。実際、標数 $p$ では Frobenius 準同型により $(a + b)^p = a^p + b^p$ であるから、項別に $p$ 乗すると
+    \[
+      y^p = \sum_{n=1}^{\infty} t^{-1/p^{n-1}} = t^{-1} + \sum_{n=1}^{\infty} t^{-1/p^n} = t^{-1} + y
+    \]
+    となり、確かに $y^p - y - t^{-1} = 0$ を満たす（他の $p - 1$ 個の根は $y + c$（$c \in \mathbb{F}_p$）である）。
+  }%
+}
+
+\medskip
+この根 $y$ の指数の集合 $S = \left\{-\frac{1}{p}, -\frac{1}{p^2}, -\frac{1}{p^3}, \dots\right\}$ には次の特徴がある。
+\begin{enumerate}
+  \item \textbf{分母が非有界}（$p, p^2, p^3, \dots$）であるため、どの $k((t^{1/n}))$ にも属さず、Puiseux 級数体には入らない。
+  \item 指数列は $0$ に収束する（集積点 $0$ を持つ）。
+  \item しかし、通常の順序に関して $S$ は\textbf{整列集合 (well-ordered set)}（空でない任意の部分集合が最小元を持つ全順序集合）になっている。
+\end{enumerate}
+
+\subsection{Hahn 級数体 $k((t^{\mathbb{Q}}))$ の構成と体構造の証明}
+
+\noindent\colorbox{defbg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定義（Hahn 級数体 / Mal'cev–Neumann 級数体）}\\[0.3em]
+    体 $k$ と全順序 Abel 群 $\mathbb{Q}$ に対し、写像 $c : \mathbb{Q} \to k$（形式的和 $f = \sum_{q \in \mathbb{Q}} c_q t^q$ と記す）であって、その\textbf{台 (support)}
+    \[
+      \mathrm{supp}(f) := \{q \in \mathbb{Q} \mid c_q \neq 0\}
+    \]
+    が $\mathbb{Q}$ の通常の順序に関して\textbf{整列集合}であるもの全体を \textbf{Hahn 級数体 (field of Hahn series)} と呼び、$k((t^{\mathbb{Q}}))$ と書く。
+  }%
+}
+
+\medskip
+\noindent\colorbox{lemmabg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{補題 3.1（整列集合の和と Hahn 級数体の体構造）}\\[0.3em]
+    $k((t^{\mathbb{Q}}))$ は項別の加法と畳み込み乗法
+    \[
+      \left(\sum_{q \in \mathbb{Q}} c_q t^q\right) \left(\sum_{q \in \mathbb{Q}} d_q t^q\right) := \sum_{r \in \mathbb{Q}} \left(\sum_{a + b = r} c_a d_b\right) t^r
+    \]
+    に関して体となる。
+  }%
+}
+
+\paragraph{証明}
+\textbf{1. 乗法が well-defined であること：} 2 つの整列集合 $A, B \subset \mathbb{Q}$ に対し、$A + B := \{a + b \mid a \in A,\ b \in B\}$ が整列集合であり、かつ任意の $r \in A + B$ に対して $r = a + b$（$a \in A,\ b \in B$）となる組 $(a, b)$ が有限個であることを示す。もし $A + B$ が整列集合でないとすれば、狭義単調減少列 $a_1 + b_1 > a_2 + b_2 > a_3 + b_3 > \cdots$（$a_n \in A,\ b_n \in B$）が存在する。$A$ は整列集合であるから、列 $\{a_n\}$ は広義単調増加な部分列 $\{a_{n_k}\}$ を持つ。すると $a_{n_1} \le a_{n_2} \le \cdots$ かつ $a_{n_1} + b_{n_1} > a_{n_2} + b_{n_2} > \cdots$ より $b_{n_1} > b_{n_2} > \cdots$ となり $B$ の整列性に矛盾する。ゆえに $A + B$ は整列集合である。
+
+同様に、ある $r \in A + B$ に対して相異なる組 $(a_n, b_n) \in A \times B$（$n = 1, 2, \dots$）が無限個存在して $a_n + b_n = r$ であると仮定する。$a_n$ は互いに相異なるから、$A$ の整列性より狭義単調増加な部分列 $a_{n_1} < a_{n_2} < \cdots$ をとれる。すると $b_{n_k} = r - a_{n_k}$ は狭義単調減少列をなし、$B$ の整列性に矛盾する。したがって畳み込みの和 $\sum_{a + b = r} c_a d_b$ は常に有限和であり、$\mathrm{supp}(fg) \subset \mathrm{supp}(f) + \mathrm{supp}(g)$ も整列集合である。
+
+\textbf{2. 逆元の存在（Neumann の補題）：} 任意の非ゼロ元 $f \in k((t^{\mathbb{Q}}))$ に対し、$\mathrm{supp}(f) \neq \varnothing$ は最小元 $q_0 := \min \mathrm{supp}(f)$ を持つ。$f = c_{q_0} t^{q_0} (1 - g)$ と書けば、$c_{q_0} \in k^\times$ かつ $S := \mathrm{supp}(g) \subset \mathbb{Q}_{> 0}$ は整列集合である。$1 - g$ の逆元が Neumann 級数 $\sum_{n=0}^{\infty} g^n$ として well-defined であることを示すには、(a) 集合 $T := \bigcup_{n=0}^{\infty} nS$（ここで $0S := \{0\}$）が整列集合であること、(b) 任意の $r \in T$ に対し $r \in nS$ となる非負整数 $n$ が有限個であること、を示せばよい。
+
+$S \subset \mathbb{Q}_{> 0}$ は整列集合であるから、$S \neq \varnothing$ のとき最小元 $s_0 := \min S > 0$ を持つ。すると任意の $r \in nS$ に対して $r \ge n s_0$ が成り立つため、$n \le r / s_0$ となり (b) は直ちに従う。(a) については、$T$ に狭義単調減少列 $r_1 > r_2 > \cdots$ が存在すれば、各 $r_m \in n_m S$ は $n_m \le r_1 / s_0$ で一様に有界となるため、有限和集合 $T_M := \bigcup_{n=0}^{M} nS$（$M := \lfloor r_1 / s_0 \rfloor$）の中に狭義単調減少列が含まれ、整列集合の有限和・有限合併が整列集合であることに矛盾する。したがって $\sum_{n=0}^{\infty} g^n \in k((t^{\mathbb{Q}}))$ は well-defined であり、$f^{-1} = c_{q_0}^{-1} t^{-q_0} \sum_{n=0}^{\infty} g^n \in k((t^{\mathbb{Q}}))$ である。\hfill $\square$
+
+\medskip
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定理 3.2（Hahn 級数体の代数閉性）}\\[0.3em]
+    $k$ が代数閉体（標数は任意）であるとき、Hahn 級数体 $k((t^{\mathbb{Q}}))$ は\textbf{代数閉体}である。したがって、標数 $p > 0$ のとき次の真の包含列が成り立つ。
+    \[
+      k((t)) \subsetneq \bigcup_{n \ge 1} k((t^{1/n})) \subsetneq \overline{k((t))} \subsetneq k((t^{\mathbb{Q}}))
+    \]
+  }%
+}
+
+\subsection{真の代数閉包 $\overline{k((t))}$ の特徴づけ（Kedlaya の定理と Christol の定理）}
+標数 $0$ の Puiseux 級数体とは異なり、$k((t^{\mathbb{Q}}))$ は $\overline{k((t))}$ より\textbf{真に大きい}（たとえば $\sum_{n=1}^{\infty} t^{1 - 1/n}$ は $k((t^{\mathbb{Q}}))$ に属するが、分母にすべての素数が現れるため $k((t))$ 上超越的である）。Hahn 級数 $f \in k((t^{\mathbb{Q}}))$ が $k((t))$ 上代数的であるための条件は次のように特徴づけられる。
+\begin{enumerate}
+  \item \textbf{分母の制限（必要条件）：} $f \in \overline{k((t))}$ ならば、ある $p$ と互いに素な正整数 $N$ が存在して、$\mathrm{supp}(f)$ のすべての元の分母は $N p^m$（$m \ge 0$）の形に限られる。すなわち、分母に現れる $p$ 以外の素因数は有界である。
+  \item \textbf{Kedlaya の定理 (2001)：} $\overline{k((t))}$ は、$k((t^{\mathbb{Q}}))$ の元のうち、係数の並びが \textbf{twist-recurrent}（捻り漸化式を満たす）という有限性条件を満たすもの全体として完全に特徴づけられる。特に $k = \overline{\mathbb{F}_p}$ の場合、これは \textbf{Christol の定理 (Christol's theorem)} の一般化となり、$f \in \overline{\mathbb{F}_p((t))}$ であることと、指数の $p$ 進展開を読み込んで係数を出力する\textbf{有限オートマトンが存在すること（$p$ 自動的であること）}が同値になる。
+\end{enumerate}
+
+\subsection{標数 $0$ と正標数の比較まとめ}
+
+\begin{table}[h]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{項目} & \textbf{標数 $0$（$\mathbb{C}((t))$）} & \textbf{標数 $p > 0$（$k((t))$）} \\
+    \midrule
+    \textbf{分岐の種類} & 順分岐のみ & 順分岐 ＋ \textbf{野生分岐} \\
+    \textbf{Puiseux 級数体} & 代数閉包と\textbf{一致} & 代数閉体にならない（反例：$Y^p - Y - t^{-1} = 0$） \\
+    \textbf{代数閉包を含む自然な体} & Puiseux 級数体 $\mathbb{C}\langle\langle t \rangle\rangle$ & Hahn 級数体 $k((t^{\mathbb{Q}}))$ \\
+    \textbf{指数の特徴} & 分母が有界、下に有界 & 整列集合、分母は $N p^m$ 型（$p \nmid N$） \\
+    \textbf{絶対 Galois 群の構造} & $\widehat{\mathbb{Z}}$（可換で単純） & 極めて複雑（野生惰性群を含む非可換群） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ===================================================================
+% PART 4
+% ===================================================================
+\section{第 4 部：Hensel の補題を使わない Puiseux の定理の直接証明}
+
+Hensel の補題を一切用いず、\textbf{Newton 多角形 (Newton polygon)} の考え方に基づいて Puiseux 級数解の項を 1 つずつ直接構成する証明（Newton–Puiseux のアルゴリズム）を述べる。核心は、各ステップで得られる多項式の根の重複度が単調非増加であることから、有限ステップ後に重複度が一定になり、それ以降は指数の分母が一切増えないことを示す点にある。
+
+\subsection{準備：付値・最低次係数・定数項準同型}
+Puiseux 級数体 $P = \bigcup_{n=1}^{\infty} \mathbb{C}((t^{1/n}))$ の任意の非ゼロ元 $a = \sum_{k=m}^{\infty} c_k t^{k/n}$（$c_m \neq 0$）に対し、その $t$ 進付値を $v(a) := m/n \in \mathbb{Q}$、最低次係数を $\mathrm{lc}(a) := c_m \in \mathbb{C}^\times$ と定める（$v(0) := +\infty$）。付値環 $R := \{a \in P \mid v(a) \ge 0\}$ 上で、定数項を取り出す環準同型を $\pi : R \to \mathbb{C}$ と書く。多項式 $g(Z) = \sum_{i=0}^{d} b_i Z^i \in R[Z]$ に対し、係数を $\pi$ で送った多項式を $\bar{g}(Z) := \sum_{i=0}^{d} \pi(b_i) Z^i \in \mathbb{C}[Z]$ と記す。
+
+\subsection{Puiseux の定理の直接証明（ステップ 1〜4）}
+任意の次数 $d \ge 1$ のモニック多項式 $f(Y) \in P[Y]$ が $P$ 内に根を持つことを示す。係数の分母を揃えて変数 $t$ を置き直すことで、最初から $f_0(Y) := f(Y) = \sum_{i=0}^{d} a_i^{(0)} Y^i \in \mathbb{C}((t))[Y]$（$a_d^{(0)} = 1$）として一般性を失わない。$a_0^{(0)} = 0$ ならば $Y = 0$ が根なので、以下 $a_0^{(0)} \neq 0$ とする。
+
+\paragraph{ステップ 1：初期項の構成}
+$\gamma_1 := \min_{0 \le i < d} \frac{v(a_i^{(0)})}{d - i} \in \mathbb{Q}$ とおく。$g_1(Z) := t^{-d \gamma_1} f_0(t^{\gamma_1} Z) \in R[Z]$ と定義すると、$\bar{g}_1(Z) \in \mathbb{C}[Z]$ は最高次の項 $Z^d$ と、ある $i < d$ に対する非ゼロの項 $\mathrm{lc}(a_i^{(0)}) Z^i$ を持つ。よって $\bar{g}_1(Z)$ は非ゼロの根 $c_1 \in \mathbb{C}^\times$ を持つ。その重複度を $m_1$（$1 \le m_1 \le d$）とおき、$f_1(Y_1) := g_1(c_1 + Y_1) = \sum_{i=0}^{d} a_i^{(1)} Y_1^i \in R[Y_1]$ とおけば、$\bar{f}_1(Y_1)$ は $Y_1 = 0$ を重複度 $m_1$ の根に持つため、次の性質 $(*_1)$ が成り立つ：
+\begin{itemize}
+  \item $0 \le i < m_1$ ならば $v(a_i^{(1)}) > 0$、
+  \item $i = m_1$ ならば $v(a_{m_1}^{(1)}) = 0$、
+  \item $m_1 < i \le d$ ならば $v(a_i^{(1)}) \ge 0$。
+\end{itemize}
+
+\paragraph{ステップ 2：帰納的な構成}
+$k \ge 1$ に対し、$f_k(Y_k) = \sum_{i=0}^{d} a_i^{(k)} Y_k^i \in R[Y_k]$ と $m_k$（$1 \le m_k \le d$）が性質 $(*_k)$ を満たすとする。もし $a_0^{(k)} = 0$ ならば、有限和 $y := \sum_{j=1}^{k} c_j t^{\gamma_1 + \cdots + \gamma_j} \in P$ が $f_0(y) = 0$ を満たして証明は完了する。
+
+以下すべての $k \ge 1$ で $a_0^{(k)} \neq 0$ とする。$\gamma_{k+1} := \min_{0 \le i < m_k} \frac{v(a_i^{(k)})}{m_k - i} \in \mathbb{Q}_{> 0}$ と定義し、$g_{k+1}(Z) := t^{-m_k \gamma_{k+1}} f_k(t^{\gamma_{k+1}} Z) \in R[Z]$ を考える。各 $i$ の係数の付値評価より、$\bar{g}_{k+1}(Z) \in \mathbb{C}[Z]$ は次数ちょうど $m_k$ であって、ある $i < m_k$ に対する非ゼロの項を持つ。よって $\bar{g}_{k+1}(Z)$ は非ゼロの根 $c_{k+1} \in \mathbb{C}^\times$ を持ち、その重複度 $m_{k+1}$ は $1 \le m_{k+1} \le m_k$ を満たす。$f_{k+1}(Y_{k+1}) := g_{k+1}(c_{k+1} + Y_{k+1}) \in R[Y_{k+1}]$ は性質 $(*_{k+1})$ を満たす。
+
+\paragraph{ステップ 3：指数の分母の有界性と級数の構成}
+正整数の単調非増加列 $d \ge m_1 \ge m_2 \ge \cdots \ge 1$ より、ある正整数 $K$ が存在してすべての $k \ge K$ で $m_k = m_K =: m$ となる。このとき $\bar{g}_{k+1}(Z) = \alpha (Z - c_{k+1})^m$（$\alpha \in \mathbb{C}^\times$）と書け、$Z^{m-1}$ の係数 $-\alpha m c_{k+1}$ は $\mathrm{char}(\mathbb{C}) = 0$ より非ゼロである。したがってすべての $k \ge K$ に対して
+\[
+  \gamma_{k+1} = v(a_{m-1}^{(k)})
+\]
+が成り立つ。$f_K(Y_K) \in \mathbb{C}((t^{1/N}))[Y_K]$ かつ $\gamma_1, \dots, \gamma_K \in \frac{1}{N}\mathbb{Z}$ となる正整数 $N$ をとると、帰納法によりすべての $k \ge K$ で $\gamma_{k+1} \in \frac{1}{N}\mathbb{Z}_{> 0}$ かつ $f_{k+1}(Y_{k+1}) \in \mathbb{C}((t^{1/N}))[Y_{k+1}]$ となる。$\epsilon_k := \gamma_1 + \cdots + \gamma_k$ は $\lim_{k \to \infty} \epsilon_k = +\infty$ を満たす狭義単調増加列であり、$y := \sum_{k=1}^{\infty} c_k t^{\epsilon_k} \in \mathbb{C}((t^{1/N})) \subset P$ は well-defined である。
+
+\paragraph{ステップ 4：$f_0(y) = 0$ の検証}
+残余部分 $r_k := \sum_{j=k+1}^{\infty} c_j t^{\epsilon_j - \epsilon_k} \in \mathbb{C}((t^{1/N}))$ は $v(r_k) = \gamma_{k+1} > 0$ を満たす。定義を繰り返し適用すると
+\[
+  f_0(y) = t^{d \gamma_1 + \sum_{j=2}^{k} m_{j-1} \gamma_j} f_k(r_k)
+\]
+となり、$v(f_k(r_k)) \ge 0$ より $v(f_0(y)) \ge d \gamma_1 + \sum_{j=2}^{k} m_{j-1} \gamma_j$ がすべての $k \ge 1$ で成り立つ。$j > K$ で $m_{j-1} = m \ge 1$ かつ $\gamma_j \ge 1/N$ であるから右辺は $+\infty$ に発散し、ゆえに $f_0(y) = 0$ である。\hfill $\square$
+
+\subsection{補足：正標数でどこが破綻するか}
+上の証明で $\mathrm{char}(\mathbb{C}) = 0$ を用いたのは、ステップ 3 の「$-m c_{k+1} \neq 0$」という 1 箇所のみである。標数 $p > 0$ で $m$ が $p$ の倍数で安定すると $(Z - c_{k+1})^p = Z^p - c_{k+1}^p$ となって $Z^{p-1}$ の項が消え、$\gamma_{k+1} = v(a_{m-1}^{(k)})$ が成立せず分母が $p$ 倍ずつ増え続ける現象が起こり得る。
+
+% ===================================================================
+% PART 5
+% ===================================================================
+\section{第 5 部：逐次近似法（$t$ 進 Newton 法）による Puiseux の定理の証明}
+
+\subsection{完備性と $t$ 進 Newton 法の補題}
+正整数 $N$ に対し、体 $K := \mathbb{C}((t^{1/N}))$ と付値環 $R_K := \mathbb{C}[[t^{1/N}]]$ を考える。$K$ は距離 $d(a, b) := 2^{-v(a - b)}$ に関して完備である。
+
+\medskip
+\noindent\colorbox{lemmabg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{補題 5.1（$t$ 進 Newton 法）}\\[0.3em]
+    $f(Y) \in R_K[Y]$ を多項式とする。ある $y_0 \in R_K$ が $f'(y_0) \neq 0$ かつ $v(f(y_0)) > 2 v(f'(y_0))$ を満たすとする。このとき、漸化式
+    \[
+      y_{n+1} := y_n - \frac{f(y_n)}{f'(y_n)} \qquad (n = 0, 1, 2, \dots)
+    \]
+    によって定まる列 $\{y_n\}_{n=0}^{\infty} \subset R_K$ はすべての $n \ge 0$ に対して well-defined であり、ある $y \in R_K$ に収束して $f(y) = 0$ を満たす。
+  }%
+}
+
+\paragraph{証明}
+$k := v(f'(y_0)) \ge 0$ および $\delta := v(f(y_0)) - 2k > 0$ とおく。任意の $g(Y) \in R_K[Y]$ と整数 $j \ge 1$ に対し、Hasse 微分 $g^{[j]}(Y) := g^{(j)}(Y)/j!$ は $R_K[Y]$ に属するため、$z \in R_K$ で $v(g^{[j]}(z)) \ge 0$ である。帰納法によりすべての $n \ge 0$ に対して (1) $y_n \in R_K$、(2) $v(f'(y_n)) = k$、(3) $v(f(y_n)) \ge 2k + 2^n \delta$ を示す。
+
+$n = 0$ は仮定そのものである。$n$ で成立するとすると、$h_n := -f(y_n)/f'(y_n)$ は $v(h_n) \ge k + 2^n \delta > k \ge 0$ を満たし、$y_{n+1} = y_n + h_n \in R_K$ を得る。$f'$ の Taylor 展開 $f'(y_{n+1}) = f'(y_n) + \sum_{j=1}^{d-1} (f')^{[j]}(y_n) h_n^j$ と強三角不等式より $v(f'(y_{n+1})) = k$ である。$f$ の Taylor 展開 $f(y_{n+1}) = \sum_{j=2}^{d} f^{[j]}(y_n) h_n^j$ より $v(f(y_{n+1})) \ge 2 v(h_n) \ge 2k + 2^{n+1}\delta$ を得る。
+
+よって $v(y_{n+1} - y_n) = v(h_n) \ge k + 2^n \delta \to +\infty$ であり、完備性から $y_n \to y \in R_K$ と収束する。連続性より $v(f(y)) = \lim_{n \to \infty} v(f(y_n)) = +\infty$、すなわち $f(y) = 0$ である。\hfill $\square$
+
+\subsection{無平方化・Bézout の等式・初期近似解の構成による証明}
+\begin{enumerate}
+  \item \textbf{無平方・整数係数化：} 係数の分母を揃えて $f \in \mathbb{C}((t))[Y]$ とし、$f_{\mathrm{red}} := f / \gcd(f, f')$ に置き換えて無平方（$\gcd(f, f') = 1$）と仮定する。さらに十分大きな $M \ge 0$ に対し $t^{dM} f(t^{-M}\tilde{Y})$ を考え、$f \in \mathbb{C}[[t]][Y]$ は無平方モニックと仮定する。
+  \item \textbf{Bézout の等式：} $\gcd(f, f') = 1$ より $u(Y) f(Y) + w(Y) f'(Y) = 1$ を満たす $u, w \in \mathbb{C}((t))[Y]$ が存在する。$u, w$ の係数の付値の下界を $-C$（$C \ge 0$）とする。$z \in P$（$v(z) \ge 0$）が $v(f(z)) > 2C$ を満たせば、$v(u(z) f(z)) > C \ge 0$ より $v(w(z) f'(z)) = 0$、したがって $v(f'(z)) = -v(w(z)) \le C$ を得て $v(f(z)) > 2C \ge 2 v(f'(z))$ が成り立つ。
+  \item \textbf{初期近似解の構成：} 第 4 部の Newton 多角形の手続きを適用し、第 $k$ 近似解 $y_k := \sum_{j=1}^{k} c_j t^{\gamma_1 + \cdots + \gamma_j}$ を作る。$f_0(y_k) = t^{d\gamma_1 + \sum_{j=2}^{k} m_{j-1}\gamma_j} f_k(0)$ より $v(f_0(y_k)) \to +\infty$ であるから、ある有限の $k_0$ で $v(f_0(y_{k_0})) > 2C$ となる。$z := y_{k_0}$ の共通分母を $N_0$ とし、$K = \mathbb{C}((t^{1/N_0}))$ 上で補題 5.1 を適用すれば、真の根 $y \in K \subset P$ に 2 次収束する。\hfill $\square$
+\end{enumerate}
+
+\subsection{具体例：$Y^2 - t^3 - t^4 = 0$ における 2 次収束の計算}
+初期近似解 $y_0 := t^{3/2} \in \mathbb{C}[[t^{1/2}]]$ をとると、$f(y_0) = -t^4$（$v = 4$）、$f'(y_0) = 2 t^{3/2}$（$v = 3/2$）より $4 > 2 \cdot (3/2) = 3$（$\delta = 1$）を満たす。
+\begin{itemize}
+  \item $n = 0 \to 1$：$y_1 = t^{3/2} - \frac{-t^4}{2 t^{3/2}} = t^{3/2} + \frac{1}{2} t^{5/2}$、$f(y_1) = \frac{1}{4} t^5$（$v = 5$）。
+  \item $n = 1 \to 2$：$y_2 = t^{3/2} + \frac{1}{2} t^{5/2} - \frac{1}{8} t^{7/2} + \frac{1}{16} t^{9/2} - \frac{1}{32} t^{11/2} + \cdots$、$v(f(y_2)) \ge 7$。
+\end{itemize}
+
+% ===================================================================
+% PART 6
+% ===================================================================
+\section{第 6 部：根の持ち上げ定理と最小の $r$ の決定法}
+
+\subsection{根の持ち上げ命題の完全証明}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{命題 6.1（根の持ち上げ定理）}\\[0.3em]
+    $F(x) \in \mathbb{C}[[t]][x]$ を次数 $d \ge 1$ のモニック多項式とし、$\bar{F}(x) := F(x) \bmod t \in \mathbb{C}[x]$ とおく。$c \in \mathbb{C}$ が $\bar{F}(c) = 0$ を満たすならば、ある正整数 $r$ と $\alpha(t) \in c + t^{1/r}\mathbb{C}[[t^{1/r}]]$ が存在して $F(\alpha(t)) = 0$ を満たす。
+  }%
+}
+
+\paragraph{証明}
+$d \ge 1$ に関する強い帰納法で示す。$d = 1$ のとき $F(x) = x + a_0(t)$（$a_0(0) = -c$）より $\alpha(t) := -a_0(t) \in c + t\mathbb{C}[[t]]$（$r = 1$）が根である。
+
+$d \ge 2$ とし、$\bar{F}(x) = (x - c)^m h_0(x)$（$h_0(c) \neq 0,\ 1 \le m \le d$）と分解する。
+\begin{itemize}
+  \item \textbf{場合 1（$m < d$）：} Hensel の補題より $F(x) = G(x) H(x)$（$\deg G = m < d,\ \bar{G}(x) = (x - c)^m$）と分解される。帰納法の仮定を $G(x)$ と $c$ に適用すれば根 $\alpha(t) \in c + t^{1/r}\mathbb{C}[[t^{1/r}]]$ を得る。
+  \item \textbf{場合 2（$m = d$）：} $x = c + y$ の後に Tschirnhaus 変換 $y = z - \frac{a_{d-1}(t)}{d}$ を行うと、$F_2(z) = z^d + \sum_{i=0}^{d-2} b_i(t) z^i \in \mathbb{C}[[t]][z]$（$v_t(b_i) \ge 1$）を得る。すべて $b_i = 0$ ならば $\alpha(t) = c - \frac{a_{d-1}(t)}{d}$ が根である。そうでなければ $\mu := \min_{0 \le i \le d-2} \frac{v_t(b_i)}{d - i} = \frac{p}{q} > 0$ をとり、$u := t^{1/q},\ z = u^p w$ として $G(w) := u^{-dp} F_2(u^p w) \in \mathbb{C}[[u]][w]$ を作ると、$\bar{G}(w)$ は重複度 $m' < d$ の根 $c' \in \mathbb{C}$ を持つ。場合 1 を適用して $G(\beta(u)) = 0$（$\beta(u) \in c' + u^{1/r'}\mathbb{C}[[u^{1/r'}]]$）を得て、$r := q r'$ とおけば $\alpha(t) := c - \frac{a_{d-1}(t)}{d} + u^p \beta(u) \in c + t^{1/r}\mathbb{C}[[t^{1/r}]]$ が $F(\alpha(t)) = 0$ を満たす。\hfill $\square$
+\end{itemize}
+
+\subsection{命題を用いた Puiseux の定理の証明}
+任意のモニック多項式 $f(Y) \in P[Y]$ に対し、分母を揃えて $f \in \mathbb{C}((s))[Y]$（$s = t^{1/n}$）とし、十分大きな $M \ge 0$ で $F(x) := s^{dM} f(s^{-M} x) \in \mathbb{C}[[s]][x]$ を作る。$\bar{F}(c) = 0$ となる $c \in \mathbb{C}$ をとり命題 6.1 を適用すれば、$F(\alpha(s)) = 0$（$\alpha(s) \in c + s^{1/r}\mathbb{C}[[s^{1/r}]]$）を得て、$y := s^{-M}\alpha(s) \in \mathbb{C}((t^{1/(nr)})) \subset P$ が $f(y) = 0$ を満たす。\hfill $\square$
+
+\subsection{最小の正整数 $r$ の代数的特徴づけと上界}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{命題 6.2（最小の $r$ と既約因子の次数）}\\[0.3em]
+    $P(x) \in \mathbb{C}[[t]][x]$ をモニックな既約多項式とし、$\alpha(t) \in P$ をその 1 つの根とする。このとき $\alpha(t) \in \mathbb{C}[[t^{1/r}]]$ となる最小の正整数 $r$ は
+    \[
+      r = \deg P = [\mathbb{C}((t))(\alpha(t)) : \mathbb{C}((t))]
+    \]
+    に一致する。
+  }%
+}
+
+\paragraph{証明}
+Gauss の補題より $P(x)$ は $\mathbb{C}((t))$ 上でも既約なので $[\mathbb{C}((t))(\alpha(t)) : \mathbb{C}((t))] = \deg P$。一方、$\mathbb{C}((t^{1/r})) / \mathbb{C}((t))$ は巡回群 $\mathbb{Z}/r\mathbb{Z}$ を Galois 群に持つ Galois 拡大であり、中間体は $d \mid r$ に対応する $\mathbb{C}((t^{1/d}))$ に限られる。$r$ の最小性より $\mathbb{C}((t))(\alpha(t)) = \mathbb{C}((t^{1/r}))$ となり $\deg P = r$ を得る。\hfill $\square$
+
+\subsection{Newton 多角形による最小の $r$ の計算法と具体例}
+無平方多項式 $F(x)$ に対し、Newton 多角形の手続きで重複度 $m_s = 1$ に到達するまで各ステップの辺の傾き $-\frac{p_k}{q_k}$（既約分数）を抽出すれば、選んだ分枝の最小の $r$ は $r = q_1 q_2 \cdots q_s$ となる。
+
+例として $F(x) = x^4 - 2 t x^2 - 4 t^2 x + t^2 - t^3$（$c = 0,\ m = 4$）を考えると、第 1 ステップで傾き $-\frac{1}{2}$（$q_1 = 2$）、$u_1 = t^{1/2}$、$c_1 = 1$（$m_1 = 2$）となり、第 2 ステップで傾き $-\frac{1}{2}$（$q_2 = 2$）、$u_2 = t^{1/4}$、$c_2 = \pm 1$（$m_2 = 1$）となって終了する。ゆえに $r = q_1 q_2 = 2 \cdot 2 = 4$ である。
+
+% ===================================================================
+% PART 7
+% ===================================================================
+\section{第 7 部：未定係数法・明示公式・複素解析的証明}
+
+\subsection{未定係数法による係数 $c_k$ の一意構成}
+Newton 多角形の手続きで $m_s = 1$ になるまでの初期多項式 $P_0(u) = c + c_1 u + \cdots + c_N u^N$（$u = t^{1/r}$）を決定し、$x = P_0(u) + u^{N+1} w$ とおけば、$G(u, w) := u^{-E} F(P_0(u) + u^{N+1} w) \in \mathbb{C}[[u]][w]$ は $G(0, 0) = 0$ かつ $A := \frac{\partial G}{\partial w}(0, 0) \in \mathbb{C}^\times$ を満たす。$w(u) = \sum_{j=0}^{\infty} d_j u^j$ を代入すると $d_0 = 0$ であり、すべての $j \ge 1$ で $u^j$ の係数は $A d_j + \Psi_j(d_1, \dots, d_{j-1}) = 0$ という 1 次方程式になるため、$A \neq 0$ よりすべての係数 $c_{N+1+j} = d_j$ が帰納的に一意に定まる。\hfill $\square$
+
+\subsection{係数 $c_k$ の明示公式（Lagrange–Bürmann の反転公式）}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定理 7.2（単根の場合の形式的留数による明示公式）}\\[0.3em]
+    $F(t, x) = F_0(x) + H(t, x)$（$F_0 \in \mathbb{C}[x],\ H \in t\mathbb{C}[[t]][x]$）が $F_0(c) = 0$ かつ $F_0'(c) \neq 0$ を満たすとき、唯一の解 $\alpha(t) \in c + t\mathbb{C}[[t]]$ は
+    \[
+      \alpha(t) = c + \sum_{n=1}^{\infty} \frac{(-1)^n}{n} \, \mathrm{Res}_{x=c} \left( \left(\frac{H(t, x)}{F_0(x)}\right)^n dx \right)
+    \]
+    で与えられる。特に $t^k$ の係数 $c_k$ は $1 \le n \le k$ の有限和で計算できる。
+  }%
+}
+
+\paragraph{証明}
+$F(t, x) = (x - \alpha(t)) Q(t, x)$（$Q(0, c) \neq 0$）より、対数微分に $x$ を掛けて留数をとると $\alpha(t) = \mathrm{Res}_{x=c}\left(\frac{x F_x}{F} dx\right)$ を得る。一方 $\frac{F_x}{F} = \frac{F_0'}{F_0} + \frac{\partial}{\partial x} \log\left(1 + \frac{H}{F_0}\right)$ を展開し、$\mathrm{Res}_{x=c}(x g'(x) dx) = -\mathrm{Res}_{x=c}(g(x) dx)$ を用いれば所望の公式を得る。\hfill $\square$
+
+\subsection{複素関数版（収束 Puiseux の定理）の複素解析による証明}
+
+\noindent\colorbox{theorembg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \textbf{定理 7.3（収束 Puiseux の定理）}\\[0.3em]
+    $F(t, x) \in \mathbb{C}\{t\}[x]$ を原点近傍で正則な係数を持つモニック多項式とし、$F(0, c) = 0$ とする。このとき、ある正整数 $r$、ある正数 $\epsilon > 0$、および $D_\epsilon := \{ u \in \mathbb{C} \mid |u| < \epsilon \}$ 上の正則関数 $\tilde{\alpha}(u) = c + \sum_{k=1}^{\infty} c_k u^k$ が存在して、すべての $u \in D_\epsilon$ で $F(u^r, \tilde{\alpha}(u)) = 0$ を満たす。
+  }%
+}
+
+\paragraph{証明}
+\begin{enumerate}
+  \item \textbf{不分岐被覆空間の構成：} 無平方化により判別式 $\Delta(t) \not\equiv 0$ とする。十分小さな $\delta > 0$ をとり、穴あき円板 $D_\delta^* := \{ t \in \mathbb{C} \mid 0 < |t| < \delta \}$ 上で $\Delta(t) \neq 0$ かつ係数 $a_i(t)$ が $D_\delta$ 上有界とする。正則陰関数定理より、$X := \{ (t, x) \in D_\delta^* \times \mathbb{C} \mid F(t, x) = 0 \} \to D_\delta^*$ は $d$ 葉の不分岐被覆写像である。
+  \item \textbf{べき乗写像による一価化：} $X = \bigsqcup_{j=1}^{s} X_j$ と連結成分に分解し、$X_j \to D_\delta^*$ の葉数を $r_j$ とする。$\pi_1(D_\delta^*) \cong \mathbb{Z}$ より $\pi_{j*}(\pi_1(X_j)) = r_j \mathbb{Z}$ である。$\epsilon := \delta^{1/r_j}$ とし、$p_j : D_\epsilon^* \to D_\delta^*$（$u \mapsto u^{r_j}$）の持ち上げ定理より、正則写像 $\tilde{p}_j(u) = (u^{r_j}, \tilde{\alpha}_j(u))$ が得られ、$F(u^{r_j}, \tilde{\alpha}_j(u)) = 0$ を満たす。
+  \item \textbf{Riemann の除去可能特異点定理：} 係数の有界性（$|a_i(t)| \le M$）から根は $|\tilde{\alpha}_j(u)| \le 1 + M$ と有界である。よって $\tilde{\alpha}_j(u)$ は $u = 0$ まで正則に拡張され、収束べき級数 $\sum_{k=0}^{\infty} c_{j, k} u^k$ となる。
+  \item \textbf{極限：} $F(t, x) = \prod_{j=1}^{s} \prod_{k=0}^{r_j - 1} (x - \tilde{\alpha}_j(\zeta_{r_j}^k u_j))$ において $t \to 0$ とすると $F(0, x) = \prod_{j=1}^{s} (x - c_{j, 0})^{r_j}$ を得る。$F(0, c) = 0$ よりある $j$ で $c_{j, 0} = c$ である。\hfill $\square$
+\end{enumerate}
+
+% ===================================================================
+% PART 8
+% ===================================================================
+\section{第 8 部：参考文献}
+\begin{enumerate}
+  \item V. Puiseux, \textit{Recherches sur les fonctions algébriques}, Journal de Mathématiques Pures et Appliquées \textbf{15} (1850), 365–480.
+  \item R. J. Walker, \textit{Algebraic Curves}, Princeton University Press, Princeton, NJ, 1950.
+  \item E. Brieskorn and H. Knörrer, \textit{Plane Algebraic Curves}, Birkhäuser Verlag, Basel, 1986.
+  \item J.-P. Serre, \textit{Local Fields}, Graduate Texts in Mathematics, Vol. 67, Springer-Verlag, New York, 1979.
+  \item O. Forster, \textit{Lectures on Riemann Surfaces}, Graduate Texts in Mathematics, Vol. 81, Springer-Verlag, New York, 1981.
+  \item T. Kato, \textit{Perturbation Theory for Linear Operators}, Classics in Mathematics, Springer-Verlag, Berlin, 1995.
+  \item D. Maclagan and B. Sturmfels, \textit{Introduction to Tropical Geometry}, Graduate Studies in Mathematics, Vol. 161, American Mathematical Society, Providence, RI, 2015.
+  \item S. S. Abhyankar, \textit{Two notes on formal power series}, Proceedings of the American Mathematical Society \textbf{7} (1956), no. 5, 903–905.
+  \item K. S. Kedlaya, \textit{The algebraic closure of the power series field in positive characteristic}, Proceedings of the American Mathematical Society \textbf{129} (2001), no. 12, 3461–3470.
+  \item G. Christol, \textit{Ensembles presque periodiques $k$-reconnaissables}, Theoretical Computer Science \textbf{9} (1979), no. 1, 141–145.
+  \item R. P. Stanley, \textit{Enumerative Combinatorics, Volume 2}, Cambridge Studies in Advanced Mathematics, Vol. 62, Cambridge University Press, Cambridge, 1999.
+\end{enumerate}
+
+\end{document}
