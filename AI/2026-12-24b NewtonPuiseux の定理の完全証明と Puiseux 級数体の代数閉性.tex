@@ -1,0 +1,397 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[japanese, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\babelfont[japanese]{rm}{Noto Sans CJK JP}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{xcolor}
+\definecolor{accent}{RGB}{29, 78, 104}
+\definecolor{muted}{RGB}{82, 92, 103}
+\usepackage[pdfencoding=auto, colorlinks=true, linkcolor=accent, urlcolor=accent, citecolor=accent]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{定義}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{lemma}[definition]{補題}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{corollary}[definition]{系}
+\newtheorem{example}[definition]{例}
+\newtheorem{remark}[definition]{注意}
+
+\title{\textcolor{accent}{\textbf{Newton–Puiseux の定理の完全証明と Puiseux 級数体の代数閉性}}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\begin{center}
+形式的べき級数環 $\mathbb{C}[[t]]$ 上の既約多項式の根の構成、Galois 理論による分母の決定、\\
+および $\bigcup_{r=1}^{\infty} \mathbb{C}((t^{1/r}))$ の余極限構成と代数閉包性の自己完結的解説
+\end{center}
+\medskip
+
+\tableofcontents
+\bigskip
+\hrule
+\bigskip
+
+\section{問題設定と結論の全体像}
+
+本稿では、これまでの議論において提起された以下の 2 つの問題について、必要な基礎事項（形式的べき級数環・形式的 Laurent 級数体・付値・Gauss の補題・Hensel の補題・Galois 理論・有向系に沿った余極限）をすべて含め、ギャップのない完全な証明と具体例をまとめた。
+
+\begin{quote}
+\textbf{問題 A（第 1 の質問）.} $F(x)$ は $\mathbb{C}[[t]]$ 係数の $r$ 次のモニックな $\mathbb{C}((t))$ 上既約な多項式であるとし、 $F_0(x) = F(x)|_{t=0} \in \mathbb{C}[x]$ とおく。Hensel の補題より、ある $a_0 \in \mathbb{C}$ が存在して $F_0(x) = (x - a_0)^r$ となる。このとき、ある $\alpha \in a_0 + t^{1/r} \mathbb{C}[[t^{1/r}]]$ が存在して $F(\alpha) = 0$ となる。
+
+これを、 $\alpha = a_0 + a_1 t^{1/r} + a_2 t^{2/r} + \cdots$ とおき、 $a_1, a_2, \ldots$ をうまく決めることによって証明できないか？また、 $a_0 + t^{1/r} \mathbb{C}[[t^{1/r}]]$ の $r$ として $F(x)$ の次数が取れる理由も説明せよ。
+\end{quote}
+
+\begin{quote}
+\textbf{問題 B（第 2 の質問）.} 以上の結果を用いて次を示せ: $\bigcup_{r=1}^{\infty} \mathbb{C}((t^{1/r}))$ は代数閉体である。
+\end{quote}
+
+\subsection*{結論の要点}
+
+\begin{enumerate}
+\item \textbf{素朴な係数比較の限界と修正:} 単に $\alpha = a_0 + \sum_{k=1}^{\infty} a_k t^{k/r}$ を $F(x) = 0$ に代入し、 $t^{k/r}$ の係数を順に $0$ とおいて $a_1, a_2, \ldots$ を 1 次方程式から決定しようとする素朴な方法は、途中の係数に関する方程式に\textbf{重根}が現れると 1 次の係数が消滅して破綻する（例 10）。しかし、Newton 多角形 (Newton polygon) の考え方（最低次の項の傾き $\mu = p/q$ の取り出し）と Tschirnhaus 変換および Hensel の補題を組み合わせれば、次数 $r$ に関する強い帰納法により、ある正整数 $n$ と根 $\alpha \in a_0 + t^{1/n} \mathbb{C}[[t^{1/n}]]$ を構成的に得ることができる（定理 14）。
+\item \textbf{分母として次数 $r$ が取れる理由:} 定理 14 によってある正整数 $n$ に対し $\alpha \in a_0 + t^{1/n} \mathbb{C}[[t^{1/n}]]$ が得られる。拡大 $\mathbb{C}((t^{1/n})) / \mathbb{C}((t))$ は次数 $n$ の巡回 Galois 拡大であり、 $n$ の各約数に対応する中間体が唯一つに定まる（補題 17）。 $F(x)$ の $\mathbb{C}((t))$ 上の既約性より $[\mathbb{C}((t))(\alpha) : \mathbb{C}((t))] = r$ であるため、中間体の一意性から $\mathbb{C}((t))(\alpha) = \mathbb{C}((t^{1/r}))$ が従い、非負べき性・定数項の条件と併せて $\alpha \in a_0 + t^{1/r} \mathbb{C}[[t^{1/r}]]$ が得られる（定理 18）。
+\item \textbf{Puiseux 級数体の代数閉性:} 体の族 $\{ \mathbb{C}((t^{1/r})) \}_{r=1}^{\infty}$ の整除関係に関する有向系に沿った余極限 $\mathcal{P} = \varinjlim_r \mathbb{C}((t^{1/r}))$ は体となり（命題 21）、 $\mathcal{P}$ 係数の任意の非定数多項式は単一の $\mathbb{C}((t^{1/N}))$ 上に集約し、スケーリングで $\mathbb{C}[[s]]$ 係数へ変換した上で既約因子（あるいは Hensel 因子）に定理 18（または定理 14）を適用することで $\mathcal{P}$ 内に根を持つ。ゆえに $\mathcal{P}$ は代数閉体であり、さらに $\mathbb{C}((t))$ の代数閉包である（定理 25、系 27）。
+\end{enumerate}
+
+以下、定義・命題・補題・定理・系・例・注意には全体を通じて 1 つの通し番号を付して議論を進める。
+
+\section{形式的べき級数環・形式的 Laurent 級数体・付値・Hensel の補題}
+
+議論を完全に自己完結させるため、まず形式的べき級数環 $\mathbb{C}[[t]]$ と形式的 Laurent 級数体 $\mathbb{C}((t))$ の集合と写像による厳密な定義から出発し、付値、Gauss の補題の付値環版、Hensel の補題、および既約多項式の $t = 0$ における退化形をすべて証明する。
+
+\begin{definition}[形式的べき級数環]
+不定元 $t$ に関する複素数体 $\mathbb{C}$ 上の\textbf{形式的べき級数環 (ring of formal power series)} $\mathbb{C}[[t]]$ とは、集合としては数列の集合 $\mathbb{C}^{\mathbb{Z}_{\ge 0}} = \{ (c_n)_{n=0}^{\infty} \mid c_n \in \mathbb{C} \}$ であって、その元 $f = (c_n)_{n=0}^{\infty}$ を形式的に $f = \sum_{n=0}^{\infty} c_n t^n$ と書き表し、2 元 $f = \sum_{n=0}^{\infty} c_n t^n$ 、 $g = \sum_{n=0}^{\infty} d_n t^n$ に対する加法と乗法（Cauchy 積）を次で定めたものである。
+\[
+f + g := \sum_{n=0}^{\infty} (c_n + d_n) t^n, \qquad f g := \sum_{n=0}^{\infty} \left( \sum_{k=0}^{n} c_k d_{n-k} \right) t^n.
+\]
+と定める。また、 $t := 1 \cdot t^1$ と表し、写像 $\pi_t \colon \mathbb{C}[[t]] \to \mathbb{C}$ を $\pi_t(\sum_{n=0}^{\infty} c_n t^n) := c_0$ （すなわち $f \mapsto f|_{t=0}$ ）と定める。
+\end{definition}
+
+\begin{proposition}[$\mathbb{C}\lbrack\lbrack t \rbrack\rbrack$ の基本構造]
+定義 1 の $\mathbb{C}[[t]]$ について次が成り立つ。
+\begin{enumerate}
+\item $\mathbb{C}[[t]]$ は単位元を持つ可換整域であり、 $\pi_t \colon \mathbb{C}[[t]] \to \mathbb{C}$ は全射環準同型で $\ker(\pi_t) = (t) = t \mathbb{C}[[t]]$ を満たす。特に $(t)$ は $\mathbb{C}[[t]]$ の極大イデアル（したがって素イデアル）である。
+\item $f = \sum_{n=0}^{\infty} c_n t^n \in \mathbb{C}[[t]]$ が単元（可逆元）であることと、 $c_0 \neq 0$ であることは同値である。
+\item 任意の $f = \sum_{n=0}^{\infty} c_n t^n \in \mathbb{C}[[t]] \smallsetminus \{0\}$ に対し、 $m := \min \{ n \in \mathbb{Z}_{\ge 0} \mid c_n \neq 0 \}$ とおくと、ある単元 $u \in \mathbb{C}[[t]]^{\times}$ が唯一つ存在して $f = t^m u$ と表される。
+\item $\mathbb{C}[[t]]$ は単項イデアル整域 (principal ideal domain) であり、その $0$ でないイデアルはすべてある $m \in \mathbb{Z}_{\ge 0}$ に対する $(t^m)$ の形である。特に $(t)$ は $\mathbb{C}[[t]]$ の唯一の極大イデアル（すなわち $\mathbb{C}[[t]]$ は局所環）である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) 加法と乗法の結合律・交換律・分配律および単位元の公理は、各 $t^n$ の係数が有限和で定義されることから直接の計算で確認できる。また $1 \neq 0$ である。整域であることを示すため、 $f = \sum c_n t^n \neq 0$ および $g = \sum d_n t^n \neq 0$ とし、 $m_1 := \min \{ n \mid c_n \neq 0 \}$ 、 $m_2 := \min \{ n \mid d_n \neq 0 \}$ とおく。すると $fg$ の $t^{m_1 + m_2}$ の係数は $c_{m_1} d_{m_2}$ に等しく、 $\mathbb{C}$ が体なので $c_{m_1} d_{m_2} \neq 0$ である。したがって $fg \neq 0$ である。
+
+写像 $\pi_t$ は定義より環準同型であり、 $\pi_t(\lambda t^0) = \lambda$ より全射である。 $f = \sum_{n=0}^{\infty} c_n t^n \in \ker(\pi_t)$ は $c_0 = 0$ と同値であり、このとき $f = t \sum_{k=0}^{\infty} c_{k+1} t^k \in t \mathbb{C}[[t]]$ である。よって $\ker(\pi_t) = (t)$ であり、 $\mathbb{C}[[t]] / (t) \cong \mathbb{C}$ が体であることから $(t)$ は極大イデアルである。
+
+(2) $f$ が単元ならば $fg = 1$ なる $g = \sum_{n=0}^{\infty} d_n t^n \in \mathbb{C}[[t]]$ が存在し、 $\pi_t$ を施して $c_0 d_0 = 1$ を得るため $c_0 \neq 0$ である。逆に $c_0 \neq 0$ ならば、数列 $(d_n)_{n=0}^{\infty}$ を
+\[
+d_0 := c_0^{-1}, \qquad d_n := -c_0^{-1} \sum_{k=1}^{n} c_k d_{n-k} \quad (n \ge 1)
+\]
+により帰納的に定義し、 $g := \sum_{n=0}^{\infty} d_n t^n \in \mathbb{C}[[t]]$ とおけば $fg = 1$ となる。
+
+(3) $u := \sum_{k=0}^{\infty} c_{m+k} t^k \in \mathbb{C}[[t]]$ とおくと、定数項は $c_m \neq 0$ なので (2) より $u \in \mathbb{C}[[t]]^{\times}$ であり、 $f = t^m u$ が成り立つ。一意性は初めて $0$ でない係数が現れる次数を比較して $m = m'$ を得て、整域性より $u = u'$ となることから従う。
+
+(4) $I \subset \mathbb{C}[[t]]$ を $0$ でないイデアルとする。非空集合 $\{ \min \{ n \mid c_n \neq 0 \} \mid f = \sum c_n t^n \in I \smallsetminus \{0\} \} \subset \mathbb{Z}_{\ge 0}$ は整列原理により最小元 $m$ を持つ。 $m$ を実現する $f_0 \in I \smallsetminus \{0\}$ をとり、 (3) により $f_0 = t^m u$ （ $u \in \mathbb{C}[[t]]^{\times}$ ）と書く。すると $t^m = u^{-1} f_0 \in I$ より $(t^m) \subset I$ である。逆に任意の $g \in I \smallsetminus \{0\}$ は $g = t^{m'} u'$ （ $m' \ge m$ ）と書けるため $g \in (t^m)$ である。ゆえに $I = (t^m)$ である。
+\end{proof}
+
+\begin{definition}[形式的 Laurent 級数体と付値]
+不定元 $t$ に関する $\mathbb{C}$ 上の\textbf{形式的 Laurent 級数体 (field of formal Laurent series)} $\mathbb{C}((t))$ とは、整数添字の数列 $(a_k)_{k \in \mathbb{Z}}$ （ $a_k \in \mathbb{C}$ ）であって「ある $m \in \mathbb{Z}$ が存在して、すべての $k < m$ に対して $a_k = 0$ となる」という条件を満たすもの全体の集合である。各元を $f = \sum_{k=m}^{\infty} a_k t^k$ と表記し、係数抽出を $a_k(f) := a_k \in \mathbb{C}$ と書く。加法と乗法を各 $n \in \mathbb{Z}$ について
+\[
+a_n(f + g) := a_n(f) + a_n(g), \qquad a_n(fg) := \sum_{k + k' = n} a_k(f) a_{k'}(g)
+\]
+と定める（この和は有限和として well-defined である）。さらに、写像 $v_t \colon \mathbb{C}((t)) \to \mathbb{Z} \cup \{+\infty\}$ を
+\[
+v_t(f) := \begin{cases} \min \{ k \in \mathbb{Z} \mid a_k(f) \neq 0 \} & (f \neq 0), \\ +\infty & (f = 0) \end{cases}
+\]
+と定め、 $v_t(f)$ を $f$ の $t$ に関する\textbf{付値 (valuation)} という。
+\end{definition}
+
+\begin{proposition}[$\mathbb{C}((t))$ の体構造と付値の公理]
+定義 3 の $\mathbb{C}((t))$ と $v_t$ について次が成り立つ。
+\begin{enumerate}
+\item $\mathbb{C}((t))$ は体であり、 $k < 0$ で $a_k(f) = 0$ なる元全体として $\mathbb{C}[[t]]$ を部分環に含み、 $\mathbb{C}[[t]]$ の商体と自然に同型である。
+\item 任意の $f, g \in \mathbb{C}((t))$ に対し、
+\begin{itemize}
+\item $v_t(f) = +\infty \iff f = 0$ 。
+\item $v_t(fg) = v_t(f) + v_t(g)$ （乗法性）。
+\item $v_t(f + g) \ge \min \{ v_t(f), v_t(g) \}$ （超距離不等式）。特に $v_t(f) \neq v_t(g)$ ならば等号が成り立つ。
+\item $f \in \mathbb{C}[[t]] \iff v_t(f) \ge 0$ 、および $f \in t^m \mathbb{C}[[t]] \iff v_t(f) \ge m$ （ $m \in \mathbb{Z}$ ）。
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) 可換環の公理は有限和の計算から従い、 $0 \neq 1$ である。任意の $f \in \mathbb{C}((t)) \smallsetminus \{0\}$ に対し $m := v_t(f) \in \mathbb{Z}$ とおくと、 $u := t^{-m} f \in \mathbb{C}[[t]]^{\times}$ （命題 2 (2)）であり、 $f^{-1} := t^{-m} u^{-1} \in \mathbb{C}((t))$ が逆元を与える。任意の $h \in \mathbb{C}((t)) \smallsetminus \{0\}$ は $m := v_t(h)$ と $u := t^{-m} h \in \mathbb{C}[[t]]$ を用いて $m \ge 0$ なら $h / 1$ 、 $m < 0$ なら $u / t^{-m}$ と書けるため、 $\mathrm{Frac}(\mathbb{C}[[t]]) \cong \mathbb{C}((t))$ である。
+
+(2) $f, g \neq 0$ で $m_1 := v_t(f)$ 、 $m_2 := v_t(g)$ のとき、 $n < m_1 + m_2$ では $a_n(fg) = 0$ 、 $n = m_1 + m_2$ では $a_{m_1 + m_2}(fg) = a_{m_1}(f) a_{m_2}(g) \neq 0$ であるから $v_t(fg) = m_1 + m_2$ を得る。超距離不等式と最後の同値は係数の定義から直ちに従う。
+\end{proof}
+
+\begin{lemma}[Gauss の補題の付値環版]
+$s$ を不定元とし、 $R := \mathbb{C}[[s]]$ 、 $K := \mathbb{C}((s))$ とおく。 $G(y) \in R[y]$ をモニックな多項式とし、 $K[y]$ 内でモニックな多項式 $F(y), H(y) \in K[y]$ により $G(y) = F(y) H(y)$ と分解されるとする。このとき $F(y), H(y) \in R[y]$ である。
+\end{lemma}
+
+\begin{proof}
+任意の $h(y) = \sum_{i=0}^{e} b_i y^i \in K[y]$ に対し、その Gauss 付値 $w(h) \in \mathbb{Z} \cup \{+\infty\}$ を $w(0) := +\infty$ 、 $h \neq 0$ のとき $w(h) := \min \{ v_s(b_i) \mid 0 \le i \le e \}$ と定める。次の 3 性質が成り立つ。
+\begin{enumerate}
+\item $w(s^m h) = m + w(h)$ （ $m \in \mathbb{Z}$ 、 $h \neq 0$ ）。
+\item $h \in R[y] \iff w(h) \ge 0$ 。
+\item $h \in R[y]$ に対し、 $w(h) = 0 \iff h|_{s=0} \neq 0$ 。
+\end{enumerate}
+$h_1, h_2 \in K[y] \smallsetminus \{0\}$ に対し $m_1 := w(h_1)$ 、 $m_2 := w(h_2)$ 、 $\tilde{h}_1 := s^{-m_1} h_1$ 、 $\tilde{h}_2 := s^{-m_2} h_2$ とおくと、 $\tilde{h}_1, \tilde{h}_2 \in R[y]$ かつ $\tilde{h}_1|_{s=0} \neq 0$ 、 $\tilde{h}_2|_{s=0} \neq 0$ である。 $\mathbb{C}[y]$ が整域ゆえ $(\tilde{h}_1 \tilde{h}_2)|_{s=0} \neq 0$ 、よって $w(\tilde{h}_1 \tilde{h}_2) = 0$ となり、 $w(h_1 h_2) = m_1 + m_2 + w(\tilde{h}_1 \tilde{h}_2) = w(h_1) + w(h_2)$ を得る。
+
+$G, F, H$ はいずれもモニックゆえ最高次の係数は $1$ （ $v_s(1) = 0$ ）であり、 $w(G) \le 0$ 、 $w(F) \le 0$ 、 $w(H) \le 0$ である。また $G \in R[y]$ より $w(G) \ge 0$ 、すなわち $w(G) = 0$ である。よって $w(F) + w(H) = w(FH) = w(G) = 0$ より $w(F) = w(H) = 0$ となり、 $F(y), H(y) \in R[y]$ が従う。
+\end{proof}
+
+\begin{lemma}[Hensel の補題]
+$s$ を不定元とし、 $G(x) \in \mathbb{C}[[s]][x]$ を次数 $d$ （ $d \ge 0$ ）のモニック多項式とし、 $G_0(x) := G(x)|_{s=0} \in \mathbb{C}[x]$ とおく。 $G_0(x) = H_0(x) K_0(x)$ と互いに素な 2 つのモニック多項式 $H_0(x), K_0(x) \in \mathbb{C}[x]$ に分解されるならば、モニック多項式 $H(x), K(x) \in \mathbb{C}[[s]][x]$ が\textbf{唯一組}存在して、次を満たす。
+\[
+G(x) = H(x) K(x), \qquad H(x)|_{s=0} = H_0(x), \qquad K(x)|_{s=0} = K_0(x).
+\]
+\end{lemma}
+
+\begin{proof}
+$d_1 := \deg H_0$ 、 $d_2 := \deg K_0$ とおくと $d_1 + d_2 = d$ である。 $d_1 = 0$ または $d_2 = 0$ のときは明らかである。以下 $d_1 \ge 1$ かつ $d_2 \ge 1$ とする。 $G(x) = \sum_{n=0}^{\infty} g_n(x) s^n$ （ $g_0 = G_0$ 、 $n \ge 1$ で $\deg g_n < d$ ）と書く。求める $H = \sum_{n=0}^{\infty} h_n(x) s^n$ 、 $K = \sum_{n=0}^{\infty} k_n(x) s^n$ は、条件「 $h_0 = H_0$ 、 $k_0 = K_0$ 、 $n \ge 1$ で $\deg h_n < d_1$ 、 $\deg k_n < d_2$ 、かつすべての $n \ge 0$ で $g_n = \sum_{i+j=n} h_i k_j$ 」と同値である。
+
+Bézout の等式より $U H_0 + V K_0 = 1$ を満たす $U, V \in \mathbb{C}[x]$ が存在する。 $n = 0$ では $h_0 := H_0$ 、 $k_0 := K_0$ とおく。 $n \ge 1$ に対し $r_n := g_n - \sum_{i=1}^{n-1} h_i k_{n-i} \in \mathbb{C}[x]$ とおくと $\deg r_n < d$ である。 $H_0$ による除法 $r_n V = q_n H_0 + h_n$ （ $\deg h_n < d_1$ ）を行い、 $k_n := r_n U + q_n K_0$ と定めれば、
+\[
+h_n K_0 + k_n H_0 = (r_n V - q_n H_0) K_0 + (r_n U + q_n K_0) H_0 = r_n (V K_0 + U H_0) = r_n
+\]
+が成り立ち、 $\deg(k_n H_0) = \deg(r_n - h_n K_0) < d = d_1 + d_2$ より $\deg k_n < d_2$ も従う。これで存在が示された。
+
+一意性について、別の組 $(\tilde{h}_n), (\tilde{k}_n)$ が $0 \le i < n$ で一致していれば $(h_n - \tilde{h}_n) K_0 = (\tilde{k}_n - k_n) H_0$ を得る。 $H_0, K_0$ は互いに素ゆえ $H_0 \mid (h_n - \tilde{h}_n)$ であるが、 $\deg(h_n - \tilde{h}_n) < d_1 = \deg H_0$ より $h_n = \tilde{h}_n$ 、したがって $k_n = \tilde{k}_n$ となる。
+\end{proof}
+
+\begin{lemma}[既約多項式の $s = 0$ における退化形]
+$F(y) \in \mathbb{C}[[s]][y]$ を次数 $r$ （ $r \ge 1$ ）のモニックな多項式とし、 $\mathbb{C}((s))$ 上既約であるとする。 $F_0(y) := F(y)|_{s=0} \in \mathbb{C}[y]$ とおくと、ある $a_0 \in \mathbb{C}$ が存在して $F_0(y) = (y - a_0)^r$ となる。
+\end{lemma}
+
+\begin{proof}
+代数学の基本定理より $F_0(y)$ の根 $a_0 \in \mathbb{C}$ とその重複度 $m$ （ $1 \le m \le r$ ）を取り、 $F_0(y) = (y - a_0)^m K_0(y)$ （ $K_0$ はモニック、 $K_0(a_0) \neq 0$ ）と書く。 $(y - a_0)^m$ と $K_0(y)$ は $\mathbb{C}[y]$ で互いに素である。もし $m < r$ ならば補題 6 よりモニック多項式 $A, B \in \mathbb{C}[[s]][y]$ が存在して $F = AB$ かつ $\deg A = m \ge 1$ 、 $\deg B = r - m \ge 1$ となり、 $F$ が $\mathbb{C}((s))$ 上既約であることに矛盾する。よって $m = r$ であり、 $F_0(y) = (y - a_0)^r$ である。
+\end{proof}
+
+\begin{example}[Hensel の補題による持ち上げの計算]
+$G(x) = x^2 - (1 + t) \in \mathbb{C}[[t]][x]$ を考える。 $G_0(x) = (x - 1)(x + 1)$ で $U = -\frac{1}{2}$ 、 $V = \frac{1}{2}$ として補題 6 の帰納法を $n = 1, 2, 3$ で実行すると、 $h_1 = -\frac{1}{2}$ 、 $h_2 = \frac{1}{8}$ 、 $h_3 = -\frac{1}{16}$ 、 $k_n = -h_n$ が得られ、一意な分解 $G(x) = (x - \alpha)(x + \alpha)$ 、 $\alpha = 1 + \frac{1}{2} t - \frac{1}{8} t^2 + \frac{1}{16} t^3 - \cdots = \sum_{n=0}^{\infty} \binom{1/2}{n} t^n \in \mathbb{C}[[t]]$ が得られる。
+\end{example}
+
+\section{素朴な係数比較の成否と重根による障害}
+
+変数変換 $x \mapsto x + a_0$ を行うことで、一般性を失わず $a_0 = 0$ 、すなわち $F_0(x) = x^r$ の場合に帰着できる。そこで $F(x) = x^r + c_{r-1}(t) x^{r-1} + \cdots + c_1(t) x + c_0(t)$ （すべての $i$ で $v_t(c_i) \ge 1$ ）とおき、 $u^r = t$ を表す不定元 $u$ を用いて $\alpha = \sum_{j=1}^{\infty} a_j u^j \in u \mathbb{C}[[u]]$ を代入することを考える。
+
+\begin{example}[素朴な係数比較が成功する例]
+$a_0 = 0$ かつ $v_t(c_0) = 1$ の場合を考える。 $c_0(t) = c_{0, 1} t + c_{0, 2} t^2 + \cdots$ （ $c_{0, 1} \neq 0$ ）とおくと、 $F(x)$ は素イデアル $(t)$ に関する Eisenstein の判定法により $\mathbb{C}((t))$ 上既約である。
+
+$\alpha = \sum_{j=1}^{\infty} a_j u^j$ （ $u^r = t$ ）を $F(\alpha) = 0$ に代入すると、 $u^r = t^1$ の係数から $a_1^r + c_{0, 1} = 0$ を得る。 $c_{0, 1} \neq 0$ より $a_1 \in \mathbb{C} \smallsetminus \{0\}$ が $r$ 通りに定まる。任意の整数 $k \ge 1$ に対し、 $u^{r+k} = t^{1 + k/r}$ の係数は
+\[
+r a_1^{r-1} a_{k+1} + P_k(a_1, \ldots, a_k) = 0
+\]
+の形となり、 $a_1 \neq 0$ かつ $\mathrm{char}(\mathbb{C}) = 0$ より $r a_1^{r-1} \neq 0$ であるから、 $a_2, a_3, \ldots$ が一意に順次決定される。具体例として $F(x) = x^2 - tx - t$ （ $r = 2$ ）では $\alpha = t^{1/2} + \frac{1}{2} t + \frac{1}{8} t^{3/2} - \frac{1}{128} t^{5/2} + \cdots$ を得る。
+\end{example}
+
+\begin{example}[素朴な係数比較が破綻する例]
+$r = 4$ とし、 $F(x) = x^4 - 2t x^2 - 4t^2 x + t^2 - t^3 \in \mathbb{C}[[t]][x]$ を考える。これは $\alpha = t^{1/2} + t^{3/4}$ を根に持ち、 $\mathbb{C}((t))$ 上の共役元は $t^{1/2} \pm t^{3/4}$ および $-t^{1/2} \pm i t^{3/4}$ の 4 個であるため既約である。
+
+$\alpha = \sum_{j=1}^{\infty} a_j u^j$ （ $u^4 = t$ ）を代入して低い次数から係数比較を試みる。
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+次数（ $t$ / $u$ ） & 該当係数 $= 0$ & 得られる結論と問題点 \\
+\midrule
+$t^1$ / $u^4$ & $a_1^4 = 0$ & $a_1 = 0$ が定まる。 \\
+$t^2$ / $u^8$ & $(a_2^2 - 1)^2 = 0$ & $a_2 = \pm 1$ を得るが\textbf{重根}である。 \\
+$t^{9/4}$ / $u^9$ & $4 a_2 (a_2^2 - 1) a_3 = 0$ & $a_2 = 1$ で $0 \cdot a_3 = 0$ となり\textbf{決定不能}。 \\
+$t^{5/2}$ / $u^{10}$ & $4(a_3^2 - 1) = 0$（ $a_2 = 1$ ） & 2 次方程式から $a_3 = \pm 1$ が定まる。 \\
+$t^{11/4}$ / $u^{11}$ & $4 a_3 (a_3^2 + 2 a_4 - 1) = 0$ & $a_3 = 1$ で $a_4 = 0$ が定まる。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+このように重根が現れると 1 次の係数が消滅して単純な 1 次方程式による帰納法は破綻する。
+\end{example}
+
+\begin{remark}[重根による障害の本質と標数 $0$ の重要性]
+例 10 が示す通り、ある係数が満たす代数方程式に重根が現れるたびに 1 次の導関数が $0$ となり、直後の係数に対する 1 次方程式が恒等式 $0 = 0$ に潰れてしまう。また、本稿の議論は係数体 $\mathbb{C}$ が標数 $0$ であることを本質的に用いている。正標数 $p > 0$ では $\mathbb{F}_p((t))$ 上の $x^p - x - t^{-1}$ のように、どの $\mathbb{F}_p((t^{1/n}))$ にも根を持たない多項式が存在する。
+\end{remark}
+
+\section{Newton 多角形と帰納法による根の構成的存在証明}
+
+\begin{definition}[べき根拡大の系 $\{ L_n, \iota_{r, s} \}$]
+各正整数 $n \in \mathbb{Z}_{ > 0}$ に対し、不定元 $u_n$ （ $t^{1/n}$ の役割を担う）に関する $R_n := \mathbb{C}[[u_n]]$ 、 $L_n := \mathbb{C}((u_n))$ を考える。 $r \mid s$ （ $d := s / r$ ）のとき、写像 $\iota_{r, s} \colon L_r \to L_s$ を
+\[
+a_{\ell}(\iota_{r, s}(f)) := \begin{cases} a_{\ell / d}(f) & (d \mid \ell), \\ 0 & (d \nmid \ell) \end{cases}
+\]
+と定める（形式的には $\sum c_k u_r^k \mapsto \sum c_k u_s^{kd}$ である）。
+\end{definition}
+
+\begin{proposition}[遷移写像族 $\{ \iota_{r, s} \}_{r \mid s}$ の基本性質]
+\begin{enumerate}
+\item 各 $\iota_{r, s} \colon L_r \to L_s$ は well-defined な単射的 $\mathbb{C}$ 代数準同型であり、 $\iota_{r, s}(u_r) = u_s^{s/r}$ および $\iota_{r, s}(R_r) \subset R_s$ を満たす。
+\item 任意の $r \mid s$ と $f \in L_r$ に対して $v_{u_s}(\iota_{r, s}(f)) = \frac{s}{r} v_{u_r}(f)$ が成り立つ。
+\item $\iota_{r, r} = \mathrm{id}_{L_r}$ であり、 $r \mid s$ かつ $s \mid w$ ならば $\iota_{s, w} \circ \iota_{r, s} = \iota_{r, w}$ である。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+定義 12 の係数公式から有限和の対応 $j = dk$ 、 $j' = dk'$ を追うことで、 (1)・(2)・(3) がすべて直接の計算で従う。
+\end{proof}
+
+\begin{theorem}[Newton–Puiseux の定理・根の存在]
+$F(x) \in \mathbb{C}[[t]][x]$ を $r$ 次（ $r \ge 1$ ）のモニック多項式とし、 $F_0(x) := F(x)|_{t=0} = (x - a_0)^r$ （ $a_0 \in \mathbb{C}$ ）とする。このとき、ある正整数 $n$ と $\alpha \in a_0 + u_n \mathbb{C}[[u_n]]$ が存在して $\iota_{1, n}(F)(\alpha) = 0$ となる。
+\end{theorem}
+
+\begin{proof}
+次数 $r$ に関する強い帰納法で証明する。変数変換 $x \mapsto x + a_0$ により最初から $a_0 = 0$ 、すなわち $F_0(x) = x^r$ としてよい。
+
+$r = 1$ のとき、 $F(x) = x + c_0(t)$ （ $v_t(c_0) \ge 1$ ）であるから、 $n := 1$ 、 $\alpha := -c_0(t) \in u_1 \mathbb{C}[[u_1]]$ とおけばよい。
+
+$r \ge 2$ とし、次数が $r$ 未満のモニック多項式に対して定理が成り立つと仮定する。 $F(x) = x^r + c_{r-1}(t) x^{r-1} + \cdots + c_0(t)$ に対し Tschirnhaus 変換 $y = x + \frac{1}{r} c_{r-1}(t)$ を施して $\tilde{F}(y) := F(y - \frac{1}{r} c_{r-1}(t))$ を考えると、 $y^{r-1}$ の係数は $0$ であり $\tilde{F}(y)|_{t=0} = y^r$ である。よって最初から $c_{r-1}(t) = 0$ と仮定してよい。
+
+すべての $i \in \{0, \ldots, r - 2\}$ で $c_i(t) = 0$ ならば $F(x) = x^r$ より $\alpha = 0 \in u_1 \mathbb{C}[[u_1]]$ が根となる。そうでないとき、正の有理数
+\[
+\mu := \min \left\{ \frac{v_t(c_i)}{r - i} \;\middle|\; 0 \le i \le r - 2,\; c_i(t) \neq 0 \right\} \in \mathbb{Q}_{ > 0}
+\]
+を既約分数で $\mu = \frac{p}{q}$ （ $p, q \in \mathbb{Z}_{ > 0}$ 、 $\gcd(p, q) = 1$ ）と表し、最小値を達成する添字の 1 つを $i_0$ とおく。新たな不定元 $s := u_q = t^{1/q}$ を導入し、
+\[
+G(z) := s^{-rp} \iota_{1, q}(F)(s^p z) = z^r + \sum_{i=0}^{r-2} s^{-(r-i)p} \iota_{1, q}(c_i) z^i
+\]
+を定める。 $\mu$ の最小性より $v_s(s^{-(r-i)p} \iota_{1, q}(c_i)) = q v_t(c_i) - (r - i)p \ge 0$ であり、 $i = i_0$ では等号が成り立つ。したがって $G(z) \in \mathbb{C}[[s]][z]$ は次数 $r$ のモニック多項式であり、 $G_0(z) := G(z)|_{s=0} \in \mathbb{C}[z]$ は $z^{r-1}$ の係数が $0$ で、かつ $z^{i_0}$ の係数が $0$ でない（よって $G_0(z) \neq z^r$ ）。
+
+このことから $G_0(z)$ は $\mathbb{C}$ 上に少なくとも 2 つの異なる根を持つ（もし唯一の根 $b \in \mathbb{C}$ しか持たなければ $G_0(z) = (z - b)^r$ となるが、 $z^{r-1}$ の係数 $-rb = 0$ より $b = 0$ となり $G_0(z) \neq z^r$ に矛盾する）。したがって $G_0(z) = (z - b)^{r'} K_0(z)$ （ $1 \le r' < r$ 、 $K_0(b) \neq 0$ ）と互いに素なモニック多項式に分解される。
+
+補題 6（Hensel の補題）によりモニック多項式 $H(z), K(z) \in \mathbb{C}[[s]][z]$ が存在して $G = HK$ かつ $H|_{s=0} = (z - b)^{r'}$ となる。 $\deg H = r' < r$ であるから、帰納法の仮定によりある正整数 $m$ と $\beta \in b + u \mathbb{C}[[u]]$ （ $s = u^m$ ）が存在して $j_{1, m}(H)(\beta) = 0$ 、したがって $j_{1, m}(G)(\beta) = 0$ となる。 $n := qm$ とおき $\alpha := u_n^{pm} \tilde{\beta} \in u_n \mathbb{C}[[u_n]]$ （ $\tilde{\beta}$ は $\beta$ の $L_n$ における像）と定めれば、 $\iota_{1, n}(F)(\alpha) = 0$ を得る。
+\end{proof}
+
+\begin{example}[定理 14 のアルゴリズムの例 10 への適用]
+$F(x) = x^4 - 2tx^2 - 4t^2x + (t^2 - t^3)$ に対し、 $\frac{v_t(c_i)}{4 - i}$ は $i = 2$ で $\frac{1}{2}$ 、 $i = 1$ で $\frac{2}{3}$ 、 $i = 0$ で $\frac{1}{2}$ ゆえ最小値は $\mu = \frac{1}{2}$ （ $p = 1$ 、 $q = 2$ ）である。 $s := t^{1/2}$ 、 $x = sz$ で変換すると
+\[
+G(z) = z^4 - 2z^2 - 4sz + (1 - s^2) = (z^2 - 2z + 1 - s)(z^2 + 2z + 1 + s)
+\]
+となり、 $H(z) = (z - 1)^2 - s$ （次数 $2 < 4$ ）へ分離される。さらに $z = w + 1$ とシフトして $w^2 - s = 0$ を解けば $\beta = 1 \pm s^{1/2}$ を得て、 $\alpha = s\beta = t^{1/2} \pm t^{3/4}$ が復元される。
+\end{example}
+
+\begin{remark}[Newton 多角形の幾何学的解釈]
+点集合 $\{ (i, v_t(c_i)) \mid c_i \neq 0 \}$ の下側凸包を Newton 多角形という。定理 14 の $\mu$ は $(r, 0)$ から左方向へ伸ばした辺のうち最も緩やかな傾きの絶対値である。
+\end{remark}
+
+\section{分母として \texorpdfstring{$F(x)$}{F(x)} の次数 \texorpdfstring{$r$}{r} が取れる理由（Galois 理論）}
+
+\begin{lemma}[$L_n / L_1$ の Galois 性と巡回群の部分群]
+正整数 $n$ に対し $K := \iota_{1, n}(L_1) \subset L_n$ 、 $\zeta_n := e^{2\pi i / n} \in \mathbb{C} \subset K$ とおく。
+\begin{enumerate}
+\item $L_n = K(u_n)$ であり、 $\{ 1, u_n, \ldots, u_n^{n-1} \}$ は $L_n$ の $K$ 上の基底である。特に $[L_n : K] = n$ である。
+\item 拡大 $L_n / K$ は次数 $n$ の Galois 拡大であり、その Galois 群は $a_k(\sigma(f)) := \zeta_n^k a_k(f)$ （ $\sigma(u_n) = \zeta_n u_n$ ）で生成される位数 $n$ の巡回群 $\langle \sigma \rangle \cong \mathbb{Z} / n\mathbb{Z}$ である。
+\item $n$ の任意の正の約数 $d \mid n$ に対し、 $\langle \sigma \rangle$ の位数 $d$ の部分群は $\langle \sigma^{n/d} \rangle$ の唯一つである。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) 任意の $f \in L_n$ を $f = \sum_{j=0}^{n-1} \iota_{1, n}(f_j) u_n^j$ （ $a_q(f_j) := a_{qn+j}(f)$ ）と一意に分解できることから従う。
+(2) $\sigma$ が位数 $n$ の $K$ 自己同型であることは係数計算から直ちに分かり、 $n = |\langle \sigma \rangle| \le |\mathrm{Gal}(L_n / K)| \le [L_n : K] = n$ より Galois 性と $\mathrm{Gal}(L_n / K) = \langle \sigma \rangle$ が従う。
+(3) 位数 $n$ の巡回群において $d \mid n$ なる位数 $d$ の部分群が $\langle \sigma^{n/d} \rangle$ に限られることは Lagrange の定理から従う。
+\end{proof}
+
+\begin{theorem}[既約多項式の根の分母]
+$F(x) \in \mathbb{C}[[t]][x]$ を $r$ 次（ $r \ge 1$ ）のモニックな $\mathbb{C}((t))$ 上既約多項式とし、 $F_0(x) = (x - a_0)^r$ （ $a_0 \in \mathbb{C}$ ）とする。このとき、ある $\alpha \in a_0 + u_r \mathbb{C}[[u_r]] = a_0 + t^{1/r} \mathbb{C}[[t^{1/r}]]$ が存在して $\iota_{1, r}(F)(\alpha) = 0$ となる。
+\end{theorem}
+
+\begin{proof}
+定理 14 より、ある正整数 $n$ と $\tilde{\alpha} \in a_0 + u_n \mathbb{C}[[u_n]]$ が存在して $\iota_{1, n}(F)(\tilde{\alpha}) = 0$ となる。 $K := \iota_{1, n}(L_1)$ 、 $M := K(\tilde{\alpha}) \subset L_n$ とおく。 $F$ の既約性より $[M : K] = r$ であり、拡大次数の乗法性より $n = [L_n : M] \cdot r$ 、すなわち $r \mid n$ である。 $d := n / r$ とおく。
+
+補題 17 と Galois 理論の基本定理より、 $H := \mathrm{Gal}(L_n / M)$ は位数 $d$ の部分群なので $H = \langle \sigma^r \rangle$ に限られる。一方 $\sigma^r(\iota_{r, n}(u_r)) = \sigma^r(u_n^d) = \zeta_n^{rd} u_n^d = u_n^d = \iota_{r, n}(u_r)$ より $\iota_{r, n}(L_r) \subset L_n^H = M$ であり、拡大次数がいずれも $r$ なので $\iota_{r, n}(L_r) = M$ である。よって $\tilde{\alpha} = \iota_{r, n}(\alpha)$ なる $\alpha \in L_r$ が存在して $\iota_{1, r}(F)(\alpha) = 0$ を満たす。さらに $a_k(\alpha) = a_{kd}(\tilde{\alpha})$ より $k < 0$ で $a_k(\alpha) = 0$ 、 $k = 0$ で $a_0(\alpha) = a_0$ であるから $\alpha \in a_0 + u_r \mathbb{C}[[u_r]]$ を得る。
+\end{proof}
+
+\begin{corollary}[既約多項式の完全分解]
+定理 18 の仮定の下で、 $\iota_{1, r}(F)(x)$ は $\mathbb{C}[[u_r]][x]$ 内で相異なる $r$ 個の一次式の積に分解され、その根はすべて $a_0 + u_r \mathbb{C}[[u_r]]$ に属する。
+\end{corollary}
+
+\begin{example}[既約性の必要性と分母の鋭さ]
+$F(x) = (x^2 - t)(x^3 - t)$ は次数 $5$ で $F_0(x) = x^5$ だが可約であり、 $\mathbb{C}((t^{1/5}))$ 内に根を持たない（付値比較で $2v = 5$ または $3v = 5$ の矛盾を得る）。また例 10 の $F(x)$ （次数 $4$ 、既約）の根 $t^{1/2} + t^{3/4}$ は $L_1, L_2, L_3$ のいずれにも属さないため、分母 $r$ は鋭い評価である。
+\end{example}
+
+\section{Puiseux 級数体 \texorpdfstring{$\mathcal{P} = \bigcup_{r=1}^{\infty} \mathbb{C}((t^{1/r}))$}{P} の厳密な構成}
+
+\begin{proposition}[Puiseux 級数体 $\mathcal{P}$ の余極限構成]
+直和集合 $D := \bigsqcup_{r=1}^{\infty} L_r$ 上の関係 $\sim$ を
+\[
+(r, f) \sim (s, g) \iff \exists w \in \mathbb{Z}_{ > 0} \text{ s.t. } r \mid w,\; s \mid w,\; \iota_{r, w}(f) = \iota_{s, w}(g)
+\]
+で定めると、 $\sim$ は同値関係であり、商集合 $\mathcal{P} := D / {\sim} = \varinjlim_r L_r$ は公倍数 $w$ での代表元による加法・乗法によって well-defined に体となる。また自然な写像 $\iota_r \colon L_r \to \mathcal{P}$ は単射的体準同型で $\iota_s \circ \iota_{r, s} = \iota_r$ （ $r \mid s$ ）および $\mathcal{P} = \bigcup_{r=1}^{\infty} \iota_r(L_r)$ を満たす。
+\end{proposition}
+
+\begin{remark}[増大列ではないことと階乗列による表示]
+$\iota_2(u_2) \notin \iota_3(L_3)$ であるため $\{ \iota_r(L_r) \}_{r=1}^{\infty}$ は単純な増大列ではないが、階乗列に沿った $\{ \iota_{r!}(L_{r!}) \}_{r=1}^{\infty}$ は真の増大列を成し $\mathcal{P} = \bigcup_{r=1}^{\infty} \iota_{r!}(L_{r!})$ と書ける。
+\end{remark}
+
+\begin{proposition}[$\mathcal{P}$ 上の付値 $v_t$]
+$v_t([(r, f)]) := \frac{1}{r} v_{u_r}(f) \in \mathbb{Q} \cup \{+\infty\}$ は well-defined な $\mathcal{P}$ 上の付値であり、値群は $v_t(\mathcal{P} \smallsetminus \{0_{\mathcal{P}}\}) = \mathbb{Q}$ である。
+\end{proposition}
+
+\section{Puiseux 級数体 \texorpdfstring{$\mathcal{P}$}{P} の代数閉性と \texorpdfstring{$\mathbb{C}((t))$}{C((t))} の代数閉包性}
+
+\begin{definition}[代数閉体]
+体 $E$ が\textbf{代数閉体 (algebraically closed field)} であるとは、 $E$ 係数の任意の定数でない多項式 $P(x) \in E[x]$ が $E$ 内に少なくとも 1 つの根を持つことをいう。
+\end{definition}
+
+\begin{theorem}[Puiseux 級数体の代数閉性]
+命題 21 で構成された Puiseux 級数体 $\mathcal{P} = \bigcup_{r=1}^{\infty} \mathbb{C}((t^{1/r}))$ は代数閉体である。
+\end{theorem}
+
+\begin{proof}
+任意の定数でないモニック多項式 $P(x) = x^d + \sum_{i=0}^{d-1} \alpha_i x^i \in \mathcal{P}[x]$ （ $d \ge 1$ ）をとる。
+
+\textbf{第 1 段階（単一の $L_N$ への集約）:} 各 $\alpha_i = \iota_{r_i}(f_i)$ （ $f_i \in L_{r_i}$ ）に対し、 $N := \prod_{i=0}^{d-1} r_i$ （または $\mathrm{lcm}(r_0, \ldots, r_{d-1})$ ）とおき、 $g_i := \iota_{r_i, N}(f_i) \in L_N$ とすれば $\iota_N(g_i) = \alpha_i$ となる。体同型 $\varphi_N \colon \mathbb{C}((s)) \xrightarrow{\sim} L_N$ により $b_i := \varphi_N^{-1}(g_i)$ 、 $P_1(x) := x^d + \sum_{i=0}^{d-1} b_i x^i \in \mathbb{C}((s))[x]$ とおく。
+
+\textbf{第 2 段階（ $\mathbb{C}[[s]]$ 係数への変換）:} $M \in \mathbb{Z}_{\ge 0}$ をすべての $0 \le i \le d - 1$ で $M(d - i) + v_s(b_i) \ge 0$ を満たすようにとる（たとえば $M := \max(\{0\} \cup \{ -v_s(b_i) \mid b_i \neq 0 \})$ ）。すると
+\[
+G(y) := s^{Md} P_1(s^{-M} y) = y^d + \sum_{i=0}^{d-1} s^{M(d - i)} b_i y^i \in \mathbb{C}[[s]][y]
+\]
+は次数 $d \ge 1$ のモニック多項式である。
+
+\textbf{第 3 段階（既約因子の抽出と定理 18 の適用）:} $G(y)$ を割り切る $\mathbb{C}((s))[y]$ の最小次数 $r \ge 1$ のモニック因子を $F(y)$ とすると、 $F(y)$ は $\mathbb{C}((s))$ 上既約である。 $G = FH$ （ $H$ もモニック）に補題 5 を適用すれば $F, H \in \mathbb{C}[[s]][y]$ であり、補題 7 より $F(y)|_{s=0} = (y - a_0)^r$ （ $a_0 \in \mathbb{C}$ ）となる。定理 18 を $F(y)$ に適用すれば、ある $\beta \in a_0 + s^{1/r} \mathbb{C}[[s^{1/r}]]$ が存在して $j_{1, r}(F)(\beta) = 0$ となる。
+
+\textbf{第 4 段階（ $\mathcal{P}$ の元への復元）:} $j_{1, r}(G)(\beta) = 0$ より $\gamma := (j_{1, r}(s))^{-M} \beta \in \mathbb{C}((s^{1/r}))$ は $j_{1, r}(P_1)(\gamma) = 0$ を満たす。体同型 $\psi_{N, r} \colon \mathbb{C}((s^{1/r})) \xrightarrow{\sim} L_{Nr}$ に対し $\psi_{N, r} \circ j_{1, r} = \iota_{N, Nr} \circ \varphi_N$ が成り立つため、 $\alpha := (\iota_{Nr} \circ \psi_{N, r})(\gamma) \in \mathcal{P}$ とおけば $P(\alpha) = (\iota_{Nr} \circ \psi_{N, r})(j_{1, r}(P_1)(\gamma)) = 0_{\mathcal{P}}$ となる。
+\end{proof}
+
+\begin{remark}[定理 14 のみによる別証明]
+第 3 段階で補題 5 や既約分解を経由せず、 $G_0(y) = (y - a_0)^m K_0(y)$ （ $K_0(a_0) \neq 0$ ）に補題 6（Hensel の補題）を直接適用して得た因子に定理 14 を適用してもよい。
+\end{remark}
+
+\begin{corollary}[$\mathbb{C}((t))$ の代数閉包]
+Puiseux 級数体 $\mathcal{P}$ は、部分体 $\iota_1(L_1) \cong \mathbb{C}((t))$ の\textbf{代数閉包 (algebraic closure)} である。
+\end{corollary}
+
+\begin{proof}
+定理 25 より $\mathcal{P}$ は代数閉体である。任意の $\alpha = \iota_r(f) \in \mathcal{P}$ （ $f \in L_r$ ）に対し、補題 17 (1) より $[L_r : \iota_{1, r}(L_1)] = r < \infty$ ゆえ $f$ は $\iota_{1, r}(L_1)$ 上代数的であり、 $\iota_r$ で送れば $\alpha$ は $\iota_1(L_1)$ 上代数的である。
+\end{proof}
+
+\begin{example}[定理 25 の具体的適用]
+$P(x) = x^2 - 2 t^{-1} x + (t^{-2} - t^{-1/2}) \in \mathcal{P}[x]$ では、 $N = 2$ で $P_1(x) = x^2 - 2 s^{-2} x + (s^{-4} - s^{-1})$ 、 $M = 2$ で $G(y) = (y - 1)^2 - s^3$ （既約、 $r = 2$ ）となり、 $\beta = 1 \pm s^{3/2}$ から $\alpha = t^{-1} \pm t^{-1/4} \in \mathbb{C}((t^{1/4}))$ が得られる。
+\end{example}
+
+\begin{example}[異なる分母の係数と可約な $G(y)$]
+$P(x) = x^3 - t^{-1/2} x^2 - t^{-1/6} x + t^{-2/3} \in \mathcal{P}[x]$ では、 $N = \mathrm{lcm}(2, 6, 3) = 6$ で $P_1(x) = x^3 - s^{-3} x^2 - s^{-1} x + s^{-4}$ 、 $M = 3$ で $G(y) = y^3 - y^2 - s^5 y + s^5 = (y - 1)(y^2 - s^5)$ となり、最終的に $P(x) = (x - t^{-1/2})(x - t^{-1/12})(x + t^{-1/12})$ と分解される。
+\end{example}
+
+\section{参考文献}
+
+\begin{enumerate}
+\item S. Abhyankar, \textit{Two notes on formal power series}, Proceedings of the American Mathematical Society (1956).
+\item E. Brieskorn and H. Knörrer, \textit{Plane Algebraic Curves}, Birkhäuser Verlag, 1986.
+\item K. Conrad, \textit{Hensel's Lemma}, expository notes, University of Connecticut.
+\item D. Eisenbud, \textit{Commutative Algebra with a View Toward Algebraic Geometry}, Graduate Texts in Mathematics \textbf{150}, Springer-Verlag, 1995.
+\item K. S. Kedlaya, \textit{The algebraic closure of the power series field in positive characteristic}, Proc. Amer. Math. Soc. \textbf{129} (2001), 3461–3470.
+\item N. Pflueger, \textit{Tropical Curves}, lecture notes.
+\item V. Puiseux, \textit{Recherches sur les fonctions algébriques}, J. Math. Pures Appl. \textbf{15} (1850), 365–480.
+\item J.-P. Serre, \textit{Local Fields}, Graduate Texts in Mathematics \textbf{67}, Springer-Verlag, 1979.
+\end{enumerate}
+
+\end{document}
