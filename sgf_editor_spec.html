@@ -702,8 +702,8 @@
             <p>碁盤（<code>#goCanvas</code>）と変化図ツリー（<code>#treeCanvas</code>）はいずれも <code>devicePixelRatio</code>（最大2倍）に対応した高精細描画を行います。</p>
           </div>
           <div class="mini-card">
-            <h4>Web Audio 打ち音合成</h4>
-            <p>音声ファイルを必要とせず、Web Audio API で「パチッ」とした高音アタック・石の芯・榧盤の木胴の響きをリアルタイム合成します（ヘッダーからON/OFF可能）。</p>
+            <h4>Web Audio 打ち音・パス音・キャンセル音合成</h4>
+            <p>音声ファイルを必要とせず、Web Audio API で石を打つ「パチッ」音（高音アタック・石の芯・木胴の響き）、パス時の手番受け渡し音（柔らかいスウィッシュ音＋上昇2トーン）、クリーンアップ対応モードの <code>unblock-ko-recapture</code> 実行時の下降2トーン「キャンセル音」をリアルタイム合成します（ヘッダーからON/OFF可能）。</p>
           </div>
         </div>
       </section>
@@ -719,7 +719,7 @@
           <li><strong>星（ホシ）の自動描画</strong>：定型正方形（5・7・9・11・13・19路）は標準位置、その他の長方形盤面は天元（縦横とも奇数かつ5以上）および四隅の星（7以上）を自動配置します。</li>
         </ul>
 
-        <h3>内蔵サンプル棋譜（3種）</h3>
+        <h3>内蔵サンプル棋譜（4種）</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -744,6 +744,11 @@
                 <td>11×7 長方形 辺の詰碁サンプル</td>
                 <td>11×7</td>
                 <td>長方形盤面（<code>SZ[11:7]</code>）、黒先指定（<code>PL[B]</code>）、国際標準座標</td>
+              </tr>
+              <tr>
+                <td>7路 クリーンアップ対応 体験サンプル</td>
+                <td>7×7</td>
+                <td><code>RU[CU対応 Japanese]</code>、第1/第2クリーンアップフェーズ、劫の口の黒×/白×表示・クリック解除（<code>unblock-ko-recapture</code>）・2回着手によるコウ取り返し、第2CU着手+1目</td>
               </tr>
             </tbody>
           </table>
@@ -782,8 +787,34 @@
 
         <h3>パス（<code>B[]</code> / <code>W[]</code>）</h3>
         <ul>
-          <li>左パネルの「⏭ パス」ボタンを押すと、手番側のパスノード（<code>B[]</code> または <code>W[]</code>）を作成します。</li>
+          <li>左パネルの「⏭ パス」ボタンを押すと、手番側のパスノード（<code>B[]</code> または <code>W[]</code>）を作成します（すでに同一手番のパス子ノードがある場合はそのノードへ移動します）。</li>
           <li>読み込み時は空文字 <code>[]</code> に加え、19路以下での旧SGFパス記法 <code>[tt]</code> もパスとして解釈します。</li>
+          <li><strong>パス効果音（手番受け渡し音）</strong>：パス実行時および棋譜送り・自動再生でパス手へ進んだ瞬間に、石を打つ音や解除キャンセル音とは明確に異なる <strong>Web Audio API 合成の柔らかいスウィッシュ音＋上昇2トーン</strong> が鳴ります（ヘッダーの音ON/OFF連動）。</li>
+          <li><strong>パス視覚演出（音OFF時にも対応）</strong>：パス発生瞬間に盤面外枠のアンバー光パルスと、盤面中央で手番が相手へ渡る様子を示すスライドバナー（<code>[パス側石] PASS → [次手番石]</code>）を約0.9秒間アニメーション表示します。あわせてステータスバーの「最終手（パス）」バッジを専用アンバー配色で強調表示し、パス瞬間には「最終手」および「次の手番」バッジがパルス強調されます。変化図ツリー上でもパスノード右下にアンバー色ドットを表示します。</li>
+        </ul>
+
+        <h3>クリーンアップ対応モード（Japanese-like rules Cleanup Phases）</h3>
+        <div class="callout">
+          <span class="callout-title">Cleanup Phases における劫の口の黒×/白×表示と2回着手ルール</span>
+          左パネル「ルールモード」を <strong>CU対応モード</strong> に切り替えると（または <code>RU[クリーンアップ対応 ...]</code> / <code>RU[CU対応 ...]</code> / <code>RU[Cleanup ...]</code> を含むSGFを読み込むと自動切替）、CU対応の Japanese-like rules の <strong>Cleanup Phases（第1・第2クリーンアップフェーズ）</strong> に対応します。Cleanup Phases 中の劫の取り返しは、<strong>1回目の劫の口クリックでブロック解除（<code>unblock-ko-recapture</code>）、次の自手番での2回目の劫の口クリックでコウ取り返し</strong>を行う仕様です。
+        </div>
+        <ul>
+          <li><strong>フェーズ移行</strong>：メインフェーズから2連続パス（または同一状態からの再パス）で「第1クリーンアップ」、さらに2連続パス等で「第2クリーンアップ」、その後の2連続パス等で「終局」へ移行します。フェーズ切替時にすべての <code>ko-recapture-blocked</code> 状態は解除されます。</li>
+          <li><strong>劫の口（空点）への黒×・白×表示</strong>：Cleanup Phases 中にコウ取り（<code>ko-move</code>）が行われると、石の上ではなく<strong>劫を取り返すときに石が打たれる空点（劫の口）</strong>に色分けされたバツ印を表示します。
+            <ul>
+              <li><strong>黒のバッテン（白縁取り付き黒×）</strong>：<code>ko-recapture-blocked</code> により<strong>黒からの劫の取り返しが禁止</strong>されている劫の口（隣接する白の単石アタリがブロック中）。</li>
+              <li><strong>白のバッテン（黒縁取り付き白×）</strong>：<code>ko-recapture-blocked</code> により<strong>白からの劫の取り返しが禁止</strong>されている劫の口（隣接する黒の単石アタリがブロック中）。</li>
+            </ul>
+          </li>
+          <li><strong>配置的スーパー劫（赤×）との競合時の優先順位</strong>：同じ空点に配置的スーパー劫の赤×と黒×または白×が競合する場合は、<strong>黒×または白×の表示を優先</strong>し、赤×は非表示とします。</li>
+          <li><strong><code>unblock-ko-recapture</code> の実行とSGF記録座標</strong>：自分の色のバッテン（黒番なら黒×、白番なら白×）が表示された<strong>劫の口（空点）をクリック</strong>すると、石は置かずに <code>unblock-ko-recapture</code> を実行してバッテンを解除します。SGF にもその<strong>劫の口の座標</strong>（<code>B[..]</code> / <code>W[..]</code>）が記録されます。なお、相手の色のバッテンが表示された劫の口への着手は通常の「コウ継ぎ」として処理されます。</li>
+          <li><strong>解除実行時の視覚演出とキャンセル音</strong>：
+            <ul>
+              <li><strong>キャンセル音</strong>：<code>unblock-ko-recapture</code> 実行時および棋譜送り・自動再生で該当手へ進んだ瞬間に、石を打つ音とは明確に異なる <strong>Web Audio API 合成の下降2トーン「キャンセル音」</strong> が鳴ります（ヘッダーの音ON/OFF連動）。</li>
+              <li><strong>視覚演出</strong>：実行瞬間に劫の口で黒×／白×が拡大しながらフェードアウトし、水色の二重波紋リングと放射状スパークがアニメーション表示されます。また直前の手が <code>unblock-ko-recapture</code> である局面では劫の口に文字なしのシンプルな破線水色丸を常時表示し、ホバー時も半透明石の代わりに解除用の破線ハイライトを表示します。変化図ツリー上でも該当ノード左下に水色ドットを表示します。</li>
+            </ul>
+          </li>
+          <li><strong>第2クリーンアップの得点補正</strong>：第2クリーンアップフェーズ中の盤上への通常着手1手ごとに着手側へ <code>+1目</code>（<code>unblock-ko-recapture</code> は盤上着手ではないため非加算）が「日本(CU対応)」整地計算に反映されます。第2CUダメ詰め <code>-1目</code> 補正およびセキ・アタリ空点の自動除外オプションも利用可能です。</li>
         </ul>
       </section>
 
@@ -930,7 +961,7 @@
 
         <h3>実効コミの自動補正と手動変更</h3>
         <p>
-          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>日本</code> 等）に設定されている状態で、「中国」または「新中国」で整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> および初期盤面での手番（<code>PL</code> / <code>HA</code> 等）を加味して実効コミを自動計算します。
+          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>JP</code> / <code>日本</code> 等、および <code>chinese</code>・<code>中国</code>・<code>area</code> を含まない CU対応系（<code>CU対応 Japanese</code> / <code>Cleanup Japanese</code> 等））に設定されている状態で、「中国」または「新中国」で整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> および初期盤面での手番（<code>PL</code> / <code>HA</code> 等）を加味して実効コミを自動計算します。
         </p>
         <div class="formula">
           日本ルール設定時・中国 実効コミ　 ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 1、白なら 0)<br />
@@ -939,7 +970,7 @@
         <ul>
           <li><strong>コミの手動変更</strong>：整地バナー上の「<strong>コミ:</strong>」数値入力欄（<code>0.5</code> 刻み・負数可）から、SGFの <code>KM</code> タグを書き換えることなく任意のコミ値で即座に再計算できます（内訳に <code>(手動)</code> と表示）。</li>
           <li><strong>リセット動作</strong>：「自動」ボタンでコミのみ自動算出値に戻ります。「指定リセット」で死石・除外空点・手動コミをすべて解除します。整地モード中に別ノードへ移動した場合は、死石と除外空点のみ自動クリアされます。</li>
-          <li><strong>表示・保存上の仕様</strong>：整地モード中は手数番号・最終手マーカー・変化候補ガイド・スーパー劫赤×・ホバープレビューが一時非表示になります。また整地結果は画面確認専用であり、SGFファイルには保存されません。</li>
+          <li><strong>表示・保存上の仕様</strong>：整地モード中は手数番号・最終手マーカー・変化候補ガイド・スーパー劫赤×・CU対応 Cleanup Phases の黒×/白×・ホバープレビューが一時非表示になります。また整地結果は画面確認専用であり、SGFファイルには保存されません。</li>
         </ul>
       </section>
 
@@ -1004,7 +1035,7 @@
         <h3>その他の盤面表示オプション</h3>
         <ul>
           <li><strong>変化候補を盤面に表示</strong>：子ノードが2つ以上ある分岐点において、記号と重複しない空点に <code>A, B, C...</code> の円ガイドを描画します（本譜は青系、変化図はオレンジ系）。</li>
-          <li><strong>配置的スーパー劫を赤×表示</strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します。</li>
+          <li><strong>配置的スーパー劫を赤×表示</strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します（クリーンアップ対応モードの Cleanup Phases 中に同一空点へ黒×または白×が表示される場合は、黒×/白×の表示が優先されます）。</li>
         </ul>
       </section>
 
@@ -1017,7 +1048,7 @@
               <li>分岐構造を視覚的に表示し、ノードクリックで任意の局面へ即座にジャンプします。</li>
               <li>現在のノードおよびルートからの経路は水色でハイライトされ、現在ノードが見えるよう自動スクロールします。</li>
               <li><strong>手数番号の常時表示</strong>：盤面側の番号表示設定に関わらず、ツリー上の各着手ノードには常に手数番号を表示します（ルートは <code>R</code>）。</li>
-              <li>コメント（<code>C</code>）が入力されているノードには右上に小さな緑ドットを表示します。</li>
+              <li>ノード種別インジケーター：コメント（<code>C</code>）付きノードには右上に緑ドット、クリーンアップ対応モードの <code>unblock-ko-recapture</code> ノードには左下に水色ドット、パスノードには右下にアンバー色ドットを表示します。</li>
             </ul>
           </li>
           <li><strong>分岐操作</strong>：「本譜へ昇格」（兄弟配列の先頭へ移動しメインライン化）、「変化削除」（確認ダイアログ後に現在ノード以降を削除）。</li>

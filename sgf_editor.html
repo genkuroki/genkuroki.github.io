@@ -444,6 +444,83 @@
       background: rgba(245, 158, 11, 0.14);
     }
 
+    .badge-pass {
+      border-color: rgba(245, 158, 11, 0.72);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.2);
+    }
+
+    @keyframes passBadgePulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.72);
+      }
+      35% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.18);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(251, 191, 36, 0);
+      }
+    }
+
+    .badge-pass-pulse {
+      animation: passBadgePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge-cleanup {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .badge-cleanup.phase-1 {
+      border-color: rgba(96, 165, 250, 0.75);
+      color: #dbeafe;
+      background: rgba(37, 99, 235, 0.28);
+    }
+    .badge-cleanup.phase-2 {
+      border-color: rgba(52, 211, 153, 0.75);
+      color: #d1fae5;
+      background: rgba(16, 185, 129, 0.24);
+    }
+    .badge-cleanup.phase-3 {
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fef08a;
+      background: rgba(202, 138, 4, 0.26);
+      cursor: pointer;
+    }
+    .badge-cleanup.phase-3:hover {
+      background: rgba(202, 138, 4, 0.42);
+    }
+
+    .phase-mini-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+    .phase-mini-tag.phase-1 {
+      border-color: rgba(96, 165, 250, 0.7);
+      background: rgba(37, 99, 235, 0.28);
+      color: #bfdbfe;
+    }
+    .phase-mini-tag.phase-2 {
+      border-color: rgba(52, 211, 153, 0.7);
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+    }
+    .phase-mini-tag.phase-3 {
+      border-color: rgba(250, 204, 21, 0.7);
+      background: rgba(202, 138, 4, 0.26);
+      color: #fef08a;
+    }
+
     .score-banner {
       background: rgba(34, 197, 94, 0.12);
       border: 1px solid rgba(34, 197, 94, 0.45);
@@ -496,6 +573,35 @@
     .score-detail {
       font-size: 12px;
       line-height: 1.4;
+    }
+    .cleanup-options-box {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cleanup-options-box .checkbox-label {
+      font-size: 11.5px;
+    }
+    .score-cleanup-opts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 6px;
+    }
+    .score-cleanup-opts .checkbox-label {
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+    .score-cleanup-legend {
+      font-size: 10.5px;
+      color: #c4b5fd;
     }
 
     .board-stage {
@@ -1080,6 +1186,7 @@
         <option value="fuseki">19路 変化図付き布石サンプル</option>
         <option value="tsumego">9路 白先詰碁サンプル (PL[W])</option>
         <option value="tsumego_rect">11×7 長方形 辺の詰碁サンプル (SZ[11:7])</option>
+        <option value="cleanup_sample">7路 クリーンアップ対応 体験サンプル</option>
       </select>
       <button class="btn" id="btnSound" title="打ち音のON/OFF">🔊 音ON</button>
     </div>
@@ -1090,7 +1197,7 @@
 
     <!-- モバイル専用タブ切替 -->
     <div class="mobile-tabs" id="mobileTabs">
-      <button class="mobile-tab-btn active" data-mobile-tab="leftPanel">編集・記号・PL</button>
+      <button class="mobile-tab-btn active" data-mobile-tab="leftPanel">編集・ルール・記号</button>
       <button class="mobile-tab-btn" data-mobile-tab="rightPanel">変化図・コメント</button>
     </div>
 
@@ -1116,9 +1223,34 @@
             <button class="btn tool-btn" data-tool="AE" title="配置した石を取り消し（AEタグは出力しません）">
               <span class="tool-icon">✕</span>石削除
             </button>
-            <button class="btn tool-btn" data-tool="score" title="死石や除外空点をクリックして地計算（日本・拡張日本・中国・新中国対応）">
+            <button class="btn tool-btn" data-tool="score" title="死石や除外空点をクリックして地計算（通常4方式／クリーンアップ対応モード）">
               <span class="tool-icon">🧮</span>整地計算
             </button>
+          </div>
+        </div>
+
+        <!-- ルールモード (通常 / クリーンアップ対応) -->
+        <div class="card">
+          <div class="section-title">
+            <span>ルールモード</span>
+            <span id="cleanupPhaseMini" class="phase-mini-tag" style="display:none;">メイン</span>
+          </div>
+          <div class="segmented" id="ruleModeControl">
+            <button data-mode="standard" class="active">通常モード</button>
+            <button data-mode="cleanup" title="クリーンアップ対応（Japanese-like rules）のCleanup Phases・劫の口の黒×/白×表示・unblock-ko-recapture・第2CU着手+1目に対応">CU対応モード</button>
+          </div>
+          <p id="cleanupModeDesc" style="font-size: 11px; color: var(--text-muted); margin-top: 6px; display: none;">
+            Cleanup Phases対応：2連続パスで第1→第2へ移行。劫の口の黒×/白×クリックで解除（取り返しは劫の口に2回着手）、第2CU着手ごとに+1目。
+          </p>
+          <div id="cleanupOptionsBox" class="cleanup-options-box" style="display: none;">
+            <label class="checkbox-label" title="第2クリーンアップ開始時に自石でなく、最終盤面で独立生領域（independent-life-regions）外にある自石1子につき -1目（片ダメ詰め等による+1目稼ぎを相殺）">
+              <input type="checkbox" id="chkCu2Penalty" checked />
+              <span>第2CUダメ詰め -1目補正</span>
+            </label>
+            <label class="checkbox-label" title="CU対応（TaxRule: Seki）に従い、ダメ領域やアタリ連を含む領域内の空点（セキの目・アタリ連隣接空点等）を地から自動除外します">
+              <input type="checkbox" id="chkAutoExclude" checked />
+              <span>セキ・アタリ空点を自動除外</span>
+            </label>
           </div>
         </div>
 
@@ -1228,6 +1360,7 @@
             <span class="stone-dot black"></span> 次: 黒番
           </span>
           <span class="badge badge-pl" id="statusPlBadge" style="display:none;">PL[W]</span>
+          <span class="badge badge-cleanup" id="statusCleanupPhase" style="display:none;" title="クリーンアップ対応モードの現在のフェーズ">CU対応: メイン</span>
           <span class="badge" id="statusHover" style="min-width: 76px; justify-content: center; color: var(--text-muted);">座標: --</span>
         </div>
         <div class="status-group">
@@ -1263,6 +1396,18 @@
             <button class="btn btn-sm" id="btnResetScore" title="死石・除外空点・手動コミの指定をすべてリセット">指定リセット</button>
             <button class="btn btn-sm" id="btnExitScore">整地終了</button>
           </div>
+        </div>
+        <div id="scoreCleanupOpts" class="score-cleanup-opts" style="display: none;">
+          <span style="font-size: 11px; font-weight: 600; color: #93c5fd;">CU対応整地オプション:</span>
+          <label class="checkbox-label" title="第2CU開始時に自石でなく独立生領域外にある自石1子につき -1目">
+            <input type="checkbox" id="chkScoreCu2Penalty" checked />
+            <span>第2CUダメ詰め -1目補正</span>
+          </label>
+          <label class="checkbox-label" title="セキの目・アタリ連を含む領域の空点を地から自動除外（TaxRule: Seki）">
+            <input type="checkbox" id="chkScoreAutoExclude" checked />
+            <span>セキ・アタリ空点を自動除外</span>
+          </label>
+          <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>
         </div>
         <div id="scoreDetail" class="score-detail"></div>
       </div>
@@ -1477,7 +1622,7 @@
           </div>
           <div class="form-field" style="grid-column: 1 / -1;">
             <label>ルール (RU)</label>
-            <input type="text" id="infoRU" placeholder="Japanese / Chinese / New Chinese" />
+            <input type="text" id="infoRU" placeholder="Japanese / Chinese / New Chinese / CU対応 Japanese" />
           </div>
         </div>
       </div>
@@ -1529,6 +1674,7 @@
        * ========================================================================= */
       const STORAGE_KEY = 'igo_sgf_editor_autosave_v1';
       const LAST_FILENAME_KEY = 'igo_sgf_editor_last_filename_v1';
+      const SETTINGS_KEY = 'igo_sgf_editor_settings_v1';
       // 国際標準座標（GTP / KGS / OGS標準: I抜き25文字）
       const COORD_LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
       const MIN_BOARD_SIZE = 2;
@@ -1816,20 +1962,33 @@
 (;W[cn]TE[1]C[本譜：白6（C6）と一間に受ける穏やかな手。];B[jp]C[黒7（K4）とヒラキ。];W[qf]C[白8（R14）と右上にカカリ。];B[nd]C[黒9（O16）と一間に受けます。])
 (;W[hq]IT[]N[ハサミ変化]C[変化図：白6（H3）と三間低バサミにする積極策。]TR[fq]LB[dq:A][dn:B]
 ;B[dq]C[黒7（D3）と三々に入るのが簡明な打ち方です。];W[cq]C[白8（C3）と押さえ。];B[cr]C[黒9（C2）とハネて定石へ。]))`,
-        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]RU[Japanese]GN[白先詰碁サンプル (PL[W])]C[白先（PL[W]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
+        tsumego: `(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0]RU[Japanese]GN[白先詰碁サンプル (PL[W\\])]C[白先（PL[W\\]指定）の基本詰碁です。\n白番から打ち始めて黒を仕留めてください。]
 AB[bb][cb][db][eb][fb][bc][fc][bd][cd][dd][ed][fd]
 AW[ba][ca][da][ea][fa][ga][gb][gc][gd][ge][fe][ee][de][ce][be][ae][ad][ac][ab]
 PL[W]TR[dc]
 (;W[dc]TE[1]N[正解図]C[白1（D7）の急所（三目中手）が正解です！\n黒はどこに打っても二眼できません。]
 ;B[ec];W[cc]C[黒は欠け眼になり死にです。])
 (;W[cc]BM[1]N[失敗図]C[白1（C7）と端から詰めるのは失敗です。];B[dc]C[黒2（D7）と急所に打たれて生きられます。]))`,
-        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]RU[Japanese]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7]）を使った辺の黒先詰碁です。\n国際標準座標（A〜L[I抜き]、1〜7）で確認できます。]
+        tsumego_rect: `(;GM[1]FF[4]CA[UTF-8]SZ[11:7]KM[0]RU[Japanese]GN[11×7 長方形 辺の詰碁サンプル]C[11×7 の長方形盤面（SZ[11:7\\]）を使った辺の黒先詰碁です。\n国際標準座標（A〜L[I抜き\\]、1〜7）で確認できます。]
 AB[cb][db][eb][fb][gb][hb][ib][cc][ic][cd][id]
 AW[ba][ca][da][ea][fa][ga][ha][ia][ja][jb][jc][jd][je][ie][he][ge][fe][ee][de][ce][be][bd][bc][bb]
 PL[B]TR[fc]
 (;B[fc]TE[1]N[正解図]C[黒1（F5）の急所が正解！左右の見合いで二眼を確保できます。]
 ;W[ec];B[gc]C[黒3（G5）と受けて確実に生きです。])
-(;B[dc]BM[1]N[失敗図]C[黒1（D5）と端に打つのは失敗です。];W[fc]C[白2（F5）に急所を突かれて一眼しかできません。]))`
+(;B[dc]BM[1]N[失敗図]C[黒1（D5）と端に打つのは失敗です。];W[fc]C[白2（F5）に急所を突かれて一眼しかできません。]))`,
+        cleanup_sample: `(;GM[1]FF[4]CA[UTF-8]SZ[7]KM[0]RU[CU対応 Japanese]GN[クリーンアップ対応 体験サンプル]C[クリーンアップ対応モードのJapanese-like rules（Cleanup Phases）体験用サンプルです。\n1〜2手目の2連続パスで第1クリーンアップへ移行し、コウ取り時の劫の口への黒×/白×（ko-recapture-blocked）表示、劫の口クリックによる解除（unblock-ko-recapture・キャンセル音＆解除演出）、2回目の着手でのコウ取り返し、および第2クリーンアップでの盤上着手+1目を確認できます。]
+AB[aa][ba][ab][ac][bc][ad][bd][cd][ce][cf][cg][ae][ag][gf]
+AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
+;B[]C[黒1パス。];W[]N[第1クリーンアップ開始]C[白2パス。2連続パスにより「第1クリーンアップフェーズ」に入ります。]
+;B[cb]N[コウ取り(白×発生)]C[黒3（C6）のコウ取り（ko-move）。白からの取り返しが禁止される劫の口（B6）に白の×が表示されます（赤×より白×が優先表示）。]
+;W[bb]N[コウ解除(unblock)]C[白4（B6）は白×が表示された劫の口への1回目の着手で unblock-ko-recapture を実行！キャンセル音と解除演出とともに白×が消え、盤面の石は変わりません。]
+;B[]C[黒5パス。];W[bb]N[コウ取り返し(黒×発生)]C[白6（B6）で劫の口への2回目の着手によりコウを取り返し！今度は黒からの取り返しが禁止される劫の口（C6）に黒の×が表示されます。]
+;B[cb]N[コウ解除(unblock)]C[黒7（C6）は黒×が表示された劫の口をクリックして解除（unblock-ko-recapture）。]
+;W[cb]N[コウ継ぎ]C[白8（C6）でコウを継ぎました。]
+;B[]C[黒9パス。];W[]N[第2クリーンアップ開始]C[白10パス。2連続パスにより「第2クリーンアップフェーズ」へ移行します（ここからの盤上着手は1手につき+1目）。]
+;B[bf]N[第2CU着手(+1目)]C[黒11（B2）で白の死石（A2）を打ち上げ。自陣に打っても第2CU着手+1目で損しません。]
+;W[ff]N[第2CU着手(+1目)]C[白12（F2）で黒の死石（G2）を打ち上げ。こちらも第2CU着手+1目が加算されます。]
+;B[]C[黒13パス。];W[]N[終局(整地確認)]C[白14パスで第2クリーンアップ終了（終局）。「整地計算」で日本(CU対応)の得点内訳を確認してみてください。])`
       };
 
       let nodeIdCounter = 1;
@@ -2196,6 +2355,131 @@ PL[B]TR[fc]
             bodyGain.connect(this.ctx.destination);
             bodyOsc.start(now);
             bodyOsc.stop(now + 0.035);
+          } catch (e) {
+            // 音声再生失敗時は無視
+          }
+        }
+
+        playUnblockCancel() {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+
+            // 石を打つ音（パチッ）とは明確に異なる、2音下降の解除・キャンセル音
+            const tones = [
+              { start: 0.0, dur: 0.068, f0: 780, f1: 620, gain: 0.16 },
+              { start: 0.062, dur: 0.115, f0: 540, f1: 360, gain: 0.18 }
+            ];
+            for (const t of tones) {
+              const osc = this.ctx.createOscillator();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(t.f0, now + t.start);
+              osc.frequency.exponentialRampToValueAtTime(t.f1, now + t.start + t.dur);
+
+              const oscHarm = this.ctx.createOscillator();
+              oscHarm.type = 'sine';
+              oscHarm.frequency.setValueAtTime(t.f0 * 1.5, now + t.start);
+              oscHarm.frequency.exponentialRampToValueAtTime(t.f1 * 1.5, now + t.start + t.dur);
+
+              const g = this.ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now + t.start);
+              g.gain.linearRampToValueAtTime(t.gain, now + t.start + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + t.start + t.dur);
+
+              const gHarm = this.ctx.createGain();
+              gHarm.gain.setValueAtTime(0.0001, now + t.start);
+              gHarm.gain.linearRampToValueAtTime(t.gain * 0.34, now + t.start + 0.008);
+              gHarm.gain.exponentialRampToValueAtTime(0.0008, now + t.start + t.dur);
+
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + t.start);
+              osc.stop(now + t.start + t.dur + 0.012);
+
+              oscHarm.connect(gHarm);
+              gHarm.connect(this.ctx.destination);
+              oscHarm.start(now + t.start);
+              oscHarm.stop(now + t.start + t.dur + 0.012);
+            }
+          } catch (e) {
+            // 音声再生失敗時は無視
+          }
+        }
+
+        playPass() {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+
+            // 1. 手番を相手へスッと渡す柔らかいスウィッシュ音（上昇バンドパスノイズ）
+            const swishDur = 0.095;
+            const swishLen = Math.floor(this.ctx.sampleRate * swishDur);
+            const swishBuf = this.ctx.createBuffer(1, swishLen, this.ctx.sampleRate);
+            const swishData = swishBuf.getChannelData(0);
+            for (let i = 0; i < swishLen; i++) {
+              const t = i / swishLen;
+              const env = Math.sin(t * Math.PI);
+              swishData[i] = (Math.random() * 2 - 1) * env;
+            }
+            const swishSrc = this.ctx.createBufferSource();
+            swishSrc.buffer = swishBuf;
+
+            const swishFilter = this.ctx.createBiquadFilter();
+            swishFilter.type = 'bandpass';
+            swishFilter.frequency.setValueAtTime(520, now);
+            swishFilter.frequency.exponentialRampToValueAtTime(1650, now + swishDur);
+            swishFilter.Q.setValueAtTime(2.0, now);
+
+            const swishGain = this.ctx.createGain();
+            swishGain.gain.setValueAtTime(0.0001, now);
+            swishGain.gain.linearRampToValueAtTime(0.11, now + 0.025);
+            swishGain.gain.exponentialRampToValueAtTime(0.0008, now + swishDur);
+
+            swishSrc.connect(swishFilter);
+            swishFilter.connect(swishGain);
+            swishGain.connect(this.ctx.destination);
+            swishSrc.start(now);
+
+            // 2. 石の打撃音・解除の下降音とは明確に異なる、澄んだ上昇2トーン（手番受け渡し）
+            const tones = [
+              { start: 0.0, dur: 0.09, f0: 392.0, f1: 440.0, gain: 0.11 },
+              { start: 0.072, dur: 0.16, f0: 523.25, f1: 587.33, gain: 0.13 }
+            ];
+            for (const t of tones) {
+              const osc = this.ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(t.f0, now + t.start);
+              osc.frequency.exponentialRampToValueAtTime(t.f1, now + t.start + t.dur);
+
+              const oscHarm = this.ctx.createOscillator();
+              oscHarm.type = 'sine';
+              oscHarm.frequency.setValueAtTime(t.f0 * 2.0, now + t.start);
+              oscHarm.frequency.exponentialRampToValueAtTime(t.f1 * 2.0, now + t.start + t.dur);
+
+              const g = this.ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now + t.start);
+              g.gain.linearRampToValueAtTime(t.gain, now + t.start + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + t.start + t.dur);
+
+              const gHarm = this.ctx.createGain();
+              gHarm.gain.setValueAtTime(0.0001, now + t.start);
+              gHarm.gain.linearRampToValueAtTime(t.gain * 0.22, now + t.start + 0.012);
+              gHarm.gain.exponentialRampToValueAtTime(0.0008, now + t.start + t.dur);
+
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + t.start);
+              osc.stop(now + t.start + t.dur + 0.015);
+
+              oscHarm.connect(gHarm);
+              gHarm.connect(this.ctx.destination);
+              oscHarm.start(now + t.start);
+              oscHarm.stop(now + t.start + t.dur + 0.015);
+            }
           } catch (e) {
             // 音声再生失敗時は無視
           }
@@ -2575,8 +2859,99 @@ PL[B]TR[fc]
           return superkoPoints;
         }
 
+        /**
+         * CU対応 Cleanup Phase における ko-move 判定
+         * 着手 M の直後に、相手が1手（ko-reply）で M 実行前の盤面配置へ戻せる場合に true
+         */
+        static isKoMove(boardBefore, beforeHash, res, color) {
+          if (!res || !res.valid || res.captured !== 1 || res.selfCaptured !== 0) return false;
+          const afterHash = this.boardHash(res.board);
+          if (afterHash === beforeHash) return false;
+          const [kx, ky] = res.capturedCoords[0];
+          const opp = color === 'B' ? 'W' : 'B';
+          const reply = this.applyMove(res.board, kx, ky, opp);
+          if (!reply.valid) return false;
+          return this.boardHash(reply.board) === beforeHash;
+        }
+
+        /**
+         * CU対応 Cleanup Phase において ko-recapture-blocked により取り返しが禁止されている
+         * 「劫の口（空点）」一覧を算出する。
+         * - 白石（単石・呼吸点1・blocked）の唯一の呼吸点 → B（黒からの取り返し禁止：黒×）
+         * - 黒石（単石・呼吸点1・blocked）の唯一の呼吸点 → W（白からの取り返し禁止：白×）
+         */
+        static getKoBlockedMouths(board, koRecaptureBlocked) {
+          const mouths = new Map();
+          if (!koRecaptureBlocked || koRecaptureBlocked.size === 0) return mouths;
+          const height = board.length;
+          const width = board[0].length;
+          for (const key of koRecaptureBlocked) {
+            const [sx, sy] = key.split(',').map(Number);
+            if (sx < 0 || sy < 0 || sx >= width || sy >= height) continue;
+            const stoneColor = board[sy][sx];
+            if (!stoneColor) continue;
+            const grp = this.getGroupAndLiberties(board, sx, sy);
+            if (grp.stones.length !== 1 || grp.liberties !== 1) continue;
+            let mx = -1;
+            let my = -1;
+            for (const [nx, ny] of this.getNeighbors(sx, sy, width, height)) {
+              if (board[ny][nx] === null) {
+                mx = nx;
+                my = ny;
+                break;
+              }
+            }
+            if (mx < 0 || my < 0) continue;
+            const mKey = `${mx},${my}`;
+            if (!mouths.has(mKey)) {
+              mouths.set(mKey, { x: mx, y: my, B: [], W: [] });
+            }
+            const blockedForColor = stoneColor === 'W' ? 'B' : 'W';
+            mouths.get(mKey)[blockedForColor].push(key);
+          }
+          return mouths;
+        }
+
+        /**
+         * CU対応 Cleanup Phase において、空点 (x, y)（＝劫の口）への手番 color のクリックで
+         * unblock-ko-recapture の解除対象となる相手石の座標キー一覧を返す。
+         */
+        static getUnblockTargets(board, x, y, color, koRecaptureBlocked) {
+          if (!koRecaptureBlocked || koRecaptureBlocked.size === 0) return [];
+          const height = board.length;
+          const width = board[0].length;
+          if (x < 0 || y < 0 || x >= width || y >= height) return [];
+          if (board[y][x] !== null) return [];
+          const opp = color === 'B' ? 'W' : 'B';
+          const targets = [];
+          for (const [nx, ny] of this.getNeighbors(x, y, width, height)) {
+            if (board[ny][nx] !== opp) continue;
+            const skey = `${nx},${ny}`;
+            if (!koRecaptureBlocked.has(skey)) continue;
+            const grp = this.getGroupAndLiberties(board, nx, ny);
+            if (grp.stones.length === 1 && grp.liberties === 1) {
+              targets.push(skey);
+            }
+          }
+          return targets;
+        }
+
+        /**
+         * CU対応 Cleanup Phase における unblock-ko-recapture 実行可否判定
+         * 劫の口（空点）に隣接する相手色の単石アタリかつ ko-recapture-blocked 石が存在すれば true
+         */
+        static canUnblockKoRecapture(board, x, y, color, koRecaptureBlocked) {
+          return this.getUnblockTargets(board, x, y, color, koRecaptureBlocked).length > 0;
+        }
+
+        static serializeBlockedSet(koRecaptureBlocked) {
+          if (!koRecaptureBlocked || koRecaptureBlocked.size === 0) return '';
+          return Array.from(koRecaptureBlocked).sort().join(';');
+        }
+
         static computeState(root, targetNode, options = {}) {
           const includeSuperko = options.includeSuperko !== false;
+          const cleanupMode = Boolean(options.cleanupMode);
           const { width, height } = parseSzProp(root.getProp('SZ'));
 
           const path = [];
@@ -2598,6 +2973,25 @@ PL[B]TR[fc]
           let consecutivePasses = 0;
           let afterConsecutivePass = false;
           const postPassMoves = { B: 0, W: 0 };
+
+          // CU対応モード（Japanese-like rules Cleanup Phases）用状態
+          // cleanupPhase: 0=Main, 1=First Cleanup, 2=Second Cleanup, 3=Ended
+          let cleanupPhase = 0;
+          const koRecaptureBlocked = new Set();
+          const cleanup2Moves = { B: 0, W: 0 };
+          let cleanupConsecutivePasses = 0;
+          const cleanupPhasePassedStates = new Set();
+          let cu2StartBoard = null;
+          const unblockNodeIds = new Set();
+
+          const unmarkEmptyBlocked = () => {
+            for (const key of Array.from(koRecaptureBlocked)) {
+              const [bx, by] = key.split(',').map(Number);
+              if (board[by][bx] === null) {
+                koRecaptureBlocked.delete(key);
+              }
+            }
+          };
 
           for (let i = path.length - 1; i >= 1; i--) {
             if (path[i].parent && path[i].parent.children.length > 1) {
@@ -2634,6 +3028,14 @@ PL[B]TR[fc]
               hasSetup = true;
             }
 
+            if (hasSetup && idx > 0) {
+              consecutivePasses = 0;
+              cleanupConsecutivePasses = 0;
+            }
+            if (hasSetup && cleanupMode) {
+              unmarkEmptyBlocked();
+            }
+
             // ルートノードの初期配置（および途中の配置ノード）を履歴に登録
             if (idx === 0 || hasSetup) {
               historyHashes.add(this.boardHash(board));
@@ -2653,35 +3055,87 @@ PL[B]TR[fc]
                 if (consecutivePasses >= 2) {
                   afterConsecutivePass = true;
                 }
-                lastMove = { x: -1, y: -1, color, isPass: true, isSuicide: false };
+
+                if (cleanupMode && cleanupPhase < 3) {
+                  const curHash = this.boardHash(board);
+                  const stateKey = cleanupPhase === 0
+                    ? `${curHash}|${color}`
+                    : `${curHash}|${this.serializeBlockedSet(koRecaptureBlocked)}|${color}`;
+                  const repeatedPassFromState = cleanupPhasePassedStates.has(stateKey);
+                  cleanupPhasePassedStates.add(stateKey);
+                  cleanupConsecutivePasses++;
+
+                  if (cleanupConsecutivePasses >= 2 || repeatedPassFromState) {
+                    cleanupPhase++;
+                    cleanupConsecutivePasses = 0;
+                    koRecaptureBlocked.clear();
+                    cleanupPhasePassedStates.clear();
+                    if (cleanupPhase === 2) {
+                      cu2StartBoard = this.cloneBoard(board);
+                    }
+                  }
+                }
+
+                lastMove = { x: -1, y: -1, color, isPass: true, isSuicide: false, isUnblock: false };
               } else {
                 const pt = fromSgfCoord(raw, width, height);
                 if (pt) {
-                  const res = this.applyMove(board, pt.x, pt.y, color);
-                  if (res.valid) {
+                  // CU対応モード Cleanup Phase 中の unblock-ko-recapture action 判定（劫の口＝空点座標で実行）
+                  const unblockTargets = (cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2))
+                    ? this.getUnblockTargets(board, pt.x, pt.y, color, koRecaptureBlocked)
+                    : [];
+                  if (unblockTargets.length > 0) {
+                    for (const skey of unblockTargets) {
+                      koRecaptureBlocked.delete(skey);
+                    }
+                    unblockNodeIds.add(node.id);
                     consecutivePasses = 0;
-                    if (afterConsecutivePass) {
-                      postPassMoves[color]++;
-                    }
-                    board = res.board;
-                    historyHashes.add(this.boardHash(board));
-                    captures[color] += res.captured;
-                    const opp = color === 'B' ? 'W' : 'B';
-                    if (res.selfCaptured > 0) {
-                      captures[opp] += res.selfCaptured;
-                    }
-                    for (const [cx, cy] of res.capturedCoords) {
-                      moveNumbers.delete(`${cx},${cy}`);
-                    }
-                    for (const [cx, cy] of res.selfCapturedCoords) {
-                      moveNumbers.delete(`${cx},${cy}`);
-                    }
-                    lastMove = { x: pt.x, y: pt.y, color, isPass: false, isSuicide: res.selfCaptured > 0 };
-                    if (res.selfCaptured === 0) {
-                      moveNumbers.set(`${pt.x},${pt.y}`, {
-                        num: moveNumber,
-                        branchNum: idx >= branchStartDepth ? branchCounter : null
-                      });
+                    cleanupConsecutivePasses = 0;
+                    lastMove = { x: pt.x, y: pt.y, color, isPass: false, isSuicide: false, isUnblock: true };
+                  } else {
+                    const beforeHash = this.boardHash(board);
+                    const res = this.applyMove(board, pt.x, pt.y, color);
+                    if (res.valid) {
+                      consecutivePasses = 0;
+                      cleanupConsecutivePasses = 0;
+                      if (afterConsecutivePass) {
+                        postPassMoves[color]++;
+                      }
+                      if (cleanupMode && cleanupPhase === 2) {
+                        cleanup2Moves[color]++;
+                      }
+
+                      const isKo = (cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2))
+                        ? this.isKoMove(board, beforeHash, res, color)
+                        : false;
+
+                      board = res.board;
+                      if (cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2)) {
+                        if (isKo) {
+                          koRecaptureBlocked.add(`${pt.x},${pt.y}`);
+                        }
+                        unmarkEmptyBlocked();
+                      }
+
+                      historyHashes.add(this.boardHash(board));
+                      captures[color] += res.captured;
+                      const opp = color === 'B' ? 'W' : 'B';
+                      if (res.selfCaptured > 0) {
+                        captures[opp] += res.selfCaptured;
+                      }
+                      for (const [cx, cy] of res.capturedCoords) {
+                        moveNumbers.delete(`${cx},${cy}`);
+                      }
+                      for (const [cx, cy] of res.selfCapturedCoords) {
+                        moveNumbers.delete(`${cx},${cy}`);
+                      }
+                      lastMove = { x: pt.x, y: pt.y, color, isPass: false, isSuicide: res.selfCaptured > 0, isUnblock: false };
+                      if (res.selfCaptured === 0) {
+                        moveNumbers.set(`${pt.x},${pt.y}`, {
+                          num: moveNumber,
+                          branchNum: idx >= branchStartDepth ? branchCounter : null
+                        });
+                      }
                     }
                   }
                 }
@@ -2691,6 +3145,10 @@ PL[B]TR[fc]
             // PLプロパティによる明示的な手番指定
             const pl = node.getProp('PL');
             if (pl === 'B' || pl === 'W') {
+              if (idx > 0 && lastTurnHint !== null && pl !== lastTurnHint) {
+                consecutivePasses = 0;
+                cleanupConsecutivePasses = 0;
+              }
               lastTurnHint = pl;
             }
           }
@@ -2705,6 +3163,10 @@ PL[B]TR[fc]
             ? this.computeSuperkoPoints(board, nextTurn, historyHashes)
             : new Set();
 
+          const koBlockedMouths = (cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2))
+            ? this.getKoBlockedMouths(board, koRecaptureBlocked)
+            : new Map();
+
           return {
             width,
             height,
@@ -2718,7 +3180,14 @@ PL[B]TR[fc]
             historyHashes,
             superkoPoints,
             superkoComputed: includeSuperko,
-            postPassMoves
+            postPassMoves,
+            cleanupMode,
+            cleanupPhase,
+            koRecaptureBlocked,
+            koBlockedMouths,
+            cleanup2Moves,
+            cu2StartBoard,
+            unblockNodeIds
           };
         }
 
@@ -2743,9 +3212,120 @@ PL[B]TR[fc]
         }
 
         /**
-         * 地計算・整地計算（日本 / 拡張日本 / 中国 / 新中国）
+         * CU対応ルール定義に基づく独立生領域（independent-life-regions）の算出
+         * - ダメ領域（黒白双方に隣接する空点連結領域）および呼吸点1（アタリ）の連を含まない
+         *   最大非相手色連結領域（自石を1子以上含む）を自色の独立生領域とする
          */
-        static computeScore(board, captures, deadSet, komi, neutralSet, rule = 'japanese', bonusSide = null, postPassMoves = null) {
+        static computeIndependentLifeRegions(board) {
+          const height = board.length;
+          const width = board[0].length;
+
+          // 1. ダメ領域の抽出
+          const damePoints = new Set();
+          const visEmpty = new Set();
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (board[y][x] !== null) continue;
+              const startKey = `${x},${y}`;
+              if (visEmpty.has(startKey)) continue;
+              const region = [];
+              const stack = [[x, y]];
+              visEmpty.add(startKey);
+              let touchesB = false;
+              let touchesW = false;
+              while (stack.length > 0) {
+                const [cx, cy] = stack.pop();
+                region.push(`${cx},${cy}`);
+                for (const [nx, ny] of this.getNeighbors(cx, cy, width, height)) {
+                  const nc = board[ny][nx];
+                  if (nc === 'B') touchesB = true;
+                  else if (nc === 'W') touchesW = true;
+                  else {
+                    const nkey = `${nx},${ny}`;
+                    if (!visEmpty.has(nkey)) {
+                      visEmpty.add(nkey);
+                      stack.push([nx, ny]);
+                    }
+                  }
+                }
+              }
+              if (touchesB && touchesW) {
+                for (const k of region) damePoints.add(k);
+              }
+            }
+          }
+
+          // 2. 呼吸点1（アタリ）の石連を抽出
+          const atariPoints = new Set();
+          const visStone = new Set();
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (board[y][x] === null) continue;
+              const startKey = `${x},${y}`;
+              if (visStone.has(startKey)) continue;
+              const grp = this.getGroupAndLiberties(board, x, y);
+              for (const [sx, sy] of grp.stones) {
+                const skey = `${sx},${sy}`;
+                visStone.add(skey);
+                if (grp.liberties === 1) {
+                  atariPoints.add(skey);
+                }
+              }
+            }
+          }
+
+          // 3. 各色の独立生領域（maximal non-opponent region without dame or atari）を抽出
+          const buildIlr = (color) => {
+            const opp = color === 'B' ? 'W' : 'B';
+            const ilr = new Set();
+            const vis = new Set();
+            for (let y = 0; y < height; y++) {
+              for (let x = 0; x < width; x++) {
+                if (board[y][x] === opp) continue;
+                const startKey = `${x},${y}`;
+                if (vis.has(startKey)) continue;
+                const comp = [];
+                const stack = [[x, y]];
+                vis.add(startKey);
+                let hasColor = false;
+                let hasDame = false;
+                let hasAtari = false;
+                while (stack.length > 0) {
+                  const [cx, cy] = stack.pop();
+                  const ckey = `${cx},${cy}`;
+                  comp.push(ckey);
+                  if (board[cy][cx] === color) hasColor = true;
+                  if (damePoints.has(ckey)) hasDame = true;
+                  if (atariPoints.has(ckey)) hasAtari = true;
+                  for (const [nx, ny] of this.getNeighbors(cx, cy, width, height)) {
+                    if (board[ny][nx] === opp) continue;
+                    const nkey = `${nx},${ny}`;
+                    if (!vis.has(nkey)) {
+                      vis.add(nkey);
+                      stack.push([nx, ny]);
+                    }
+                  }
+                }
+                if (hasColor && !hasDame && !hasAtari) {
+                  for (const k of comp) ilr.add(k);
+                }
+              }
+            }
+            return ilr;
+          };
+
+          return {
+            ilrB: buildIlr('B'),
+            ilrW: buildIlr('W'),
+            damePoints,
+            atariPoints
+          };
+        }
+
+        /**
+         * 地計算・整地計算（日本 / 拡張日本 / 中国 / 新中国 / CU対応日本）
+         */
+        static computeScore(board, captures, deadSet, komi, neutralSet, rule = 'japanese', bonusSide = null, postPassMoves = null, cu2MovesParam = null, cleanupOptions = null) {
           const height = board.length;
           const width = board[0].length;
           const work = this.cloneBoard(board);
@@ -2771,11 +3351,20 @@ PL[B]TR[fc]
             }
           }
 
+          const isCleanupTerritory = rule === 'japanese' && cu2MovesParam !== null;
+          const enableCu2DamePenalty = isCleanupTerritory && Boolean(cleanupOptions && cleanupOptions.enableCu2DamePenalty);
+          const enableAutoExcludeSekiAtari = isCleanupTerritory && Boolean(cleanupOptions && cleanupOptions.enableAutoExcludeSekiAtari);
+          const cu2StartBoard = (isCleanupTerritory && cleanupOptions && cleanupOptions.cu2StartBoard) ? cleanupOptions.cu2StartBoard : null;
+          const ilrInfo = (enableCu2DamePenalty || enableAutoExcludeSekiAtari)
+            ? this.computeIndependentLifeRegions(work)
+            : null;
+
           const visited = new Set();
           let terrB = 0;
           let terrW = 0;
           const territoryMap = new Map();
           const excludedPoints = new Set();
+          const autoExcludedPoints = new Set();
 
           for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
@@ -2811,7 +3400,9 @@ PL[B]TR[fc]
               if (touchesB && !touchesW) {
                 for (const [rx, ry] of region) {
                   const rkey = `${rx},${ry}`;
-                  if (neutralSet && neutralSet.has(rkey)) {
+                  if (enableAutoExcludeSekiAtari && ilrInfo && !ilrInfo.ilrB.has(rkey)) {
+                    autoExcludedPoints.add(rkey);
+                  } else if (neutralSet && neutralSet.has(rkey)) {
                     excludedPoints.add(rkey);
                   } else {
                     terrB++;
@@ -2821,7 +3412,9 @@ PL[B]TR[fc]
               } else if (touchesW && !touchesB) {
                 for (const [rx, ry] of region) {
                   const rkey = `${rx},${ry}`;
-                  if (neutralSet && neutralSet.has(rkey)) {
+                  if (enableAutoExcludeSekiAtari && ilrInfo && !ilrInfo.ilrW.has(rkey)) {
+                    autoExcludedPoints.add(rkey);
+                  } else if (neutralSet && neutralSet.has(rkey)) {
                     excludedPoints.add(rkey);
                   } else {
                     terrW++;
@@ -2832,10 +3425,29 @@ PL[B]TR[fc]
             }
           }
 
+          let cu2PenaltyB = 0;
+          let cu2PenaltyW = 0;
+          if (enableCu2DamePenalty && cu2StartBoard && ilrInfo) {
+            for (let y = 0; y < height; y++) {
+              for (let x = 0; x < width; x++) {
+                const c = work[y][x];
+                if (!c) continue;
+                const key = `${x},${y}`;
+                if (c === 'B' && cu2StartBoard[y][x] !== 'B' && !ilrInfo.ilrB.has(key)) {
+                  cu2PenaltyB++;
+                } else if (c === 'W' && cu2StartBoard[y][x] !== 'W' && !ilrInfo.ilrW.has(key)) {
+                  cu2PenaltyW++;
+                }
+              }
+            }
+          }
+
           const takenB = captures.W + deadB; // 取られた黒石の総数（白のアゲハマ＋盤上の黒死石）
           const takenW = captures.B + deadW; // 取られた白石の総数（黒のアゲハマ＋盤上の白死石）
           const postB = postPassMoves ? (postPassMoves.B || 0) : 0;
           const postW = postPassMoves ? (postPassMoves.W || 0) : 0;
+          const cu2B = isCleanupTerritory ? (cu2MovesParam.B || 0) : 0;
+          const cu2W = isCleanupTerritory ? (cu2MovesParam.W || 0) : 0;
 
           let bonusB = 0;
           let bonusW = 0;
@@ -2843,8 +3455,8 @@ PL[B]TR[fc]
           let totalW = 0;
 
           if (rule === 'japanese') {
-            totalB = terrB - takenB;
-            totalW = terrW - takenW + komi;
+            totalB = terrB - takenB + cu2B - cu2PenaltyB;
+            totalW = terrW - takenW + cu2W - cu2PenaltyW + komi;
           } else if (rule === 'semi_japanese') {
             totalB = terrB - takenB + postB;
             totalW = terrW - takenW + postW + komi;
@@ -2861,6 +3473,7 @@ PL[B]TR[fc]
           const diff = totalB - totalW;
           return {
             rule,
+            isCleanupTerritory,
             terrB,
             terrW,
             stonesB,
@@ -2871,6 +3484,10 @@ PL[B]TR[fc]
             takenW,
             postB,
             postW,
+            cu2B,
+            cu2W,
+            cu2PenaltyB,
+            cu2PenaltyW,
             bonusB,
             bonusW,
             komi,
@@ -2878,7 +3495,8 @@ PL[B]TR[fc]
             totalW,
             diff,
             territoryMap,
-            excludedPoints
+            excludedPoints,
+            autoExcludedPoints
           };
         }
       }
@@ -2952,9 +3570,12 @@ PL[B]TR[fc]
       class SgfEditorApp {
         constructor() {
           this.sound = new SoundEngine();
+          this.cleanupMode = false;
+          this.cu2DamePenalty = true;
+          this.autoExcludeSekiAtari = true;
           this.root = this.createEmptyRoot(19, 19);
           this.currentNode = this.root;
-          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: true });
+          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: true, cleanupMode: this.cleanupMode });
 
           // 編集状態
           this.tool = 'play';
@@ -2992,6 +3613,11 @@ PL[B]TR[fc]
           // 自動再生
           this.playTimer = null;
           this.playIntervalMs = 1000;
+
+          // 盤面エフェクト（unblock-ko-recapture 解除・パス演出）管理
+          this.unblockEffects = [];
+          this.passEffects = [];
+          this.unblockAnimFrame = null;
 
           // ホイール連続発火抑制（トラックパッド対策）
           this.lastWheelStepAt = 0;
@@ -3063,12 +3689,37 @@ PL[B]TR[fc]
           try {
             const sgf = serializeSgf(this.root);
             localStorage.setItem(STORAGE_KEY, sgf);
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+              cleanupMode: this.cleanupMode,
+              cu2DamePenalty: this.cu2DamePenalty,
+              autoExcludeSekiAtari: this.autoExcludeSekiAtari
+            }));
           } catch (e) {
             // ストレージ容量超過などは無視
           }
         }
 
         restoreFromStorage() {
+          let hasSavedMode = false;
+          try {
+            const rawSettings = localStorage.getItem(SETTINGS_KEY);
+            if (rawSettings) {
+              const settings = JSON.parse(rawSettings);
+              if (typeof settings.cleanupMode === 'boolean') {
+                this.cleanupMode = settings.cleanupMode;
+                hasSavedMode = true;
+              }
+              if (typeof settings.cu2DamePenalty === 'boolean') {
+                this.cu2DamePenalty = settings.cu2DamePenalty;
+              }
+              if (typeof settings.autoExcludeSekiAtari === 'boolean') {
+                this.autoExcludeSekiAtari = settings.autoExcludeSekiAtari;
+              }
+            }
+          } catch (e) {
+            // 設定破損時はデフォルト値を使用
+          }
+
           try {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved && saved.trim()) {
@@ -3076,7 +3727,13 @@ PL[B]TR[fc]
               parsed.setProp('CA', 'UTF-8');
               this.root = parsed;
               this.currentNode = parsed;
-              this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: this.showSuperko });
+              if (!hasSavedMode && /(クリーンアップ対応|CU対応|cleanup)/i.test(String(parsed.getProp('RU') || ''))) {
+                this.cleanupMode = true;
+              }
+              this.state = GoEngine.computeState(this.root, this.currentNode, {
+                includeSuperko: this.showSuperko,
+                cleanupMode: this.cleanupMode
+              });
             }
           } catch (e) {
             // 破損時は初期盤面を使用
@@ -3273,14 +3930,32 @@ PL[B]TR[fc]
           setTimeout(() => input.focus(), 30);
         }
 
-        /* ----- 整地ルール・実効コミ計算 ----- */
+        /* ----- ルールモード・整地ルール・実効コミ計算 ----- */
+        setCleanupMode(enabled, notify = false) {
+          const next = Boolean(enabled);
+          if (this.cleanupMode === next) return;
+          this.cleanupMode = next;
+          if (this.cleanupMode && this.scoreRule === 'semi_japanese') {
+            this.scoreRule = 'japanese';
+          }
+          this.updateAll();
+          if (notify) {
+            showToast(
+              this.cleanupMode
+                ? 'クリーンアップ対応モードに切り替えました（Cleanup Phases・劫の口の黒×/白×表示・第2CU着手+1目対応）'
+                : '通常モードに切り替えました',
+              'info'
+            );
+          }
+        }
+
         detectDefaultScoreRule() {
           const ru = String(this.root.getProp('RU') || '').trim();
           if (/new\s*chinese|新中国/i.test(ru)) {
             this.scoreRule = 'new_chinese';
           } else if (/chinese|中国|area/i.test(ru)) {
             this.scoreRule = 'chinese';
-          } else if (/extended[\s_-]*japanese|semi[\s_-]*japanese|拡張日本|準日本/i.test(ru)) {
+          } else if (!this.cleanupMode && /extended[\s_-]*japanese|semi[\s_-]*japanese|拡張日本|準日本/i.test(ru)) {
             this.scoreRule = 'semi_japanese';
           } else {
             this.scoreRule = 'japanese';
@@ -3299,7 +3974,7 @@ PL[B]TR[fc]
           }
 
           const ru = String(this.root.getProp('RU') || '').trim();
-          const isJapaneseRu = /^(japanese|jp|日本)/i.test(ru);
+          const isJapaneseRu = /^(japanese|jp|日本)/i.test(ru) || (/(クリーンアップ対応|CU対応|cleanup)/i.test(ru) && !/(chinese|中国|area)/i.test(ru));
 
           if (isJapaneseRu && (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese')) {
             const initStones = GoEngine.countInitialStones(this.root);
@@ -3342,7 +4017,8 @@ PL[B]TR[fc]
         /* ----- 画面全体・UI更新 ----- */
         updateAll() {
           this.state = GoEngine.computeState(this.root, this.currentNode, {
-            includeSuperko: this.showSuperko && this.tool !== 'score'
+            includeSuperko: this.showSuperko && this.tool !== 'score',
+            cleanupMode: this.cleanupMode
           });
           this.updateUI();
           this.resizeBoardCanvas();
@@ -3352,7 +4028,7 @@ PL[B]TR[fc]
         }
 
         updateUI() {
-          const { width, height, captures, moveNumber, lastMove, nextTurn } = this.state;
+          const { width, height, captures, moveNumber, lastMove, nextTurn, cleanupPhase, koRecaptureBlocked, koBlockedMouths, cleanup2Moves } = this.state;
 
           // 手数・最終手・手番・アゲハマ
           document.getElementById('statusMove').textContent = `${moveNumber} 手目`;
@@ -3360,15 +4036,83 @@ PL[B]TR[fc]
           const lastEl = document.getElementById('statusLastMove');
           if (lastMove) {
             lastEl.style.display = 'inline-flex';
+            lastEl.classList.toggle('badge-pass', !!lastMove.isPass);
             const dotClass = lastMove.color === 'B' ? 'black' : 'white';
             const colorName = lastMove.color === 'B' ? '黒' : '白';
             const posText = lastMove.isPass
               ? 'パス'
               : formatCoord(lastMove.x, lastMove.y, height, this.coordStyle);
-            const suicideText = lastMove.isSuicide ? ' (自殺)' : '';
-            lastEl.innerHTML = `<span class="stone-dot ${dotClass}"></span> ${colorName}: ${posText}${suicideText}`;
+            const tagText = lastMove.isUnblock
+              ? ' (コウ解除)'
+              : (lastMove.isSuicide ? ' (自殺)' : '');
+            lastEl.innerHTML = `<span class="stone-dot ${dotClass}"></span> ${colorName}: ${posText}${tagText}`;
           } else {
+            lastEl.classList.remove('badge-pass');
             lastEl.style.display = 'none';
+          }
+
+          // ルールモードUI同期
+          document.querySelectorAll('#ruleModeControl button').forEach(btn => {
+            const m = btn.getAttribute('data-mode');
+            btn.classList.toggle('active', (m === 'cleanup') === this.cleanupMode);
+          });
+          const cleanupDesc = document.getElementById('cleanupModeDesc');
+          const cleanupOptsBox = document.getElementById('cleanupOptionsBox');
+          const cleanupMini = document.getElementById('cleanupPhaseMini');
+          const cleanupBadge = document.getElementById('statusCleanupPhase');
+          const chkCu2Pen = document.getElementById('chkCu2Penalty');
+          const chkAutoEx = document.getElementById('chkAutoExclude');
+          const chkScoreCu2Pen = document.getElementById('chkScoreCu2Penalty');
+          const chkScoreAutoEx = document.getElementById('chkScoreAutoExclude');
+          if (chkCu2Pen) chkCu2Pen.checked = this.cu2DamePenalty;
+          if (chkAutoEx) chkAutoEx.checked = this.autoExcludeSekiAtari;
+          if (chkScoreCu2Pen) chkScoreCu2Pen.checked = this.cu2DamePenalty;
+          if (chkScoreAutoEx) chkScoreAutoEx.checked = this.autoExcludeSekiAtari;
+          if (this.cleanupMode) {
+            cleanupDesc.style.display = 'block';
+            if (cleanupOptsBox) cleanupOptsBox.style.display = 'flex';
+            cleanupMini.style.display = 'inline-flex';
+            cleanupBadge.style.display = 'inline-flex';
+
+            const phaseClass = cleanupPhase === 1 ? 'phase-1' : (cleanupPhase === 2 ? 'phase-2' : (cleanupPhase >= 3 ? 'phase-3' : ''));
+            cleanupMini.className = `phase-mini-tag ${phaseClass}`.trim();
+            cleanupBadge.className = `badge badge-cleanup ${phaseClass}`.trim();
+
+            let blkMouthCount = 0;
+            let whtMouthCount = 0;
+            if (koBlockedMouths && koBlockedMouths.size > 0) {
+              for (const entry of koBlockedMouths.values()) {
+                if (entry.B.length > 0) blkMouthCount++;
+                if (entry.W.length > 0) whtMouthCount++;
+              }
+            }
+            const blkParts = [];
+            if (blkMouthCount > 0) blkParts.push(`黒×:${blkMouthCount}`);
+            if (whtMouthCount > 0) blkParts.push(`白×:${whtMouthCount}`);
+            const blkSuffix = blkParts.length > 0 ? ` ・ ${blkParts.join(' ')}` : '';
+
+            if (cleanupPhase === 0) {
+              cleanupMini.textContent = 'メイン';
+              cleanupBadge.textContent = 'CU対応: メイン';
+              cleanupBadge.title = 'メインフェーズ（2連続パスで第1クリーンアップフェーズへ移行）';
+            } else if (cleanupPhase === 1) {
+              cleanupMini.textContent = '第1CU';
+              cleanupBadge.textContent = `CU対応: 第1クリーンアップ${blkSuffix}`;
+              cleanupBadge.title = '第1クリーンアップフェーズ（劫の口の黒×/白×クリックでコウ解除・2連続パスで第2クリーンアップへ移行）';
+            } else if (cleanupPhase === 2) {
+              cleanupMini.textContent = '第2CU (+1目)';
+              cleanupBadge.textContent = `CU対応: 第2クリーンアップ (●+${cleanup2Moves.B} ○+${cleanup2Moves.W})${blkSuffix}`;
+              cleanupBadge.title = '第2クリーンアップフェーズ（劫の口の黒×/白×クリックでコウ解除・盤上着手ごとに+1目・2連続パスで終局）';
+            } else {
+              cleanupMini.textContent = '終局';
+              cleanupBadge.textContent = `CU対応: 終局 (第2CU ●+${cleanup2Moves.B} ○+${cleanup2Moves.W})`;
+              cleanupBadge.title = '第2クリーンアップフェーズ終了（クリックで整地計算を表示）';
+            }
+          } else {
+            cleanupDesc.style.display = 'none';
+            if (cleanupOptsBox) cleanupOptsBox.style.display = 'none';
+            cleanupMini.style.display = 'none';
+            cleanupBadge.style.display = 'none';
           }
 
           const turnEl = document.getElementById('statusTurn');
@@ -3443,8 +4187,17 @@ PL[B]TR[fc]
           const scoreBanner = document.getElementById('scoreBanner');
           if (this.tool === 'score') {
             scoreBanner.classList.add('show');
+            if (this.cleanupMode && this.scoreRule === 'semi_japanese') {
+              this.scoreRule = 'japanese';
+            }
             document.querySelectorAll('#scoreRuleControl button').forEach(btn => {
-              btn.classList.toggle('active', btn.getAttribute('data-rule') === this.scoreRule);
+              const r = btn.getAttribute('data-rule');
+              if (r === 'japanese') {
+                btn.textContent = this.cleanupMode ? '日本(CU対応)' : '日本';
+              } else if (r === 'semi_japanese') {
+                btn.style.display = this.cleanupMode ? 'none' : '';
+              }
+              btn.classList.toggle('active', r === this.scoreRule);
             });
 
             const komiInfo = this.getEffectiveKomiInfo();
@@ -3458,6 +4211,13 @@ PL[B]TR[fc]
               ? GoEngine.determineNewChineseBonus(this.state.path, width, height, nextTurn)
               : { side: null, reason: '' };
 
+            const scoreCleanupOptsEl = document.getElementById('scoreCleanupOpts');
+            const scoreAutoLegendEl = document.getElementById('scoreAutoExcludeLegend');
+            const showCleanupScoreOpts = this.cleanupMode && this.scoreRule === 'japanese';
+            if (scoreCleanupOptsEl) {
+              scoreCleanupOptsEl.style.display = showCleanupScoreOpts ? 'flex' : 'none';
+            }
+
             const res = GoEngine.computeScore(
               this.state.board,
               captures,
@@ -3466,17 +4226,34 @@ PL[B]TR[fc]
               this.neutralPoints,
               this.scoreRule,
               bonusInfo.side,
-              this.state.postPassMoves
+              this.state.postPassMoves,
+              this.cleanupMode ? this.state.cleanup2Moves : null,
+              this.cleanupMode ? {
+                cu2StartBoard: this.state.cu2StartBoard,
+                enableCu2DamePenalty: this.cu2DamePenalty,
+                enableAutoExcludeSekiAtari: this.autoExcludeSekiAtari
+              } : null
             );
             this.lastScoreResult = res;
+
+            if (scoreAutoLegendEl) {
+              scoreAutoLegendEl.style.display = (showCleanupScoreOpts && this.autoExcludeSekiAtari) ? 'inline' : 'none';
+            }
 
             const komiSuffix = komiInfo.detail ? `(${komiInfo.detail})` : '';
             let bBreakdown = '';
             let wBreakdown = '';
 
             if (res.rule === 'japanese') {
-              bBreakdown = `黒 ${formatScoreNum(res.totalB)}目 (地${res.terrB} − 取られ石${res.takenB})`;
-              wBreakdown = `白 ${formatScoreNum(res.totalW)}目 (地${res.terrW} − 取られ石${res.takenW} ＋ コミ${formatScoreNum(res.komi)}${komiSuffix})`;
+              if (res.isCleanupTerritory) {
+                const bPenStr = res.cu2PenaltyB > 0 ? ` − ダメ補正${res.cu2PenaltyB}` : '';
+                const wPenStr = res.cu2PenaltyW > 0 ? ` − ダメ補正${res.cu2PenaltyW}` : '';
+                bBreakdown = `黒 ${formatScoreNum(res.totalB)}目 (地${res.terrB} − 取られ石${res.takenB} ＋ 第2CU着手${res.cu2B}${bPenStr})`;
+                wBreakdown = `白 ${formatScoreNum(res.totalW)}目 (地${res.terrW} − 取られ石${res.takenW} ＋ 第2CU着手${res.cu2W}${wPenStr} ＋ コミ${formatScoreNum(res.komi)}${komiSuffix})`;
+              } else {
+                bBreakdown = `黒 ${formatScoreNum(res.totalB)}目 (地${res.terrB} − 取られ石${res.takenB})`;
+                wBreakdown = `白 ${formatScoreNum(res.totalW)}目 (地${res.terrW} − 取られ石${res.takenW} ＋ コミ${formatScoreNum(res.komi)}${komiSuffix})`;
+              }
             } else if (res.rule === 'semi_japanese') {
               bBreakdown = `黒 ${formatScoreNum(res.totalB)}目 (地${res.terrB} − 取られ石${res.takenB} ＋ パス後打石${res.postB})`;
               wBreakdown = `白 ${formatScoreNum(res.totalW)}目 (地${res.terrW} − 取られ石${res.takenW} ＋ パス後打石${res.postW} ＋ コミ${formatScoreNum(res.komi)}${komiSuffix})`;
@@ -3499,7 +4276,10 @@ PL[B]TR[fc]
               verdict = `<strong style="color:#38bdf8;">白 ${formatScoreNum(-res.diff)}目勝ち</strong>`;
             }
 
-            document.getElementById('scoreDetail').innerHTML = `${verdict}　｜　${bBreakdown}　／　${wBreakdown}`;
+            const autoExSuffix = (res.autoExcludedPoints && res.autoExcludedPoints.size > 0)
+              ? `　<span style="color:#c4b5fd;">[自動除外:${res.autoExcludedPoints.size}点]</span>`
+              : '';
+            document.getElementById('scoreDetail').innerHTML = `${verdict}　｜　${bBreakdown}　／　${wBreakdown}${autoExSuffix}`;
           } else {
             scoreBanner.classList.remove('show');
             this.lastScoreResult = null;
@@ -3541,11 +4321,75 @@ PL[B]TR[fc]
           this.boardMetrics = { canvasW, canvasH, margin, cellSize };
         }
 
+        clearBoardEffects() {
+          this.unblockEffects = [];
+          this.passEffects = [];
+          if (this.unblockAnimFrame) {
+            cancelAnimationFrame(this.unblockAnimFrame);
+            this.unblockAnimFrame = null;
+          }
+        }
+
+        clearUnblockEffects() {
+          this.clearBoardEffects();
+        }
+
+        ensureBoardAnimLoop() {
+          if (this.unblockAnimFrame) return;
+          const step = () => {
+            const now = performance.now();
+            this.unblockEffects = this.unblockEffects.filter(ef => (now - ef.startedAt) < ef.duration);
+            this.passEffects = this.passEffects.filter(ef => (now - ef.startedAt) < ef.duration);
+            this.renderBoard();
+            if (this.unblockEffects.length > 0 || this.passEffects.length > 0) {
+              this.unblockAnimFrame = requestAnimationFrame(step);
+            } else {
+              this.unblockAnimFrame = null;
+            }
+          };
+          this.unblockAnimFrame = requestAnimationFrame(step);
+        }
+
+        triggerUnblockEffect(x, y, color) {
+          if (x < 0 || y < 0) return;
+          this.unblockEffects.push({
+            x,
+            y,
+            color,
+            startedAt: performance.now(),
+            duration: 560
+          });
+          this.ensureBoardAnimLoop();
+        }
+
+        triggerPassEffect(passColor, nextTurn) {
+          const fromColor = passColor === 'W' ? 'W' : 'B';
+          const toColor = nextTurn === 'W' ? 'W' : 'B';
+          // 連続パス時に中央バナーが重ならないよう最新の1件で更新
+          this.passEffects = [{
+            passColor: fromColor,
+            nextTurn: toColor,
+            startedAt: performance.now(),
+            duration: 920
+          }];
+          this.ensureBoardAnimLoop();
+
+          // 音OFF時でも認識しやすいようステータスバーの「最終手(パス)」「次の手番」をパルス強調
+          for (const id of ['statusLastMove', 'statusTurn']) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            el.classList.remove('badge-pass-pulse');
+            void el.offsetWidth;
+            el.classList.add('badge-pass-pulse');
+          }
+        }
+
         renderBoard() {
           if (!this.boardMetrics) this.resizeBoardCanvas();
           const ctx = this.boardCtx;
           const { canvasW, canvasH, margin, cellSize } = this.boardMetrics;
-          const { width, height, board, lastMove, moveNumbers, nextTurn, superkoPoints } = this.state;
+          const { width, height, board, lastMove, moveNumbers, nextTurn, superkoPoints, cleanupPhase, koRecaptureBlocked, koBlockedMouths } = this.state;
+          const isCleanupPhase = this.cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2);
 
           ctx.clearRect(0, 0, canvasW, canvasH);
 
@@ -3713,7 +4557,7 @@ PL[B]TR[fc]
 
           // 7. 整地モード中の地・除外空点表示
           if (isScoring) {
-            const { territoryMap, excludedPoints } = this.lastScoreResult;
+            const { territoryMap, excludedPoints, autoExcludedPoints } = this.lastScoreResult;
             const sqHalf = cellSize * 0.19;
             for (const [key, side] of territoryMap.entries()) {
               const [x, y] = key.split(',').map(Number);
@@ -3759,11 +4603,40 @@ PL[B]TR[fc]
               ctx.stroke();
               ctx.restore();
             }
+
+            // CU対応ルールによる自動除外空点マーカー（セキの目・アタリ連隣接空点等）
+            if (autoExcludedPoints && autoExcludedPoints.size > 0) {
+              for (const key of autoExcludedPoints) {
+                const [x, y] = key.split(',').map(Number);
+                const cx = margin + x * cellSize;
+                const cy = margin + y * cellSize;
+                const r = cellSize * 0.24;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(46, 16, 101, 0.86)';
+                ctx.fill();
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                const xr = r * 0.55;
+                ctx.strokeStyle = '#e9d5ff';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(cx - xr, cy - xr);
+                ctx.lineTo(cx + xr, cy + xr);
+                ctx.moveTo(cx + xr, cy - xr);
+                ctx.lineTo(cx - xr, cy + xr);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
           }
 
-          // 8. 手数番号・最終手マーカー（整地モード以外で表示・記号重複時は記号優先）
+          // 8. 手数番号・最終手マーカー（整地モード以外で表示・記号重複時は優先表示）
           if (!isScoring) {
-            const isLast = (x, y) => lastMove && !lastMove.isPass && lastMove.x === x && lastMove.y === y;
+            const isLast = (x, y) => lastMove && !lastMove.isPass && !lastMove.isUnblock && lastMove.x === x && lastMove.y === y;
             const moveNumber = this.state.moveNumber;
 
             if (this.showMoveNumbers) {
@@ -3804,7 +4677,7 @@ PL[B]TR[fc]
                   ctx.restore();
                 }
               }
-            } else if (lastMove && !lastMove.isPass && !hasAnyMark(`${lastMove.x},${lastMove.y}`)) {
+            } else if (lastMove && !lastMove.isPass && !lastMove.isUnblock && !hasAnyMark(`${lastMove.x},${lastMove.y}`)) {
               // 手数番号OFF時は最終手に青い丸マーカーを表示
               const cx = margin + lastMove.x * cellSize;
               const cy = margin + lastMove.y * cellSize;
@@ -3813,6 +4686,37 @@ PL[B]TR[fc]
               ctx.arc(cx, cy, stoneR * 0.34, 0, Math.PI * 2);
               ctx.fillStyle = '#38bdf8';
               ctx.fill();
+              ctx.restore();
+            }
+
+            // 直前の手が unblock-ko-recapture だった場合は解除した劫の口（空点）にシンプルな丸インジケーターを表示
+            if (
+              lastMove &&
+              lastMove.isUnblock &&
+              lastMove.x >= 0 &&
+              lastMove.y >= 0 &&
+              board[lastMove.y][lastMove.x] === null
+            ) {
+              const cx = margin + lastMove.x * cellSize;
+              const cy = margin + lastMove.y * cellSize;
+              const ringR = stoneR * 0.78;
+              ctx.save();
+              // 淡いシアン円下地
+              ctx.beginPath();
+              ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+              ctx.fill();
+
+              // 破線リング（白縁＋シアン線）
+              ctx.setLineDash([Math.max(3, cellSize * 0.12), Math.max(2.2, cellSize * 0.08)]);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+              ctx.lineWidth = Math.max(3.6, cellSize * 0.11);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#0284c7';
+              ctx.lineWidth = Math.max(2.0, cellSize * 0.065);
+              ctx.stroke();
+              ctx.setLineDash([]);
               ctx.restore();
             }
           }
@@ -3917,28 +4821,36 @@ PL[B]TR[fc]
               const raw = child.getProp(mvProp) || '';
               if (isSgfPass(raw, width, height)) return;
               const pt = fromSgfCoord(raw, width, height);
-              if (!pt || board[pt.y][pt.x] !== null) return;
+              if (!pt) return;
+              if (board[pt.y][pt.x] !== null) return;
+              const isUnblockVar = isCleanupPhase &&
+                GoEngine.canUnblockKoRecapture(board, pt.x, pt.y, mvProp, koRecaptureBlocked);
               const key = `${pt.x},${pt.y}`;
               if (hasAnyMark(key) || drawnVarCoords.has(key)) return;
               drawnVarCoords.add(key);
 
-              const cx = margin + pt.x * cellSize;
-              const cy = margin + pt.y * cellSize;
-              const r = stoneR * 0.62;
+              const hasBlockedCross = isCleanupPhase && koBlockedMouths && koBlockedMouths.has(key);
+              const cx = margin + pt.x * cellSize + (hasBlockedCross ? -stoneR * 0.48 : 0);
+              const cy = margin + pt.y * cellSize + (hasBlockedCross ? -stoneR * 0.48 : 0);
+              const r = stoneR * (hasBlockedCross ? 0.42 : (isUnblockVar ? 0.54 : 0.62));
               const isMain = idx === 0;
               const label = indexToAlpha(idx);
 
               ctx.save();
               ctx.beginPath();
               ctx.arc(cx, cy, r, 0, Math.PI * 2);
-              ctx.fillStyle = isMain ? 'rgba(14, 165, 233, 0.24)' : 'rgba(245, 158, 11, 0.24)';
+              if (isUnblockVar || hasBlockedCross) {
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+              } else {
+                ctx.fillStyle = isMain ? 'rgba(14, 165, 233, 0.24)' : 'rgba(245, 158, 11, 0.24)';
+              }
               ctx.fill();
               ctx.strokeStyle = isMain ? '#0284c7' : '#d97706';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = (isUnblockVar || hasBlockedCross) ? 1.8 : 1.6;
               ctx.stroke();
 
               ctx.fillStyle = isMain ? '#0c4a6e' : '#78350f';
-              ctx.font = `700 ${Math.max(10, Math.round(cellSize * 0.36))}px Inter, sans-serif`;
+              ctx.font = `700 ${Math.max(9, Math.round(cellSize * (hasBlockedCross ? 0.28 : 0.36)))}px Inter, sans-serif`;
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText(label, cx, cy + 0.5);
@@ -3946,10 +4858,12 @@ PL[B]TR[fc]
             });
           }
 
-          // 11. 配置的スーパー劫の赤×表示（表示のみ・整地モード以外）
+          // 11. 配置的スーパー劫の赤×表示（表示のみ・整地モード以外・黒/白バッテン表示点を優先）
           if (!isScoring && this.showSuperko && superkoPoints && superkoPoints.size > 0) {
             const xr = Math.max(4, cellSize * 0.22);
             for (const key of superkoPoints) {
+              // 競合時は ko-recapture-blocked の黒または白バッテンを優先
+              if (isCleanupPhase && koBlockedMouths && koBlockedMouths.has(key)) continue;
               const [x, y] = key.split(',').map(Number);
               if (board[y][x] !== null) continue;
               const cx = margin + x * cellSize;
@@ -3980,28 +4894,313 @@ PL[B]TR[fc]
             }
           }
 
+          // 黒・白バッテン描画ヘルパー（B=黒からの取り返し禁止→黒×、W=白からの取り返し禁止→白×）
+          const drawKoBlockedCross = (cx, cy, xr, blockedForColor, isSmall, alpha = 1) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.lineCap = 'round';
+            if (blockedForColor === 'B') {
+              // 黒のバッテン（白縁取りで木目・罫線上でも視認性を確保）
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+              ctx.lineWidth = isSmall ? Math.max(3.4, cellSize * 0.105) : Math.max(4.8, cellSize * 0.15);
+              ctx.beginPath();
+              ctx.moveTo(cx - xr, cy - xr);
+              ctx.lineTo(cx + xr, cy + xr);
+              ctx.moveTo(cx + xr, cy - xr);
+              ctx.lineTo(cx - xr, cy + xr);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = isSmall ? Math.max(1.9, cellSize * 0.062) : Math.max(2.6, cellSize * 0.088);
+              ctx.beginPath();
+              ctx.moveTo(cx - xr, cy - xr);
+              ctx.lineTo(cx + xr, cy + xr);
+              ctx.moveTo(cx + xr, cy - xr);
+              ctx.lineTo(cx - xr, cy + xr);
+              ctx.stroke();
+            } else {
+              // 白のバッテン（濃黒縁取りで明るい木目上でも鮮明に視認）
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.lineWidth = isSmall ? Math.max(3.6, cellSize * 0.11) : Math.max(5.0, cellSize * 0.155);
+              ctx.beginPath();
+              ctx.moveTo(cx - xr, cy - xr);
+              ctx.lineTo(cx + xr, cy + xr);
+              ctx.moveTo(cx + xr, cy - xr);
+              ctx.lineTo(cx - xr, cy + xr);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = isSmall ? Math.max(1.9, cellSize * 0.062) : Math.max(2.6, cellSize * 0.088);
+              ctx.beginPath();
+              ctx.moveTo(cx - xr, cy - xr);
+              ctx.lineTo(cx + xr, cy + xr);
+              ctx.moveTo(cx + xr, cy - xr);
+              ctx.lineTo(cx - xr, cy + xr);
+              ctx.stroke();
+            }
+            ctx.restore();
+          };
+
+          // 11b. CU対応 Cleanup Phases の ko-recapture-blocked 黒×/白×表示（劫の口＝空点・赤×より優先・整地モード以外）
+          if (!isScoring && isCleanupPhase && koBlockedMouths && koBlockedMouths.size > 0) {
+            const baseXr = Math.max(5, cellSize * 0.24);
+            for (const [key, entry] of koBlockedMouths.entries()) {
+              const { x, y } = entry;
+              if (x < 0 || y < 0 || x >= width || y >= height) continue;
+              if (board[y][x] !== null) continue;
+              const isMarkOverlap = hasAnyMark(key);
+              const hasB = entry.B.length > 0;
+              const hasW = entry.W.length > 0;
+
+              if (hasB && hasW) {
+                // 同一空点で黒・白両方が禁止される特殊局面は現在の手番側を優先し、もう一方を右上に補助表示
+                const primary = nextTurn === 'W' ? 'W' : 'B';
+                const secondary = primary === 'B' ? 'W' : 'B';
+                const cx = margin + x * cellSize;
+                const cy = margin + y * cellSize;
+                drawKoBlockedCross(cx, cy, isMarkOverlap ? Math.max(3.4, cellSize * 0.14) : baseXr, primary, isMarkOverlap);
+                drawKoBlockedCross(cx + stoneR * 0.52, cy - stoneR * 0.52, Math.max(3.2, cellSize * 0.13), secondary, true);
+              } else {
+                const blockedForColor = hasB ? 'B' : 'W';
+                const cx = margin + x * cellSize + (isMarkOverlap ? stoneR * 0.56 : 0);
+                const cy = margin + y * cellSize - (isMarkOverlap ? stoneR * 0.56 : 0);
+                const xr = isMarkOverlap ? Math.max(3.4, cellSize * 0.14) : baseXr;
+                drawKoBlockedCross(cx, cy, xr, blockedForColor, isMarkOverlap);
+              }
+            }
+          }
+
+          // 11c. unblock-ko-recapture 実行瞬間の解除アニメーション（バッテン拡大消去＋波紋リング＋スパーク）
+          if (!isScoring && this.unblockEffects && this.unblockEffects.length > 0) {
+            const now = performance.now();
+            const baseXr = Math.max(5, cellSize * 0.24);
+            for (const ef of this.unblockEffects) {
+              if (ef.x < 0 || ef.y < 0 || ef.x >= width || ef.y >= height) continue;
+              const p = Math.max(0, Math.min(1, (now - ef.startedAt) / ef.duration));
+              const ease = 1 - Math.pow(1 - p, 3);
+              const cx = margin + ef.x * cellSize;
+              const cy = margin + ef.y * cellSize;
+
+              // 1) 消去される黒または白のバッテンが拡大しながらフェードアウト
+              const crossXr = baseXr * (1 + 0.65 * ease);
+              const crossAlpha = Math.max(0, 1 - p * 1.15);
+              if (crossAlpha > 0.01) {
+                drawKoBlockedCross(cx, cy, crossXr, ef.color, false, crossAlpha);
+              }
+
+              // 2) 外側へ広がる水色の二重波紋リング
+              ctx.save();
+              const outerR = stoneR * (0.45 + 1.15 * ease);
+              ctx.beginPath();
+              ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - p) * 0.95})`;
+              ctx.lineWidth = Math.max(2.2, cellSize * 0.08 * (1 - p * 0.5));
+              ctx.stroke();
+
+              const innerR = stoneR * (0.25 + 0.72 * ease);
+              ctx.beginPath();
+              ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - p) * 0.85})`;
+              ctx.lineWidth = Math.max(1.5, cellSize * 0.05);
+              ctx.stroke();
+
+              // 3) 放射状スパーク線（パッと解除された瞬間を強調）
+              const sparkAlpha = Math.max(0, (1 - p * 1.25) * 0.9);
+              if (sparkAlpha > 0.02) {
+                ctx.strokeStyle = `rgba(14, 165, 233, ${sparkAlpha})`;
+                ctx.lineWidth = Math.max(1.8, cellSize * 0.055);
+                ctx.lineCap = 'round';
+                const r0 = stoneR * (0.45 + 0.55 * ease);
+                const r1 = stoneR * (0.75 + 0.78 * ease);
+                for (let k = 0; k < 8; k++) {
+                  const ang = (k * Math.PI) / 4;
+                  ctx.beginPath();
+                  ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+                  ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+                  ctx.stroke();
+                }
+              }
+
+              ctx.restore();
+            }
+          }
+
           // 12. ホバープレビュー（整地モード以外）
           if (!isScoring && this.hoverPos) {
             const { x, y } = this.hoverPos;
-            if (x >= 0 && y >= 0 && x < width && y < height && board[y][x] === null) {
+            if (x >= 0 && y >= 0 && x < width && y < height) {
               const cx = margin + x * cellSize;
               const cy = margin + y * cellSize;
-              if (this.tool === 'play' || this.tool === 'AB' || this.tool === 'AW') {
-                const previewColor = this.tool === 'play' ? nextTurn : (this.tool === 'AB' ? 'B' : 'W');
-                ctx.save();
-                ctx.globalAlpha = 0.42;
-                ctx.beginPath();
-                ctx.arc(cx, cy, stoneR, 0, Math.PI * 2);
-                ctx.fillStyle = previewColor === 'B' ? '#0f172a' : '#ffffff';
-                ctx.fill();
-                ctx.restore();
-              } else {
-                ctx.save();
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(cx - stoneR * 0.65, cy - stoneR * 0.65, stoneR * 1.3, stoneR * 1.3);
-                ctx.restore();
+              if (board[y][x] === null) {
+                const canUnblockHere = this.tool === 'play' &&
+                  isCleanupPhase &&
+                  GoEngine.canUnblockKoRecapture(board, x, y, nextTurn, koRecaptureBlocked);
+                if (canUnblockHere) {
+                  // 劫の口の黒×/白×解除（unblock-ko-recapture）ホバー表示（1回目は石を置かず解除）
+                  ctx.save();
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, stoneR * 0.88, 0, Math.PI * 2);
+                  ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+                  ctx.fill();
+                  ctx.setLineDash([Math.max(3.5, cellSize * 0.13), Math.max(2.5, cellSize * 0.085)]);
+                  ctx.strokeStyle = '#0284c7';
+                  ctx.lineWidth = Math.max(2.4, cellSize * 0.075);
+                  ctx.stroke();
+                  ctx.restore();
+                } else if (this.tool === 'play' || this.tool === 'AB' || this.tool === 'AW') {
+                  const previewColor = this.tool === 'play' ? nextTurn : (this.tool === 'AB' ? 'B' : 'W');
+                  ctx.save();
+                  ctx.globalAlpha = 0.42;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, stoneR, 0, Math.PI * 2);
+                  ctx.fillStyle = previewColor === 'B' ? '#0f172a' : '#ffffff';
+                  ctx.fill();
+                  ctx.restore();
+                } else {
+                  ctx.save();
+                  ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+                  ctx.lineWidth = 2;
+                  ctx.strokeRect(cx - stoneR * 0.65, cy - stoneR * 0.65, stoneR * 1.3, stoneR * 1.3);
+                  ctx.restore();
+                }
               }
+            }
+          }
+
+          // 13. パス実行時の視覚演出（音OFFでも手番の受け渡しが明確に分かる盤面パルス＋中央バナー）
+          if (!isScoring && this.passEffects && this.passEffects.length > 0) {
+            const now = performance.now();
+            const gridX = margin;
+            const gridY = margin;
+            const gridW = (width - 1) * cellSize;
+            const gridH = (height - 1) * cellSize;
+
+            for (const ef of this.passEffects) {
+              const p = Math.max(0, Math.min(1, (now - ef.startedAt) / ef.duration));
+              const easeOut = 1 - Math.pow(1 - p, 3);
+              const alpha = p < 0.14
+                ? (p / 0.14)
+                : (p < 0.62 ? 1 : Math.max(0, 1 - (p - 0.62) / 0.38));
+              if (alpha <= 0.01) continue;
+
+              ctx.save();
+
+              // 1) 盤面外枠の柔らかなアンバー光パルス（周辺視野でもパスを認知）
+              const borderAlpha = Math.max(0, (1 - p) * 0.85);
+              if (borderAlpha > 0.01) {
+                const pad = Math.max(4, Math.min(12, cellSize * 0.25)) + easeOut * 5;
+                ctx.strokeStyle = `rgba(251, 191, 36, ${borderAlpha})`;
+                ctx.lineWidth = Math.max(2.5, Math.min(5, canvasW * 0.008));
+                ctx.strokeRect(
+                  Math.max(2, gridX - pad),
+                  Math.max(2, gridY - pad),
+                  Math.min(canvasW - 4, gridW + pad * 2),
+                  Math.min(canvasH - 4, gridH + pad * 2)
+                );
+              }
+
+              // 2) 中央の「手番受け渡し」スライドピル（[パス石] PASS → [次手番石]）
+              ctx.globalAlpha = alpha;
+              const scale = Math.max(0.72, Math.min(1.15, Math.min(canvasW, canvasH) / 420));
+              const fontSize = Math.round(16 * scale);
+              const arrowFontSize = Math.round(15 * scale);
+              const iconR = Math.round(9 * scale);
+              const gap = Math.round(10 * scale);
+              const padX = Math.round(18 * scale);
+              const pillH = Math.round(40 * scale);
+
+              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              const passText = 'PASS';
+              const passW = ctx.measureText(passText).width;
+              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;
+              const arrowW = ctx.measureText('→').width;
+
+              const pillW = padX * 2 + iconR * 2 + gap + passW + gap + arrowW + gap + iconR * 2;
+              const slideX = (-12 + 24 * easeOut) * scale;
+              const centerX = canvasW / 2 + slideX;
+              const centerY = canvasH / 2;
+              const bx = centerX - pillW / 2;
+              const by = centerY - pillH / 2;
+              const br = pillH / 2;
+
+              // ピル形状のパス（左右の半円を ctx.arc で厳密に描画し、塗りつぶし・枠線で共通利用）
+              const pillR = Math.min(br, pillW / 2);
+              const tracePillPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(bx + pillR, by);
+                ctx.lineTo(bx + pillW - pillR, by);
+                ctx.arc(bx + pillW - pillR, centerY, pillR, -Math.PI / 2, Math.PI / 2, false);
+                ctx.lineTo(bx + pillR, by + pillH);
+                ctx.arc(bx + pillR, centerY, pillR, Math.PI / 2, Math.PI * 1.5, false);
+                ctx.closePath();
+              };
+
+              // ピル本体（ドロップシャドウ付きダーク半透明＋アンバー枠）
+              ctx.save();
+              ctx.shadowColor = 'rgba(15, 23, 42, 0.45)';
+              ctx.shadowBlur = 14 * scale;
+              ctx.shadowOffsetY = 4 * scale;
+              tracePillPath();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+              ctx.fill();
+              ctx.restore();
+
+              tracePillPath();
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+              ctx.lineWidth = Math.max(1.8, 2 * scale);
+              ctx.stroke();
+
+              const drawMiniStone = (sx, sy, stoneColor, highlight) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(sx, sy, iconR, 0, Math.PI * 2);
+                const g = ctx.createRadialGradient(
+                  sx - iconR * 0.3, sy - iconR * 0.3, iconR * 0.12,
+                  sx, sy, iconR
+                );
+                if (stoneColor === 'B') {
+                  g.addColorStop(0, '#475569');
+                  g.addColorStop(0.55, '#0f172a');
+                  g.addColorStop(1, '#020617');
+                } else {
+                  g.addColorStop(0, '#ffffff');
+                  g.addColorStop(0.7, '#f1f5f9');
+                  g.addColorStop(1, '#cbd5e1');
+                }
+                ctx.fillStyle = g;
+                ctx.fill();
+                ctx.strokeStyle = highlight
+                  ? '#38bdf8'
+                  : (stoneColor === 'B' ? 'rgba(148, 163, 184, 0.7)' : 'rgba(100, 116, 139, 0.65)');
+                ctx.lineWidth = highlight ? 2 : 1.2;
+                ctx.stroke();
+                ctx.restore();
+              };
+
+              let curX = bx + padX + iconR;
+              // 左: パスした側の石
+              drawMiniStone(curX, centerY, ef.passColor, false);
+              curX += iconR + gap;
+
+              // 中央左: PASS テキスト
+              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#fde68a';
+              ctx.fillText(passText, curX, centerY + 0.5);
+              curX += passW + gap;
+
+              // 中央右: 手番受け渡し矢印（少し右へ移動して方向性を表現）
+              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;
+              ctx.fillStyle = '#38bdf8';
+              const arrowShift = (-2 + 4 * easeOut) * scale;
+              ctx.fillText('→', curX + arrowShift, centerY + 0.5);
+              curX += arrowW + gap + iconR;
+
+              // 右: 次の手番側の石（水色リングで受け取り強調）
+              drawMiniStone(curX, centerY, ef.nextTurn, true);
+
+              ctx.restore();
             }
           }
         }
@@ -4218,6 +5417,28 @@ PL[B]TR[fc]
               ctx.fillStyle = '#22c55e';
               ctx.fill();
             }
+            // unblock-ko-recapture（コウ解除）ノード識別ドット（左下・水色）
+            if (this.state.unblockNodeIds && this.state.unblockNodeIds.has(item.node.id)) {
+              ctx.beginPath();
+              ctx.arc(item.px - r * 0.78, item.py + r * 0.78, 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#38bdf8';
+              ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+            // パスノード識別ドット（右下・アンバー）
+            const isPassTreeNode = (hasB && isSgfPass(item.node.getProp('B') || '', this.state.width, this.state.height)) ||
+              (hasW && isSgfPass(item.node.getProp('W') || '', this.state.width, this.state.height));
+            if (isPassTreeNode) {
+              ctx.beginPath();
+              ctx.arc(item.px + r * 0.78, item.py + r * 0.78, 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#f59e0b';
+              ctx.fill();
+              ctx.strokeStyle = '#0f172a';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
             ctx.restore();
           }
 
@@ -4278,7 +5499,8 @@ PL[B]TR[fc]
             this.currentNode.children.push(setupNode);
             this.currentNode = setupNode;
             this.state = GoEngine.computeState(this.root, this.currentNode, {
-              includeSuperko: this.showSuperko && this.tool !== 'score'
+              includeSuperko: this.showSuperko && this.tool !== 'score',
+              cleanupMode: this.cleanupMode
             });
           }
           return this.currentNode;
@@ -4336,6 +5558,10 @@ PL[B]TR[fc]
               this.updateUI();
               this.renderBoard();
             } else if (this.lastScoreResult) {
+              if (this.lastScoreResult.autoExcludedPoints && this.lastScoreResult.autoExcludedPoints.has(key)) {
+                showToast('この空点はCU対応ルール（セキ・アタリ空点の自動除外）により自動除外されています', 'info');
+                return;
+              }
               if (this.lastScoreResult.territoryMap.has(key) || this.neutralPoints.has(key)) {
                 if (this.neutralPoints.has(key)) {
                   this.neutralPoints.delete(key);
@@ -4351,8 +5577,11 @@ PL[B]TR[fc]
             return;
           }
 
-          // 2. 通常着手
+          // 2. 通常着手（および CU対応モード Cleanup Phases での unblock-ko-recapture）
           if (this.tool === 'play') {
+            const { cleanupPhase, koRecaptureBlocked } = this.state;
+            const isCleanup = this.cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2);
+
             // 既存の同一手番・同一座標の子ノードがあればそこへ移動
             const existing = this.currentNode.children.find(ch => {
               if (ch.props[nextTurn] === undefined) return false;
@@ -4363,16 +5592,43 @@ PL[B]TR[fc]
             });
 
             if (existing) {
-              this.sound.playStone();
+              const isExistingUnblock = isCleanup && GoEngine.canUnblockKoRecapture(board, x, y, nextTurn, koRecaptureBlocked);
               this.navTo(existing);
+              if (isExistingUnblock) {
+                this.sound.playUnblockCancel();
+                this.triggerUnblockEffect(x, y, nextTurn);
+              } else {
+                this.sound.playStone();
+              }
               return;
             }
 
+            // CU対応 Cleanup Phase の unblock-ko-recapture action 判定（劫の口の黒×/白×クリックで解除）
+            if (isCleanup && GoEngine.canUnblockKoRecapture(board, x, y, nextTurn, koRecaptureBlocked)) {
+              const child = new SgfNode(this.currentNode);
+              child.setProp(nextTurn, sgfCoord);
+              this.currentNode.children.push(child);
+              this.currentNode = child;
+              this.sound.playUnblockCancel();
+              this.updateAll();
+              this.triggerUnblockEffect(x, y, nextTurn);
+              const sideName = nextTurn === 'B' ? '黒' : '白';
+              const coordText = formatCoord(x, y, height, this.coordStyle);
+              showToast(`${sideName}が ${coordText} のコウ取り返しブロック（${sideName}×）を解除しました (unblock-ko-recapture)`, 'info');
+              return;
+            }
+
+            const beforeHash = isCleanup ? GoEngine.boardHash(board) : '';
             const res = GoEngine.applyMove(board, x, y, nextTurn);
             if (!res.valid) {
               showToast(res.reason, 'warn');
               return;
             }
+
+            // ブロック中のコウを解除前に直接取り返した場合の参考通知（着手自体は許可）
+            const capturedBlockedByKo = isCleanup &&
+              GoEngine.isKoMove(board, beforeHash, res, nextTurn) &&
+              res.capturedCoords.some(([cx, cy]) => koRecaptureBlocked.has(`${cx},${cy}`));
 
             const child = new SgfNode(this.currentNode);
             child.setProp(nextTurn, sgfCoord);
@@ -4384,6 +5640,10 @@ PL[B]TR[fc]
             if (res.selfCaptured > 0) {
               const oppName = nextTurn === 'B' ? '白' : '黒';
               showToast(`自殺手により自分の石 ${res.selfCaptured} 子が除去され、${oppName}のアゲハマに加算されました`, 'warn');
+            } else if (capturedBlockedByKo) {
+              showToast('※黒×/白×の解除（unblock-ko-recapture）前にコウを直接取り返しました', 'warn');
+            } else if (this.cleanupMode && cleanupPhase >= 3) {
+              showToast('終局（第2クリーンアップ終了）後の着手です（第2CU+1目には加算されません）', 'info');
             }
             return;
           }
@@ -4464,21 +5724,36 @@ PL[B]TR[fc]
         }
 
         playPass() {
-          const { nextTurn, width, height } = this.state;
+          const { nextTurn, width, height, cleanupPhase: prevPhase } = this.state;
           const existing = this.currentNode.children.find(ch => {
             if (ch.props[nextTurn] === undefined) return false;
             return isSgfPass(ch.getProp(nextTurn) || '', width, height);
           });
           if (existing) {
             this.navTo(existing);
-            return;
+          } else {
+            const child = new SgfNode(this.currentNode);
+            child.setProp(nextTurn, '', true);
+            this.currentNode.children.push(child);
+            this.currentNode = child;
+            this.updateAll();
           }
-          const child = new SgfNode(this.currentNode);
-          child.setProp(nextTurn, '', true);
-          this.currentNode.children.push(child);
-          this.currentNode = child;
-          this.updateAll();
-          showToast(`${nextTurn === 'B' ? '黒' : '白'}がパスしました`, 'info');
+          this.sound.playPass();
+          this.triggerPassEffect(nextTurn, this.state.nextTurn);
+
+          if (this.cleanupMode && this.state.cleanupPhase > prevPhase) {
+            if (this.state.cleanupPhase === 1) {
+              showToast('第1クリーンアップフェーズに入りました（劫の口に黒×/白×表示・クリックで解除）', 'info');
+            } else if (this.state.cleanupPhase === 2) {
+              showToast('第2クリーンアップフェーズに入りました（盤上への着手ごとに+1目）', 'success');
+            } else if (this.state.cleanupPhase >= 3) {
+              showToast('第2クリーンアップフェーズが終了しました（整地計算で結果を確認できます）', 'success');
+            }
+          } else if (this.cleanupMode && prevPhase >= 3) {
+            showToast(`${nextTurn === 'B' ? '黒' : '白'}がパスしました（第2クリーンアップ終了済み）`, 'info');
+          } else {
+            showToast(`${nextTurn === 'B' ? '黒' : '白'}がパスしました`, 'info');
+          }
         }
 
         /* ----- ナビゲーション・自動再生 ----- */
@@ -4488,6 +5763,7 @@ PL[B]TR[fc]
             this.deadStones.clear();
             this.neutralPoints.clear();
           }
+          this.clearBoardEffects();
           this.hoverPos = null;
           this.currentNode = node;
           this.updateAll();
@@ -4505,13 +5781,18 @@ PL[B]TR[fc]
             }
           }
           if (cur !== this.currentNode) {
-            if (delta > 0 && (cur.props['B'] !== undefined || cur.props['W'] !== undefined)) {
-              const prop = cur.props['B'] !== undefined ? 'B' : 'W';
-              if (!isSgfPass(cur.getProp(prop) || '', this.state.width, this.state.height)) {
+            this.navTo(cur);
+            if (delta > 0 && this.state.lastMove) {
+              if (this.state.lastMove.isPass) {
+                this.sound.playPass();
+                this.triggerPassEffect(this.state.lastMove.color, this.state.nextTurn);
+              } else if (this.state.lastMove.isUnblock) {
+                this.sound.playUnblockCancel();
+                this.triggerUnblockEffect(this.state.lastMove.x, this.state.lastMove.y, this.state.lastMove.color);
+              } else {
                 this.sound.playStone();
               }
             }
-            this.navTo(cur);
           }
         }
 
@@ -4589,6 +5870,7 @@ PL[B]TR[fc]
         /* ----- 新規・読込・保存・エクスポート ----- */
         newGame(width, height) {
           this.stopPlay();
+          this.clearBoardEffects();
           if (this.tool === 'score') {
             this.tool = this.prevNonScoreTool || 'play';
           }
@@ -4598,6 +5880,7 @@ PL[B]TR[fc]
           this.hoverPos = null;
           this.lastTreeScrollNodeId = null;
           this.currentFileHandle = null;
+          this.cleanupMode = false;
           this.root = this.createEmptyRoot(width, height);
           this.currentNode = this.root;
           this.resetLabelCounters(false);
@@ -4609,6 +5892,7 @@ PL[B]TR[fc]
         loadSgfString(sgfText, fileName = null, fileHandle = null, silentError = false) {
           try {
             this.stopPlay();
+            this.clearBoardEffects();
             const parsed = parseSgf(sgfText);
             // 読み込み後はUTF-8で保存・共有するため文字コード宣言を同期
             parsed.setProp('CA', 'UTF-8');
@@ -4626,6 +5910,7 @@ PL[B]TR[fc]
             if (fileName) {
               this.rememberSavedFileName(fileName);
             }
+            this.cleanupMode = /(クリーンアップ対応|CU対応|cleanup)/i.test(String(parsed.getProp('RU') || ''));
             this.resetLabelCounters(false);
             this.detectDefaultScoreRule();
             this.updateAll();
@@ -4794,13 +6079,18 @@ PL[B]TR[fc]
         }
 
         saveGameInfo() {
+          const prevRu = String(this.root.getProp('RU') || '').trim();
           const fields = ['GN', 'EV', 'PB', 'BR', 'PW', 'WR', 'DT', 'KM', 'HA', 'RE', 'RU'];
           for (const f of fields) {
             const el = document.getElementById(`info${f}`);
             if (el) this.root.setProp(f, el.value.trim());
           }
           document.getElementById('infoModal').classList.remove('open');
-          this.detectDefaultScoreRule();
+          const nextRu = String(this.root.getProp('RU') || '').trim();
+          if (nextRu !== prevRu) {
+            this.cleanupMode = /(クリーンアップ対応|CU対応|cleanup)/i.test(nextRu);
+            this.detectDefaultScoreRule();
+          }
           this.updateAll();
           showToast('対局情報を更新しました', 'success');
         }
@@ -4983,6 +6273,39 @@ PL[B]TR[fc]
           customLabelInput.addEventListener('focus', () => this.setTool('LB_CUSTOM'));
           customLabelInput.addEventListener('input', () => this.setTool('LB_CUSTOM'));
 
+          // ルールモード切替（通常 / クリーンアップ対応）
+          document.querySelectorAll('#ruleModeControl button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const mode = btn.getAttribute('data-mode');
+              this.setCleanupMode(mode === 'cleanup', true);
+            });
+          });
+
+          // CU対応整地オプション（第2CUダメ詰め-1目補正 / セキ・アタリ空点自動除外）の同期切替
+          const applyCu2Penalty = (checked) => {
+            this.cu2DamePenalty = Boolean(checked);
+            this.updateUI();
+            this.renderBoard();
+            this.saveToStorage();
+          };
+          const applyAutoExclude = (checked) => {
+            this.autoExcludeSekiAtari = Boolean(checked);
+            this.updateUI();
+            this.renderBoard();
+            this.saveToStorage();
+          };
+          document.getElementById('chkCu2Penalty').addEventListener('change', (e) => applyCu2Penalty(e.target.checked));
+          document.getElementById('chkScoreCu2Penalty').addEventListener('change', (e) => applyCu2Penalty(e.target.checked));
+          document.getElementById('chkAutoExclude').addEventListener('change', (e) => applyAutoExclude(e.target.checked));
+          document.getElementById('chkScoreAutoExclude').addEventListener('change', (e) => applyAutoExclude(e.target.checked));
+
+          // CU対応終局バッジクリックで整地計算を開く
+          document.getElementById('statusCleanupPhase').addEventListener('click', () => {
+            if (this.cleanupMode && this.state.cleanupPhase >= 3 && this.tool !== 'score') {
+              this.setTool('score');
+            }
+          });
+
           // 手番指定 (PL)
           document.querySelectorAll('#plControl button').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -5100,7 +6423,12 @@ PL[B]TR[fc]
             const pos = getBoardPosFromClient(e.clientX, e.clientY);
             const hoverEl = document.getElementById('statusHover');
             if (pos) {
-              hoverEl.textContent = `座標: ${formatCoord(pos.x, pos.y, this.state.height, this.coordStyle)}`;
+              const coordStr = formatCoord(pos.x, pos.y, this.state.height, this.coordStyle);
+              const canUnblock = this.tool === 'play' &&
+                this.cleanupMode &&
+                (this.state.cleanupPhase === 1 || this.state.cleanupPhase === 2) &&
+                GoEngine.canUnblockKoRecapture(this.state.board, pos.x, pos.y, this.state.nextTurn, this.state.koRecaptureBlocked);
+              hoverEl.textContent = canUnblock ? `座標: ${coordStr} (コウ解除)` : `座標: ${coordStr}`;
               if (!this.hoverPos || this.hoverPos.x !== pos.x || this.hoverPos.y !== pos.y) {
                 this.hoverPos = pos;
                 this.renderBoard();
@@ -5203,7 +6531,8 @@ PL[B]TR[fc]
               } else {
                 const pt = fromSgfCoord(raw, this.state.width, this.state.height);
                 const coord = pt ? formatCoord(pt.x, pt.y, this.state.height, this.coordStyle) : raw;
-                label = `${hit.moveNum}手目 ${side}:${coord}`;
+                const unblockTag = (this.state.unblockNodeIds && this.state.unblockNodeIds.has(node.id)) ? ' (コウ解除)' : '';
+                label = `${hit.moveNum}手目 ${side}:${coord}${unblockTag}`;
               }
             }
             this.treeCanvas.title = name ? `${label} — ${name}` : label;
