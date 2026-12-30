@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>囲碁 SGF エディター（爆発エフェクト付き）</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f242e;
+      --border: #2c3340;
+      --text: #e8ecf3;
+      --muted: #9aa5b5;
+      --accent: #f59e0b;
+      --accent-2: #ef4444;
+      --ok: #10b981;
+      --wood-1: #e4ba75;
+      --wood-2: #cfa059;
+      --wood-edge: #6f4c24;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top left, #181d27 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(239,68,68,0.4);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dot-b, .dot-w {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-b { background: radial-gradient(circle at 35% 30%, #555, #0a0a0a); border: 1px solid #444; }
+    .dot-w { background: radial-gradient(circle at 35% 30%, #fff, #c9c9c9); border: 1px solid #999; }
+
+    /* Main Layout */
+    .main {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.15fr) minmax(320px, 0.85fr);
+      gap: 12px;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Board Area */
+    .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 76vh;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #101319;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    canvas#boardCanvas, canvas#fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    canvas#fxCanvas {
+      pointer-events: none;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(255,255,240,0.95) 0%, rgba(255,140,20,0.65) 45%, rgba(255,40,0,0.2) 100%);
+      mix-blend-mode: screen;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #272e3b;
+      border-color: #3f495c;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #f59e0b;
+      color: #fff;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    .btn.danger {
+      background: rgba(239,68,68,0.16);
+      border-color: rgba(239,68,68,0.45);
+      color: #fca5a5;
+    }
+    .btn.danger:hover {
+      background: rgba(239,68,68,0.28);
+    }
+
+    .btn.ok {
+      background: rgba(16,185,129,0.16);
+      border-color: rgba(16,185,129,0.45);
+      color: #6ee7b7;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: #101319;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Side Panel */
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .custom-size {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .custom-size.show {
+      display: flex;
+    }
+    .custom-size input {
+      width: 60px;
+    }
+
+    /* Tree view */
+    .tree-box {
+      background: #0e1116;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      max-height: 220px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .tree-row:hover {
+      background: rgba(255,255,255,0.06);
+    }
+    .tree-row.current {
+      background: rgba(245,158,11,0.2);
+      border-color: rgba(245,158,11,0.6);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .badge-b { background: #1f2937; color: #f9fafb; border: 1px solid #4b5563; }
+    .badge-w { background: #e5e7eb; color: #111827; }
+    .badge-r { background: #374151; color: #d1d5db; }
+    .badge-var { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+
+    textarea#sgfText {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.4;
+    }
+
+    textarea#commentInput {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(17,24,39,0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .shake-container {
+      will-change: transform;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">💥</div>
+        <div>
+          <h1>囲碁 SGF エディター（爆発エフェクト付き）</h1>
+          <p>1x1〜19x19 / XxY・分岐ツリー・再生・コウ/自殺手判定・共有URL対応</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" id="turnBadge">
+          <span class="dot-b" id="turnDot"></span>
+          <span id="turnText">手番: 黒</span>
+        </div>
+        <div class="status-pill">手数: <span id="moveCount">0</span></div>
+        <div class="status-pill">
+          <span class="dot-b"></span><span id="capB">0</span>
+          <span style="opacity:.4">|</span>
+          <span class="dot-w"></span><span id="capW">0</span>
+        </div>
+        <button class="btn" id="soundToggle" title="サウンドON/OFF">🔊 音: ON</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Left: Board & Playback -->
+      <section class="board-card">
+        <div class="toolbar-row" id="modeBar">
+          <button class="btn active" data-mode="play">⚫⚪ 交互対局</button>
+          <button class="btn" data-mode="AB">⚫ 黒を配置(AB)</button>
+          <button class="btn" data-mode="AW">⚪ 白を配置(AW)</button>
+          <button class="btn" data-mode="erase">✖ 石を消す</button>
+        </div>
+
+        <div class="board-stage shake-container" id="boardStage">
+          <canvas id="boardCanvas"></canvas>
+          <canvas id="fxCanvas"></canvas>
+          <div class="flash-overlay" id="flashOverlay"></div>
+        </div>
+
+        <div class="toolbar-row">
+          <button class="btn" id="btnFirst" title="最初">⏮ 最初</button>
+          <button class="btn" id="btnPrev" title="1手戻る">◀ 前へ</button>
+          <button class="btn primary" id="btnAuto" title="自動再生/停止">▶ 自動再生</button>
+          <button class="btn" id="btnNext" title="1手進む">次へ ▶</button>
+          <button class="btn" id="btnLast" title="最後">最後 ⏭</button>
+        </div>
+
+        <div class="toolbar-row">
+          <button class="btn" id="btnUndo">↩ 待った</button>
+          <button class="btn" id="btnPass">パス</button>
+          <button class="btn danger" id="btnClear">盤面クリア</button>
+          <button class="btn" id="btnTestBoom" title="爆発エフェクトをテスト">🔥 爆破テスト</button>
+        </div>
+      </section>
+
+      <!-- Right: Settings, Tree, SGF -->
+      <aside class="side">
+        <!-- Board & Meta Settings -->
+        <section class="panel">
+          <h2 class="panel-title">盤面サイズ & 対局情報</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="sizeSelect">盤面サイズ（全20項目）</label>
+              <select id="sizeSelect"></select>
+            </div>
+            <div class="field">
+              <label for="plSelect">開始手番 (PL)</label>
+              <select id="plSelect">
+                <option value="B">黒番始まり (B)</option>
+                <option value="W">白番始まり (W)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="custom-size" id="customSizeRow">
+            <span style="font-size:12px;color:var(--muted);">幅 X:</span>
+            <input type="number" id="customX" min="1" max="52" value="19" />
+            <span style="font-size:12px;color:var(--muted);">高さ Y:</span>
+            <input type="number" id="customY" min="1" max="52" value="19" />
+            <button class="btn primary" id="applyCustomSize">適用</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="komiInput">コミ (KM)</label>
+              <input type="text" id="komiInput" value="6.5" placeholder="6.5" />
+            </div>
+            <div class="field">
+              <label for="ruleInput">ルール (RU)</label>
+              <input type="text" id="ruleInput" value="Japanese" placeholder="Japanese / Chinese" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="commentInput">この局面のコメント (C)</label>
+            <textarea id="commentInput" placeholder="現在の手に対する解説やメモ..."></textarea>
+          </div>
+        </section>
+
+        <!-- Branch Tree -->
+        <section class="panel">
+          <h2 class="panel-title">
+            <span>手順ツリー / 分岐編集</span>
+            <span id="nodeInfo" style="font-weight:500;color:var(--muted);">ルート</span>
+          </h2>
+          <div class="tree-box" id="treeView"></div>
+          <div class="toolbar-row" style="justify-content:flex-start;">
+            <button class="btn" id="btnPromote">⬆ この分岐を主分岐へ</button>
+            <button class="btn danger" id="btnDeleteSubtree">🗑 この手以降を削除</button>
+          </div>
+        </section>
+
+        <!-- SGF I/O & Share URL -->
+        <section class="panel">
+          <h2 class="panel-title">SGF 入出力 / 共有URL</h2>
+          <textarea id="sgfText" spellcheck="false" placeholder="(;FF[4]GM[1]SZ[19]...)"></textarea>
+          <div class="toolbar-row" style="justify-content:flex-start;">
+            <button class="btn primary" id="btnLoadSgf">📥 SGF読込</button>
+            <button class="btn" id="btnOpenFile">📂 .sgf選択</button>
+            <input type="file" id="sgfFileInput" accept=".sgf,text/plain" class="file-input-hidden" />
+            <button class="btn" id="btnCopySgf">📋 コピー</button>
+            <button class="btn ok" id="btnDownloadSgf">💾 ダウンロード</button>
+          </div>
+          <div class="toolbar-row" style="justify-content:flex-start;">
+            <button class="btn active" id="btnShareUrl">🔗 共有URLを生成・コピー</button>
+          </div>
+          <input type="text" id="shareUrlBox" readonly placeholder="生成された共有URLがここに表示されます" style="width:100%;font-size:11px;color:var(--muted);" />
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. State & Data Structures
+      // ============================================================
+      const SGF_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const COORD_LABELS = "ABCDEFGHJKLMNOPQRSTUVWXYZ"; // Skip 'I'
+
+      const state = {
+        width: 19,
+        height: 19,
+        mode: "play", // 'play' | 'AB' | 'AW' | 'erase'
+        startPlayer: "B",
+        komi: "6.5",
+        rule: "Japanese",
+        root: null,
+        current: null,
+        soundOn: true,
+        autoTimer: null,
+        hoverPos: null, // {x, y}
+        boardMetrics: { cell: 24, ox: 0, oy: 0, bw: 0, bh: 0, w: 0, h: 0 },
+      };
+
+      function createNode(parent = null, props = {}) {
+        return {
+          id: Math.random().toString(36).slice(2, 10),
+          parent,
+          children: [],
+          // props: { move: {color:'B'|'W', x, y, pass:bool}|null, AB: [[x,y],...], AW: [[x,y],...], AE: [[x,y],...], C: '' }
+          move: props.move || null,
+          AB: props.AB ? props.AB.map(p => [p[0], p[1]]) : [],
+          AW: props.AW ? props.AW.map(p => [p[0], p[1]]) : [],
+          AE: props.AE ? props.AE.map(p => [p[0], p[1]]) : [],
+          C: props.C || "",
+          // Computed snapshot when evaluating tree
+          snapshot: null,
+        };
+      }
+
+      function initGame(w = 19, h = 19, keepMeta = true) {
+        stopAutoPlay();
+        state.width = clampInt(w, 1, 52);
+        state.height = clampInt(h, 1, 52);
+        if (!keepMeta) {
+          state.startPlayer = "B";
+          state.komi = "6.5";
+          state.rule = "Japanese";
+        }
+        state.root = createNode(null, { C: "" });
+        state.current = state.root;
+        recomputeAllSnapshots();
+        syncUI();
+        drawBoard();
+      }
+
+      function clampInt(v, min, max) {
+        const n = parseInt(v, 10);
+        if (Number.isNaN(n)) return min;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      // ============================================================
+      // 2. Go Rules Engine (Captures, Suicide, Ko)
+      // ============================================================
+      function makeEmptyGrid(w, h) {
+        return Array.from({ length: h }, () => Array(w).fill(0)); // 0=empty, 1=B, 2=W
+      }
+
+      function cloneGrid(g) {
+        return g.map(row => row.slice());
+      }
+
+      function colorToNum(c) { return c === "B" ? 1 : c === "W" ? 2 : 0; }
+      function numToColor(n) { return n === 1 ? "B" : n === 2 ? "W" : null; }
+      function oppNum(n) { return n === 1 ? 2 : 1; }
+
+      function gridToKey(g) {
+        return g.map(r => r.join("")).join("|");
+      }
+
+      function getGroupAndLiberties(grid, sx, sy) {
+        const h = grid.length;
+        const w = grid[0].length;
+        const color = grid[sy][sx];
+        if (!color) return { stones: [], libs: new Set() };
+
+        const visited = new Set();
+        const stack = [[sx, sy]];
+        const stones = [];
+        const libs = new Set();
+        visited.add(`${sx},${sy}`);
+
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        while (stack.length) {
+          const [x, y] = stack.pop();
+          stones.push([x, y]);
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const v = grid[ny][nx];
+            if (v === 0) {
+              libs.add(`${nx},${ny}`);
+            } else if (v === color) {
+              const k = `${nx},${ny}`;
+              if (!visited.has(k)) {
+                visited.add(k);
+                stack.push([nx, ny]);
+              }
+            }
+          }
+        }
+        return { stones, libs };
+      }
+
+      function applyMoveOnGrid(grid, colorNum, x, y, prevBoardKey = null) {
+        const h = grid.length;
+        const w = grid[0].length;
+        if (x < 0 || y < 0 || x >= w || y >= h) return { ok: false, reason: "盤外です" };
+        if (grid[y][x] !== 0) return { ok: false, reason: "すでに石があります" };
+
+        const next = cloneGrid(grid);
+        next[y][x] = colorNum;
+        const opp = oppNum(colorNum);
+        const captured = [];
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+        for (const [dx, dy] of dirs) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          if (next[ny][nx] === opp) {
+            const grp = getGroupAndLiberties(next, nx, ny);
+            if (grp.libs.size === 0) {
+              for (const [sx, sy] of grp.stones) {
+                next[sy][sx] = 0;
+                captured.push([sx, sy]);
+              }
+            }
+          }
+        }
+
+        // Suicide check
+        const selfGrp = getGroupAndLiberties(next, x, y);
+        if (selfGrp.libs.size === 0 && captured.length === 0) {
+          return { ok: false, reason: "自殺手のため打てません" };
+        }
+
+        // Ko check (simple ko: matches board state 1 move ago)
+        const nextKey = gridToKey(next);
+        if (prevBoardKey && nextKey === prevBoardKey) {
+          return { ok: false, reason: "コウ（劫）のためすぐに取り返せません" };
+        }
+
+        return { ok: true, grid: next, captured, key: nextKey };
+      }
+
+      function recomputeAllSnapshots() {
+        const w = state.width;
+        const h = state.height;
+
+        function walk(node, parentSnap) {
+          let grid = parentSnap ? cloneGrid(parentSnap.grid) : makeEmptyGrid(w, h);
+          let capB = parentSnap ? parentSnap.capB : 0; // stones captured BY Black
+          let capW = parentSnap ? parentSnap.capW : 0; // stones captured BY White
+          let moveNo = parentSnap ? parentSnap.moveNo : 0;
+          let nextTurn = parentSnap ? parentSnap.nextTurn : state.startPlayer;
+          let prevKey = parentSnap ? parentSnap.key : null;
+          let lastMove = null;
+          let lastCaptured = [];
+
+          // Apply setup stones
+          for (const [x, y] of node.AB) {
+            if (x >= 0 && y >= 0 && x < w && y < h) grid[y][x] = 1;
+          }
+          for (const [x, y] of node.AW) {
+            if (x >= 0 && y >= 0 && x < w && y < h) grid[y][x] = 2;
+          }
+          for (const [x, y] of node.AE) {
+            if (x >= 0 && y >= 0 && x < w && y < h) grid[y][x] = 0;
+          }
+
+          if (node.move) {
+            moveNo += 1;
+            const c = node.move.color;
+            if (node.move.pass) {
+              lastMove = { color: c, pass: true };
+              nextTurn = c === "B" ? "W" : "B";
+            } else {
+              const res = applyMoveOnGrid(grid, colorToNum(c), node.move.x, node.move.y, null);
+              if (res.ok) {
+                grid = res.grid;
+                lastCaptured = res.captured;
+                if (c === "B") capB += res.captured.length;
+                else capW += res.captured.length;
+                lastMove = { color: c, x: node.move.x, y: node.move.y, pass: false };
+              }
+              nextTurn = c === "B" ? "W" : "B";
+            }
+          }
+
+          const key = gridToKey(grid);
+          node.snapshot = {
+            grid,
+            capB,
+            capW,
+            moveNo,
+            nextTurn,
+            key,
+            prevKey: parentSnap ? parentSnap.prevKeyForChild : null,
+            prevKeyForChild: parentSnap ? parentSnap.key : null,
+            lastMove,
+            lastCaptured,
+          };
+
+          for (const child of node.children) {
+            walk(child, node.snapshot);
+          }
+        }
+
+        walk(state.root, null);
+      }
+
+      // ============================================================
+      // 3. Web Audio API (Stone Click + Heavy Explosion)
+      // ============================================================
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!noiseBuffer && audioCtx) {
+          const len = audioCtx.sampleRate * 1.8;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        return audioCtx;
+      }
+
+      function playStoneSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Crisp wooden click
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(620 + Math.random() * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+
+        // Short attack transient
+        if (noiseBuffer) {
+          const n = ctx.createBufferSource();
+          n.buffer = noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1800, now);
+          bp.Q.setValueAtTime(2.5, now);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.25, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+          n.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+          n.start(now); n.stop(now + 0.025);
+        }
+      }
+
+      function playExplosionSound(intensity = 1) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const vol = Math.min(1.2, 0.75 + intensity * 0.12);
+
+        // 1. Sub-bass boom punch
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(130, now);
+        sub.frequency.exponentialRampToValueAtTime(26, now + 0.65);
+        subGain.gain.setValueAtTime(0.95 * vol, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        sub.connect(subGain);
+        subGain.connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 0.9);
+
+        // 2. Heavy roaring flame noise (lowpass sweep)
+        if (noiseBuffer) {
+          const roar = ctx.createBufferSource();
+          roar.buffer = noiseBuffer;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(2400, now);
+          lp.frequency.exponentialRampToValueAtTime(180, now + 1.25);
+          const rg = ctx.createGain();
+          rg.gain.setValueAtTime(0.85 * vol, now);
+          rg.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+
+          roar.connect(lp);
+          lp.connect(rg);
+          rg.connect(ctx.destination);
+          roar.start(now);
+          roar.stop(now + 1.4);
+
+          // 3. Initial crack / snap
+          const crack = ctx.createBufferSource();
+          crack.buffer = noiseBuffer;
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(900, now);
+          const cg = ctx.createGain();
+          cg.gain.setValueAtTime(0.55 * vol, now);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          crack.connect(hp);
+          hp.connect(cg);
+          cg.connect(ctx.destination);
+          crack.start(now);
+          crack.stop(now + 0.16);
+        }
+      }
+
+      // ============================================================
+      // 4. Explosion Visual FX Engine
+      // ============================================================
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const flashOverlay = document.getElementById("flashOverlay");
+      const boardStage = document.getElementById("boardStage");
+
+      const particles = [];
+      const shockwaves = [];
+      let shakeTime = 0;
+      let shakeMag = 0;
+      let flashAlpha = 0;
+      let fxRunning = false;
+
+      function gridToPixel(x, y) {
+        const m = state.boardMetrics;
+        return {
+          px: m.ox + x * m.cell,
+          py: m.oy + y * m.cell,
+        };
+      }
+
+      function triggerExplosionAtCoords(coords) {
+        if (!coords || coords.length === 0) return;
+        const cell = state.boardMetrics.cell || 28;
+        const count = coords.length;
+
+        playExplosionSound(Math.min(count, 6));
+
+        for (const [x, y] of coords) {
+          const { px, py } = gridToPixel(x, y);
+
+          // Multi-layer shockwaves
+          shockwaves.push({
+            x: px, y: py, r: cell * 0.25, maxR: cell * (2.6 + Math.min(count, 5) * 0.35),
+            alpha: 1, lineWidth: Math.max(4, cell * 0.24), color: "#fff3c4"
+          });
+          shockwaves.push({
+            x: px, y: py, r: cell * 0.15, maxR: cell * (3.6 + Math.min(count, 5) * 0.45),
+            alpha: 0.9, lineWidth: Math.max(2, cell * 0.12), color: "#ff6b00"
+          });
+
+          // Core fire sparks
+          const sparkCount = Math.min(48, 22 + Math.floor(count * 3));
+          for (let i = 0; i < sparkCount; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = (1.5 + Math.random() * 5.8) * (cell / 28);
+            particles.push({
+              type: "spark",
+              x: px, y: py,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 1,
+              decay: 0.018 + Math.random() * 0.025,
+              size: (2.2 + Math.random() * 4.5) * (cell / 28),
+              color: Math.random() < 0.35 ? "#fff7d1" : (Math.random() < 0.65 ? "#ff9f1c" : "#ff3b00"),
+            });
+          }
+
+          // Rising flame / embers
+          for (let i = 0; i < 16; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = (0.4 + Math.random() * 2.2) * (cell / 28);
+            particles.push({
+              type: "fire",
+              x: px + (Math.random() - 0.5) * cell * 0.4,
+              y: py + (Math.random() - 0.5) * cell * 0.4,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.8 * (cell / 28),
+              life: 1,
+              decay: 0.022 + Math.random() * 0.02,
+              size: (5 + Math.random() * 9) * (cell / 28),
+              color: Math.random() < 0.5 ? "#ffae00" : "#ef233c",
+            });
+          }
+
+          // Thick dark smoke
+          for (let i = 0; i < 12; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = (0.3 + Math.random() * 1.4) * (cell / 28);
+            particles.push({
+              type: "smoke",
+              x: px, y: py,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.7 * (cell / 28),
+              life: 1,
+              decay: 0.01 + Math.random() * 0.012,
+              size: (6 + Math.random() * 10) * (cell / 28),
+              color: "#22242a",
+            });
+          }
+        }
+
+        shakeTime = Math.min(0.6, 0.25 + count * 0.06);
+        shakeMag = Math.min(18, 6 + count * 2.2);
+        flashAlpha = Math.min(0.88, 0.45 + count * 0.1);
+
+        if (!fxRunning) {
+          fxRunning = true;
+          requestAnimationFrame(stepFX);
+        }
+      }
+
+      function stepFX() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = fxCanvas.width / dpr;
+        const h = fxCanvas.height / dpr;
+
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fxCtx.clearRect(0, 0, w, h);
+
+        // Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const s = shockwaves[i];
+          s.r += (s.maxR - s.r) * 0.18 + 1.5;
+          s.alpha -= 0.045;
+          if (s.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, s.alpha);
+          fxCtx.strokeStyle = s.color;
+          fxCtx.lineWidth = s.lineWidth * s.alpha;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.type === "spark") {
+            p.vx *= 0.94;
+            p.vy = p.vy * 0.94 + 0.08;
+          } else if (p.type === "fire") {
+            p.vx *= 0.95;
+            p.vy -= 0.04;
+            p.size *= 1.02;
+          } else {
+            p.vx *= 0.97;
+            p.vy -= 0.02;
+            p.size *= 1.03;
+          }
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life);
+          if (p.type === "spark" || p.type === "fire") {
+            fxCtx.globalCompositeOperation = "lighter";
+          }
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, Math.max(0.5, p.size * (p.type === "smoke" ? 1 : p.life)), 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        // Screen shake
+        if (shakeTime > 0) {
+          shakeTime -= 1 / 60;
+          const sx = (Math.random() - 0.5) * 2 * shakeMag * (shakeTime / 0.4);
+          const sy = (Math.random() - 0.5) * 2 * shakeMag * (shakeTime / 0.4);
+          boardStage.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        } else {
+          boardStage.style.transform = "";
+        }
+
+        // Flash overlay
+        if (flashAlpha > 0.01) {
+          flashAlpha *= 0.82;
+          flashOverlay.style.opacity = flashAlpha.toFixed(3);
+        } else {
+          flashAlpha = 0;
+          flashOverlay.style.opacity = "0";
+        }
+
+        if (particles.length > 0 || shockwaves.length > 0 || shakeTime > 0 || flashAlpha > 0.01) {
+          requestAnimationFrame(stepFX);
+        } else {
+          fxRunning = false;
+          fxCtx.clearRect(0, 0, w, h);
+          boardStage.style.transform = "";
+          flashOverlay.style.opacity = "0";
+        }
+      }
+
+      // ============================================================
+      // 5. Board Rendering (High DPI, Square Cells, Star Points)
+      // ============================================================
+      const boardCanvas = document.getElementById("boardCanvas");
+      const ctx = boardCanvas.getContext("2d");
+
+      function resizeCanvases() {
+        const rect = boardStage.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+
+        boardCanvas.width = Math.floor(w * dpr);
+        boardCanvas.height = Math.floor(h * dpr);
+        fxCanvas.width = Math.floor(w * dpr);
+        fxCanvas.height = Math.floor(h * dpr);
+        drawBoard();
+      }
+
+      function getStarPoints(w, h) {
+        const pts = [];
+        if (w !== h) {
+          if (w >= 7 && h >= 7) {
+            const cx = Math.floor(w / 2);
+            const cy = Math.floor(h / 2);
+            if (w % 2 === 1 && h % 2 === 1) pts.push([cx, cy]);
+          }
+          return pts;
+        }
+        const n = w;
+        if (n === 19) {
+          [3, 9, 15].forEach(x => [3, 9, 15].forEach(y => pts.push([x, y])));
+        } else if (n === 13) {
+          [[3,3],[9,3],[3,9],[9,9],[6,6]].forEach(p => pts.push(p));
+        } else if (n === 9) {
+          [[2,2],[6,2],[2,6],[6,6],[4,4]].forEach(p => pts.push(p));
+        } else if (n >= 11 && n % 2 === 1) {
+          const d = 3;
+          const c = Math.floor(n / 2);
+          [[d,d],[n-1-d,d],[d,n-1-d],[n-1-d,n-1-d],[c,c]].forEach(p => pts.push(p));
+        } else if (n >= 7 && n % 2 === 1) {
+          const c = Math.floor(n / 2);
+          pts.push([c, c]);
+        }
+        return pts;
+      }
+
+      function drawBoard() {
+        const dpr = window.devicePixelRatio || 1;
+        const W = boardCanvas.width / dpr;
+        const H = boardCanvas.height / dpr;
+        if (W <= 0 || H <= 0) return;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        const cols = state.width;
+        const rows = state.height;
+
+        // Padding for coordinates & wood border
+        const pad = Math.max(24, Math.min(W, H) * 0.065);
+        const availW = Math.max(40, W - pad * 2);
+        const availH = Math.max(40, H - pad * 2);
+
+        // Safe square cell calculation (even for 1x1, 1xN, Nx1!)
+        const cell = Math.min(availW / Math.max(cols, 1), availH / Math.max(rows, 1));
+        const gridW = (cols - 1) * cell;
+        const gridH = (rows - 1) * cell;
+        const ox = (W - gridW) / 2;
+        const oy = (H - gridH) / 2;
+
+        state.boardMetrics = { cell, ox, oy, bw: gridW, bh: gridH, w: W, h: H };
+
+        // Wood board background
+        const woodPad = Math.max(cell * 0.58, 16);
+        const bx = ox - woodPad;
+        const by = oy - woodPad;
+        const bw = gridW + woodPad * 2;
+        const bh = gridH + woodPad * 2;
+
+        const woodGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        woodGrad.addColorStop(0, "#eac27d");
+        woodGrad.addColorStop(0.5, "#dfb269");
+        woodGrad.addColorStop(1, "#c8954c");
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = woodGrad;
+        roundRect(ctx, bx, by, bw, bh, 10);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "#7a5122";
+        ctx.lineWidth = 2;
+        roundRect(ctx, bx, by, bw, bh, 10);
+        ctx.stroke();
+
+        // Subtle grain lines
+        ctx.save();
+        ctx.beginPath();
+        roundRect(ctx, bx + 2, by + 2, bw - 4, bh - 4, 8);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(120, 74, 24, 0.08)";
+        ctx.lineWidth = 1.5;
+        for (let y = by; y < by + bh; y += 9) {
+          ctx.beginPath();
+          ctx.moveTo(bx, y);
+          ctx.bezierCurveTo(bx + bw * 0.3, y + 3, bx + bw * 0.7, y - 3, bx + bw, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Grid lines
+        ctx.strokeStyle = "rgba(40, 26, 10, 0.85)";
+        ctx.lineWidth = Math.max(1, cell * 0.032);
+        ctx.beginPath();
+        if (cols === 1 && rows === 1) {
+          // Draw a small center cross for 1x1 so the intersection is clear
+          const s = cell * 0.25;
+          ctx.moveTo(ox - s, oy); ctx.lineTo(ox + s, oy);
+          ctx.moveTo(ox, oy - s); ctx.lineTo(ox, oy + s);
+        } else {
+          for (let x = 0; x < cols; x++) {
+            const px = ox + x * cell;
+            if (rows === 1) {
+              ctx.moveTo(px, oy - cell * 0.22);
+              ctx.lineTo(px, oy + cell * 0.22);
+            } else {
+              ctx.moveTo(px, oy);
+              ctx.lineTo(px, oy + gridH);
+            }
+          }
+          for (let y = 0; y < rows; y++) {
+            const py = oy + y * cell;
+            if (cols === 1) {
+              ctx.moveTo(ox - cell * 0.22, py);
+              ctx.lineTo(ox + cell * 0.22, py);
+            } else {
+              ctx.moveTo(ox, py);
+              ctx.lineTo(ox + gridW, py);
+            }
+          }
+        }
+        ctx.stroke();
+
+        // Star points
+        const stars = getStarPoints(cols, rows);
+        ctx.fillStyle = "#2b1b0a";
+        const starR = Math.max(2.2, cell * 0.11);
+        for (const [sx, sy] of stars) {
+          ctx.beginPath();
+          ctx.arc(ox + sx * cell, oy + sy * cell, starR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Coordinates
+        const fontSize = Math.max(9, Math.min(12, cell * 0.34));
+        ctx.font = `600 ${fontSize}px ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = "rgba(45, 28, 10, 0.78)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let x = 0; x < cols; x++) {
+          const label = COORD_LABELS[x] || String(x + 1);
+          const px = ox + x * cell;
+          ctx.fillText(label, px, by + fontSize * 0.85);
+          ctx.fillText(label, px, by + bh - fontSize * 0.85);
+        }
+        for (let y = 0; y < rows; y++) {
+          const label = String(rows - y);
+          const py = oy + y * cell;
+          ctx.fillText(label, bx + fontSize * 0.9, py);
+          ctx.fillText(label, bx + bw - fontSize * 0.9, py);
+        }
+
+        // Stones
+        const snap = state.current.snapshot;
+        const grid = snap.grid;
+        const stoneR = cell * 0.46;
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const v = grid[y][x];
+            if (!v) continue;
+            drawStone(ox + x * cell, oy + y * cell, stoneR, v === 1 ? "B" : "W", 1);
+          }
+        }
+
+        // Last move marker
+        if (snap.lastMove && !snap.lastMove.pass) {
+          const { x, y, color } = snap.lastMove;
+          const px = ox + x * cell;
+          const py = oy + y * cell;
+          ctx.strokeStyle = color === "B" ? "#f59e0b" : "#ef4444";
+          ctx.lineWidth = Math.max(2, cell * 0.08);
+          ctx.beginPath();
+          ctx.arc(px, py, stoneR * 0.48, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Hover ghost stone
+        if (state.hoverPos && state.mode !== "erase") {
+          const { x, y } = state.hoverPos;
+          if (x >= 0 && y >= 0 && x < cols && y < rows && grid[y][x] === 0) {
+            const ghostColor = state.mode === "play" ? snap.nextTurn : (state.mode === "AB" ? "B" : "W");
+            drawStone(ox + x * cell, oy + y * cell, stoneR, ghostColor, 0.38);
+          }
+        }
+      }
+
+      function drawStone(px, py, r, color, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (alpha === 1) {
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = Math.max(3, r * 0.28);
+          ctx.shadowOffsetX = r * 0.08;
+          ctx.shadowOffsetY = r * 0.14;
+        }
+        const grad = ctx.createRadialGradient(px - r * 0.32, py - r * 0.34, r * 0.08, px, py, r);
+        if (color === "B") {
+          grad.addColorStop(0, "#5c626d");
+          grad.addColorStop(0.35, "#23262b");
+          grad.addColorStop(1, "#08090b");
+        } else {
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.65, "#e6e7ea");
+          grad.addColorStop(1, "#b4b7be");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      // ============================================================
+      // 6. Board Interaction
+      // ============================================================
+      function pointerToGrid(clientX, clientY) {
+        const rect = boardCanvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const m = state.boardMetrics;
+        if (!m.cell) return null;
+        const x = Math.round((px - m.ox) / m.cell);
+        const y = Math.round((py - m.oy) / m.cell);
+        if (x < 0 || y < 0 || x >= state.width || y >= state.height) return null;
+        return { x, y };
+      }
+
+      boardCanvas.addEventListener("pointermove", (e) => {
+        const pos = pointerToGrid(e.clientX, e.clientY);
+        const prev = state.hoverPos;
+        if ((pos && (!prev || prev.x !== pos.x || prev.y !== pos.y)) || (!pos && prev)) {
+          state.hoverPos = pos;
+          drawBoard();
+        }
+      });
+
+      boardCanvas.addEventListener("pointerleave", () => {
+        state.hoverPos = null;
+        drawBoard();
+      });
+
+      boardCanvas.addEventListener("click", (e) => {
+        const pos = pointerToGrid(e.clientX, e.clientY);
+        if (!pos) return;
+        handleBoardClick(pos.x, pos.y);
+      });
+
+      function handleBoardClick(x, y) {
+        const snap = state.current.snapshot;
+
+        if (state.mode === "play") {
+          const color = snap.nextTurn;
+          const res = applyMoveOnGrid(snap.grid, colorToNum(color), x, y, snap.prevKeyForChild);
+          if (!res.ok) {
+            showToast("⚠️ " + res.reason);
+            return;
+          }
+
+          // Check if child with same move already exists
+          let existing = state.current.children.find(
+            ch => ch.move && !ch.move.pass && ch.move.color === color && ch.move.x === x && ch.move.y === y
+          );
+          if (!existing) {
+            existing = createNode(state.current, { move: { color, x, y, pass: false } });
+            state.current.children.push(existing);
+          }
+          state.current = existing;
+          recomputeAllSnapshots();
+          drawBoard();
+          syncUI();
+
+          if (res.captured.length > 0) {
+            triggerExplosionAtCoords(res.captured);
+            showToast(`💥 ${res.captured.length}子 爆破！`);
+          } else {
+            playStoneSound();
+          }
+        } else if (state.mode === "AB") {
+          const cur = state.current;
+          const existingColor = snap.grid[y][x];
+          cur.AB = cur.AB.filter(p => !(p[0] === x && p[1] === y));
+          cur.AW = cur.AW.filter(p => !(p[0] === x && p[1] === y));
+          cur.AE = cur.AE.filter(p => !(p[0] === x && p[1] === y));
+          if (existingColor === 1) {
+            // 黒石の上に黒石を配置しようとしたら消去（トグル）
+            const parentColor = cur.parent && cur.parent.snapshot ? cur.parent.snapshot.grid[y][x] : 0;
+            if (parentColor !== 0) cur.AE.push([x, y]);
+            recomputeAllSnapshots();
+            drawBoard();
+            syncUI();
+            triggerExplosionAtCoords([[x, y]]);
+          } else {
+            cur.AB.push([x, y]);
+            playStoneSound();
+            recomputeAllSnapshots();
+            drawBoard();
+            syncUI();
+          }
+        } else if (state.mode === "AW") {
+          const cur = state.current;
+          const existingColor = snap.grid[y][x];
+          cur.AB = cur.AB.filter(p => !(p[0] === x && p[1] === y));
+          cur.AW = cur.AW.filter(p => !(p[0] === x && p[1] === y));
+          cur.AE = cur.AE.filter(p => !(p[0] === x && p[1] === y));
+          if (existingColor === 2) {
+            // 白石の上に白石を配置しようとしたら消去（トグル）
+            const parentColor = cur.parent && cur.parent.snapshot ? cur.parent.snapshot.grid[y][x] : 0;
+            if (parentColor !== 0) cur.AE.push([x, y]);
+            recomputeAllSnapshots();
+            drawBoard();
+            syncUI();
+            triggerExplosionAtCoords([[x, y]]);
+          } else {
+            cur.AW.push([x, y]);
+            playStoneSound();
+            recomputeAllSnapshots();
+            drawBoard();
+            syncUI();
+          }
+        } else if (state.mode === "erase") {
+          const cur = state.current;
+          const hadStone = snap.grid[y][x] !== 0;
+          if (!hadStone) return;
+          cur.AB = cur.AB.filter(p => !(p[0] === x && p[1] === y));
+          cur.AW = cur.AW.filter(p => !(p[0] === x && p[1] === y));
+          if (!cur.AE.some(p => p[0] === x && p[1] === y)) cur.AE.push([x, y]);
+          recomputeAllSnapshots();
+          drawBoard();
+          syncUI();
+          triggerExplosionAtCoords([[x, y]]);
+        }
+      }
+
+      // ============================================================
+      // 7. SGF Generator & Parser
+      // ============================================================
+      function coordToSgf(x, y) {
+        if (x < 0 || y < 0 || x >= SGF_LETTERS.length || y >= SGF_LETTERS.length) return "";
+        return SGF_LETTERS[x] + SGF_LETTERS[y];
+      }
+
+      function sgfToCoord(str) {
+        if (!str || str.length < 2) return null;
+        const x = SGF_LETTERS.indexOf(str[0]);
+        const y = SGF_LETTERS.indexOf(str[1]);
+        if (x < 0 || y < 0) return null;
+        return [x, y];
+      }
+
+      function escapeSgfText(t) {
+        return String(t || "").replace(/\\/g, "\\\\").replace(/\]/g, "\\]");
+      }
+
+      function generateSgf() {
+        const sizeStr = state.width === state.height ? `${state.width}` : `${state.width}:${state.height}`;
+        let header = `;FF[4]GM[1]CA[UTF-8]SZ[${sizeStr}]`;
+        if (state.startPlayer !== "B") header += `PL[${state.startPlayer}]`;
+        if (state.komi !== "") header += `KM[${escapeSgfText(state.komi)}]`;
+        if (state.rule !== "") header += `RU[${escapeSgfText(state.rule)}]`;
+
+        function serializeNode(node, isRoot = false) {
+          let s = isRoot ? header : ";";
+          if (node.AB.length) s += "AB" + node.AB.map(p => `[${coordToSgf(p[0], p[1])}]`).join("");
+          if (node.AW.length) s += "AW" + node.AW.map(p => `[${coordToSgf(p[0], p[1])}]`).join("");
+          if (node.AE.length) s += "AE" + node.AE.map(p => `[${coordToSgf(p[0], p[1])}]`).join("");
+          if (node.move) {
+            const val = node.move.pass ? "" : coordToSgf(node.move.x, node.move.y);
+            s += `${node.move.color}[${val}]`;
+          }
+          if (node.C) s += `C[${escapeSgfText(node.C)}]`;
+
+          if (node.children.length === 1) {
+            s += serializeNode(node.children[0], false);
+          } else if (node.children.length > 1) {
+            for (const ch of node.children) {
+              s += `(${serializeNode(ch, false)})`;
+            }
+          }
+          return s;
+        }
+
+        return `(${serializeNode(state.root, true)})`;
+      }
+
+      function parseSgf(sgf) {
+        let i = 0;
+        const len = sgf.length;
+
+        function skipWS() {
+          while (i < len && /\s/.test(sgf[i])) i++;
+        }
+
+        function readValue() {
+          // assumes sgf[i] === '['
+          i++;
+          let val = "";
+          while (i < len) {
+            const ch = sgf[i++];
+            if (ch === "\\" && i < len) {
+              val += sgf[i++];
+            } else if (ch === "]") {
+              break;
+            } else {
+              val += ch;
+            }
+          }
+          return val;
+        }
+
+        function parseProps() {
+          const props = {};
+          skipWS();
+          while (i < len) {
+            skipWS();
+            let key = "";
+            while (i < len && /[A-Z]/.test(sgf[i])) key += sgf[i++];
+            if (!key) break;
+            props[key] = props[key] || [];
+            skipWS();
+            while (i < len && sgf[i] === "[") {
+              props[key].push(readValue());
+              skipWS();
+            }
+          }
+          return props;
+        }
+
+        function parseSequence(parent) {
+          let cur = parent;
+          while (i < len) {
+            skipWS();
+            const ch = sgf[i];
+            if (ch === ";") {
+              i++;
+              const props = parseProps();
+              const node = createNode(cur);
+              if (props.AB) node.AB = props.AB.map(sgfToCoord).filter(Boolean);
+              if (props.AW) node.AW = props.AW.map(sgfToCoord).filter(Boolean);
+              if (props.AE) node.AE = props.AE.map(sgfToCoord).filter(Boolean);
+              if (props.C) node.C = props.C.join("\n");
+              if (props.B) {
+                const v = props.B[0];
+                const pt = v ? sgfToCoord(v) : null;
+                node.move = pt ? { color: "B", x: pt[0], y: pt[1], pass: false } : { color: "B", pass: true };
+              } else if (props.W) {
+                const v = props.W[0];
+                const pt = v ? sgfToCoord(v) : null;
+                node.move = pt ? { color: "W", x: pt[0], y: pt[1], pass: false } : { color: "W", pass: true };
+              }
+
+              if (!cur) {
+                cur = node;
+                rootOut = node;
+                meta = props;
+              } else {
+                cur.children.push(node);
+                cur = node;
+              }
+            } else if (ch === "(") {
+              i++;
+              parseSequence(cur);
+            } else if (ch === ")") {
+              i++;
+              break;
+            } else {
+              i++;
+            }
+          }
+        }
+
+        let rootOut = null;
+        let meta = {};
+        const start = sgf.indexOf("(");
+        if (start < 0) throw new Error("有効なSGFではありません");
+        i = start;
+        parseSequence(null);
+        if (!rootOut) throw new Error("ノードが見つかりません");
+
+        let w = 19, h = 19;
+        if (meta.SZ && meta.SZ[0]) {
+          const sz = meta.SZ[0];
+          if (sz.includes(":")) {
+            const [sx, sy] = sz.split(":");
+            w = clampInt(sx, 1, 52);
+            h = clampInt(sy, 1, 52);
+          } else {
+            w = h = clampInt(sz, 1, 52);
+          }
+        }
+
+        stopAutoPlay();
+        state.width = w;
+        state.height = h;
+        state.startPlayer = (meta.PL && meta.PL[0] === "W") ? "W" : "B";
+        state.komi = (meta.KM && meta.KM[0]) ? meta.KM[0] : "6.5";
+        state.rule = (meta.RU && meta.RU[0]) ? meta.RU[0] : "Japanese";
+        state.root = rootOut;
+        state.current = rootOut;
+        updateSizeSelectFromState();
+        recomputeAllSnapshots();
+        syncUI();
+        drawBoard();
+      }
+
+      // ============================================================
+      // 8. Share URL Compression (CompressionStream + Fallback)
+      // ============================================================
+      function toBase64Url(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function fromBase64Url(str) {
+        const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+        const bin = atob(b64 + pad);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function compressSgfToHash(sgf) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(sgf);
+        if (typeof CompressionStream !== "undefined") {
+          const cs = new CompressionStream("deflate-raw");
+          const writer = cs.writable.getWriter();
+          writer.write(data);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return "z." + toBase64Url(new Uint8Array(buf));
+        }
+        return "u." + toBase64Url(data);
+      }
+
+      async function decompressHashToSgf(hashStr) {
+        const clean = hashStr.replace(/^#/, "");
+        if (!clean) return null;
+        if (clean.startsWith("z.") && typeof DecompressionStream !== "undefined") {
+          const bytes = fromBase64Url(clean.slice(2));
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          return new TextDecoder().decode(buf);
+        }
+        if (clean.startsWith("u.")) {
+          const bytes = fromBase64Url(clean.slice(2));
+          return new TextDecoder().decode(bytes);
+        }
+        return null;
+      }
+
+      // ============================================================
+      // 9. UI Synchronization & Controls
+      // ============================================================
+      const sizeSelect = document.getElementById("sizeSelect");
+      const customSizeRow = document.getElementById("customSizeRow");
+      const customX = document.getElementById("customX");
+      const customY = document.getElementById("customY");
+      const plSelect = document.getElementById("plSelect");
+      const komiInput = document.getElementById("komiInput");
+      const ruleInput = document.getElementById("ruleInput");
+      const commentInput = document.getElementById("commentInput");
+      const sgfText = document.getElementById("sgfText");
+      const treeView = document.getElementById("treeView");
+      const shareUrlBox = document.getElementById("shareUrlBox");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      // Populate 20 items: 19x19 .. 1x1, XxY
+      function populateSizeMenu() {
+        sizeSelect.innerHTML = "";
+        for (let n = 19; n >= 1; n--) {
+          const opt = document.createElement("option");
+          opt.value = `${n}x${n}`;
+          opt.textContent = `${n}x${n}`;
+          sizeSelect.appendChild(opt);
+        }
+        const customOpt = document.createElement("option");
+        customOpt.value = "custom";
+        customOpt.textContent = "XxY";
+        sizeSelect.appendChild(customOpt);
+        sizeSelect.value = "19x19";
+      }
+
+      function updateSizeSelectFromState() {
+        if (state.width === state.height && state.width >= 1 && state.width <= 19) {
+          sizeSelect.value = `${state.width}x${state.height}`;
+          customSizeRow.classList.remove("show");
+        } else {
+          sizeSelect.value = "custom";
+          customX.value = state.width;
+          customY.value = state.height;
+          customSizeRow.classList.add("show");
+        }
+      }
+
+      function renderTree() {
+        treeView.innerHTML = "";
+        const frag = document.createDocumentFragment();
+
+        function dfs(node, depth, isBranchStart) {
+          const row = document.createElement("div");
+          row.className = "tree-row" + (node === state.current ? " current" : "");
+          row.style.paddingLeft = `${6 + depth * 14}px`;
+
+          const snap = node.snapshot;
+          const badge = document.createElement("span");
+          if (!node.parent) {
+            badge.className = "badge badge-r";
+            badge.textContent = "開始";
+          } else if (node.move) {
+            badge.className = node.move.color === "B" ? "badge badge-b" : "badge badge-w";
+            badge.textContent = `${snap.moveNo}.${node.move.color}`;
+          } else {
+            badge.className = "badge badge-r";
+            badge.textContent = "編集";
+          }
+          row.appendChild(badge);
+
+          const label = document.createElement("span");
+          if (!node.parent) {
+            label.textContent = `ルート (${state.width}x${state.height})`;
+          } else if (node.move) {
+            if (node.move.pass) label.textContent = "パス";
+            else {
+              const cx = COORD_LABELS[node.move.x] || (node.move.x + 1);
+              const cy = state.height - node.move.y;
+              label.textContent = `${cx}${cy}`;
+            }
+          } else {
+            label.textContent = "配置/消去";
+          }
+          row.appendChild(label);
+
+          if (isBranchStart) {
+            const vb = document.createElement("span");
+            vb.className = "badge badge-var";
+            vb.textContent = "分岐";
+            row.appendChild(vb);
+          }
+
+          if (node.C) {
+            const cm = document.createElement("span");
+            cm.style.color = "var(--muted)";
+            cm.style.fontSize = "11px";
+            cm.textContent = "💬 " + node.C.slice(0, 14);
+            row.appendChild(cm);
+          }
+
+          row.addEventListener("click", () => {
+            state.current = node;
+            drawBoard();
+            syncUI();
+          });
+
+          frag.appendChild(row);
+
+          node.children.forEach((ch, idx) => {
+            dfs(ch, idx === 0 ? depth : depth + 1, idx > 0);
+          });
+        }
+
+        dfs(state.root, 0, false);
+        treeView.appendChild(frag);
+      }
+
+      function syncUI() {
+        const snap = state.current.snapshot;
+        document.getElementById("turnText").textContent = `手番: ${snap.nextTurn === "B" ? "黒" : "白"}`;
+        const dot = document.getElementById("turnDot");
+        dot.className = snap.nextTurn === "B" ? "dot-b" : "dot-w";
+        document.getElementById("moveCount").textContent = String(snap.moveNo);
+        document.getElementById("capB").textContent = String(snap.capB);
+        document.getElementById("capW").textContent = String(snap.capW);
+        document.getElementById("nodeInfo").textContent = state.current.parent ? `${snap.moveNo}手目` : "ルート";
+
+        plSelect.value = state.startPlayer;
+        komiInput.value = state.komi;
+        ruleInput.value = state.rule;
+        commentInput.value = state.current.C || "";
+        sgfText.value = generateSgf();
+
+        renderTree();
+      }
+
+      // Mode buttons
+      document.querySelectorAll("#modeBar .btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#modeBar .btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = btn.dataset.mode;
+          drawBoard();
+        });
+      });
+
+      // Size dropdown
+      sizeSelect.addEventListener("change", () => {
+        if (sizeSelect.value === "custom") {
+          customSizeRow.classList.add("show");
+          customX.value = state.width;
+          customY.value = state.height;
+        } else {
+          customSizeRow.classList.remove("show");
+          const [w, h] = sizeSelect.value.split("x").map(Number);
+          initGame(w, h, true);
+          showToast(`盤面サイズを ${w}x${h} に変更しました`);
+        }
+      });
+
+      document.getElementById("applyCustomSize").addEventListener("click", () => {
+        const w = clampInt(customX.value, 1, 52);
+        const h = clampInt(customY.value, 1, 52);
+        customX.value = w;
+        customY.value = h;
+        initGame(w, h, true);
+        showToast(`盤面サイズを ${w}x${h} に変更しました`);
+      });
+
+      // Meta inputs
+      plSelect.addEventListener("change", () => {
+        state.startPlayer = plSelect.value;
+        recomputeAllSnapshots();
+        drawBoard();
+        syncUI();
+      });
+      komiInput.addEventListener("input", () => {
+        state.komi = komiInput.value;
+        sgfText.value = generateSgf();
+      });
+      ruleInput.addEventListener("input", () => {
+        state.rule = ruleInput.value;
+        sgfText.value = generateSgf();
+      });
+      commentInput.addEventListener("input", () => {
+        state.current.C = commentInput.value;
+        sgfText.value = generateSgf();
+        renderTree();
+      });
+
+      // Playback
+      function stopAutoPlay() {
+        if (state.autoTimer) {
+          clearInterval(state.autoTimer);
+          state.autoTimer = null;
+          document.getElementById("btnAuto").textContent = "▶ 自動再生";
+        }
+      }
+
+      document.getElementById("btnFirst").addEventListener("click", () => {
+        stopAutoPlay();
+        state.current = state.root;
+        drawBoard(); syncUI();
+      });
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        stopAutoPlay();
+        if (state.current.parent) {
+          state.current = state.current.parent;
+          drawBoard(); syncUI();
+        }
+      });
+      document.getElementById("btnNext").addEventListener("click", () => {
+        if (state.current.children.length > 0) {
+          state.current = state.current.children[0];
+          drawBoard(); syncUI();
+          const cap = state.current.snapshot.lastCaptured;
+          if (cap && cap.length) triggerExplosionAtCoords(cap);
+          else playStoneSound();
+        } else {
+          stopAutoPlay();
+        }
+      });
+      document.getElementById("btnLast").addEventListener("click", () => {
+        stopAutoPlay();
+        let cur = state.current;
+        while (cur.children.length > 0) cur = cur.children[0];
+        state.current = cur;
+        drawBoard(); syncUI();
+      });
+      document.getElementById("btnAuto").addEventListener("click", () => {
+        if (state.autoTimer) {
+          stopAutoPlay();
+        } else {
+          document.getElementById("btnAuto").textContent = "⏸ 停止";
+          state.autoTimer = setInterval(() => {
+            if (state.current.children.length > 0) {
+              state.current = state.current.children[0];
+              drawBoard(); syncUI();
+              const cap = state.current.snapshot.lastCaptured;
+              if (cap && cap.length) triggerExplosionAtCoords(cap);
+              else playStoneSound();
+            } else {
+              stopAutoPlay();
+            }
+          }, 700);
+        }
+      });
+
+      // Undo / Pass / Clear / Test Boom
+      document.getElementById("btnUndo").addEventListener("click", () => {
+        stopAutoPlay();
+        if (state.current.parent) {
+          state.current = state.current.parent;
+          drawBoard(); syncUI();
+        }
+      });
+      document.getElementById("btnPass").addEventListener("click", () => {
+        const c = state.current.snapshot.nextTurn;
+        const node = createNode(state.current, { move: { color: c, pass: true } });
+        state.current.children.push(node);
+        state.current = node;
+        recomputeAllSnapshots();
+        drawBoard(); syncUI();
+        showToast(`${c === "B" ? "黒" : "白"}がパスしました`);
+      });
+      document.getElementById("btnClear").addEventListener("click", () => {
+        initGame(state.width, state.height, true);
+        showToast("盤面をクリアしました");
+      });
+      document.getElementById("btnTestBoom").addEventListener("click", () => {
+        const cx = Math.floor(state.width / 2);
+        const cy = Math.floor(state.height / 2);
+        triggerExplosionAtCoords([[cx, cy]]);
+      });
+
+      // Branch operations
+      document.getElementById("btnPromote").addEventListener("click", () => {
+        const cur = state.current;
+        if (!cur.parent) return;
+        const siblings = cur.parent.children;
+        const idx = siblings.indexOf(cur);
+        if (idx > 0) {
+          siblings.splice(idx, 1);
+          siblings.unshift(cur);
+          syncUI();
+          showToast("主分岐へ移動しました");
+        }
+      });
+      document.getElementById("btnDeleteSubtree").addEventListener("click", () => {
+        const cur = state.current;
+        if (!cur.parent) {
+          initGame(state.width, state.height, true);
+          return;
+        }
+        const parent = cur.parent;
+        parent.children = parent.children.filter(c => c !== cur);
+        state.current = parent;
+        recomputeAllSnapshots();
+        drawBoard(); syncUI();
+        showToast("選択した手以降を削除しました");
+      });
+
+      // Sound toggle
+      document.getElementById("soundToggle").addEventListener("click", (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.textContent = state.soundOn ? "🔊 音: ON" : "🔇 音: OFF";
+      });
+
+      // SGF I/O
+      document.getElementById("btnLoadSgf").addEventListener("click", () => {
+        try {
+          parseSgf(sgfText.value);
+          showToast("SGFを読み込みました");
+        } catch (err) {
+          showToast("⚠️ 読込失敗: " + err.message);
+        }
+      });
+      document.getElementById("btnOpenFile").addEventListener("click", () => {
+        document.getElementById("sgfFileInput").click();
+      });
+      document.getElementById("sgfFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            sgfText.value = String(reader.result || "");
+            parseSgf(sgfText.value);
+            showToast(`${file.name} を読み込みました`);
+          } catch (err) {
+            showToast("⚠️ 読込失敗: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+      document.getElementById("btnCopySgf").addEventListener("click", () => {
+        sgfText.select();
+        try {
+          document.execCommand("copy");
+          showToast("SGFをコピーしました");
+        } catch {
+          showToast("コピーできませんでした");
+        }
+      });
+      document.getElementById("btnDownloadSgf").addEventListener("click", () => {
+        const sgf = generateSgf();
+        const blob = new Blob([sgf], { type: "application/x-go-sgf;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `game_${state.width}x${state.height}.sgf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`game_${state.width}x${state.height}.sgf を保存しました`);
+      });
+
+      // Share URL
+      document.getElementById("btnShareUrl").addEventListener("click", async () => {
+        try {
+          const hash = await compressSgfToHash(generateSgf());
+          const base = (location.origin && location.origin !== "null" ? location.origin : "") + location.pathname;
+          const url = `${base}#${hash}`;
+          shareUrlBox.value = url;
+          shareUrlBox.select();
+          document.execCommand("copy");
+          showToast("共有URLを生成＆コピーしました");
+        } catch (err) {
+          showToast("共有URL生成に失敗しました");
+        }
+      });
+
+      // Startup
+      window.addEventListener("resize", resizeCanvases);
+
+      window.addEventListener("load", async () => {
+        populateSizeMenu();
+        initGame(19, 19, false);
+        resizeCanvases();
+
+        // Check URL hash for shared SGF
+        if (location.hash && location.hash.length > 2) {
+          try {
+            const sgf = await decompressHashToSgf(location.hash);
+            if (sgf) {
+              parseSgf(sgf);
+              showToast("共有URLからSGFを復元しました");
+              return;
+            }
+          } catch {}
+        }
+
+        // Check ?url=... parameter for external SGF
+        const params = new URLSearchParams(location.search);
+        const extUrl = params.get("url");
+        if (extUrl) {
+          try {
+            const res = await fetch(extUrl);
+            if (res.ok) {
+              const txt = await res.text();
+              parseSgf(txt);
+              showToast("外部URLからSGFを読み込みました");
+            }
+          } catch {
+            showToast("外部SGFの読み込みに失敗しました");
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

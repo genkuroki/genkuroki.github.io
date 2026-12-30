@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>囲碁 SGF エディター（爆発エフェクト付き）</title>
+  <style>
+    /* =========================================
+       CSS変数 & リセット（和モダン・ダークテーマ）
+       ========================================= */
+    :root {
+      --bg-app: #121110;
+      --bg-panel: #1c1a18;
+      --bg-panel-elevated: #25221f;
+      --bg-input: #141210;
+      --border-subtle: #332e29;
+      --border-strong: #4a423a;
+      --text-main: #f2ece4;
+      --text-muted: #a69c90;
+      --accent-gold: #d4a359;
+      --accent-gold-hover: #e5b76e;
+      --accent-crimson: #d9463e;
+      --accent-crimson-hover: #ef5850;
+      --accent-emerald: #3da374;
+      --accent-blue: #4a8fd9;
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* =========================================
+       ヘッダー
+       ========================================= */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, #211e1b 0%, #171513 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent-gold);
+    }
+
+    .app-title .badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d9463e, #e8832a);
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================
+       メインレイアウト（横長/縦長レスポンシブ）
+       ========================================= */
+    .app-main {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 410px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .app-main {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 14px;
+      }
+    }
+
+    /* =========================================
+       左側：盤面エリア
+       ========================================= */
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .status-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .turn-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .stone-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: inset -2px -2px 4px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.6);
+    }
+    .stone-dot.black {
+      background: radial-gradient(circle at 35% 30%, #555, #111 70%, #000);
+      border: 1px solid #444;
+    }
+    .stone-dot.white {
+      background: radial-gradient(circle at 35% 30%, #fff, #e8e4dc 70%, #bfb8ad);
+      border: 1px solid #ccc;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .stat-pill strong {
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    /* 盤面コンテナ（シェイク対象） */
+    .board-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 1 / 1;
+      max-height: 76vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #26211c 0%, #141210 100%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    #goCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* 再生コントロールバー */
+    .playback-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================
+       右側：コントロールパネル
+       ========================================= */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+    }
+
+    /* =========================================
+       ボタン・入力フォーム共通スタイル
+       ========================================= */
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      user-select: none;
+      min-height: 34px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #332e29;
+      border-color: var(--accent-gold);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.active {
+      background: var(--accent-gold);
+      color: #161310;
+      border-color: var(--accent-gold);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #c9964a, #a67632);
+      color: #12100e;
+      border-color: #d4a359;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #dfa958, #ba853a);
+    }
+
+    .btn.danger {
+      background: rgba(217, 70, 62, 0.16);
+      color: #ff8a84;
+      border-color: rgba(217, 70, 62, 0.5);
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: var(--accent-crimson);
+      color: #fff;
+      border-color: var(--accent-crimson);
+    }
+
+    .btn.sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      min-height: 28px;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .custom-size-row {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px;
+      background: var(--bg-panel-elevated);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+    .custom-size-row.visible {
+      display: flex;
+    }
+    .custom-size-row input {
+      width: 60px;
+      text-align: center;
+    }
+
+    /* 編集モードボタン群 */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* ゲームツリー表示 */
+    .tree-container {
+      width: 100%;
+      height: 180px;
+      overflow: auto;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    #treeSvg {
+      display: block;
+      min-width: 100%;
+      min-height: 100%;
+    }
+
+    .tree-node {
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .tree-node:hover circle {
+      stroke: var(--accent-gold);
+      stroke-width: 2.5px;
+    }
+
+    /* SGFテキストエリア */
+    .sgf-textarea {
+      width: 100%;
+      height: 92px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .share-url-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .share-url-box input {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    /* =========================================
+       爆発フラッシュオーバーレイ & トースト通知
+       ========================================= */
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 250, 210, 0.95) 0%, rgba(255, 130, 30, 0.65) 50%, rgba(220, 30, 10, 0.35) 100%);
+      transition: opacity 0.06s linear;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(28, 26, 24, 0.95);
+      color: var(--text-main);
+      border: 1px solid var(--accent-gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      animation: toastIn 0.2s ease, toastOut 0.25s ease 2.4s forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 画面全体の爆発フラッシュ用 -->
+  <div id="flashOverlay"></div>
+  <!-- トースト通知用 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="app-title">
+      <span>囲碁 SGF エディター</span>
+      <span class="badge">💥 爆発炎上版</span>
+    </div>
+    <div class="header-controls">
+      <select id="boardSizeSelect" aria-label="盤面サイズ選択" title="盤面サイズ">
+        <!-- JSで19x19〜1x1 + XxYの20項目を生成 -->
+      </select>
+      <button id="soundToggleBtn" class="btn active" title="サウンドON/OFF">🔊 音 ON</button>
+      <button id="testExplosionBtn" class="btn danger" title="爆発エフェクトをテスト">💥 爆発テスト</button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="app-main">
+    <!-- 左カラム：碁盤とステータス・再生バー -->
+    <section class="board-column">
+      <!-- ステータスバー -->
+      <div class="status-bar">
+        <div class="status-group">
+          <div class="turn-indicator" id="turnIndicator">
+            <span class="stone-dot black" id="turnDot"></span>
+            <span id="turnText">黒番</span>
+          </div>
+          <div class="stat-pill">手数: <strong id="moveCountText">0</strong></div>
+          <div class="stat-pill">盤面: <strong id="boardDimText">19×19</strong></div>
+        </div>
+        <div class="status-group">
+          <div class="stat-pill">
+            <span class="stone-dot black"></span>アゲハマ: <strong id="blackCapturesText">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stone-dot white"></span>アゲハマ: <strong id="whiteCapturesText">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 盤面ステージ -->
+      <div class="board-stage" id="boardStage">
+        <canvas id="goCanvas"></canvas>
+      </div>
+
+      <!-- 再生 & 対局操作バー -->
+      <div class="playback-bar">
+        <div class="btn-row">
+          <button class="btn sm" id="btnFirst" title="最初へ">|<</button>
+          <button class="btn sm" id="btnPrev" title="1手戻る">&lt;</button>
+          <button class="btn sm primary" id="btnAutoPlay" title="自動再生 / 一時停止">▶</button>
+          <button class="btn sm" id="btnNext" title="1手進む">&gt;</button>
+          <button class="btn sm" id="btnLast" title="最後へ">&gt;|</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm" id="btnUndo" title="待った（1手戻す）">↩ 待った</button>
+          <button class="btn sm" id="btnPass" title="パス">パス</button>
+          <button class="btn sm danger" id="btnClear" title="盤面クリア">盤面クリア</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム：編集・ツリー・SGF入出力 -->
+    <aside class="side-column">
+      <!-- 任意サイズ入力（XxY選択時のみ表示） -->
+      <div class="panel" id="customSizePanel" style="display: none;">
+        <div class="panel-title">任意サイズ設定 (X × Y)</div>
+        <div class="custom-size-row visible" style="margin-top:0;">
+          <label for="customX">幅(X):</label>
+          <input type="number" id="customX" min="1" max="19" value="9">
+          <span>×</span>
+          <label for="customY">高さ(Y):</label>
+          <input type="number" id="customY" min="1" max="19" value="7">
+          <button class="btn sm primary" id="applyCustomSizeBtn">適用</button>
+        </div>
+      </div>
+
+      <!-- 編集モード & 対局設定 -->
+      <div class="panel">
+        <div class="panel-title">編集モード &amp; 対局設定</div>
+        <div class="mode-grid">
+          <button class="btn active" data-mode="play">⚫⚪ 交互対局</button>
+          <button class="btn" data-mode="AB">⚫ 黒を配置 (AB)</button>
+          <button class="btn" data-mode="AW">⚪ 白を配置 (AW)</button>
+          <button class="btn" data-mode="erase">🧹 石を消す</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="startPlayerSelect">開始手番 (PL)</label>
+            <select id="startPlayerSelect">
+              <option value="B">黒番始まり (B)</option>
+              <option value="W">白番始まり (W)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="komiInput">コミ (KM)</label>
+            <input type="text" id="komiInput" value="6.5" placeholder="例: 6.5">
+          </div>
+          <div class="form-field full">
+            <label for="ruleInput">ルール (RU)</label>
+            <input type="text" id="ruleInput" value="Japanese" placeholder="例: Japanese, Chinese">
+          </div>
+          <div class="form-field full">
+            <label for="commentInput">現在ノードのコメント (C)</label>
+            <textarea id="commentInput" rows="2" placeholder="この手に関するコメントを入力..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ゲームツリー（分岐表示・編集） -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>ゲームツリー（分岐）</span>
+          <span style="font-size:0.72rem; color:var(--text-muted);">クリックで移動</span>
+        </div>
+        <div class="tree-container" id="treeContainer">
+          <svg id="treeSvg"></svg>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm" id="btnPromoteBranch" title="この分岐を親の主分岐へ移動">⬆ 主分岐へ移動</button>
+          <button class="btn sm danger" id="btnDeleteSubtree" title="この手以降を削除">🗑 この手以降を削除</button>
+        </div>
+      </div>
+
+      <!-- SGF入出力 & 共有URL -->
+      <div class="panel">
+        <div class="panel-title">SGF 入出力 &amp; 共有URL</div>
+        <textarea id="sgfTextarea" class="sgf-textarea" spellcheck="false" placeholder="(;GM[1]FF[4]SZ[19]...)"></textarea>
+        <div class="btn-row" style="margin-bottom: 6px;">
+          <button class="btn sm primary" id="btnLoadSgfText">テキスト読込</button>
+          <button class="btn sm" id="btnLoadSgfFile">📂 ファイル読込</button>
+          <input type="file" id="sgfFileInput" class="hidden-input" accept=".sgf,.txt">
+          <button class="btn sm" id="btnCopySgf">📋 コピー</button>
+          <button class="btn sm" id="btnDownloadSgf">💾 ダウンロード</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm primary" id="btnGenerateShareUrl" style="width:100%;">🔗 圧縮共有URLを生成＆コピー</button>
+        </div>
+        <div class="share-url-box" id="shareUrlBox" style="display:none;">
+          <input type="text" id="shareUrlInput" readonly>
+          <button class="btn sm" id="btnCopyShareUrl">コピー</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+         1. ユーティリティ（トースト通知・クリップボード・圧縮/展開）
+         ========================================================================= */
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2700);
+      }
+
+      function copyTextToClipboard(text, successMsg = 'コピーしました') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (err) {
+          showToast('コピーに失敗しました');
+        }
+      }
+
+      /**
+       * 単一HTML完結の可逆圧縮・展開（LZW + Base64URL）
+       * UTF-8バイト列をLZW圧縮し、URL安全なBase64文字列に変換する
+       */
+      const SgfCodec = {
+        compress(str) {
+          const bytes = new TextEncoder().encode(str);
+          if (bytes.length === 0) return '';
+          const dict = new Map();
+          for (let i = 0; i < 256; i++) dict.set(String.fromCharCode(i), i);
+          let nextCode = 256;
+          let w = '';
+          const codes = [];
+          for (let i = 0; i < bytes.length; i++) {
+            const c = String.fromCharCode(bytes[i]);
+            const wc = w + c;
+            if (dict.has(wc)) {
+              w = wc;
+            } else {
+              codes.push(dict.get(w));
+              if (nextCode < 65535) dict.set(wc, nextCode++);
+              w = c;
+            }
+          }
+          if (w !== '') codes.push(dict.get(w));
+
+          // 16bit配列をバイト列へ
+          const out = new Uint8Array(codes.length * 2);
+          for (let i = 0; i < codes.length; i++) {
+            out[i * 2] = (codes[i] >> 8) & 0xff;
+            out[i * 2 + 1] = codes[i] & 0xff;
+          }
+          let bin = '';
+          for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+          return 'z1.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        },
+
+        decompress(encoded) {
+          if (!encoded) return '';
+          let payload = encoded;
+          if (payload.startsWith('z1.')) {
+            payload = payload.slice(3);
+          } else {
+            // 生のURIエンコードSGFフォールバック
+            try { return decodeURIComponent(payload); } catch { return payload; }
+          }
+          let b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const codes = [];
+          for (let i = 0; i < bin.length; i += 2) {
+            codes.push((bin.charCodeAt(i) << 8) | bin.charCodeAt(i + 1));
+          }
+          if (codes.length === 0) return '';
+
+          const dict = new Map();
+          for (let i = 0; i < 256; i++) dict.set(i, String.fromCharCode(i));
+          let nextCode = 256;
+          let w = dict.get(codes[0]);
+          let result = w;
+          for (let i = 1; i < codes.length; i++) {
+            const k = codes[i];
+            let entry;
+            if (dict.has(k)) {
+              entry = dict.get(k);
+            } else if (k === nextCode) {
+              entry = w + w[0];
+            } else {
+              throw new Error('不正な圧縮データです');
+            }
+            result += entry;
+            if (nextCode < 65535) dict.set(nextCode++, w + entry[0]);
+            w = entry;
+          }
+          const outBytes = new Uint8Array(result.length);
+          for (let i = 0; i < result.length; i++) outBytes[i] = result.charCodeAt(i);
+          return new TextDecoder().decode(outBytes);
+        }
+      };
+
+      /* =========================================================================
+         2. Web Audio API サウンドエンジン（打石音 & 派手な爆発炎上音）
+         ========================================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuffer = null;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            // 2秒間のホワイトノイズバッファを事前生成
+            const sampleRate = this.ctx.sampleRate;
+            const bufferSize = sampleRate * 2.0;
+            this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        /** 本物の碁石を打つような鋭く心地よい「パチッ」音 */
+        playStone() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+
+          // 1. 鋭いアタック（高域クリック）
+          const osc = this.ctx.createOscillator();
+          const oscGain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1600, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.035);
+          oscGain.gain.setValueAtTime(0.45, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(oscGain).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+
+          // 2. 木盤の響き（バンドパスノイズ）
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1100, now);
+          filter.Q.setValueAtTime(1.8, now);
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.55, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          noise.connect(filter).connect(nGain).connect(this.ctx.destination);
+          noise.start(now);
+          noise.stop(now + 0.06);
+        }
+
+        /** 「ドカーン！」「バーン！」系の迫力ある爆発炎上サウンド */
+        playExplosion(intensity = 1) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const power = Math.min(2.2, 1 + (intensity - 1) * 0.25);
+
+          // マスターコンプレッサーで音割れを防ぎつつ音圧を稼ぐ
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-12, now);
+          comp.ratio.setValueAtTime(8, now);
+          comp.connect(this.ctx.destination);
+
+          // 1. 低音サブベース・ピッチドロップ（「ドォォォン！」）
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(140 * power, now);
+          subOsc.frequency.exponentialRampToValueAtTime(28, now + 0.65);
+          subGain.gain.setValueAtTime(0.95, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          subOsc.connect(subGain).connect(comp);
+          subOsc.start(now);
+          subOsc.stop(now + 0.9);
+
+          // 2. 初期の衝撃破裂音（「バーン！」）
+          const crackNoise = this.ctx.createBufferSource();
+          crackNoise.buffer = this.noiseBuffer;
+          const crackFilter = this.ctx.createBiquadFilter();
+          crackFilter.type = 'highpass';
+          crackFilter.frequency.setValueAtTime(600, now);
+          const crackGain = this.ctx.createGain();
+          crackGain.gain.setValueAtTime(0.85, now);
+          crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          crackNoise.connect(crackFilter).connect(crackGain).connect(comp);
+          crackNoise.start(now);
+          crackNoise.stop(now + 0.16);
+
+          // 3. ローパスフィルタ付きホワイトノイズの轟音（「ゴォォォォ…」）
+          const roarNoise = this.ctx.createBufferSource();
+          roarNoise.buffer = this.noiseBuffer;
+          const roarFilter = this.ctx.createBiquadFilter();
+          roarFilter.type = 'lowpass';
+          roarFilter.frequency.setValueAtTime(1600, now);
+          roarFilter.frequency.exponentialRampToValueAtTime(120, now + 1.45);
+          roarFilter.Q.setValueAtTime(1.2, now);
+          const roarGain = this.ctx.createGain();
+          roarGain.gain.setValueAtTime(0.01, now);
+          roarGain.gain.linearRampToValueAtTime(0.9, now + 0.03);
+          roarGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+          roarNoise.connect(roarFilter).connect(roarGain).connect(comp);
+          roarNoise.start(now);
+          roarNoise.stop(now + 1.6);
+
+          // 4. 炎上のクラックル音（パチパチ弾ける音）
+          for (let i = 0; i < 6; i++) {
+            const delay = 0.08 + Math.random() * 0.55;
+            const cOsc = this.ctx.createOscillator();
+            const cGain = this.ctx.createGain();
+            cOsc.type = 'sawtooth';
+            cOsc.frequency.setValueAtTime(250 + Math.random() * 600, now + delay);
+            cGain.gain.setValueAtTime(0.18, now + delay);
+            cGain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.04);
+            cOsc.connect(cGain).connect(comp);
+            cOsc.start(now + delay);
+            cOsc.stop(now + delay + 0.045);
+          }
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* =========================================================================
+         3. 爆発炎上パーティクルシステム
+         ========================================================================= */
+      class ExplosionSystem {
+        constructor() {
+          this.shockwaves = [];
+          this.fireballs = [];
+          this.sparks = [];
+          this.smokes = [];
+          this.shakeTime = 0;
+          this.shakeIntensity = 0;
+          this.flashOverlay = document.getElementById('flashOverlay');
+          this.boardStage = document.getElementById('boardStage');
+        }
+
+        get active() {
+          return (
+            this.shockwaves.length > 0 ||
+            this.fireballs.length > 0 ||
+            this.sparks.length > 0 ||
+            this.smokes.length > 0 ||
+            this.shakeTime > 0
+          );
+        }
+
+        /**
+         * 指定したCanvas座標群で派手な爆発炎上エフェクトを発生させる
+         * @param {Array<{x:number, y:number}>} points
+         * @param {number} cellSize
+         */
+        trigger(points, cellSize) {
+          if (!points || points.length === 0) return;
+          const count = points.length;
+          const scale = Math.max(24, Math.min(80, cellSize));
+
+          // 画面シェイク（複数石を取るとさらに激しく）
+          this.shakeTime = Math.min(0.75, 0.35 + count * 0.08);
+          this.shakeIntensity = Math.min(26, 10 + count * 3.5);
+
+          // 画面フラッシュ
+          this.flashOverlay.style.opacity = String(Math.min(0.85, 0.45 + count * 0.08));
+          setTimeout(() => {
+            this.flashOverlay.style.opacity = '0';
+          }, 90);
+
+          // 各座標に爆発を生成
+          for (const pt of points) {
+            // 1. 複数の拡大する衝撃波リング
+            for (let i = 0; i < 3; i++) {
+              this.shockwaves.push({
+                x: pt.x,
+                y: pt.y,
+                r: scale * (0.2 + i * 0.15),
+                maxR: scale * (2.6 + i * 1.1),
+                speed: scale * (7.5 - i * 1.4),
+                alpha: 0.95 - i * 0.18,
+                lineWidth: 6 - i * 1.5,
+                color: i === 0 ? '#ffffff' : (i === 1 ? '#ffcc33' : '#ff5511')
+              });
+            }
+
+            // 2. 中心の激しい火球・炎
+            const fbCount = 7;
+            for (let i = 0; i < fbCount; i++) {
+              const angle = Math.random() * Math.PI * 2;
+              const dist = Math.random() * scale * 0.45;
+              this.fireballs.push({
+                x: pt.x + Math.cos(angle) * dist,
+                y: pt.y + Math.sin(angle) * dist,
+                vx: Math.cos(angle) * (20 + Math.random() * 55),
+                vy: Math.sin(angle) * (20 + Math.random() * 55) - 20,
+                r: scale * (0.35 + Math.random() * 0.45),
+                maxR: scale * (1.2 + Math.random() * 0.8),
+                life: 0,
+                maxLife: 0.35 + Math.random() * 0.35
+              });
+            }
+
+            // 3. 大量の飛び散る火花パーティクル（重力・減衰あり）
+            const sparkCount = Math.min(48, Math.max(24, Math.floor(42 / Math.sqrt(count))));
+            for (let i = 0; i < sparkCount; i++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = (140 + Math.random() * 380) * (scale / 40);
+              this.sparks.push({
+                x: pt.x,
+                y: pt.y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 60,
+                size: 2 + Math.random() * 3.5,
+                life: 0,
+                maxLife: 0.45 + Math.random() * 0.65,
+                color: Math.random() < 0.35 ? '#fff7c2' : (Math.random() < 0.7 ? '#ffaa22' : '#ff4411')
+              });
+            }
+
+            // 4. 立ち昇る黒煙・灰煙パーティクル
+            const smokeCount = Math.min(18, Math.max(10, Math.floor(16 / Math.sqrt(count))));
+            for (let i = 0; i < smokeCount; i++) {
+              const angle = Math.random() * Math.PI * 2;
+              const speed = 15 + Math.random() * 55;
+              const shade = 25 + Math.floor(Math.random() * 50);
+              this.smokes.push({
+                x: pt.x + (Math.random() - 0.5) * scale * 0.6,
+                y: pt.y + (Math.random() - 0.5) * scale * 0.6,
+                vx: Math.cos(angle) * speed,
+                vy: -35 - Math.random() * 65,
+                r: scale * (0.28 + Math.random() * 0.35),
+                grow: scale * (0.8 + Math.random() * 0.6),
+                life: 0,
+                maxLife: 0.8 + Math.random() * 0.85,
+                shade
+              });
+            }
+          }
+        }
+
+        update(dt) {
+          // 画面シェイク更新
+          if (this.shakeTime > 0) {
+            this.shakeTime -= dt;
+            if (this.shakeTime <= 0) {
+              this.shakeTime = 0;
+              this.boardStage.style.transform = '';
+            } else {
+              const mag = this.shakeIntensity * (this.shakeTime / 0.5);
+              const dx = (Math.random() - 0.5) * 2 * mag;
+              const dy = (Math.random() - 0.5) * 2 * mag;
+              this.boardStage.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            }
+          }
+
+          // 衝撃波
+          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.r += sw.speed * dt;
+            sw.alpha = Math.max(0, 1 - sw.r / sw.maxR);
+            if (sw.r >= sw.maxR) this.shockwaves.splice(i, 1);
+          }
+
+          // 火球
+          for (let i = this.fireballs.length - 1; i >= 0; i--) {
+            const fb = this.fireballs[i];
+            fb.life += dt;
+            fb.x += fb.vx * dt;
+            fb.y += fb.vy * dt;
+            fb.vx *= 0.94;
+            fb.vy *= 0.94;
+            if (fb.life >= fb.maxLife) this.fireballs.splice(i, 1);
+          }
+
+          // 火花
+          for (let i = this.sparks.length - 1; i >= 0; i--) {
+            const sp = this.sparks[i];
+            sp.life += dt;
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vy += 420 * dt; // 重力
+            sp.vx *= 0.96;
+            sp.vy *= 0.96;
+            if (sp.life >= sp.maxLife) this.sparks.splice(i, 1);
+          }
+
+          // 煙
+          for (let i = this.smokes.length - 1; i >= 0; i--) {
+            const sm = this.smokes[i];
+            sm.life += dt;
+            sm.x += sm.vx * dt;
+            sm.y += sm.vy * dt;
+            sm.vx *= 0.95;
+            if (sm.life >= sm.maxLife) this.smokes.splice(i, 1);
+          }
+        }
+
+        draw(ctx) {
+          ctx.save();
+
+          // 1. 煙（背面）
+          for (const sm of this.smokes) {
+            const t = sm.life / sm.maxLife;
+            const r = sm.r + sm.grow * t;
+            const alpha = (1 - t) * 0.55;
+            ctx.beginPath();
+            ctx.arc(sm.x, sm.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${sm.shade}, ${sm.shade}, ${sm.shade}, ${alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+
+          // 2. 火球（加算合成で眩しく炎上）
+          ctx.globalCompositeOperation = 'lighter';
+          for (const fb of this.fireballs) {
+            const t = fb.life / fb.maxLife;
+            const r = fb.r + (fb.maxR - fb.r) * Math.sin(t * Math.PI * 0.5);
+            const alpha = Math.max(0, 1 - t * t);
+            const grad = ctx.createRadialGradient(fb.x, fb.y, 0, fb.x, fb.y, r);
+            grad.addColorStop(0, `rgba(255, 255, 240, ${alpha})`);
+            grad.addColorStop(0.28, `rgba(255, 220, 60, ${alpha * 0.95})`);
+            grad.addColorStop(0.62, `rgba(255, 100, 15, ${alpha * 0.75})`);
+            grad.addColorStop(1, `rgba(180, 20, 0, 0)`);
+            ctx.beginPath();
+            ctx.arc(fb.x, fb.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+
+          // 3. 衝撃波リング
+          for (const sw of this.shockwaves) {
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            ctx.strokeStyle = sw.color;
+            ctx.globalAlpha = sw.alpha;
+            ctx.lineWidth = Math.max(1, sw.lineWidth * sw.alpha);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // 4. 火花パーティクル（軌跡ライン付き）
+          for (const sp of this.sparks) {
+            const t = sp.life / sp.maxLife;
+            const alpha = Math.max(0, 1 - t);
+            ctx.strokeStyle = sp.color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = sp.size * (1 - t * 0.5);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(sp.x - sp.vx * 0.03, sp.y - sp.vy * 0.03);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      const explosions = new ExplosionSystem();
+
+      /* =========================================================================
+         4. 囲碁ゲームツリー & ルールエンジン
+         ========================================================================= */
+      let nodeIdCounter = 1;
+
+      function createNode(parent = null) {
+        return {
+          id: nodeIdCounter++,
+          parent,
+          children: [],
+          move: null, // { color: 'B'|'W', x: number, y: number, pass?: boolean }
+          setup: { AB: [], AW: [], AE: [] },
+          comment: ''
+        };
+      }
+
+      const state = {
+        cols: 19,
+        rows: 19,
+        startPlayer: 'B', // PL
+        komi: '6.5',      // KM
+        rule: 'Japanese', // RU
+        mode: 'play',     // 'play' | 'AB' | 'AW' | 'erase'
+        root: createNode(null),
+        currentNode: null,
+        // 計算済み盤面状態
+        board: [],
+        captures: { B: 0, W: 0 },
+        koPoint: null,
+        moveNumber: 0,
+        nextTurn: 'B',
+        hoverPos: null,
+        autoPlayTimer: null
+      };
+      state.currentNode = state.root;
+
+      function createEmptyBoard(cols, rows) {
+        return Array.from({ length: rows }, () => new Uint8Array(cols));
+      }
+
+      function inBounds(x, y, cols, rows) {
+        return x >= 0 && x < cols && y >= 0 && y < rows;
+      }
+
+      function getNeighbors(x, y, cols, rows) {
+        const res = [];
+        if (x > 0) res.push([x - 1, y]);
+        if (x < cols - 1) res.push([x + 1, y]);
+        if (y > 0) res.push([x, y - 1]);
+        if (y < rows - 1) res.push([x, y + 1]);
+        return res;
+      }
+
+      /** 連（グループ）と呼吸点（ダメ）を取得 */
+      function getGroupAndLiberties(board, startX, startY, cols, rows) {
+        const color = board[startY][startX];
+        const visited = new Set();
+        const stones = [];
+        const liberties = new Set();
+        const stack = [[startX, startY]];
+        visited.add(`${startX},${startY}`);
+
+        while (stack.length > 0) {
+          const [x, y] = stack.pop();
+          stones.push([x, y]);
+          for (const [nx, ny] of getNeighbors(x, y, cols, rows)) {
+            const val = board[ny][nx];
+            if (val === 0) {
+              liberties.add(`${nx},${ny}`);
+            } else if (val === color) {
+              const key = `${nx},${ny}`;
+              if (!visited.has(key)) {
+                visited.add(key);
+                stack.push([nx, ny]);
+              }
+            }
+          }
+        }
+        return { stones, liberties: liberties.size };
+      }
+
+      /**
+       * 盤面に1手適用して結果（合法性・取った石・コウ座標）を返す
+       */
+      function applyMoveToBoard(board, colorStr, x, y, cols, rows, koPoint) {
+        if (!inBounds(x, y, cols, rows)) return { ok: false, reason: '盤外です' };
+        if (board[y][x] !== 0) return { ok: false, reason: 'すでに石があります' };
+        if (koPoint && koPoint.x === x && koPoint.y === y) {
+          return { ok: false, reason: 'コウのためすぐには取り返せません' };
+        }
+
+        const myColor = colorStr === 'B' ? 1 : 2;
+        const oppColor = myColor === 1 ? 2 : 1;
+
+        // 盤面コピーして試行
+        const nextBoard = board.map(row => new Uint8Array(row));
+        nextBoard[y][x] = myColor;
+
+        const captured = [];
+        const checked = new Set();
+
+        for (const [nx, ny] of getNeighbors(x, y, cols, rows)) {
+          if (nextBoard[ny][nx] === oppColor) {
+            const key = `${nx},${ny}`;
+            if (checked.has(key)) continue;
+            const grp = getGroupAndLiberties(nextBoard, nx, ny, cols, rows);
+            for (const [sx, sy] of grp.stones) checked.add(`${sx},${sy}`);
+            if (grp.liberties === 0) {
+              for (const [sx, sy] of grp.stones) {
+                nextBoard[sy][sx] = 0;
+                captured.push({ x: sx, y: sy });
+              }
+            }
+          }
+        }
+
+        // 自殺手判定
+        const myGrp = getGroupAndLiberties(nextBoard, x, y, cols, rows);
+        if (myGrp.liberties === 0) {
+          return { ok: false, reason: '自殺手のため打てません' };
+        }
+
+        // コウ判定（1石だけ取り、自分の連も1石かつ呼吸点1のとき）
+        let newKo = null;
+        if (captured.length === 1 && myGrp.stones.length === 1 && myGrp.liberties === 1) {
+          newKo = { x: captured[0].x, y: captured[0].y };
+        }
+
+        return { ok: true, board: nextBoard, captured, koPoint: newKo };
+      }
+
+      /** ルートから現在ノードまでを再生して盤面状態を完全再計算 */
+      function recomputeBoardState() {
+        const path = [];
+        let cur = state.currentNode;
+        while (cur) {
+          path.push(cur);
+          cur = cur.parent;
+        }
+        path.reverse();
+
+        let board = createEmptyBoard(state.cols, state.rows);
+        const captures = { B: 0, W: 0 };
+        let koPoint = null;
+        let moveNumber = 0;
+        let nextTurn = state.startPlayer;
+
+        for (const node of path) {
+          // 置き石・消去の適用
+          for (const [x, y] of node.setup.AB) {
+            if (inBounds(x, y, state.cols, state.rows)) board[y][x] = 1;
+          }
+          for (const [x, y] of node.setup.AW) {
+            if (inBounds(x, y, state.cols, state.rows)) board[y][x] = 2;
+          }
+          for (const [x, y] of node.setup.AE) {
+            if (inBounds(x, y, state.cols, state.rows)) board[y][x] = 0;
+          }
+
+          // 着手の適用
+          if (node.move) {
+            moveNumber++;
+            if (node.move.pass) {
+              koPoint = null;
+            } else {
+              const res = applyMoveToBoard(
+                board,
+                node.move.color,
+                node.move.x,
+                node.move.y,
+                state.cols,
+                state.rows,
+                koPoint
+              );
+              if (res.ok) {
+                board = res.board;
+                captures[node.move.color] += res.captured.length;
+                koPoint = res.koPoint;
+              }
+            }
+            nextTurn = node.move.color === 'B' ? 'W' : 'B';
+          }
+        }
+
+        state.board = board;
+        state.captures = captures;
+        state.koPoint = koPoint;
+        state.moveNumber = moveNumber;
+        state.nextTurn = nextTurn;
+      }
+
+      /* =========================================================================
+         5. SGF シリアライズ & パース
+         ========================================================================= */
+      function toSgfCoord(x, y) {
+        return String.fromCharCode(97 + x) + String.fromCharCode(97 + y);
+      }
+
+      function fromSgfCoord(str) {
+        if (!str || str.length < 2) return null;
+        return { x: str.charCodeAt(0) - 97, y: str.charCodeAt(1) - 97 };
+      }
+
+      function escapeSgfText(str) {
+        return str.replace(/\\/g, '\\\\').replace(/]/g, '\\]');
+      }
+
+      function serializeNode(node, isRoot) {
+        let s = ';';
+        if (isRoot) {
+          const sz = state.cols === state.rows ? `${state.cols}` : `${state.cols}:${state.rows}`;
+          s += `GM[1]FF[4]CA[UTF-8]SZ[${sz}]`;
+          if (state.komi.trim() !== '') s += `KM[${escapeSgfText(state.komi.trim())}]`;
+          if (state.rule.trim() !== '') s += `RU[${escapeSgfText(state.rule.trim())}]`;
+          if (state.startPlayer === 'W') s += `PL[W]`;
+        }
+
+        if (node.setup.AB.length > 0) {
+          s += 'AB' + node.setup.AB.map(([x, y]) => `[${toSgfCoord(x, y)}]`).join('');
+        }
+        if (node.setup.AW.length > 0) {
+          s += 'AW' + node.setup.AW.map(([x, y]) => `[${toSgfCoord(x, y)}]`).join('');
+        }
+        if (node.setup.AE.length > 0) {
+          s += 'AE' + node.setup.AE.map(([x, y]) => `[${toSgfCoord(x, y)}]`).join('');
+        }
+
+        if (node.move) {
+          const coord = node.move.pass ? '' : toSgfCoord(node.move.x, node.move.y);
+          s += `${node.move.color}[${coord}]`;
+        }
+
+        if (node.comment && node.comment.length > 0) {
+          s += `C[${escapeSgfText(node.comment)}]`;
+        }
+
+        if (node.children.length === 1) {
+          s += serializeNode(node.children[0], false);
+        } else if (node.children.length > 1) {
+          for (const child of node.children) {
+            s += '(' + serializeNode(child, false) + ')';
+          }
+        }
+        return s;
+      }
+
+      function generateSgf() {
+        return '(' + serializeNode(state.root, true) + ')';
+      }
+
+      /** SGFパーサー（分岐・エスケープ文字・SZ[X:Y]・PL・AB/AW/AE・KM・RU・C対応） */
+      function parseSgf(text) {
+        let i = 0;
+        const len = text.length;
+
+        function skipWs() {
+          while (i < len && /\s/.test(text[i])) i++;
+        }
+
+        function readPropValue() {
+          if (text[i] !== '[') return null;
+          i++; // '['
+          let val = '';
+          while (i < len && text[i] !== ']') {
+            if (text[i] === '\\' && i + 1 < len) {
+              i++;
+              val += text[i];
+            } else {
+              val += text[i];
+            }
+            i++;
+          }
+          if (text[i] === ']') i++;
+          return val;
+        }
+
+        function parseTree(parentNode, meta) {
+          skipWs();
+          if (text[i] !== '(') return null;
+          i++; // '('
+
+          let current = parentNode;
+          let firstInTree = null;
+
+          while (i < len) {
+            skipWs();
+            if (text[i] === ';') {
+              i++;
+              const node = createNode(current);
+              if (current) current.children.push(node);
+              if (!firstInTree) firstInTree = node;
+              current = node;
+
+              // プロパティ読み込み
+              while (i < len) {
+                skipWs();
+                if (!/[A-Za-z]/.test(text[i] || '')) break;
+                let key = '';
+                while (i < len && /[A-Za-z]/.test(text[i])) key += text[i++];
+                key = key.toUpperCase();
+                const values = [];
+                while (i < len) {
+                  skipWs();
+                  if (text[i] === '[') {
+                    values.push(readPropValue());
+                  } else {
+                    break;
+                  }
+                }
+                if (values.length === 0) continue;
+
+                if (key === 'SZ') {
+                  const parts = values[0].split(':');
+                  const cx = parseInt(parts[0], 10);
+                  const cy = parts.length > 1 ? parseInt(parts[1], 10) : cx;
+                  if (cx >= 1 && cx <= 19) meta.cols = cx;
+                  if (cy >= 1 && cy <= 19) meta.rows = cy;
+                } else if (key === 'PL') {
+                  meta.startPlayer = values[0].toUpperCase() === 'W' ? 'W' : 'B';
+                } else if (key === 'KM') {
+                  meta.komi = values[0];
+                } else if (key === 'RU') {
+                  meta.rule = values[0];
+                } else if (key === 'C') {
+                  node.comment = values.join('\n');
+                } else if (key === 'AB' || key === 'AW' || key === 'AE') {
+                  for (const v of values) {
+                    const pt = fromSgfCoord(v);
+                    if (pt) node.setup[key].push([pt.x, pt.y]);
+                  }
+                } else if (key === 'B' || key === 'W') {
+                  const v = values[0];
+                  if (!v || v === 'tt') {
+                    node.move = { color: key, x: -1, y: -1, pass: true };
+                  } else {
+                    const pt = fromSgfCoord(v);
+                    if (pt) node.move = { color: key, x: pt.x, y: pt.y, pass: false };
+                  }
+                }
+              }
+            } else if (text[i] === '(') {
+              parseTree(current, meta);
+            } else if (text[i] === ')') {
+              i++;
+              break;
+            } else {
+              i++;
+            }
+          }
+          return firstInTree;
+        }
+
+        const meta = { cols: 19, rows: 19, startPlayer: 'B', komi: '6.5', rule: 'Japanese' };
+        const startIdx = text.indexOf('(');
+        if (startIdx === -1) throw new Error('SGFの開始括弧 "(" が見つかりません');
+        i = startIdx;
+        const root = parseTree(null, meta);
+        if (!root) throw new Error('有効なSGFノードが見つかりません');
+        return { root, meta };
+      }
+
+      /* =========================================================================
+         6. Canvas 盤面描画（高DPI対応・1x1/1xN/Nx1中央配置・星描画）
+         ========================================================================= */
+      const canvas = document.getElementById('goCanvas');
+      const ctx = canvas.getContext('2d');
+      let boardMetrics = { offsetX: 0, offsetY: 0, cell: 30, width: 300, height: 300 };
+
+      /** サイズに応じた星（Star points）座標を返す */
+      function getStarPoints(cols, rows) {
+        const pts = [];
+        const add = (x, y) => {
+          if (x >= 0 && x < cols && y >= 0 && y < rows) {
+            if (!pts.some(p => p[0] === x && p[1] === y)) pts.push([x, y]);
+          }
+        };
+
+        // 19x19は9点、13x13・9x9は5点
+        if (cols === 19 && rows === 19) {
+          for (const x of [3, 9, 15]) for (const y of [3, 9, 15]) add(x, y);
+          return pts;
+        }
+        if (cols === 13 && rows === 13) {
+          for (const x of [3, 9]) for (const y of [3, 9]) add(x, y);
+          add(6, 6);
+          return pts;
+        }
+        if (cols === 9 && rows === 9) {
+          for (const x of [2, 6]) for (const y of [2, 6]) add(x, y);
+          add(4, 4);
+          return pts;
+        }
+
+        // その他サイズ：奇数の場合は天元、7以上なら四隅の星
+        const getAxisStars = (n) => {
+          if (n >= 15) return [3, Math.floor(n / 2), n - 4];
+          if (n >= 12) return [3, n - 4];
+          if (n >= 7) return [2, n - 3];
+          return [];
+        };
+
+        const xs = getAxisStars(cols);
+        const ys = getAxisStars(rows);
+        for (const x of xs) for (const y of ys) add(x, y);
+
+        if (cols % 2 === 1 && rows % 2 === 1 && (cols >= 5 || rows >= 5)) {
+          add(Math.floor(cols / 2), Math.floor(rows / 2));
+        }
+        return pts;
+      }
+
+      /** 盤面レイアウト計算（ゼロ除算防止・正方形セル・中央配置） */
+      function computeBoardMetrics() {
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        const dpr = window.devicePixelRatio || 1;
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 余白を含めた正方形セルサイズ計算（1x1, 1xN, Nx1 でも安全）
+        const padCells = 1.6;
+        const cellX = w / (Math.max(1, state.cols) + padCells);
+        const cellY = h / (Math.max(1, state.rows) + padCells);
+        const cell = Math.max(8, Math.min(cellX, cellY, Math.min(w, h) * 0.42));
+
+        const gridW = (state.cols - 1) * cell;
+        const gridH = (state.rows - 1) * cell;
+        const offsetX = (w - gridW) / 2;
+        const offsetY = (h - gridH) / 2;
+
+        boardMetrics = { offsetX, offsetY, cell, width: w, height: h };
+      }
+
+      function gridToCanvas(gx, gy) {
+        return {
+          x: boardMetrics.offsetX + gx * boardMetrics.cell,
+          y: boardMetrics.offsetY + gy * boardMetrics.cell
+        };
+      }
+
+      function canvasToGrid(cx, cy) {
+        const gx = Math.round((cx - boardMetrics.offsetX) / boardMetrics.cell);
+        const gy = Math.round((cy - boardMetrics.offsetY) / boardMetrics.cell);
+        if (!inBounds(gx, gy, state.cols, state.rows)) return null;
+        const pt = gridToCanvas(gx, gy);
+        const dist = Math.hypot(cx - pt.x, cy - pt.y);
+        if (dist > boardMetrics.cell * 0.52) return null;
+        return { x: gx, y: gy };
+      }
+
+      function drawBoard() {
+        computeBoardMetrics();
+        const { offsetX, offsetY, cell, width, height } = boardMetrics;
+        ctx.clearRect(0, 0, width, height);
+
+        const gridW = (state.cols - 1) * cell;
+        const gridH = (state.rows - 1) * cell;
+        const margin = cell * 0.72;
+        const bx = offsetX - margin;
+        const by = offsetY - margin;
+        const bw = gridW + margin * 2;
+        const bh = gridH + margin * 2;
+
+        // 1. 木目調の碁盤背景
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        const woodGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        woodGrad.addColorStop(0, '#e3b873');
+        woodGrad.addColorStop(0.5, '#d4a154');
+        woodGrad.addColorStop(1, '#bd893d');
+        ctx.fillStyle = woodGrad;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 8);
+        ctx.fill();
+        ctx.restore();
+
+        // 繊細な木目ライン
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 8);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(110, 68, 18, 0.09)';
+        ctx.lineWidth = 1;
+        for (let y = by; y < by + bh; y += 6) {
+          ctx.beginPath();
+          ctx.moveTo(bx, y);
+          ctx.bezierCurveTo(bx + bw * 0.33, y + 2, bx + bw * 0.66, y - 2, bx + bw, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 盤面外枠の立体ハイライト
+        ctx.strokeStyle = 'rgba(255, 240, 200, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, 8);
+        ctx.stroke();
+
+        // 2. 罫線
+        ctx.strokeStyle = '#2d2010';
+        ctx.lineWidth = Math.max(1, cell * 0.032);
+        ctx.beginPath();
+        for (let x = 0; x < state.cols; x++) {
+          const px = offsetX + x * cell;
+          ctx.moveTo(px, offsetY);
+          ctx.lineTo(px, offsetY + gridH);
+        }
+        for (let y = 0; y < state.rows; y++) {
+          const py = offsetY + y * cell;
+          ctx.moveTo(offsetX, py);
+          ctx.lineTo(offsetX + gridW, py);
+        }
+        ctx.stroke();
+
+        // 1x1の場合は中央に十字目印を描画
+        if (state.cols === 1 && state.rows === 1) {
+          const cross = cell * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(offsetX - cross, offsetY);
+          ctx.lineTo(offsetX + cross, offsetY);
+          ctx.moveTo(offsetX, offsetY - cross);
+          ctx.lineTo(offsetX, offsetY + cross);
+          ctx.stroke();
+        }
+
+        // 3. 星（Star points）
+        const stars = getStarPoints(state.cols, state.rows);
+        const starR = Math.max(2.5, Math.min(5, cell * 0.11));
+        ctx.fillStyle = '#2d2010';
+        for (const [sx, sy] of stars) {
+          const pt = gridToCanvas(sx, sy);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, starR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. 座標ラベル（余裕があるサイズのみ）
+        if (cell >= 18) {
+          const letters = 'ABCDEFGHJKLMNOPQRST';
+          ctx.fillStyle = 'rgba(45, 32, 16, 0.72)';
+          ctx.font = `600 ${Math.max(9, Math.min(12, cell * 0.32))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let x = 0; x < state.cols; x++) {
+            const px = offsetX + x * cell;
+            ctx.fillText(letters[x] || '', px, by + margin * 0.42);
+            ctx.fillText(letters[x] || '', px, by + bh - margin * 0.42);
+          }
+          for (let y = 0; y < state.rows; y++) {
+            const py = offsetY + y * cell;
+            const num = String(state.rows - y);
+            ctx.fillText(num, bx + margin * 0.42, py);
+            ctx.fillText(num, bx + bw - margin * 0.42, py);
+          }
+        }
+
+        // 5. 碁石の描画
+        const stoneR = cell * 0.465;
+        for (let y = 0; y < state.rows; y++) {
+          for (let x = 0; x < state.cols; x++) {
+            const val = state.board[y][x];
+            if (val === 0) continue;
+            const pt = gridToCanvas(x, y);
+            drawStone(pt.x, pt.y, stoneR, val === 1 ? 'B' : 'W', 1.0);
+          }
+        }
+
+        // 6. 最終着手マーカー
+        const lastMove = state.currentNode && state.currentNode.move;
+        if (lastMove && !lastMove.pass && inBounds(lastMove.x, lastMove.y, state.cols, state.rows)) {
+          const pt = gridToCanvas(lastMove.x, lastMove.y);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, stoneR * 0.42, 0, Math.PI * 2);
+          ctx.strokeStyle = lastMove.color === 'B' ? '#ffffff' : '#111111';
+          ctx.lineWidth = Math.max(1.8, cell * 0.065);
+          ctx.stroke();
+        }
+
+        // 7. ホバーゴースト石
+        if (state.hoverPos && inBounds(state.hoverPos.x, state.hoverPos.y, state.cols, state.rows)) {
+          const { x, y } = state.hoverPos;
+          const pt = gridToCanvas(x, y);
+          if (state.mode === 'erase') {
+            if (state.board[y][x] !== 0) {
+              ctx.strokeStyle = 'rgba(239, 88, 80, 0.9)';
+              ctx.lineWidth = 2.5;
+              const d = stoneR * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(pt.x - d, pt.y - d);
+              ctx.lineTo(pt.x + d, pt.y + d);
+              ctx.moveTo(pt.x + d, pt.y - d);
+              ctx.lineTo(pt.x - d, pt.y + d);
+              ctx.stroke();
+            }
+          } else if (state.board[y][x] === 0) {
+            const c = state.mode === 'play' ? state.nextTurn : (state.mode === 'AB' ? 'B' : 'W');
+            drawStone(pt.x, pt.y, stoneR, c, 0.42);
+          }
+        }
+
+        // 8. 爆発エフェクトの描画
+        if (explosions.active) {
+          explosions.draw(ctx);
+        }
+      }
+
+      function drawStone(x, y, r, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (alpha === 1.0) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+          ctx.shadowBlur = r * 0.28;
+          ctx.shadowOffsetX = r * 0.12;
+          ctx.shadowOffsetY = r * 0.16;
+        }
+
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.32, r * 0.08, x, y, r);
+        if (color === 'B') {
+          grad.addColorStop(0, '#5a5a5a');
+          grad.addColorStop(0.35, '#1d1d1d');
+          grad.addColorStop(1, '#050505');
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.65, '#ece8e0');
+          grad.addColorStop(1, '#c4bdb0');
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* アニメーションループ（爆発中のみ高フレームレート稼働） */
+      let animRunning = false;
+      let lastFrameTime = 0;
+
+      function startAnimationLoop() {
+        if (animRunning) return;
+        animRunning = true;
+        lastFrameTime = performance.now();
+        requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        explosions.update(dt);
+        drawBoard();
+        if (explosions.active) {
+          requestAnimationFrame(tick);
+        } else {
+          animRunning = false;
+        }
+      }
+
+      /* =========================================================================
+         7. ゲームツリー SVG 描画
+         ========================================================================= */
+      function renderGameTree() {
+        const svg = document.getElementById('treeSvg');
+        const nodes = [];
+        const edges = [];
+        let maxCol = 0;
+        let maxRow = 0;
+        let nextFreeRow = 0;
+
+        function layout(node, depth, rowHint) {
+          const row = Math.max(rowHint, nextFreeRow);
+          nextFreeRow = row;
+          const info = { node, col: depth, row };
+          nodes.push(info);
+          if (depth > maxCol) maxCol = depth;
+          if (row > maxRow) maxRow = row;
+
+          node.children.forEach((child, idx) => {
+            if (idx > 0) nextFreeRow++;
+            const childInfo = layout(child, depth + 1, nextFreeRow);
+            edges.push({ from: info, to: childInfo });
+          });
+          return info;
+        }
+
+        layout(state.root, 0, 0);
+
+        const stepX = 32;
+        const stepY = 30;
+        const padX = 22;
+        const padY = 22;
+        const svgW = Math.max(260, padX * 2 + maxCol * stepX + 20);
+        const svgH = Math.max(140, padY * 2 + maxRow * stepY + 20);
+
+        svg.setAttribute('width', svgW);
+        svg.setAttribute('height', svgH);
+        svg.innerHTML = '';
+
+        const ns = 'http://www.w3.org/2000/svg';
+
+        // エッジ描画
+        for (const e of edges) {
+          const x1 = padX + e.from.col * stepX;
+          const y1 = padY + e.from.row * stepY;
+          const x2 = padX + e.to.col * stepX;
+          const y2 = padY + e.to.row * stepY;
+          const path = document.createElementNS(ns, 'path');
+          const d = y1 === y2
+            ? `M ${x1} ${y1} L ${x2} ${y2}`
+            : `M ${x1} ${y1} C ${x1 + stepX * 0.5} ${y1}, ${x1 + stepX * 0.5} ${y2}, ${x2} ${y2}`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#5a5248');
+          path.setAttribute('stroke-width', '2');
+          svg.appendChild(path);
+        }
+
+        // ノード描画
+        let activeX = 0;
+        let activeY = 0;
+        for (const item of nodes) {
+          const cx = padX + item.col * stepX;
+          const cy = padY + item.row * stepY;
+          const isCurrent = item.node === state.currentNode;
+          if (isCurrent) {
+            activeX = cx;
+            activeY = cy;
+          }
+
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('class', 'tree-node');
+          g.addEventListener('click', () => {
+            stopAutoPlay();
+            state.currentNode = item.node;
+            syncAllUI();
+          });
+
+          if (isCurrent) {
+            const halo = document.createElementNS(ns, 'circle');
+            halo.setAttribute('cx', cx);
+            halo.setAttribute('cy', cy);
+            halo.setAttribute('r', '13');
+            halo.setAttribute('fill', 'rgba(212, 163, 89, 0.28)');
+            halo.setAttribute('stroke', '#d4a359');
+            halo.setAttribute('stroke-width', '2');
+            g.appendChild(halo);
+          }
+
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', '9.5');
+
+          if (!item.node.move) {
+            circle.setAttribute('fill', '#4a423a');
+            circle.setAttribute('stroke', '#a69c90');
+          } else if (item.node.move.color === 'B') {
+            circle.setAttribute('fill', '#111111');
+            circle.setAttribute('stroke', '#777777');
+          } else {
+            circle.setAttribute('fill', '#f2ece4');
+            circle.setAttribute('stroke', '#888888');
+          }
+          circle.setAttribute('stroke-width', '1.5');
+          g.appendChild(circle);
+
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', cx);
+          label.setAttribute('y', cy + 3.5);
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('font-size', '9');
+          label.setAttribute('font-weight', '700');
+          label.setAttribute('pointer-events', 'none');
+          if (!item.node.move) {
+            label.setAttribute('fill', '#f2ece4');
+            label.textContent = 'R';
+          } else {
+            label.setAttribute('fill', item.node.move.color === 'B' ? '#ffffff' : '#111111');
+            label.textContent = item.node.move.pass ? 'P' : String(item.col);
+          }
+          g.appendChild(label);
+
+          svg.appendChild(g);
+        }
+
+        // アクティブノードが見えるように自動スクロール
+        const container = document.getElementById('treeContainer');
+        if (activeX > container.scrollLeft + container.clientWidth - 40) {
+          container.scrollLeft = activeX - container.clientWidth + 60;
+        } else if (activeX < container.scrollLeft + 20) {
+          container.scrollLeft = Math.max(0, activeX - 40);
+        }
+        if (activeY > container.scrollTop + container.clientHeight - 30) {
+          container.scrollTop = activeY - container.clientHeight + 50;
+        } else if (activeY < container.scrollTop + 20) {
+          container.scrollTop = Math.max(0, activeY - 30);
+        }
+      }
+
+      /* =========================================================================
+         8. UI同期 & インタラクション
+         ========================================================================= */
+      function syncAllUI() {
+        recomputeBoardState();
+        drawBoard();
+        renderGameTree();
+
+        // ステータスバー更新
+        const turnDot = document.getElementById('turnDot');
+        const turnText = document.getElementById('turnText');
+        turnDot.className = 'stone-dot ' + (state.nextTurn === 'B' ? 'black' : 'white');
+        turnText.textContent = state.nextTurn === 'B' ? '黒番' : '白番';
+        document.getElementById('moveCountText').textContent = String(state.moveNumber);
+        document.getElementById('boardDimText').textContent = `${state.cols}×${state.rows}`;
+        document.getElementById('blackCapturesText').textContent = String(state.captures.B);
+        document.getElementById('whiteCapturesText').textContent = String(state.captures.W);
+
+        // コメント欄同期
+        document.getElementById('commentInput').value = state.currentNode.comment || '';
+
+        // リアルタイムSGF更新
+        document.getElementById('sgfTextarea').value = generateSgf();
+      }
+
+      /** 盤面クリック処理 */
+      function handleBoardClick(gx, gy) {
+        stopAutoPlay();
+
+        if (state.mode === 'play') {
+          // 既に同じ手の子ノードがあればそこへ移動
+          const existing = state.currentNode.children.find(
+            c => c.move && !c.move.pass && c.move.color === state.nextTurn && c.move.x === gx && c.move.y === gy
+          );
+          const res = applyMoveToBoard(
+            state.board,
+            state.nextTurn,
+            gx,
+            gy,
+            state.cols,
+            state.rows,
+            state.koPoint
+          );
+          if (!res.ok) {
+            showToast(res.reason);
+            return;
+          }
+
+          if (existing) {
+            state.currentNode = existing;
+          } else {
+            const nextNode = createNode(state.currentNode);
+            nextNode.move = { color: state.nextTurn, x: gx, y: gy, pass: false };
+            state.currentNode.children.push(nextNode);
+            state.currentNode = nextNode;
+          }
+
+          sound.playStone();
+          syncAllUI();
+
+          // アゲハマ発生時は派手な爆発炎上エフェクト！
+          if (res.captured.length > 0) {
+            const pts = res.captured.map(c => gridToCanvas(c.x, c.y));
+            explosions.trigger(pts, boardMetrics.cell);
+            sound.playExplosion(res.captured.length);
+            startAnimationLoop();
+          }
+        } else {
+          // 編集モード：AB / AW / erase
+          const node = state.currentNode;
+          const removeCoord = (arr) => {
+            const idx = arr.findIndex(([x, y]) => x === gx && y === gy);
+            if (idx !== -1) arr.splice(idx, 1);
+          };
+
+          removeCoord(node.setup.AB);
+          removeCoord(node.setup.AW);
+          removeCoord(node.setup.AE);
+
+          if (state.mode === 'AB') {
+            if (state.board[gy][gx] !== 1) {
+              node.setup.AB.push([gx, gy]);
+              sound.playStone();
+            }
+          } else if (state.mode === 'AW') {
+            if (state.board[gy][gx] !== 2) {
+              node.setup.AW.push([gx, gy]);
+              sound.playStone();
+            }
+          } else if (state.mode === 'erase') {
+            if (state.board[gy][gx] !== 0) {
+              node.setup.AE.push([gx, gy]);
+            }
+          }
+          syncAllUI();
+        }
+      }
+
+      /* 盤面サイズ変更 */
+      function setBoardSize(cols, rows) {
+        stopAutoPlay();
+        state.cols = Math.max(1, Math.min(19, cols));
+        state.rows = Math.max(1, Math.min(19, rows));
+        state.root = createNode(null);
+        state.currentNode = state.root;
+        syncAllUI();
+      }
+
+      /* 自動再生制御 */
+      function stopAutoPlay() {
+        if (state.autoPlayTimer) {
+          clearInterval(state.autoPlayTimer);
+          state.autoPlayTimer = null;
+          document.getElementById('btnAutoPlay').textContent = '▶';
+        }
+      }
+
+      function toggleAutoPlay() {
+        if (state.autoPlayTimer) {
+          stopAutoPlay();
+          return;
+        }
+        document.getElementById('btnAutoPlay').textContent = '⏸';
+        state.autoPlayTimer = setInterval(() => {
+          if (state.currentNode.children.length > 0) {
+            stepForwardWithEffect();
+          } else {
+            stopAutoPlay();
+          }
+        }, 650);
+      }
+
+      /** 1手進む（再生時にアゲハマがあれば爆発も再生） */
+      function stepForwardWithEffect() {
+        if (state.currentNode.children.length === 0) return;
+        const nextNode = state.currentNode.children[0];
+        let capturedPts = [];
+        if (nextNode.move && !nextNode.move.pass) {
+          const res = applyMoveToBoard(
+            state.board,
+            nextNode.move.color,
+            nextNode.move.x,
+            nextNode.move.y,
+            state.cols,
+            state.rows,
+            state.koPoint
+          );
+          if (res.ok && res.captured.length > 0) {
+            capturedPts = res.captured;
+          }
+          sound.playStone();
+        }
+        state.currentNode = nextNode;
+        syncAllUI();
+        if (capturedPts.length > 0) {
+          const pts = capturedPts.map(c => gridToCanvas(c.x, c.y));
+          explosions.trigger(pts, boardMetrics.cell);
+          sound.playExplosion(capturedPts.length);
+          startAnimationLoop();
+        }
+      }
+
+      /* SGF読み込み共通処理 */
+      function loadSgfString(sgfText, notifyMsg = 'SGFを読み込みました') {
+        try {
+          stopAutoPlay();
+          const { root, meta } = parseSgf(sgfText);
+          state.cols = meta.cols;
+          state.rows = meta.rows;
+          state.startPlayer = meta.startPlayer;
+          state.komi = meta.komi;
+          state.rule = meta.rule;
+          state.root = root;
+          state.currentNode = root;
+
+          // UIフォーム反映
+          document.getElementById('startPlayerSelect').value = state.startPlayer;
+          document.getElementById('komiInput').value = state.komi;
+          document.getElementById('ruleInput').value = state.rule;
+          updateBoardSizeDropdownUI(state.cols, state.rows);
+
+          syncAllUI();
+          if (notifyMsg) showToast(notifyMsg);
+        } catch (err) {
+          showToast('SGF読込エラー: ' + err.message);
+        }
+      }
+
+      function updateBoardSizeDropdownUI(cols, rows) {
+        const sel = document.getElementById('boardSizeSelect');
+        const customPanel = document.getElementById('customSizePanel');
+        if (cols === rows && cols >= 1 && cols <= 19) {
+          sel.value = `${cols}x${rows}`;
+          customPanel.style.display = 'none';
+        } else {
+          sel.value = 'XxY';
+          document.getElementById('customX').value = cols;
+          document.getElementById('customY').value = rows;
+          customPanel.style.display = 'block';
+        }
+      }
+
+      /* =========================================================================
+         9. 初期化 & イベントリスナー登録
+         ========================================================================= */
+      function initBoardSizeDropdown() {
+        const sel = document.getElementById('boardSizeSelect');
+        sel.innerHTML = '';
+        // 19x19 〜 1x1 + XxY のちょうど20項目
+        for (let n = 19; n >= 1; n--) {
+          const opt = document.createElement('option');
+          opt.value = `${n}x${n}`;
+          opt.textContent = `${n}x${n}`;
+          sel.appendChild(opt);
+        }
+        const customOpt = document.createElement('option');
+        customOpt.value = 'XxY';
+        customOpt.textContent = 'XxY';
+        sel.appendChild(customOpt);
+        sel.value = '19x19';
+
+        sel.addEventListener('change', () => {
+          const val = sel.value;
+          const customPanel = document.getElementById('customSizePanel');
+          if (val === 'XxY') {
+            customPanel.style.display = 'block';
+            document.getElementById('customX').value = state.cols;
+            document.getElementById('customY').value = state.rows;
+          } else {
+            customPanel.style.display = 'none';
+            const n = parseInt(val.split('x')[0], 10);
+            setBoardSize(n, n);
+          }
+        });
+
+        document.getElementById('applyCustomSizeBtn').addEventListener('click', () => {
+          const cx = parseInt(document.getElementById('customX').value, 10) || 9;
+          const cy = parseInt(document.getElementById('customY').value, 10) || 9;
+          setBoardSize(cx, cy);
+          showToast(`盤面を ${state.cols}×${state.rows} に変更しました`);
+        });
+      }
+
+      function initEvents() {
+        // Canvas マウス・タッチ操作
+        canvas.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const pos = canvasToGrid(e.clientX - rect.left, e.clientY - rect.top);
+          const changed =
+            (!pos && state.hoverPos) ||
+            (pos && !state.hoverPos) ||
+            (pos && state.hoverPos && (pos.x !== state.hoverPos.x || pos.y !== state.hoverPos.y));
+          if (changed) {
+            state.hoverPos = pos;
+            if (!animRunning) drawBoard();
+          }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          if (state.hoverPos) {
+            state.hoverPos = null;
+            if (!animRunning) drawBoard();
+          }
+        });
+
+        canvas.addEventListener('click', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const pos = canvasToGrid(e.clientX - rect.left, e.clientY - rect.top);
+          if (pos) handleBoardClick(pos.x, pos.y);
+        });
+
+        // サウンドON/OFF
+        const soundBtn = document.getElementById('soundToggleBtn');
+        soundBtn.addEventListener('click', () => {
+          sound.enabled = !sound.enabled;
+          soundBtn.classList.toggle('active', sound.enabled);
+          soundBtn.textContent = sound.enabled ? '🔊 音 ON' : '🔇 音 OFF';
+        });
+
+        // 爆発テストボタン
+        document.getElementById('testExplosionBtn').addEventListener('click', () => {
+          const cx = Math.floor(state.cols / 2);
+          const cy = Math.floor(state.rows / 2);
+          const pt = gridToCanvas(cx, cy);
+          explosions.trigger([pt], boardMetrics.cell);
+          sound.playExplosion(2);
+          startAnimationLoop();
+        });
+
+        // 編集モード切替
+        document.querySelectorAll('[data-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.mode = btn.dataset.mode;
+          });
+        });
+
+        // 開始手番・コミ・ルール・コメント
+        document.getElementById('startPlayerSelect').addEventListener('change', (e) => {
+          state.startPlayer = e.target.value;
+          syncAllUI();
+        });
+        document.getElementById('komiInput').addEventListener('input', (e) => {
+          state.komi = e.target.value;
+          document.getElementById('sgfTextarea').value = generateSgf();
+        });
+        document.getElementById('ruleInput').addEventListener('input', (e) => {
+          state.rule = e.target.value;
+          document.getElementById('sgfTextarea').value = generateSgf();
+        });
+        document.getElementById('commentInput').addEventListener('input', (e) => {
+          state.currentNode.comment = e.target.value;
+          document.getElementById('sgfTextarea').value = generateSgf();
+        });
+
+        // 再生ボタン
+        document.getElementById('btnFirst').addEventListener('click', () => {
+          stopAutoPlay();
+          state.currentNode = state.root;
+          syncAllUI();
+        });
+        document.getElementById('btnPrev').addEventListener('click', () => {
+          stopAutoPlay();
+          if (state.currentNode.parent) {
+            state.currentNode = state.currentNode.parent;
+            syncAllUI();
+          }
+        });
+        document.getElementById('btnAutoPlay').addEventListener('click', toggleAutoPlay);
+        document.getElementById('btnNext').addEventListener('click', () => {
+          stopAutoPlay();
+          stepForwardWithEffect();
+        });
+        document.getElementById('btnLast').addEventListener('click', () => {
+          stopAutoPlay();
+          while (state.currentNode.children.length > 0) {
+            state.currentNode = state.currentNode.children[0];
+          }
+          syncAllUI();
+        });
+
+        // 待った・パス・盤面クリア
+        document.getElementById('btnUndo').addEventListener('click', () => {
+          stopAutoPlay();
+          if (state.currentNode.parent) {
+            state.currentNode = state.currentNode.parent;
+            syncAllUI();
+          }
+        });
+        document.getElementById('btnPass').addEventListener('click', () => {
+          stopAutoPlay();
+          const passNode = createNode(state.currentNode);
+          passNode.move = { color: state.nextTurn, x: -1, y: -1, pass: true };
+          state.currentNode.children.push(passNode);
+          state.currentNode = passNode;
+          syncAllUI();
+          showToast(`${passNode.move.color === 'B' ? '黒' : '白'}がパスしました`);
+        });
+        document.getElementById('btnClear').addEventListener('click', () => {
+          stopAutoPlay();
+          state.root = createNode(null);
+          state.currentNode = state.root;
+          syncAllUI();
+          showToast('盤面をクリアしました');
+        });
+
+        // 分岐編集：主分岐へ移動
+        document.getElementById('btnPromoteBranch').addEventListener('click', () => {
+          let cur = state.currentNode;
+          while (cur && cur.parent) {
+            const idx = cur.parent.children.indexOf(cur);
+            if (idx > 0) {
+              cur.parent.children.splice(idx, 1);
+              cur.parent.children.unshift(cur);
+              syncAllUI();
+              showToast('この分岐を主分岐に移動しました');
+              return;
+            }
+            cur = cur.parent;
+          }
+          showToast('すでに主分岐上にあります');
+        });
+
+        // 分岐編集：この手以降を削除
+        document.getElementById('btnDeleteSubtree').addEventListener('click', () => {
+          stopAutoPlay();
+          if (!state.currentNode.parent) {
+            state.root = createNode(null);
+            state.currentNode = state.root;
+            syncAllUI();
+            showToast('ルートを初期化しました');
+            return;
+          }
+          const parent = state.currentNode.parent;
+          const idx = parent.children.indexOf(state.currentNode);
+          if (idx !== -1) parent.children.splice(idx, 1);
+          state.currentNode = parent;
+          syncAllUI();
+          showToast('選択した手以降を削除しました');
+        });
+
+        // SGF入出力
+        document.getElementById('btnLoadSgfText').addEventListener('click', () => {
+          const text = document.getElementById('sgfTextarea').value.trim();
+          if (!text) {
+            showToast('SGFテキストが空です');
+            return;
+          }
+          loadSgfString(text);
+        });
+
+        const fileInput = document.getElementById('sgfFileInput');
+        document.getElementById('btnLoadSgfFile').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => loadSgfString(ev.target.result, `${file.name} を読み込みました`);
+          reader.readAsText(file, 'UTF-8');
+          fileInput.value = '';
+        });
+
+        document.getElementById('btnCopySgf').addEventListener('click', () => {
+          copyTextToClipboard(generateSgf(), 'SGFをクリップボードにコピーしました');
+        });
+
+        document.getElementById('btnDownloadSgf').addEventListener('click', () => {
+          const sgf = generateSgf();
+          const blob = new Blob([sgf], { type: 'application/x-go-sgf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `game_${state.cols}x${state.rows}.sgf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`game_${state.cols}x${state.rows}.sgf をダウンロードしました`);
+        });
+
+        // 共有URL生成
+        document.getElementById('btnGenerateShareUrl').addEventListener('click', () => {
+          try {
+            const sgf = generateSgf();
+            const compressed = SgfCodec.compress(sgf);
+            const baseUrl = (location.origin && location.origin !== 'null' && !location.href.startsWith('about:'))
+              ? `${location.origin}${location.pathname}`
+              : 'sgf_editor_explosion.html';
+            const shareUrl = `${baseUrl}#${compressed}`;
+            const box = document.getElementById('shareUrlBox');
+            const input = document.getElementById('shareUrlInput');
+            input.value = shareUrl;
+            box.style.display = 'flex';
+            copyTextToClipboard(shareUrl, '圧縮共有URLを生成してコピーしました');
+          } catch (err) {
+            showToast('共有URLの生成に失敗しました');
+          }
+        });
+
+        document.getElementById('btnCopyShareUrl').addEventListener('click', () => {
+          const val = document.getElementById('shareUrlInput').value;
+          if (val) copyTextToClipboard(val, '共有URLをコピーしました');
+        });
+
+        // リサイズ対応
+        window.addEventListener('resize', () => {
+          if (!animRunning) drawBoard();
+        });
+      }
+
+      /** URLハッシュ / クエリパラメータからの自動SGF読み込み */
+      async function loadFromUrlIfPresent() {
+        try {
+          const hash = window.location.hash ? window.location.hash.slice(1) : '';
+          if (hash) {
+            const sgf = SgfCodec.decompress(hash);
+            if (sgf && sgf.includes('(')) {
+              loadSgfString(sgf, '共有URLからSGFを読み込みました');
+              return;
+            }
+          }
+
+          const params = new URLSearchParams(window.location.search);
+          const sgfParam = params.get('sgf');
+          if (sgfParam) {
+            loadSgfString(sgfParam, 'URLパラメータからSGFを読み込みました');
+            return;
+          }
+
+          const urlParam = params.get('url');
+          if (urlParam) {
+            const resp = await fetch(urlParam);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const text = await resp.text();
+            loadSgfString(text, '外部URLからSGFを読み込みました');
+          }
+        } catch (err) {
+          showToast('URLからのSGF自動読込に失敗しました: ' + err.message);
+        }
+      }
+
+      /* 起動処理 */
+      window.addEventListener('DOMContentLoaded', () => {
+        initBoardSizeDropdown();
+        initEvents();
+        syncAllUI();
+        loadFromUrlIfPresent();
+      });
+    })();
+  </script>
+</body>
+</html>
