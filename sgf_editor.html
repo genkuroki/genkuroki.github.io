@@ -469,6 +469,35 @@
       animation: passBadgePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes captureBadgePulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.72);
+      }
+      40% {
+        transform: scale(1.09);
+        box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.24);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(56, 189, 248, 0);
+      }
+    }
+
+    .badge-capture-pulse {
+      animation: captureBadgePulse 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #fxOverlayCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
+    }
+
     .badge-cleanup {
       border-color: rgba(56, 189, 248, 0.55);
       color: #bae6fd;
@@ -1198,7 +1227,7 @@
         <option value="tsumego_rect">11×7 長方形 辺の詰碁サンプル (SZ[11:7])</option>
         <option value="cleanup_sample">7路 クリーンアップ対応 体験サンプル</option>
       </select>
-      <button class="btn" id="btnSound" title="打ち音・効果音（打ち抜き/自殺爆発/パス/解除）のON/OFF">🔊 音ON</button>
+      <button class="btn" id="btnSound" title="打ち音・効果音（石取り/パス/解除）のON/OFF">🔊 音ON</button>
     </div>
   </header>
 
@@ -1355,6 +1384,14 @@
             <input type="checkbox" id="chkSuperko" checked />
             <span>配置的スーパー劫を赤×表示</span>
           </label>
+          <div class="row-between" style="gap: 6px;">
+            <label for="captureEffectMode" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap;">石取り演出:</label>
+            <select id="captureEffectMode" style="flex: 1; min-width: 0;" title="石を取ったときのアニメーションと効果音の種類を選択">
+              <option value="absorb" selected>アゲハマ吸収（標準）</option>
+              <option value="explode">爆発（派手）</option>
+              <option value="none">なし（演出オフ）</option>
+            </select>
+          </div>
         </div>
       </div>
     </aside>
@@ -1374,10 +1411,10 @@
           <span class="badge" id="statusHover" style="min-width: 76px; justify-content: center; color: var(--text-muted);">座標: --</span>
         </div>
         <div class="status-group">
-          <span class="badge" title="黒が取った白石の数">
+          <span class="badge" id="capBadgeB" title="黒が取った白石の数">
             <span class="stone-dot black"></span> アゲハマ: <strong id="capB">0</strong>
           </span>
-          <span class="badge" title="白が取った黒石の数">
+          <span class="badge" id="capBadgeW" title="白が取った黒石の数">
             <span class="stone-dot white"></span> アゲハマ: <strong id="capW">0</strong>
           </span>
           <span style="color: var(--text-muted); font-size: 11.5px;" id="statusMeta">19路盤 / コミ 6.5</span>
@@ -1671,6 +1708,9 @@
 
   <!-- ドラッグ＆ドロップオーバーレイ -->
   <div class="drop-overlay" id="dropOverlay">ここに .sgf ファイルをドロップして読み込み</div>
+
+  <!-- 画面横断エフェクト用オーバーレイ（アゲハマ吸い込み演出） -->
+  <canvas id="fxOverlayCanvas"></canvas>
 
   <!-- トースト通知コンテナ -->
   <div class="toast-container" id="toastContainer"></div>
@@ -2501,117 +2541,332 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             this.init();
             if (!this.ctx) return;
 
+            const ctx = this.ctx;
             const safeCount = Math.max(1, count);
-            const now = this.ctx.currentTime + 0.032; // 打石音「パチッ」の直後に炸裂させる
-            const scale = Math.min(1.55, 0.72 + Math.log2(safeCount) * 0.28);
+            const now = ctx.currentTime + 0.032; // 打石音「パチッ」の直後に炸裂させる
+            const power = Math.min(1.85, 1.0 + Math.log2(safeCount) * 0.28);
             const jitter = 0.92 + Math.random() * 0.16;
 
-            // 1. 低音インパクト（爆発の衝撃波）
-            const boomDur = Math.min(0.46, 0.2 + safeCount * 0.018);
-            const boomOsc = this.ctx.createOscillator();
-            boomOsc.type = isSuicide ? 'sawtooth' : 'triangle';
-            boomOsc.frequency.setValueAtTime((isSuicide ? 132 : 175) * jitter, now);
-            boomOsc.frequency.exponentialRampToValueAtTime(isSuicide ? 26 : 38, now + boomDur);
-
-            const boomFilter = this.ctx.createBiquadFilter();
-            boomFilter.type = 'lowpass';
-            boomFilter.frequency.setValueAtTime(isSuicide ? 340 : 480, now);
-            boomFilter.frequency.exponentialRampToValueAtTime(90, now + boomDur);
-
-            const boomGain = this.ctx.createGain();
-            boomGain.gain.setValueAtTime(0.0001, now);
-            boomGain.gain.linearRampToValueAtTime(0.24 * scale, now + 0.01);
-            boomGain.gain.exponentialRampToValueAtTime(0.0008, now + boomDur);
-
-            boomOsc.connect(boomFilter);
-            boomFilter.connect(boomGain);
-            boomGain.connect(this.ctx.destination);
-            boomOsc.start(now);
-            boomOsc.stop(now + boomDur + 0.02);
-
-            // 2. 爆発ノイズ轟音（バンドパス減衰ノイズ）
-            const noiseDur = Math.min(0.44, 0.18 + safeCount * 0.02);
-            const noiseLen = Math.max(1, Math.floor(this.ctx.sampleRate * noiseDur));
-            const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
-            const noiseData = noiseBuf.getChannelData(0);
-            for (let i = 0; i < noiseLen; i++) {
-              const t = i / noiseLen;
-              const env = Math.pow(1 - t, isSuicide ? 1.85 : 2.25);
-              noiseData[i] = (Math.random() * 2 - 1) * env;
+            // 爆発専用リミッター＋ソフトサチュレーションバス（音割れを防ぎつつ音圧と迫力を最大化）
+            if (!this.explosionLimiter) {
+              const limiter = ctx.createDynamicsCompressor();
+              limiter.threshold.setValueAtTime(-12, ctx.currentTime);
+              limiter.knee.setValueAtTime(14, ctx.currentTime);
+              limiter.ratio.setValueAtTime(10, ctx.currentTime);
+              limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+              limiter.release.setValueAtTime(0.18, ctx.currentTime);
+              limiter.connect(ctx.destination);
+              this.explosionLimiter = limiter;
             }
-            const noiseSrc = this.ctx.createBufferSource();
-            noiseSrc.buffer = noiseBuf;
+            if (!this.explosionDrive) {
+              const shaper = ctx.createWaveShaper();
+              const samples = 1024;
+              const curve = new Float32Array(samples);
+              for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                curve[i] = Math.tanh(x * 2.8);
+              }
+              shaper.curve = curve;
+              shaper.oversample = '2x';
+              shaper.connect(this.explosionLimiter);
+              this.explosionDrive = shaper;
+            }
+            const dryOut = this.explosionLimiter;
+            const driveOut = this.explosionDrive;
 
-            const noiseFilter = this.ctx.createBiquadFilter();
-            noiseFilter.type = 'bandpass';
-            noiseFilter.frequency.setValueAtTime((isSuicide ? 620 : 1080) * jitter, now);
-            noiseFilter.frequency.exponentialRampToValueAtTime(isSuicide ? 140 : 220, now + noiseDur);
-            noiseFilter.Q.setValueAtTime(isSuicide ? 0.85 : 0.7, now);
+            // 1. 瞬間起爆クラック（「バァン！」という鋭い炸裂アタック）
+            const crackDur = 0.068;
+            const crackLen = Math.max(1, Math.floor(ctx.sampleRate * crackDur));
+            const crackBuf = ctx.createBuffer(1, crackLen, ctx.sampleRate);
+            const crackData = crackBuf.getChannelData(0);
+            for (let i = 0; i < crackLen; i++) {
+              const t = i / crackLen;
+              crackData[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.2);
+            }
+            const crackSrc = ctx.createBufferSource();
+            crackSrc.buffer = crackBuf;
+            const crackHp = ctx.createBiquadFilter();
+            crackHp.type = 'highpass';
+            crackHp.frequency.setValueAtTime(isSuicide ? 260 : 380, now);
+            const crackGain = ctx.createGain();
+            crackGain.gain.setValueAtTime(0.0001, now);
+            crackGain.gain.linearRampToValueAtTime(0.68 * power, now + 0.002);
+            crackGain.gain.exponentialRampToValueAtTime(0.001, now + crackDur);
+            crackSrc.connect(crackHp);
+            crackHp.connect(crackGain);
+            crackGain.connect(driveOut);
+            crackSrc.start(now);
 
-            const noiseGain = this.ctx.createGain();
-            noiseGain.gain.setValueAtTime(0.0001, now);
-            noiseGain.gain.linearRampToValueAtTime(0.26 * scale, now + 0.008);
-            noiseGain.gain.exponentialRampToValueAtTime(0.0008, now + noiseDur);
+            const punchOsc = ctx.createOscillator();
+            punchOsc.type = 'triangle';
+            punchOsc.frequency.setValueAtTime((isSuicide ? 640 : 880) * jitter, now);
+            punchOsc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+            const punchGain = ctx.createGain();
+            punchGain.gain.setValueAtTime(0.0001, now);
+            punchGain.gain.linearRampToValueAtTime(0.54 * power, now + 0.003);
+            punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            punchOsc.connect(punchGain);
+            punchGain.connect(driveOut);
+            punchOsc.start(now);
+            punchOsc.stop(now + 0.075);
 
-            noiseSrc.connect(noiseFilter);
-            noiseFilter.connect(noiseGain);
-            noiseGain.connect(this.ctx.destination);
-            noiseSrc.start(now);
+            // 2. 重低音サブベース衝撃波（腹に響く「ドォォォン！」）
+            const boomDur = Math.min(0.95, 0.48 + Math.log2(safeCount + 1) * 0.18);
+            const subOsc = ctx.createOscillator();
+            subOsc.type = 'sine';
+            subOsc.frequency.setValueAtTime((isSuicide ? 120 : 150) * jitter, now);
+            subOsc.frequency.exponentialRampToValueAtTime(isSuicide ? 22 : 28, now + boomDur);
+            const subGain = ctx.createGain();
+            subGain.gain.setValueAtTime(0.0001, now);
+            subGain.gain.linearRampToValueAtTime(0.74 * power, now + 0.006);
+            subGain.gain.exponentialRampToValueAtTime(0.0008, now + boomDur);
+            subOsc.connect(subGain);
+            subGain.connect(driveOut);
+            subOsc.start(now);
+            subOsc.stop(now + boomDur + 0.03);
 
-            // 3. 連鎖的に弾ける石片のクラックル音
-            const popCount = Math.min(10, Math.max(2, safeCount * 2));
-            const spreadSec = safeCount === 1 ? 0.03 : Math.min(0.4, (safeCount - 1) * 0.048);
+            const bodyOsc = ctx.createOscillator();
+            bodyOsc.type = 'sawtooth';
+            bodyOsc.frequency.setValueAtTime((isSuicide ? 105 : 138) * jitter, now);
+            bodyOsc.frequency.exponentialRampToValueAtTime(isSuicide ? 24 : 32, now + boomDur * 0.85);
+            const bodyFilter = ctx.createBiquadFilter();
+            bodyFilter.type = 'lowpass';
+            bodyFilter.frequency.setValueAtTime(isSuicide ? 420 : 560, now);
+            bodyFilter.frequency.exponentialRampToValueAtTime(68, now + boomDur * 0.85);
+            bodyFilter.Q.setValueAtTime(2.2, now);
+            const bodyGain = ctx.createGain();
+            bodyGain.gain.setValueAtTime(0.0001, now);
+            bodyGain.gain.linearRampToValueAtTime(0.42 * power, now + 0.008);
+            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + boomDur * 0.88);
+            bodyOsc.connect(bodyFilter);
+            bodyFilter.connect(bodyGain);
+            bodyGain.connect(driveOut);
+            bodyOsc.start(now);
+            bodyOsc.stop(now + boomDur + 0.02);
+
+            // 3. 爆風轟音＋地鳴りランブル（広帯域ローパススイープノイズ）
+            const roarDur = Math.min(1.08, 0.56 + Math.log2(safeCount + 1) * 0.22);
+            const roarLen = Math.max(1, Math.floor(ctx.sampleRate * roarDur));
+            const roarBuf = ctx.createBuffer(1, roarLen, ctx.sampleRate);
+            const roarData = roarBuf.getChannelData(0);
+            let lastOut = 0;
+            for (let i = 0; i < roarLen; i++) {
+              const t = i / roarLen;
+              const white = Math.random() * 2 - 1;
+              lastOut = (lastOut + 0.14 * white) / 1.14;
+              const rumbleWave = 0.82 + 0.18 * Math.sin(t * Math.PI * 14);
+              const env = Math.pow(1 - t, isSuicide ? 1.55 : 1.75) * rumbleWave;
+              roarData[i] = (white * 0.52 + lastOut * 2.4) * env;
+            }
+            const roarSrc = ctx.createBufferSource();
+            roarSrc.buffer = roarBuf;
+            const roarFilter = ctx.createBiquadFilter();
+            roarFilter.type = 'lowpass';
+            roarFilter.frequency.setValueAtTime((isSuicide ? 2600 : 3600) * jitter, now);
+            roarFilter.frequency.exponentialRampToValueAtTime(isSuicide ? 110 : 155, now + roarDur);
+            roarFilter.Q.setValueAtTime(1.15, now);
+            const roarGain = ctx.createGain();
+            roarGain.gain.setValueAtTime(0.0001, now);
+            roarGain.gain.linearRampToValueAtTime(0.84 * power, now + 0.005);
+            roarGain.gain.exponentialRampToValueAtTime(0.0008, now + roarDur);
+            roarSrc.connect(roarFilter);
+            roarFilter.connect(roarGain);
+            roarGain.connect(driveOut);
+            roarSrc.start(now);
+
+            // 4. 複数石取り時の連鎖二次爆発（時間差「ドドドバン！」）
+            const spreadSec = safeCount === 1 ? 0.04 : Math.min(0.46, (safeCount - 1) * 0.055);
+            if (safeCount >= 2) {
+              const chainCount = Math.min(6, safeCount - 1);
+              for (let c = 0; c < chainCount; c++) {
+                const cStart = now + ((c + 1) / (chainCount + 0.6)) * spreadSec + Math.random() * 0.015;
+                const cDur = 0.24 + Math.random() * 0.14;
+                const cOsc = ctx.createOscillator();
+                cOsc.type = 'triangle';
+                cOsc.frequency.setValueAtTime((isSuicide ? 130 : 165) * (0.88 + Math.random() * 0.24), cStart);
+                cOsc.frequency.exponentialRampToValueAtTime(34, cStart + cDur);
+                const cGain = ctx.createGain();
+                const cAmp = (0.34 + Math.random() * 0.12) * Math.min(1.25, 0.85 + safeCount * 0.04);
+                cGain.gain.setValueAtTime(0.0001, cStart);
+                cGain.gain.linearRampToValueAtTime(cAmp, cStart + 0.005);
+                cGain.gain.exponentialRampToValueAtTime(0.0008, cStart + cDur);
+                cOsc.connect(cGain);
+                cGain.connect(driveOut);
+                cOsc.start(cStart);
+                cOsc.stop(cStart + cDur + 0.02);
+
+                const cnLen = Math.max(1, Math.floor(ctx.sampleRate * cDur));
+                const cnBuf = ctx.createBuffer(1, cnLen, ctx.sampleRate);
+                const cnData = cnBuf.getChannelData(0);
+                for (let i = 0; i < cnLen; i++) {
+                  cnData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cnLen, 2.0);
+                }
+                const cnSrc = ctx.createBufferSource();
+                cnSrc.buffer = cnBuf;
+                const cnFilter = ctx.createBiquadFilter();
+                cnFilter.type = 'lowpass';
+                cnFilter.frequency.setValueAtTime(2200 * (0.8 + Math.random() * 0.4), cStart);
+                cnFilter.frequency.exponentialRampToValueAtTime(240, cStart + cDur);
+                const cnGain = ctx.createGain();
+                cnGain.gain.setValueAtTime(0.0001, cStart);
+                cnGain.gain.linearRampToValueAtTime(cAmp * 0.95, cStart + 0.004);
+                cnGain.gain.exponentialRampToValueAtTime(0.0008, cStart + cDur);
+                cnSrc.connect(cnFilter);
+                cnFilter.connect(cnGain);
+                cnGain.connect(driveOut);
+                cnSrc.start(cStart);
+              }
+            }
+
+            // 5. 飛び散る石片と火花のクラックル音
+            const popCount = Math.min(16, Math.max(4, safeCount * 3));
             for (let p = 0; p < popCount; p++) {
-              const popStart = now + (popCount === 1 ? 0 : (p / popCount) * spreadSec) + Math.random() * 0.015;
-              const popDur = 0.022 + Math.random() * 0.022;
-              const popLen = Math.max(1, Math.floor(this.ctx.sampleRate * popDur));
-              const popBuf = this.ctx.createBuffer(1, popLen, this.ctx.sampleRate);
+              const popStart = now + (p / popCount) * (spreadSec + 0.14) + Math.random() * 0.02;
+              const popDur = 0.024 + Math.random() * 0.028;
+              const popLen = Math.max(1, Math.floor(ctx.sampleRate * popDur));
+              const popBuf = ctx.createBuffer(1, popLen, ctx.sampleRate);
               const popData = popBuf.getChannelData(0);
               for (let i = 0; i < popLen; i++) {
-                popData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / popLen, 3.0);
+                popData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / popLen, 2.8);
               }
-              const popSrc = this.ctx.createBufferSource();
+              const popSrc = ctx.createBufferSource();
               popSrc.buffer = popBuf;
-
-              const popFilter = this.ctx.createBiquadFilter();
+              const popFilter = ctx.createBiquadFilter();
               popFilter.type = 'bandpass';
-              const baseF = isSuicide ? 1650 : 2500;
-              popFilter.frequency.setValueAtTime(baseF * (0.72 + Math.random() * 0.7), popStart);
-              popFilter.Q.setValueAtTime(2.6, popStart);
-
-              const popGain = this.ctx.createGain();
-              const amp = (0.12 + Math.random() * 0.07) * Math.min(1.2, 0.8 + safeCount * 0.05);
+              const baseF = isSuicide ? 1750 : 2800;
+              popFilter.frequency.setValueAtTime(baseF * (0.65 + Math.random() * 0.8), popStart);
+              popFilter.Q.setValueAtTime(2.0, popStart);
+              const popGain = ctx.createGain();
+              const amp = (0.18 + Math.random() * 0.11) * Math.min(1.3, 0.85 + safeCount * 0.05);
               popGain.gain.setValueAtTime(amp, popStart);
               popGain.gain.exponentialRampToValueAtTime(0.0008, popStart + popDur);
-
               popSrc.connect(popFilter);
               popFilter.connect(popGain);
-              popGain.connect(this.ctx.destination);
+              popGain.connect(dryOut);
               popSrc.start(popStart);
             }
 
-            // 4. 自殺手専用の下降崩壊トーン（打ち抜きと音色でも即判別可能に）
+            // 6. 自殺手専用の下降崩壊不協和トーン（通常の打ち抜きと音色でも即判別）
             if (isSuicide) {
               const subPairs = [
-                { f0: 410, f1: 195, dur: 0.28, gain: 0.11 },
-                { f0: 295, f1: 142, dur: 0.34, gain: 0.09 }
+                { f0: 460, f1: 138, dur: 0.42, gain: 0.22 },
+                { f0: 335, f1: 98, dur: 0.5, gain: 0.2 },
+                { f0: 215, f1: 62, dur: 0.58, gain: 0.22 }
               ];
               for (const s of subPairs) {
-                const osc = this.ctx.createOscillator();
-                osc.type = 'triangle';
+                const osc = ctx.createOscillator();
+                osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(s.f0 * jitter, now);
                 osc.frequency.exponentialRampToValueAtTime(s.f1, now + s.dur);
-
-                const g = this.ctx.createGain();
+                const flt = ctx.createBiquadFilter();
+                flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(950, now);
+                flt.frequency.exponentialRampToValueAtTime(160, now + s.dur);
+                const g = ctx.createGain();
                 g.gain.setValueAtTime(0.0001, now);
-                g.gain.linearRampToValueAtTime(s.gain, now + 0.015);
+                g.gain.linearRampToValueAtTime(s.gain, now + 0.012);
                 g.gain.exponentialRampToValueAtTime(0.0008, now + s.dur);
-
-                osc.connect(g);
-                g.connect(this.ctx.destination);
+                osc.connect(flt);
+                flt.connect(g);
+                g.connect(dryOut);
                 osc.start(now);
                 osc.stop(now + s.dur + 0.02);
               }
+            }
+          } catch (e) {
+            // 音声再生失敗時は無視
+          }
+        }
+
+        playCaptureClink(isSuicide = false) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const jitter = 0.94 + Math.random() * 0.14;
+            const baseFreq = (isSuicide ? 2350 : 2750) * jitter;
+
+            // 1. 石がハマ（碁笥の蓋／他の石）に当たった瞬間の硬い接触音「チッ」
+            const clickDur = 0.011;
+            const clickLen = Math.max(1, Math.floor(ctx.sampleRate * clickDur));
+            const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+            const clickData = clickBuf.getChannelData(0);
+            for (let i = 0; i < clickLen; i++) {
+              const t = i / clickLen;
+              clickData[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.4);
+            }
+            const clickSrc = ctx.createBufferSource();
+            clickSrc.buffer = clickBuf;
+            const clickFilter = ctx.createBiquadFilter();
+            clickFilter.type = 'bandpass';
+            clickFilter.frequency.setValueAtTime(5200 * jitter, now);
+            clickFilter.Q.setValueAtTime(2.6, now);
+            const clickGain = ctx.createGain();
+            clickGain.gain.setValueAtTime(0.32, now);
+            clickGain.gain.exponentialRampToValueAtTime(0.0008, now + clickDur);
+            clickSrc.connect(clickFilter);
+            clickFilter.connect(clickGain);
+            clickGain.connect(ctx.destination);
+            clickSrc.start(now);
+
+            // 2. 「チャリン」の澄んだ硬質リンギング（貝・那智黒が当たる非整数倍音）
+            const partials = [
+              { ratio: 1.0,  gain: 0.15, dur: 0.135 },
+              { ratio: 1.57, gain: 0.11, dur: 0.105 },
+              { ratio: 2.31, gain: 0.07, dur: 0.078 },
+              { ratio: 3.14, gain: 0.04, dur: 0.055 }
+            ];
+            for (const p of partials) {
+              const osc = ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(baseFreq * p.ratio, now);
+              osc.frequency.exponentialRampToValueAtTime(baseFreq * p.ratio * 0.992, now + p.dur);
+
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(p.gain, now + 0.0025);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + p.dur);
+
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + p.dur + 0.01);
+            }
+
+            // 3. 木製碁笥の蓋（ハマ）の軽い木胴の響き「コトン」
+            const lidOsc = ctx.createOscillator();
+            lidOsc.type = 'sine';
+            lidOsc.frequency.setValueAtTime(520 * jitter, now);
+            lidOsc.frequency.exponentialRampToValueAtTime(290 * jitter, now + 0.036);
+            const lidGain = ctx.createGain();
+            lidGain.gain.setValueAtTime(0.11, now);
+            lidGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.042);
+            lidOsc.connect(lidGain);
+            lidGain.connect(ctx.destination);
+            lidOsc.start(now);
+            lidOsc.stop(now + 0.046);
+
+            // 4. 石がハマの中で小さく跳ねて落ち着く微かなセカンドバウンド「チリン」
+            const bounceTime = now + 0.046 + Math.random() * 0.016;
+            const bPartials = [
+              { ratio: 1.09, gain: 0.055, dur: 0.085 },
+              { ratio: 1.72, gain: 0.035, dur: 0.062 }
+            ];
+            for (const bp of bPartials) {
+              const osc = ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(baseFreq * bp.ratio, bounceTime);
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(0.0001, bounceTime);
+              g.gain.linearRampToValueAtTime(bp.gain, bounceTime + 0.002);
+              g.gain.exponentialRampToValueAtTime(0.0008, bounceTime + bp.dur);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(bounceTime);
+              osc.stop(bounceTime + bp.dur + 0.01);
             }
           } catch (e) {
             // 音声再生失敗時は無視
@@ -3762,6 +4017,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.coordStyle = 'intl';
           this.showVarGuide = true;
           this.showSuperko = true;
+          this.captureEffectMode = 'absorb'; // 'absorb' | 'explode' | 'none'
 
           // 整地状態
           this.scoreRule = 'japanese';
@@ -3790,6 +4046,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.unblockEffects = [];
           this.passEffects = [];
           this.captureEffects = [];
+          this.absorbEffects = [];
           this.unblockAnimFrame = null;
 
           // ホイール連続発火抑制（トラックパッド対策）
@@ -3806,6 +4063,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           // Canvas 要素参照
           this.boardCanvas = document.getElementById('goCanvas');
           this.boardCtx = this.boardCanvas.getContext('2d');
+          this.fxOverlayCanvas = document.getElementById('fxOverlayCanvas');
+          this.fxOverlayCtx = this.fxOverlayCanvas ? this.fxOverlayCanvas.getContext('2d') : null;
           this.treeCanvas = document.getElementById('treeCanvas');
           this.treeCtx = this.treeCanvas.getContext('2d');
 
@@ -3865,7 +4124,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({
               cleanupMode: this.cleanupMode,
               cu2DamePenalty: this.cu2DamePenalty,
-              autoExcludeSekiAtari: this.autoExcludeSekiAtari
+              autoExcludeSekiAtari: this.autoExcludeSekiAtari,
+              captureEffectMode: this.captureEffectMode
             }));
           } catch (e) {
             // ストレージ容量超過などは無視
@@ -3887,6 +4147,9 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               }
               if (typeof settings.autoExcludeSekiAtari === 'boolean') {
                 this.autoExcludeSekiAtari = settings.autoExcludeSekiAtari;
+              }
+              if (['absorb', 'explode', 'none'].includes(settings.captureEffectMode)) {
+                this.captureEffectMode = settings.captureEffectMode;
               }
             }
           } catch (e) {
@@ -4315,6 +4578,11 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           const sizeLabel = width === height ? `${width}路盤` : `${width}×${height}盤`;
           document.getElementById('statusMeta').textContent = `${sizeLabel} / コミ ${rawKm}`;
 
+          const captureModeSelect = document.getElementById('captureEffectMode');
+          if (captureModeSelect && captureModeSelect.value !== this.captureEffectMode) {
+            captureModeSelect.value = this.captureEffectMode;
+          }
+
           // ツールボタンのアクティブ状態
           document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
             const t = btn.getAttribute('data-tool');
@@ -4494,14 +4762,23 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.boardMetrics = { canvasW, canvasH, margin, cellSize };
         }
 
+        clearOverlayCanvas() {
+          if (!this.fxOverlayCanvas || !this.fxOverlayCtx) return;
+          this.fxOverlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+          this.fxOverlayCtx.clearRect(0, 0, this.fxOverlayCanvas.width, this.fxOverlayCanvas.height);
+          this.fxOverlayCanvas.style.display = 'none';
+        }
+
         clearBoardEffects() {
           this.unblockEffects = [];
           this.passEffects = [];
           this.captureEffects = [];
+          this.absorbEffects = [];
           if (this.unblockAnimFrame) {
             cancelAnimationFrame(this.unblockAnimFrame);
             this.unblockAnimFrame = null;
           }
+          this.clearOverlayCanvas();
         }
 
         clearUnblockEffects() {
@@ -4515,15 +4792,19 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             this.unblockEffects = this.unblockEffects.filter(ef => (now - ef.startedAt) < ef.duration);
             this.passEffects = this.passEffects.filter(ef => (now - ef.startedAt) < ef.duration);
             this.captureEffects = this.captureEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);
+            this.absorbEffects = this.absorbEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);
             this.renderBoard();
+            this.renderOverlayEffects(now);
             if (
               this.unblockEffects.length > 0 ||
               this.passEffects.length > 0 ||
-              this.captureEffects.length > 0
+              this.captureEffects.length > 0 ||
+              this.absorbEffects.length > 0
             ) {
               this.unblockAnimFrame = requestAnimationFrame(step);
             } else {
               this.unblockAnimFrame = null;
+              this.clearOverlayCanvas();
             }
           };
           this.unblockAnimFrame = requestAnimationFrame(step);
@@ -4623,13 +4904,16 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             return { x: sx, y: sy, dist };
           });
 
-          // 打石音→爆発音の32ms遅延に最初の爆破を同期（1子自殺も約2フレーム震えてから炸裂）
+          // 打石音→爆発音の32ms遅延に最初の爆破を同期（1子取り・1子自殺でも明瞭な予兆と大爆発）
           const baseDelay = 32;
           const span = Math.max(0, maxDist - minDist);
-          const stepDelay = span === 0 ? 0 : Math.min(58, 420 / span);
-          const blastDuration = 520;
+          const stepDelay = span === 0 ? 0 : Math.min(64, 460 / span);
+          const blastDuration = 880;
           const count = rawStones.length;
-          const particlesPerStone = count > 20 ? 5 : (count > 8 ? 7 : 10);
+          const fireballCount = count > 20 ? 3 : (count > 8 ? 4 : 6);
+          const smokeCount = count > 20 ? 2 : (count > 8 ? 3 : 5);
+          const sparkCount = count > 20 ? 4 : (count > 8 ? 7 : 11);
+          const shardCount = count > 20 ? 3 : (count > 8 ? 5 : 8);
 
           const stones = rawStones.map(s => {
             const jitter = (Math.random() - 0.5) * 14;
@@ -4639,20 +4923,60 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             const hasDir = !(dx === 0 && dy === 0);
             const baseAngle = hasDir ? Math.atan2(dy, dx) : 0;
 
-            const particles = [];
-            for (let i = 0; i < particlesPerStone; i++) {
-              const spread = (i / particlesPerStone) * Math.PI * 2 + (Math.random() - 0.5) * 0.65;
+            // 炎の塊（ファイアボールパフ）
+            const fireballs = [];
+            for (let i = 0; i < fireballCount; i++) {
+              const ang = (i / fireballCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+              fireballs.push({
+                angle: ang,
+                dist: 0.25 + Math.random() * 0.85,
+                maxR: 0.68 + Math.random() * 0.72,
+                delayRatio: Math.random() * 0.12
+              });
+            }
+
+            // もくもく膨張する爆煙クラウド
+            const smokes = [];
+            for (let i = 0; i < smokeCount; i++) {
+              const ang = (i / smokeCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
+              smokes.push({
+                angle: ang,
+                dist: 0.45 + Math.random() * 1.15,
+                maxR: 0.58 + Math.random() * 0.65,
+                driftY: -0.35 - Math.random() * 0.55
+              });
+            }
+
+            // 尾を引く高速スパークストリーク＋火の粉
+            const sparks = [];
+            for (let i = 0; i < sparkCount; i++) {
+              const spread = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+              const angle = (hasDir && i % 3 === 0)
+                ? baseAngle + (Math.random() - 0.5) * 1.25
+                : spread;
+              sparks.push({
+                angle,
+                speed: 1.5 + Math.random() * 2.4,
+                len: 0.32 + Math.random() * 0.42,
+                width: 0.045 + Math.random() * 0.055,
+                isEmber: i % 3 === 2
+              });
+            }
+
+            // 砕け散る石の破片シャード
+            const shards = [];
+            for (let i = 0; i < shardCount; i++) {
+              const spread = (i / shardCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
               const angle = (hasDir && i % 2 === 0)
                 ? baseAngle + (Math.random() - 0.5) * 1.45
                 : spread;
-              particles.push({
+              shards.push({
                 angle,
-                speed: 0.7 + Math.random() * 1.35,
-                size: 0.08 + Math.random() * 0.14,
+                speed: 1.15 + Math.random() * 2.1,
+                size: 0.14 + Math.random() * 0.17,
                 rot: Math.random() * Math.PI * 2,
-                vRot: (Math.random() - 0.5) * 10,
-                isSpark: i % 3 === 0,
-                isSmoke: (i % 3 !== 0) && (i % 4 === 1)
+                vRot: (Math.random() - 0.5) * 15,
+                gravity: 0.35 + Math.random() * 0.45
               });
             }
 
@@ -4662,21 +4986,282 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               delay,
               duration: blastDuration,
               shakePhase: Math.random() * Math.PI * 2,
-              particles
+              starRot: Math.random() * Math.PI * 2,
+              starSpikes: 8 + Math.floor(Math.random() * 5),
+              crackAngle: Math.random() * Math.PI * 2,
+              fireballs,
+              smokes,
+              sparks,
+              shards
             };
           });
 
-          const totalDuration = stones.reduce((m, st) => Math.max(m, st.delay + st.duration), baseDelay + blastDuration) + 40;
+          const shakePower = Math.min(13, 4.8 + Math.log2(count) * 2.4);
+          const totalDuration = stones.reduce((m, st) => Math.max(m, st.delay + st.duration), baseDelay + blastDuration) + 60;
           this.captureEffects.push({
             originX,
             originY,
             stoneColor: stoneColor === 'B' ? 'B' : 'W',
             isSuicide: Boolean(isSuicide),
+            count,
+            shakePower,
             startedAt: now,
             totalDuration,
             stones
           });
           this.ensureBoardAnimLoop();
+        }
+
+        pulseCaptureBadge(badgeId) {
+          const el = document.getElementById(badgeId);
+          if (!el) return;
+          el.classList.remove('badge-capture-pulse');
+          void el.offsetWidth;
+          el.classList.add('badge-capture-pulse');
+        }
+
+        getCaptureTargetPos(badgeId) {
+          const el = document.getElementById(badgeId);
+          if (el) {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }
+          }
+          const rect = this.boardCanvas.getBoundingClientRect();
+          return {
+            x: rect.left + rect.width * (badgeId === 'capBadgeB' ? 0.72 : 0.88),
+            y: Math.max(16, rect.top - 16)
+          };
+        }
+
+        triggerAbsorbEffect(originX, originY, coords, stoneColor, isSuicide = false) {
+          if (!coords || coords.length === 0) return;
+          if (!this.boardMetrics) this.resizeBoardCanvas();
+          const rect = this.boardCanvas.getBoundingClientRect();
+          if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
+          const { canvasW, canvasH, margin, cellSize } = this.boardMetrics;
+          const scaleX = rect.width / canvasW;
+          const scaleY = rect.height / canvasH;
+          const screenR = Math.max(5, cellSize * 0.465 * Math.min(scaleX, scaleY));
+          const safeColor = stoneColor === 'B' ? 'B' : 'W';
+          const targetBadgeId = safeColor === 'W' ? 'capBadgeB' : 'capBadgeW';
+          const targetPos = this.getCaptureTargetPos(targetBadgeId);
+          const now = performance.now();
+
+          // 着手点に近い石から順に吸い込まれるよう距離ソート
+          const sorted = coords
+            .map(([sx, sy]) => ({
+              x: sx,
+              y: sy,
+              dist: Math.hypot(sx - originX, sy - originY)
+            }))
+            .sort((a, b) => a.dist - b.dist);
+
+          const count = sorted.length;
+          const baseDelay = 45;
+          const stagger = count <= 1 ? 0 : Math.min(54, 340 / (count - 1));
+          const sinkDuration = 190;
+
+          const stones = sorted.map((s, idx) => {
+            const startX = rect.left + (margin + s.x * cellSize) * scaleX;
+            const startY = rect.top + (margin + s.y * cellSize) * scaleY;
+            const travelDist = Math.hypot(targetPos.x - startX, targetPos.y - startY);
+            const flightDuration = Math.round(370 + Math.min(150, travelDist * 0.16));
+            const delay = baseDelay + idx * stagger;
+            const sideSign = ((idx % 2 === 0 ? 1 : -1) * (0.4 + Math.random() * 0.6));
+            const arcSide = Math.min(64, Math.max(16, travelDist * 0.12)) * sideSign;
+            const arcLift = Math.min(82, Math.max(24, travelDist * 0.16)) + Math.random() * 14;
+            return {
+              startX,
+              startY,
+              radius: screenR,
+              delay,
+              flightDuration,
+              sinkDuration,
+              arcSide,
+              arcLift,
+              clinkPlayed: false
+            };
+          });
+
+          const totalDuration = stones.reduce(
+            (m, st) => Math.max(m, st.delay + st.flightDuration + st.sinkDuration),
+            baseDelay + 560
+          ) + 40;
+
+          this.absorbEffects.push({
+            stoneColor: safeColor,
+            isSuicide: Boolean(isSuicide),
+            targetBadgeId,
+            startedAt: now,
+            totalDuration,
+            lastClinkAt: 0,
+            clinkCount: 0,
+            lastPulseAt: 0,
+            stones
+          });
+          this.ensureBoardAnimLoop();
+        }
+
+        renderOverlayEffects(now = performance.now()) {
+          if (!this.fxOverlayCanvas || !this.fxOverlayCtx) return;
+          if (this.tool === 'score' || !this.absorbEffects || this.absorbEffects.length === 0) {
+            this.clearOverlayCanvas();
+            return;
+          }
+
+          const vw = Math.max(1, window.innerWidth);
+          const vh = Math.max(1, window.innerHeight);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const pw = Math.round(vw * dpr);
+          const ph = Math.round(vh * dpr);
+
+          if (this.fxOverlayCanvas.style.display !== 'block') {
+            this.fxOverlayCanvas.style.display = 'block';
+          }
+          if (this.fxOverlayCanvas.width !== pw || this.fxOverlayCanvas.height !== ph) {
+            this.fxOverlayCanvas.width = pw;
+            this.fxOverlayCanvas.height = ph;
+          }
+
+          const ctx = this.fxOverlayCtx;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+
+          const drawFlyingStone = (cx, cy, r, color, alpha, liftRatio) => {
+            if (r < 0.8 || alpha <= 0.01) return;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // 浮き上がりに応じた柔らかい影
+            const shOffX = r * (0.08 + 0.24 * liftRatio);
+            const shOffY = r * (0.10 + 0.34 * liftRatio);
+            ctx.beginPath();
+            ctx.arc(cx + shOffX, cy + shOffY, r * (0.98 + 0.06 * liftRatio), 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0, 0, 0, ${0.32 - 0.12 * liftRatio})`;
+            ctx.fill();
+
+            // 石本体
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            if (color === 'B') {
+              const g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.08, cx, cy, r);
+              g.addColorStop(0, '#5a6270');
+              g.addColorStop(0.35, '#22262e');
+              g.addColorStop(1, '#08090c');
+              ctx.fillStyle = g;
+            } else {
+              const g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.08, cx, cy, r);
+              g.addColorStop(0, '#ffffff');
+              g.addColorStop(0.7, '#eef2f6');
+              g.addColorStop(1, '#cbd5e1');
+              ctx.fillStyle = g;
+            }
+            ctx.fill();
+            if (color === 'W') {
+              ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+              ctx.lineWidth = Math.max(0.8, r * 0.06);
+              ctx.stroke();
+            }
+            ctx.restore();
+          };
+
+          for (const ef of this.absorbEffects) {
+            const elapsed = now - ef.startedAt;
+            if (elapsed < 0 || elapsed >= ef.totalDuration) continue;
+            const target = this.getCaptureTargetPos(ef.targetBadgeId);
+            const lastIdx = ef.stones.length - 1;
+
+            for (let idx = 0; idx < ef.stones.length; idx++) {
+              const st = ef.stones[idx];
+              if (elapsed < st.delay) {
+                // 飛び立ち前のわずかな待機中に盤上の元の位置へ石を維持（チラつき防止）
+                const preRatio = st.delay > 0 ? Math.max(0, Math.min(1, elapsed / st.delay)) : 1;
+                drawFlyingStone(st.startX, st.startY - preRatio * 2.5, st.radius, ef.stoneColor, 1, preRatio * 0.25);
+                continue;
+              }
+
+              const localT = elapsed - st.delay;
+              if (localT < st.flightDuration) {
+                const p = Math.max(0, Math.min(1, localT / st.flightDuration));
+                // ふわっと浮き上がり、終盤でアゲハマへ吸い込まれる加速カーブ
+                const u = Math.pow(p, 1.3);
+                const t = u * u * (3 - 2 * u);
+                const inv = 1 - t;
+
+                const ctrlX = (st.startX + target.x) * 0.5 + st.arcSide;
+                const ctrlY = Math.min(st.startY, target.y) - st.arcLift;
+                const x = inv * inv * st.startX + 2 * inv * t * ctrlX + t * t * target.x;
+                const y = inv * inv * st.startY + 2 * inv * t * ctrlY + t * t * target.y;
+
+                // 控えめな軌道トレイル
+                const prevT = Math.max(0, t - 0.14);
+                const pInv = 1 - prevT;
+                const px = pInv * pInv * st.startX + 2 * pInv * prevT * ctrlX + prevT * prevT * target.x;
+                const py = pInv * pInv * st.startY + 2 * pInv * prevT * ctrlY + prevT * prevT * target.y;
+                const trailAlpha = Math.sin(p * Math.PI) * 0.34;
+                if (trailAlpha > 0.02) {
+                  ctx.save();
+                  ctx.lineCap = 'round';
+                  const grad = ctx.createLinearGradient(px, py, x, y);
+                  grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                  grad.addColorStop(1, `rgba(186, 230, 253, ${trailAlpha})`);
+                  ctx.strokeStyle = grad;
+                  ctx.lineWidth = Math.max(2, st.radius * 0.42 * (1 - p * 0.55));
+                  ctx.beginPath();
+                  ctx.moveTo(px, py);
+                  ctx.lineTo(x, y);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                const lift = Math.sin(p * Math.PI);
+                let scale = 1 + 0.08 * lift;
+                if (p > 0.62) {
+                  const shrinkP = (p - 0.62) / 0.38;
+                  scale *= (1 - 0.72 * shrinkP * shrinkP);
+                }
+                const alpha = p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1;
+                drawFlyingStone(x, y, st.radius * scale, ef.stoneColor, alpha, lift);
+              } else {
+                // アゲハマへ到着した瞬間に「チャリン」音＋バッジパルスを発火
+                if (!st.clinkPlayed) {
+                  st.clinkPlayed = true;
+                  const isFirst = ef.clinkCount === 0;
+                  const isLast = idx === lastIdx;
+                  const canClink = isFirst
+                    || (ef.clinkCount < 8 && (now - ef.lastClinkAt) >= 48)
+                    || (isLast && (now - ef.lastClinkAt) >= 36);
+                  if (canClink) {
+                    ef.lastClinkAt = now;
+                    ef.clinkCount++;
+                    this.sound.playCaptureClink(ef.isSuicide);
+                  }
+                  if (isFirst || isLast || (now - ef.lastPulseAt) >= 140) {
+                    ef.lastPulseAt = now;
+                    this.pulseCaptureBadge(ef.targetBadgeId);
+                  }
+                }
+
+                // 吸い込み完了時の控えめな波紋リング
+                const sinkT = localT - st.flightDuration;
+                if (sinkT < st.sinkDuration) {
+                  const sp = sinkT / st.sinkDuration;
+                  const sEase = 1 - Math.pow(1 - sp, 2.5);
+                  const ringR = 5 + 17 * sEase;
+                  ctx.save();
+                  ctx.beginPath();
+                  ctx.arc(target.x, target.y, ringR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - sp) * 0.72})`;
+                  ctx.lineWidth = Math.max(1.2, 2.4 * (1 - sp * 0.6));
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+            }
+          }
         }
 
         playMoveFeedback(lastMove) {
@@ -4693,18 +5278,28 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           }
 
           this.sound.playStone();
+          if (this.captureEffectMode === 'none') return;
+
           const capCoords = lastMove.capturedCoords || [];
           const selfCoords = lastMove.selfCapturedCoords || [];
 
           if (capCoords.length > 0) {
             const capColor = lastMove.capturedColor || (lastMove.color === 'B' ? 'W' : 'B');
-            this.sound.playCapture(capCoords.length, false);
-            this.triggerCaptureEffect(lastMove.x, lastMove.y, capCoords, capColor, false);
+            if (this.captureEffectMode === 'explode') {
+              this.sound.playCapture(capCoords.length, false);
+              this.triggerCaptureEffect(lastMove.x, lastMove.y, capCoords, capColor, false);
+            } else {
+              this.triggerAbsorbEffect(lastMove.x, lastMove.y, capCoords, capColor, false);
+            }
           }
           if (selfCoords.length > 0) {
             const selfColor = lastMove.selfCapturedColor || lastMove.color;
-            this.sound.playCapture(selfCoords.length, true);
-            this.triggerCaptureEffect(lastMove.x, lastMove.y, selfCoords, selfColor, true);
+            if (this.captureEffectMode === 'explode') {
+              this.sound.playCapture(selfCoords.length, true);
+              this.triggerCaptureEffect(lastMove.x, lastMove.y, selfCoords, selfColor, true);
+            } else {
+              this.triggerAbsorbEffect(lastMove.x, lastMove.y, selfCoords, selfColor, true);
+            }
           }
         }
 
@@ -4715,24 +5310,57 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           const { width, height, board, lastMove, moveNumbers, nextTurn, superkoPoints, cleanupPhase, koRecaptureBlocked, koBlockedMouths } = this.state;
           const isCleanupPhase = this.cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2);
 
+          const dprX = canvasW > 0 ? (this.boardCanvas.width / canvasW) : 1;
+          const dprY = canvasH > 0 ? (this.boardCanvas.height / canvasH) : 1;
+          ctx.setTransform(dprX, 0, 0, dprY, 0, 0);
           ctx.clearRect(0, 0, canvasW, canvasH);
 
-          // 1. 榧盤風の背景グラデーション
+          // 爆発発生中の盤面シェイク（スクリーンシェイク）を算出
+          let shakeX = 0;
+          let shakeY = 0;
+          const isScoringEarly = this.tool === 'score' && Boolean(this.lastScoreResult);
+          if (!isScoringEarly && this.captureEffects && this.captureEffects.length > 0) {
+            const shakeNow = performance.now();
+            let amp = 0;
+            for (const ef of this.captureEffects) {
+              const el = shakeNow - ef.startedAt;
+              if (el < 24 || el >= ef.totalDuration) continue;
+              const mainSpan = Math.min(540, 320 + ef.count * 16);
+              if (el - 24 < mainSpan) {
+                const sp = (el - 24) / mainSpan;
+                amp = Math.max(amp, (ef.shakePower || 5) * Math.pow(1 - sp, 1.75));
+              }
+              for (const st of ef.stones) {
+                const lt = el - st.delay;
+                if (lt >= 0 && lt < 150) {
+                  amp = Math.max(amp, Math.min(8, (ef.shakePower || 5) * 0.72) * (1 - lt / 150));
+                }
+              }
+            }
+            if (amp > 0.15) {
+              shakeX = Math.sin(shakeNow * 0.095) * amp + (Math.random() - 0.5) * amp * 0.55;
+              shakeY = Math.cos(shakeNow * 0.115) * amp + (Math.random() - 0.5) * amp * 0.55;
+              ctx.translate(shakeX, shakeY);
+            }
+          }
+
+          // 1. 榧盤風の背景グラデーション（シェイク時も縁が欠けないよう余白を含めて描画）
+          const bleed = 24;
           const bgGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
           bgGrad.addColorStop(0, '#e6b86a');
           bgGrad.addColorStop(0.5, '#dba44d');
           bgGrad.addColorStop(1, '#c98e38');
           ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, canvasW, canvasH);
+          ctx.fillRect(-bleed, -bleed, canvasW + bleed * 2, canvasH + bleed * 2);
 
           // 微細な木目ライン
           ctx.save();
           ctx.strokeStyle = 'rgba(120, 68, 16, 0.07)';
           ctx.lineWidth = 1;
-          for (let y = 4; y < canvasH; y += 7) {
+          for (let y = -bleed + 4; y < canvasH + bleed; y += 7) {
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.bezierCurveTo(canvasW * 0.3, y + 2, canvasW * 0.7, y - 2, canvasW, y);
+            ctx.moveTo(-bleed, y);
+            ctx.bezierCurveTo(canvasW * 0.3, y + 2, canvasW * 0.7, y - 2, canvasW + bleed, y);
             ctx.stroke();
           }
           ctx.restore();
@@ -5349,7 +5977,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             }
           }
 
-          // 11d. 石の打ち抜き・自殺手 連鎖爆発アニメーション
+          // 11d. 石の打ち抜き・自殺手 大規模連鎖爆発アニメーション
           if (!isScoring && this.captureEffects && this.captureEffects.length > 0) {
             const now = performance.now();
             for (const ef of this.captureEffects) {
@@ -5357,60 +5985,87 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               if (elapsed < 0 || elapsed >= ef.totalDuration) continue;
 
               const isSuicide = ef.isSuicide;
-              // 打ち抜き：琥珀〜橙赤系 ／ 自殺手：深紅〜マゼンタ紫系
+              // 打ち抜き：白熱〜鮮黄〜灼熱橙〜深紅 ／ 自殺手：白熱〜ピンク〜深紅〜ネオン紫
               const ringPrimaryRgb = isSuicide ? '244, 63, 94' : '251, 146, 60';
-              const ringCoreRgb = isSuicide ? '232, 121, 249' : '254, 240, 138';
-              const sparkRgb = isSuicide ? '253, 164, 175' : '253, 224, 71';
-              const glowFillRgb = isSuicide ? '225, 29, 72' : '249, 115, 22';
-              const smokeRgb = isSuicide ? '56, 20, 42' : '71, 60, 52';
+              const ringHotRgb = isSuicide ? '251, 113, 133' : '254, 240, 138';
+              const flameMidRgb = isSuicide ? '225, 29, 72' : '249, 115, 22';
+              const flameOuterRgb = isSuicide ? '147, 51, 234' : '220, 38, 38';
+              const sparkRgb = isSuicide ? '253, 164, 175' : '254, 249, 195';
+              const smokeDarkRgb = isSuicide ? '46, 16, 42' : '42, 34, 30';
+              const smokeLightRgb = isSuicide ? '88, 28, 72' : '92, 76, 66';
+              const scorchRgb = isSuicide ? '42, 10, 26' : '28, 18, 10';
 
-              // 1) 爆心地（打った石）から広がる初期ショックウェーブ
+              // 1) 爆心地からの多段大型ショックウェーブ＆全体閃光ライティング
               if (ef.originX >= 0 && ef.originY >= 0 && ef.originX < width && ef.originY < height) {
-                const originDur = 300;
-                if (elapsed < originDur) {
-                  const op = Math.max(0, Math.min(1, elapsed / originDur));
-                  const oEase = 1 - Math.pow(1 - op, 3);
-                  const ox = margin + ef.originX * cellSize;
-                  const oy = margin + ef.originY * cellSize;
+                const ox = margin + ef.originX * cellSize;
+                const oy = margin + ef.originY * cellSize;
+                const blastReach = 2.6 + Math.min(2.6, Math.sqrt(ef.count || 1) * 0.72);
+
+                // 盤面全体を照らす瞬間爆発フラッシュ（加算合成）
+                const flashDur = 290;
+                if (elapsed >= 24 && elapsed < 24 + flashDur) {
+                  const fp = (elapsed - 24) / flashDur;
+                  const fAlpha = Math.pow(1 - fp, 1.8) * Math.min(0.46, 0.26 + Math.log2((ef.count || 1) + 1) * 0.07);
+                  const glowR = Math.max(stoneR * 4.5, Math.min(canvasW, canvasH) * 0.55);
                   ctx.save();
-                  ctx.beginPath();
-                  ctx.arc(ox, oy, Math.max(0.5, stoneR * (0.45 + 1.35 * oEase)), 0, Math.PI * 2);
-                  ctx.strokeStyle = `rgba(${ringPrimaryRgb}, ${(1 - op) * 0.85})`;
-                  ctx.lineWidth = Math.max(1.5, cellSize * 0.08 * (1 - op * 0.55));
-                  ctx.stroke();
+                  ctx.globalCompositeOperation = 'lighter';
+                  const og = ctx.createRadialGradient(ox, oy, 0, ox, oy, glowR);
+                  og.addColorStop(0, `rgba(255, 255, 255, ${fAlpha})`);
+                  og.addColorStop(0.28, `rgba(${ringHotRgb}, ${fAlpha * 0.8})`);
+                  og.addColorStop(0.65, `rgba(${flameMidRgb}, ${fAlpha * 0.35})`);
+                  og.addColorStop(1, `rgba(${flameOuterRgb}, 0)`);
+                  ctx.fillStyle = og;
+                  ctx.fillRect(-24, -24, canvasW + 48, canvasH + 48);
                   ctx.restore();
+                }
+
+                // 二重衝撃波リング
+                for (let wIdx = 0; wIdx < 2; wIdx++) {
+                  const wStart = 20 + wIdx * 75;
+                  const wDur = 460 + wIdx * 110;
+                  if (elapsed >= wStart && elapsed < wStart + wDur) {
+                    const wp = (elapsed - wStart) / wDur;
+                    const wEase = 1 - Math.pow(1 - wp, 3);
+                    const wR = Math.max(0.5, stoneR * (0.45 + blastReach * (wIdx === 0 ? 1.0 : 0.78) * wEase));
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.beginPath();
+                    ctx.arc(ox, oy, wR, 0, Math.PI * 2);
+                    ctx.strokeStyle = wIdx === 0
+                      ? `rgba(${ringHotRgb}, ${(1 - wp) * 0.92})`
+                      : `rgba(${ringPrimaryRgb}, ${(1 - wp) * 0.78})`;
+                    ctx.lineWidth = Math.max(2, cellSize * (wIdx === 0 ? 0.14 : 0.09) * (1 - wp * 0.65));
+                    ctx.stroke();
+                    ctx.restore();
+                  }
                 }
               }
 
-              // 2) 除去対象の各石の「震え＋赤熱予兆」および「爆発消滅＋破片飛散」
+              // 2) 除去対象の各石の「震え・膨張・発光亀裂」および「火球・スターバースト・爆煙・破片飛散」
               for (const st of ef.stones) {
                 if (st.x < 0 || st.y < 0 || st.x >= width || st.y >= height) continue;
                 const cx = margin + st.x * cellSize;
                 const cy = margin + st.y * cellSize;
 
+                // 起爆前の予兆（激震＋膨張＋赤熱発光＋亀裂クラック）
                 if (elapsed < st.delay) {
                   const ratio = st.delay > 0 ? Math.max(0, Math.min(1, elapsed / st.delay)) : 1;
-                  const amp = Math.max(1, stoneR * (0.06 + 0.08 * ratio));
-                  const sx = cx + Math.sin(elapsed * 0.08 + st.shakePhase) * amp;
-                  const sy = cy + Math.cos(elapsed * 0.09 + st.shakePhase * 1.3) * amp;
+                  const amp = Math.max(1.4, stoneR * (0.09 + 0.14 * ratio));
+                  const sx = cx + Math.sin(elapsed * 0.14 + st.shakePhase) * amp;
+                  const sy = cy + Math.cos(elapsed * 0.16 + st.shakePhase * 1.3) * amp;
+                  const swellR = stoneR * (1 + 0.14 * ratio);
 
                   ctx.save();
                   ctx.beginPath();
-                  ctx.arc(sx, sy, stoneR, 0, Math.PI * 2);
+                  ctx.arc(sx, sy, swellR, 0, Math.PI * 2);
                   if (ef.stoneColor === 'B') {
-                    const g = ctx.createRadialGradient(
-                      sx - stoneR * 0.32, sy - stoneR * 0.32, stoneR * 0.08,
-                      sx, sy, stoneR
-                    );
+                    const g = ctx.createRadialGradient(sx - swellR * 0.3, sy - swellR * 0.3, swellR * 0.08, sx, sy, swellR);
                     g.addColorStop(0, '#5a6270');
                     g.addColorStop(0.35, '#22262e');
                     g.addColorStop(1, '#08090c');
                     ctx.fillStyle = g;
                   } else {
-                    const g = ctx.createRadialGradient(
-                      sx - stoneR * 0.32, sy - stoneR * 0.32, stoneR * 0.08,
-                      sx, sy, stoneR
-                    );
+                    const g = ctx.createRadialGradient(sx - swellR * 0.3, sy - swellR * 0.3, swellR * 0.08, sx, sy, swellR);
                     g.addColorStop(0, '#ffffff');
                     g.addColorStop(0.7, '#eef2f6');
                     g.addColorStop(1, '#cbd5e1');
@@ -5418,13 +6073,29 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                   }
                   ctx.fill();
 
+                  // 赤熱オーバーレイ
                   ctx.beginPath();
-                  ctx.arc(sx, sy, stoneR * 1.02, 0, Math.PI * 2);
-                  ctx.fillStyle = `rgba(${glowFillRgb}, ${0.18 + 0.42 * ratio})`;
+                  ctx.arc(sx, sy, swellR * 1.06, 0, Math.PI * 2);
+                  ctx.fillStyle = `rgba(${flameMidRgb}, ${0.28 + 0.52 * ratio})`;
                   ctx.fill();
-                  ctx.strokeStyle = `rgba(${ringCoreRgb}, ${0.45 + 0.45 * ratio})`;
-                  ctx.lineWidth = Math.max(1.2, cellSize * 0.055);
+                  ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 + 0.45 * ratio})`;
+                  ctx.lineWidth = Math.max(1.5, cellSize * 0.07);
                   ctx.stroke();
+
+                  // 発光亀裂（3方向クラック）
+                  ctx.strokeStyle = `rgba(${ringHotRgb}, ${0.75 + 0.25 * ratio})`;
+                  ctx.lineWidth = Math.max(1.4, cellSize * 0.06);
+                  ctx.lineCap = 'round';
+                  for (let k = 0; k < 3; k++) {
+                    const a = st.crackAngle + (k * Math.PI * 2) / 3;
+                    const midR = swellR * 0.48;
+                    const endR = swellR * (0.78 + 0.22 * ratio);
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx + Math.cos(a + 0.22) * midR, sy + Math.sin(a + 0.22) * midR);
+                    ctx.lineTo(sx + Math.cos(a - 0.1) * endR, sy + Math.sin(a - 0.1) * endR);
+                    ctx.stroke();
+                  }
                   ctx.restore();
                   continue;
                 }
@@ -5433,82 +6104,206 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                 if (localT >= st.duration) continue;
                 const p = Math.max(0, Math.min(1, localT / st.duration));
                 const ease = 1 - Math.pow(1 - p, 3);
+                const fastEase = 1 - Math.pow(1 - p, 4.2);
 
-                if (p < 0.28) {
-                  const cp = p / 0.28;
-                  const coreR = Math.max(0.5, stoneR * (1.12 * (1 - cp * 0.88)));
+                // 2a) 盤面上の焦げ跡（スコーチマーク：炸裂後に一瞬残って自然に消える）
+                const scorchAlpha = p < 0.12 ? (p / 0.12) * 0.48 : Math.max(0, (1 - (p - 0.12) / 0.88) * 0.48);
+                if (scorchAlpha > 0.01) {
+                  const scR = stoneR * (1.1 + 0.55 * ease);
                   ctx.save();
+                  const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, scR);
+                  sg.addColorStop(0, `rgba(${scorchRgb}, ${scorchAlpha})`);
+                  sg.addColorStop(0.55, `rgba(${scorchRgb}, ${scorchAlpha * 0.45})`);
+                  sg.addColorStop(1, `rgba(${scorchRgb}, 0)`);
+                  ctx.fillStyle = sg;
                   ctx.beginPath();
-                  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-                  ctx.fillStyle = `rgba(${ringCoreRgb}, ${1 - cp})`;
-                  ctx.fill();
-
-                  const flashR = Math.max(0.5, stoneR * (0.85 + 0.75 * cp));
-                  const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, flashR);
-                  fg.addColorStop(0, `rgba(255, 255, 255, ${(1 - cp) * 0.92})`);
-                  fg.addColorStop(0.45, `rgba(${glowFillRgb}, ${(1 - cp) * 0.68})`);
-                  fg.addColorStop(1, `rgba(${glowFillRgb}, 0)`);
-                  ctx.fillStyle = fg;
-                  ctx.beginPath();
-                  ctx.arc(cx, cy, flashR, 0, Math.PI * 2);
+                  ctx.arc(cx, cy, scR, 0, Math.PI * 2);
                   ctx.fill();
                   ctx.restore();
                 }
 
-                ctx.save();
-                const waveR = Math.max(0.5, stoneR * (0.4 + 1.48 * ease));
-                ctx.beginPath();
-                ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(${ringPrimaryRgb}, ${(1 - p) * 0.92})`;
-                ctx.lineWidth = Math.max(1.2, cellSize * 0.085 * (1 - p * 0.65));
-                ctx.stroke();
+                // 2b) もくもく膨張する爆煙クラウド（炎の背後〜外周で立体感を演出）
+                if (p > 0.1) {
+                  const sp = (p - 0.1) / 0.9;
+                  const sEase = 1 - Math.pow(1 - sp, 2.4);
+                  const sAlpha = sp < 0.2 ? (sp / 0.2) * 0.72 : Math.max(0, Math.pow(1 - (sp - 0.2) / 0.8, 1.35) * 0.72);
+                  if (sAlpha > 0.01) {
+                    ctx.save();
+                    for (const sm of st.smokes) {
+                      const dist = stoneR * sm.dist * (0.25 + 1.25 * sEase);
+                      const mx = cx + Math.cos(sm.angle) * dist;
+                      const my = cy + Math.sin(sm.angle) * dist + stoneR * sm.driftY * sp;
+                      const mr = Math.max(2, stoneR * sm.maxR * (0.45 + 1.15 * sEase));
+                      const smg = ctx.createRadialGradient(mx - mr * 0.2, my - mr * 0.2, mr * 0.08, mx, my, mr);
+                      smg.addColorStop(0, `rgba(${smokeLightRgb}, ${sAlpha * 0.95})`);
+                      smg.addColorStop(0.58, `rgba(${smokeDarkRgb}, ${sAlpha * 0.82})`);
+                      smg.addColorStop(1, `rgba(${smokeDarkRgb}, 0)`);
+                      ctx.fillStyle = smg;
+                      ctx.beginPath();
+                      ctx.arc(mx, my, mr, 0, Math.PI * 2);
+                      ctx.fill();
+                    }
+                    ctx.restore();
+                  }
+                }
 
-                const innerWaveR = Math.max(0.5, stoneR * (0.2 + 1.05 * ease));
-                ctx.beginPath();
-                ctx.arc(cx, cy, innerWaveR, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(${ringCoreRgb}, ${(1 - p) * 0.72})`;
-                ctx.lineWidth = Math.max(1, cellSize * 0.045 * (1 - p * 0.7));
-                ctx.stroke();
-                ctx.restore();
-
-                for (const pt of st.particles) {
-                  const dist = stoneR * (0.28 + pt.speed * 1.65 * ease);
-                  const px = cx + Math.cos(pt.angle) * dist;
-                  const py = cy + Math.sin(pt.angle) * dist;
-                  const alpha = Math.max(0, 1 - Math.pow(p, pt.isSmoke ? 1.05 : 1.45));
-                  if (alpha <= 0.01) continue;
-
+                // 2c) 多層ファイアボール（白→黄→橙→深紅へ色温度変化する燃え上がる炎の塊）
+                if (p < 0.72) {
                   ctx.save();
-                  ctx.globalAlpha = alpha;
-                  ctx.translate(px, py);
-                  ctx.rotate(pt.rot + pt.vRot * p);
+                  ctx.globalCompositeOperation = 'lighter';
+                  for (const fb of st.fireballs) {
+                    const fpRaw = (p - fb.delayRatio) / (0.72 - fb.delayRatio);
+                    if (fpRaw <= 0 || fpRaw >= 1) continue;
+                    const fEase = 1 - Math.pow(1 - fpRaw, 3.0);
+                    const dist = stoneR * fb.dist * (0.15 + 1.18 * fEase);
+                    const fx = cx + Math.cos(fb.angle) * dist;
+                    const fy = cy + Math.sin(fb.angle) * dist;
+                    const fr = Math.max(2, stoneR * fb.maxR * (0.45 + 1.18 * fEase) * (1 - fpRaw * 0.35));
+                    const fAlpha = fpRaw < 0.16 ? (fpRaw / 0.16) : Math.pow(1 - (fpRaw - 0.16) / 0.84, 1.5);
+                    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+                    if (fpRaw < 0.35) {
+                      fg.addColorStop(0, `rgba(255, 255, 255, ${fAlpha * 0.96})`);
+                      fg.addColorStop(0.35, `rgba(${ringHotRgb}, ${fAlpha * 0.9})`);
+                      fg.addColorStop(0.72, `rgba(${flameMidRgb}, ${fAlpha * 0.65})`);
+                      fg.addColorStop(1, `rgba(${flameOuterRgb}, 0)`);
+                    } else {
+                      fg.addColorStop(0, `rgba(${ringHotRgb}, ${fAlpha * 0.78})`);
+                      fg.addColorStop(0.45, `rgba(${flameMidRgb}, ${fAlpha * 0.72})`);
+                      fg.addColorStop(0.8, `rgba(${flameOuterRgb}, ${fAlpha * 0.42})`);
+                      fg.addColorStop(1, `rgba(${flameOuterRgb}, 0)`);
+                    }
+                    ctx.fillStyle = fg;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                  ctx.restore();
+                }
 
-                  if (pt.isSpark) {
-                    const sr = Math.max(1.2, stoneR * pt.size * 1.25 * (1 - p * 0.4));
-                    ctx.fillStyle = `rgb(${sparkRgb})`;
-                    ctx.fillRect(-sr, -sr * 0.42, sr * 2, sr * 0.84);
-                  } else if (pt.isSmoke) {
-                    const smR = Math.max(1.5, stoneR * pt.size * (1.2 + 1.15 * ease));
+                // 2d) 炸裂コアフラッシュ＋ギザギザ爆発スターバースト（ひと目で爆発と分かる閃光シルエット）
+                if (p < 0.36) {
+                  const cp = p / 0.36;
+                  const cEase = 1 - Math.pow(1 - cp, 3.2);
+                  ctx.save();
+                  ctx.globalCompositeOperation = 'lighter';
+
+                  // ギザギザの放射状スターバースト多角形
+                  const spikes = st.starSpikes || 10;
+                  const outerR = stoneR * (0.95 + 1.85 * cEase);
+                  const innerR = outerR * (0.36 + 0.14 * cp);
+                  ctx.beginPath();
+                  for (let k = 0; k < spikes * 2; k++) {
+                    const ang = st.starRot + cp * 0.45 + (k * Math.PI) / spikes;
+                    const rad = (k % 2 === 0) ? outerR : innerR;
+                    const px = cx + Math.cos(ang) * rad;
+                    const py = cy + Math.sin(ang) * rad;
+                    if (k === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                  }
+                  ctx.closePath();
+                  const starGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR);
+                  starGrad.addColorStop(0, `rgba(255, 255, 255, ${(1 - cp) * 0.98})`);
+                  starGrad.addColorStop(0.45, `rgba(${ringHotRgb}, ${(1 - cp) * 0.88})`);
+                  starGrad.addColorStop(0.82, `rgba(${flameMidRgb}, ${(1 - cp) * 0.55})`);
+                  starGrad.addColorStop(1, `rgba(${flameOuterRgb}, 0)`);
+                  ctx.fillStyle = starGrad;
+                  ctx.fill();
+
+                  // 中心の純白コア閃光
+                  const coreR = Math.max(1, stoneR * (1.55 * (1 - cp * 0.65)));
+                  const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+                  coreGrad.addColorStop(0, `rgba(255, 255, 255, ${(1 - cp)})`);
+                  coreGrad.addColorStop(0.5, `rgba(${ringHotRgb}, ${(1 - cp) * 0.85})`);
+                  coreGrad.addColorStop(1, `rgba(${flameMidRgb}, 0)`);
+                  ctx.fillStyle = coreGrad;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.restore();
+                }
+
+                // 2e) 各石の二重爆風衝撃波リング
+                if (p < 0.78) {
+                  const rp = p / 0.78;
+                  const rEase = 1 - Math.pow(1 - rp, 3);
+                  ctx.save();
+                  ctx.globalCompositeOperation = 'lighter';
+                  const waveR = Math.max(0.5, stoneR * (0.45 + 2.15 * rEase));
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(${ringPrimaryRgb}, ${(1 - rp) * 0.95})`;
+                  ctx.lineWidth = Math.max(1.8, cellSize * 0.125 * (1 - rp * 0.65));
+                  ctx.stroke();
+
+                  const innerWaveR = Math.max(0.5, stoneR * (0.25 + 1.48 * rEase));
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, innerWaveR, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(${ringHotRgb}, ${(1 - rp) * 0.85})`;
+                  ctx.lineWidth = Math.max(1.2, cellSize * 0.065 * (1 - rp * 0.7));
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                // 2f) 尾を引く高速スパークストリーク＆舞い上がる火の粉
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.lineCap = 'round';
+                for (const sp of st.sparks) {
+                  if (sp.isEmber) {
+                    const eAlpha = Math.max(0, (1 - Math.pow(p, 1.3)) * (0.65 + 0.35 * Math.sin(elapsed * 0.04 + sp.angle * 5)));
+                    if (eAlpha <= 0.01) continue;
+                    const dist = stoneR * (0.35 + sp.speed * 1.15 * ease);
+                    const ex = cx + Math.cos(sp.angle) * dist;
+                    const ey = cy + Math.sin(sp.angle) * dist - stoneR * 0.55 * p;
+                    const er = Math.max(1.4, stoneR * 0.11 * (1 - p * 0.45));
+                    ctx.fillStyle = `rgba(${ringHotRgb}, ${eAlpha})`;
                     ctx.beginPath();
-                    ctx.arc(0, 0, smR, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(${smokeRgb}, 0.55)`;
+                    ctx.arc(ex, ey, er, 0, Math.PI * 2);
                     ctx.fill();
-                  } else {
-                    const shR = Math.max(1.4, stoneR * pt.size * (1 - p * 0.35));
+                  } else if (p < 0.76) {
+                    const spP = p / 0.76;
+                    const spAlpha = Math.max(0, Math.pow(1 - spP, 1.35));
+                    const headDist = stoneR * (0.32 + sp.speed * 1.35 * fastEase);
+                    const tailLen = stoneR * sp.len * (1.25 - spP * 0.85);
+                    const tailDist = Math.max(0, headDist - tailLen);
+                    const hx = cx + Math.cos(sp.angle) * headDist;
+                    const hy = cy + Math.sin(sp.angle) * headDist;
+                    const tx = cx + Math.cos(sp.angle) * tailDist;
+                    const ty = cy + Math.sin(sp.angle) * tailDist;
+                    ctx.strokeStyle = `rgba(${sparkRgb}, ${spAlpha})`;
+                    ctx.lineWidth = Math.max(1.5, stoneR * sp.width * (1.2 - spP * 0.55));
                     ctx.beginPath();
-                    ctx.moveTo(-shR, -shR * 0.5);
-                    ctx.lineTo(shR, -shR * 0.25);
-                    ctx.lineTo(shR * 0.45, shR);
-                    ctx.lineTo(-shR * 0.7, shR * 0.6);
-                    ctx.closePath();
-                    ctx.fillStyle = ef.stoneColor === 'B' ? '#1e293b' : '#f1f5f9';
-                    ctx.fill();
-                    ctx.strokeStyle = ef.stoneColor === 'B'
-                      ? `rgba(${ringPrimaryRgb}, 0.85)`
-                      : 'rgba(100, 116, 139, 0.75)';
-                    ctx.lineWidth = 0.8;
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(hx, hy);
                     ctx.stroke();
                   }
+                }
+                ctx.restore();
+
+                // 2g) 砕け散る石の破片シャード（赤熱エッジ＋放物線軌道）
+                for (const sh of st.shards) {
+                  const shAlpha = Math.max(0, 1 - Math.pow(p, 1.65));
+                  if (shAlpha <= 0.01) continue;
+                  const dist = stoneR * (0.3 + sh.speed * 1.42 * ease);
+                  const px = cx + Math.cos(sh.angle) * dist;
+                  const py = cy + Math.sin(sh.angle) * dist + stoneR * sh.gravity * p * p;
+                  const shR = Math.max(2, stoneR * sh.size * (1.1 - p * 0.38));
+
+                  ctx.save();
+                  ctx.globalAlpha = shAlpha;
+                  ctx.translate(px, py);
+                  ctx.rotate(sh.rot + sh.vRot * p);
+                  ctx.beginPath();
+                  ctx.moveTo(-shR, -shR * 0.55);
+                  ctx.lineTo(shR * 1.05, -shR * 0.25);
+                  ctx.lineTo(shR * 0.52, shR * 0.95);
+                  ctx.lineTo(-shR * 0.72, shR * 0.65);
+                  ctx.closePath();
+                  ctx.fillStyle = ef.stoneColor === 'B' ? '#111827' : '#f8fafc';
+                  ctx.fill();
+                  ctx.strokeStyle = `rgba(${ringPrimaryRgb}, 0.95)`;
+                  ctx.lineWidth = Math.max(1.1, stoneR * 0.055);
+                  ctx.stroke();
                   ctx.restore();
                 }
               }
@@ -5967,6 +6762,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               this.tool = 'score';
               this.hoverPos = null;
               this.stopPlay();
+              this.clearBoardEffects();
             }
           } else {
             if (this.tool !== 'score') {
@@ -6842,6 +7638,19 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               this.ensureSuperkoComputed();
             }
             this.renderBoard();
+          });
+          document.getElementById('captureEffectMode').addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (['absorb', 'explode', 'none'].includes(val)) {
+              this.captureEffectMode = val;
+              this.clearBoardEffects();
+              this.renderBoard();
+              this.saveToStorage();
+              const modeLabel = val === 'absorb'
+                ? 'アゲハマ吸収（標準）'
+                : (val === 'explode' ? '爆発（派手）' : 'なし（演出オフ）');
+              showToast(`石取り演出を「${modeLabel}」に変更しました`, 'info');
+            }
           });
 
           // 整地計算コントロール
