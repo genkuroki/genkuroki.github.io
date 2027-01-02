@@ -469,6 +469,63 @@
       animation: passBadgePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes phase1BadgePulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.78);
+      }
+      35% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 7px rgba(96, 165, 250, 0.22);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 11px rgba(96, 165, 250, 0);
+      }
+    }
+
+    @keyframes phase2BadgePulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.78);
+      }
+      35% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.22);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 11px rgba(52, 211, 153, 0);
+      }
+    }
+
+    .badge-phase1-pulse {
+      animation: phase1BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge-phase2-pulse {
+      animation: phase2BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes phase3BadgePulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.82);
+      }
+      35% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 7px rgba(250, 204, 21, 0.25);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 11px rgba(250, 204, 21, 0);
+      }
+    }
+
+    .badge-phase3-pulse {
+      animation: phase3BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     @keyframes captureBadgePulse {
       0% {
         transform: scale(1);
@@ -631,6 +688,10 @@
     .score-cleanup-legend {
       font-size: 10.5px;
       color: #c4b5fd;
+    }
+    .score-cleanup-legend-orange {
+      font-size: 10.5px;
+      color: #fdba74;
     }
 
     .board-stage {
@@ -1200,9 +1261,8 @@
         <option value="6x6">6×6 (6路)</option>
         <option value="5x5">5×5 (5路)</option>
         <option value="4x4">4×4 (4路)</option>
-        <option value="3x3">3×3 (4路)</option>
-        <option value="2x2">2×2 (4路)</option>
-        <option value="1x1">1×1 (4路)</option>
+        <option value="3x3">3×3 (3路)</option>
+        <option value="2x2">2×2 (2路)</option>
         <option value="custom">カスタム (X×Y)</option>
       </select>
       <div id="customSizeWrap" class="row" style="display:none; gap:4px;" title="横(X) × 縦(Y) を 2〜25 の範囲で指定">
@@ -1282,7 +1342,7 @@
             Cleanup Phases対応：2連続パスで第1→第2へ移行。劫の口の黒×/白×クリックで解除（取り返しは劫の口に2回着手）、第2CU着手ごとに+1目。
           </p>
           <div id="cleanupOptionsBox" class="cleanup-options-box" style="display: none;">
-            <label class="checkbox-label" title="第2クリーンアップ開始時に自石でなく、最終盤面で独立生領域（independent-life-regions）外にある自石1子につき -1目（片ダメ詰め等による+1目稼ぎを相殺）">
+            <label class="checkbox-label" title="第2クリーンアップ中の盤上着手のうち、最終盤面で黒白どちらの独立生領域（independent-life-regions）にも属さない点への着手1回につき -1目（片ダメ詰め等による+1目稼ぎを相殺）">
               <input type="checkbox" id="chkCu2Penalty" checked />
               <span>第2CUダメ詰め -1目補正</span>
             </label>
@@ -1381,14 +1441,14 @@
             <span>変化候補を盤面に表示</span>
           </label>
           <label class="checkbox-label" title="石の配置が過去と一致する空点に赤の×を表示します（着手自体はいつでも可能）">
-            <input type="checkbox" id="chkSuperko" checked />
+            <input type="checkbox" id="chkSuperko" />
             <span>配置的スーパー劫を赤×表示</span>
           </label>
           <div class="row-between" style="gap: 6px;">
             <label for="captureEffectMode" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap;">石取り演出:</label>
             <select id="captureEffectMode" style="flex: 1; min-width: 0;" title="石を取ったときのアニメーションと効果音の種類を選択">
-              <option value="absorb" selected>アゲハマ吸収（標準）</option>
-              <option value="explode">爆発（派手）</option>
+              <option value="explode" selected>爆発（派手）</option>
+              <option value="absorb">アゲハマ吸収（標準）</option>
               <option value="none">なし（演出オフ）</option>
             </select>
           </div>
@@ -1446,7 +1506,7 @@
         </div>
         <div id="scoreCleanupOpts" class="score-cleanup-opts" style="display: none;">
           <span style="font-size: 11px; font-weight: 600; color: #93c5fd;">CU対応整地オプション:</span>
-          <label class="checkbox-label" title="第2CU開始時に自石でなく独立生領域外にある自石1子につき -1目">
+          <label class="checkbox-label" title="第2CU中の盤上着手のうち、最終盤面で黒白どちらの独立生領域にも属さない点への着手1回につき -1目">
             <input type="checkbox" id="chkScoreCu2Penalty" checked />
             <span>第2CUダメ詰め -1目補正</span>
           </label>
@@ -1455,6 +1515,7 @@
             <span>セキ・アタリ空点を自動除外</span>
           </label>
           <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>
+          <span id="scoreCu2PenaltyLegend" class="score-cleanup-legend-orange" style="display: none;">橙×/数字(黒･白): 第2CU-1目補正</span>
         </div>
         <div id="scoreDetail" class="score-detail"></div>
       </div>
@@ -1563,8 +1624,8 @@
           <div class="form-field">
             <label for="shareModeSelect">URL形式</label>
             <select id="shareModeSelect">
-              <option value="query" selected>クエリ形式（?z....）</option>
-              <option value="hash">ハッシュ形式（#z....・長大棋譜向け）</option>
+              <option value="hash" selected>ハッシュ形式（#z....・長大棋譜向け）</option>
+              <option value="query">クエリ形式（?z....）</option>
             </select>
           </div>
           <div class="form-field" style="grid-column: 1 / -1;">
@@ -1900,21 +1961,18 @@
        *   ?sgf=<SGFテキスト>&name=<名前>
        *   ?url=<外部SGF URL>&name=<名前>
        */
-      function parseSgfLocationParams(searchStr, hashStr) {
+      function parseSgfLocationParams(searchStr, hashStr, options = {}) {
         const cleanSearch = String(searchStr || '').replace(/^\?/, '');
         const cleanHash = String(hashStr || '').replace(/^#/, '');
+        const { preferHash = true, hashOnly = false } = options;
 
-        // 1. クエリまたはハッシュが直接 z. / r. で始まる形式
-        if (cleanSearch.startsWith('z.') || cleanSearch.startsWith('r.')) {
-          return { type: 'encoded', value: cleanSearch.split('&')[0] };
-        }
-        if (cleanHash.startsWith('z.') || cleanHash.startsWith('r.')) {
-          return { type: 'encoded', value: cleanHash.split('&')[0] };
-        }
-
-        // 2. パラメータ形式 (?data=, ?sgf=, ?url= および # 互換)
-        for (const str of [cleanSearch, cleanHash]) {
-          if (!str) continue;
+        const parseSingleSource = (str) => {
+          if (!str) return null;
+          // 1. 直接 z. / r. で始まる形式
+          if (str.startsWith('z.') || str.startsWith('r.')) {
+            return { type: 'encoded', value: str.split('&')[0] };
+          }
+          // 2. パラメータ形式 (data=, url=, sgf=)
           const params = new URLSearchParams(str);
           const dataVal = params.get('data');
           if (dataVal) {
@@ -1928,6 +1986,16 @@
           if (sgfVal) {
             return { type: 'raw_sgf', sgf: sgfVal, name: params.get('name') || null };
           }
+          return null;
+        };
+
+        const sources = hashOnly
+          ? [cleanHash]
+          : (preferHash ? [cleanHash, cleanSearch] : [cleanSearch, cleanHash]);
+
+        for (const str of sources) {
+          const parsed = parseSingleSource(str);
+          if (parsed) return parsed;
         }
         return null;
       }
@@ -2452,6 +2520,51 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               gHarm.connect(this.ctx.destination);
               oscHarm.start(now + t.start);
               oscHarm.stop(now + t.start + t.dur + 0.012);
+            }
+          } catch (e) {
+            // 音声再生失敗時は無視
+          }
+        }
+
+        playPhaseTransition(toPhase) {
+          if (!this.enabled) return;
+          if (toPhase !== 1 && toPhase !== 2 && toPhase !== 3) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + 0.11;
+            const notes = toPhase === 1
+              ? [
+                  { start: 0.0, dur: 0.11, f0: 587.33, f1: 659.25, gain: 0.09 },
+                  { start: 0.085, dur: 0.19, f0: 783.99, f1: 880.0, gain: 0.11 }
+                ]
+              : (toPhase === 2
+                ? [
+                    { start: 0.0, dur: 0.1, f0: 659.25, f1: 739.99, gain: 0.09 },
+                    { start: 0.08, dur: 0.11, f0: 880.0, f1: 987.77, gain: 0.1 },
+                    { start: 0.165, dur: 0.22, f0: 1046.5, f1: 1174.66, gain: 0.11 }
+                  ]
+                : [
+                    { start: 0.0, dur: 0.11, f0: 523.25, f1: 587.33, gain: 0.09 },
+                    { start: 0.08, dur: 0.11, f0: 659.25, f1: 783.99, gain: 0.1 },
+                    { start: 0.16, dur: 0.14, f0: 987.77, f1: 1046.5, gain: 0.11 },
+                    { start: 0.25, dur: 0.3, f0: 1318.51, f1: 1318.51, gain: 0.11 }
+                  ]);
+            for (const n of notes) {
+              const osc = this.ctx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(n.f0, now + n.start);
+              osc.frequency.exponentialRampToValueAtTime(n.f1, now + n.start + n.dur);
+
+              const g = this.ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now + n.start);
+              g.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + n.start + n.dur);
+
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + n.start);
+              osc.stop(now + n.start + n.dur + 0.015);
             }
           } catch (e) {
             // 音声再生失敗時は無視
@@ -3043,7 +3156,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
 
         function serializeNode(node) {
           let out = ';';
-          const priority = ['GM','FF','CA','AP','SZ','KM','HA','GN','EV','DT','PB','BR','PW','WR','RE','RU','AB','AW','PL','B','W','MN','N','C'];
+          const priority = ['GM','FF','CA','AP','SZ','KM','HA','GN','EV','DT','PB','BR','PW','WR','RE','RU','AB','AW','AE','PL','B','W','MN','N','C'];
           const keys = Object.keys(node.props).sort((a, b) => {
             const ia = priority.indexOf(a);
             const ib = priority.indexOf(b);
@@ -3054,7 +3167,6 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           });
 
           for (const k of keys) {
-            if (k === 'AE') continue;
             const vals = node.props[k];
             if (!vals || vals.length === 0) continue;
             out += k;
@@ -3370,6 +3482,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           let cleanupConsecutivePasses = 0;
           const cleanupPhasePassedStates = new Set();
           let cu2StartBoard = null;
+          const cu2MoveCounts = new Map();
           const unblockNodeIds = new Set();
 
           const unmarkEmptyBlocked = () => {
@@ -3444,6 +3557,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                   afterConsecutivePass = true;
                 }
 
+                let phaseTransition = null;
                 if (cleanupMode && cleanupPhase < 3) {
                   const curHash = this.boardHash(board);
                   const stateKey = cleanupPhase === 0
@@ -3454,7 +3568,9 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                   cleanupConsecutivePasses++;
 
                   if (cleanupConsecutivePasses >= 2 || repeatedPassFromState) {
+                    const fromPhase = cleanupPhase;
                     cleanupPhase++;
+                    phaseTransition = { from: fromPhase, to: cleanupPhase };
                     cleanupConsecutivePasses = 0;
                     koRecaptureBlocked.clear();
                     cleanupPhasePassedStates.clear();
@@ -3469,6 +3585,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                   y: -1,
                   color,
                   isPass: true,
+                  phaseTransition,
                   isSuicide: false,
                   isUnblock: false,
                   capturedCount: 0,
@@ -3517,6 +3634,13 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
                       }
                       if (cleanupMode && cleanupPhase === 2) {
                         cleanup2Moves[color]++;
+                        const cu2Key = `${pt.x},${pt.y}`;
+                        let cu2Entry = cu2MoveCounts.get(cu2Key);
+                        if (!cu2Entry) {
+                          cu2Entry = { B: 0, W: 0 };
+                          cu2MoveCounts.set(cu2Key, cu2Entry);
+                        }
+                        cu2Entry[color]++;
                       }
 
                       const isKo = (cleanupMode && (cleanupPhase === 1 || cleanupPhase === 2))
@@ -3614,6 +3738,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             koBlockedMouths,
             cleanup2Moves,
             cu2StartBoard,
+            cu2MoveCounts,
             unblockNodeIds
           };
         }
@@ -3781,7 +3906,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           const isCleanupTerritory = rule === 'japanese' && cu2MovesParam !== null;
           const enableCu2DamePenalty = isCleanupTerritory && Boolean(cleanupOptions && cleanupOptions.enableCu2DamePenalty);
           const enableAutoExcludeSekiAtari = isCleanupTerritory && Boolean(cleanupOptions && cleanupOptions.enableAutoExcludeSekiAtari);
-          const cu2StartBoard = (isCleanupTerritory && cleanupOptions && cleanupOptions.cu2StartBoard) ? cleanupOptions.cu2StartBoard : null;
+          const cu2MoveCounts = (isCleanupTerritory && cleanupOptions && cleanupOptions.cu2MoveCounts) ? cleanupOptions.cu2MoveCounts : null;
           const ilrInfo = (enableCu2DamePenalty || enableAutoExcludeSekiAtari)
             ? this.computeIndependentLifeRegions(work)
             : null;
@@ -3854,17 +3979,18 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
 
           let cu2PenaltyB = 0;
           let cu2PenaltyW = 0;
-          if (enableCu2DamePenalty && cu2StartBoard && ilrInfo) {
-            for (let y = 0; y < height; y++) {
-              for (let x = 0; x < width; x++) {
-                const c = work[y][x];
-                if (!c) continue;
-                const key = `${x},${y}`;
-                if (c === 'B' && cu2StartBoard[y][x] !== 'B' && !ilrInfo.ilrB.has(key)) {
-                  cu2PenaltyB++;
-                } else if (c === 'W' && cu2StartBoard[y][x] !== 'W' && !ilrInfo.ilrW.has(key)) {
-                  cu2PenaltyW++;
-                }
+          const cu2PenaltyPoints = new Map();
+          if (enableCu2DamePenalty && cu2MoveCounts && ilrInfo) {
+            for (const [key, counts] of cu2MoveCounts.entries()) {
+              if (!counts) continue;
+              const bCnt = counts.B || 0;
+              const wCnt = counts.W || 0;
+              if (bCnt <= 0 && wCnt <= 0) continue;
+              // 黒白どちらの独立生領域にも属さない点 (!ilrB && !ilrW) のみを補正対象に限定
+              if (!ilrInfo.ilrB.has(key) && !ilrInfo.ilrW.has(key)) {
+                cu2PenaltyB += bCnt;
+                cu2PenaltyW += wCnt;
+                cu2PenaltyPoints.set(key, { B: bCnt, W: wCnt });
               }
             }
           }
@@ -3923,7 +4049,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             diff,
             territoryMap,
             excludedPoints,
-            autoExcludedPoints
+            autoExcludedPoints,
+            cu2PenaltyPoints
           };
         }
       }
@@ -4002,7 +4129,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.autoExcludeSekiAtari = true;
           this.root = this.createEmptyRoot(19, 19);
           this.currentNode = this.root;
-          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: true, cleanupMode: this.cleanupMode });
+          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: false, cleanupMode: this.cleanupMode });
 
           // 編集状態
           this.tool = 'play';
@@ -4016,8 +4143,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.showCoords = true;
           this.coordStyle = 'intl';
           this.showVarGuide = true;
-          this.showSuperko = true;
-          this.captureEffectMode = 'absorb'; // 'absorb' | 'explode' | 'none'
+          this.showSuperko = false;
+          this.captureEffectMode = 'explode'; // 'explode' | 'absorb' | 'none'
 
           // 整地状態
           this.scoreRule = 'japanese';
@@ -4042,9 +4169,10 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           this.playTimer = null;
           this.playIntervalMs = 1000;
 
-          // 盤面エフェクト（unblock-ko-recapture 解除・パス演出）管理
+          // 盤面エフェクト（unblock-ko-recapture 解除・パス・CUフェーズ移行演出）管理
           this.unblockEffects = [];
           this.passEffects = [];
+          this.phaseEffects = [];
           this.captureEffects = [];
           this.absorbEffects = [];
           this.unblockAnimFrame = null;
@@ -4217,8 +4345,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
         }
 
         /* ----- URLパラメータ・外部SGF読み込み / 共有URL生成 ----- */
-        async loadFromInitialLocation() {
-          const spec = parseSgfLocationParams(window.location.search, window.location.hash);
+        async loadFromInitialLocation(options = {}) {
+          const spec = parseSgfLocationParams(window.location.search, window.location.hash, options);
           if (!spec) return;
           try {
             if (spec.type === 'encoded') {
@@ -4385,11 +4513,27 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           }
         }
 
+        classifyRuRule(ruRaw) {
+          const ru = String(ruRaw || '').trim();
+          if (!ru) return 'unknown';
+          if (/new[\s_-]*chinese|新中国|button/i.test(ru)) {
+            return 'new_chinese';
+          }
+          if (/(chinese|中国|area|面積|数子|\bcn\b|\baga\b|\bbga\b|british|french|\bffg\b|\bnz\b|new[\s_-]*zealand|ニュージーランド|\bing\b|\bgoe\b|\bsst\b|応氏|tromp[\s_-]*taylor|\btt\b|stone[\s_-]*scoring|ancient|古碁)/i.test(ru)) {
+            return 'area';
+          }
+          if (/(japanese|日本|\bjp\b|korean|韓国|\bkr\b|territory|陣地|地ルール|^地$|拡張日本|準日本|extended[\s_-]*japanese|semi[\s_-]*japanese|クリーンアップ対応|CU対応|cleanup|igs|pandanet|tygem|wbaduk|cyberoro)/i.test(ru)) {
+            return 'territory';
+          }
+          return 'unknown';
+        }
+
         detectDefaultScoreRule() {
           const ru = String(this.root.getProp('RU') || '').trim();
-          if (/new\s*chinese|新中国/i.test(ru)) {
+          const ruType = this.classifyRuRule(ru);
+          if (ruType === 'new_chinese') {
             this.scoreRule = 'new_chinese';
-          } else if (/chinese|中国|area/i.test(ru)) {
+          } else if (ruType === 'area') {
             this.scoreRule = 'chinese';
           } else if (!this.cleanupMode && /extended[\s_-]*japanese|semi[\s_-]*japanese|拡張日本|準日本/i.test(ru)) {
             this.scoreRule = 'semi_japanese';
@@ -4410,28 +4554,72 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           }
 
           const ru = String(this.root.getProp('RU') || '').trim();
-          const isJapaneseRu = /^(japanese|jp|日本)/i.test(ru) || (/(クリーンアップ対応|CU対応|cleanup)/i.test(ru) && !/(chinese|中国|area)/i.test(ru));
+          const ruType = this.classifyRuRule(ru);
 
-          if (isJapaneseRu && (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese')) {
-            const initStones = GoEngine.countInitialStones(this.root);
-            const initTurn = GoEngine.getInitialTurn(this.root);
-            const diffPart = initStones.diff === 0
-              ? ''
-              : (initStones.diff > 0 ? `+石差${initStones.diff}` : `-石差${Math.abs(initStones.diff)}`);
+          if (ruType === 'territory') {
+            if (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese') {
+              const initStones = GoEngine.countInitialStones(this.root);
+              const initTurn = GoEngine.getInitialTurn(this.root);
+              const diffPart = initStones.diff === 0
+                ? ''
+                : (initStones.diff > 0 ? `+石差${initStones.diff}` : `-石差${Math.abs(initStones.diff)}`);
 
-            if (this.scoreRule === 'chinese') {
-              const turnBonus = initTurn === 'B' ? 1 : 0;
-              const komi = baseKm + initStones.diff + turnBonus;
+              if (this.scoreRule === 'chinese') {
+                const turnBonus = initTurn === 'B' ? 1 : 0;
+                const komi = baseKm + initStones.diff + turnBonus;
+                return {
+                  komi,
+                  detail: `KM${formatScoreNum(baseKm)}${diffPart}+${turnBonus}`
+                };
+              } else {
+                const turnBonus = initTurn === 'B' ? 0.5 : -0.5;
+                const komi = baseKm + initStones.diff + turnBonus;
+                return {
+                  komi,
+                  detail: `KM${formatScoreNum(baseKm)}${diffPart}${turnBonus > 0 ? '+0.5' : '-0.5'}`
+                };
+              }
+            }
+          } else if (ruType === 'area') {
+            if (this.scoreRule === 'japanese' || this.scoreRule === 'semi_japanese') {
+              const initStones = GoEngine.countInitialStones(this.root);
+              const initTurn = GoEngine.getInitialTurn(this.root);
+              const invDiffPart = initStones.diff === 0
+                ? ''
+                : (initStones.diff > 0 ? `-石差${initStones.diff}` : `+石差${Math.abs(initStones.diff)}`);
+              const turnPenalty = initTurn === 'B' ? 1 : 0;
+              const komi = baseKm - initStones.diff - turnPenalty;
               return {
                 komi,
-                detail: `KM${formatScoreNum(baseKm)}${diffPart}+${turnBonus}`
+                detail: `KM${formatScoreNum(baseKm)}${invDiffPart}-${turnPenalty}`
               };
-            } else {
-              const turnBonus = initTurn === 'B' ? 0.5 : -0.5;
-              const komi = baseKm + initStones.diff + turnBonus;
+            }
+            if (this.scoreRule === 'new_chinese') {
+              const komi = baseKm - 0.5;
               return {
                 komi,
-                detail: `KM${formatScoreNum(baseKm)}${diffPart}${turnBonus > 0 ? '+0.5' : '-0.5'}`
+                detail: `KM${formatScoreNum(baseKm)}-0.5`
+              };
+            }
+          } else if (ruType === 'new_chinese') {
+            if (this.scoreRule === 'japanese' || this.scoreRule === 'semi_japanese') {
+              const initStones = GoEngine.countInitialStones(this.root);
+              const initTurn = GoEngine.getInitialTurn(this.root);
+              const invDiffPart = initStones.diff === 0
+                ? ''
+                : (initStones.diff > 0 ? `-石差${initStones.diff}` : `+石差${Math.abs(initStones.diff)}`);
+              const turnOffset = initTurn === 'B' ? -0.5 : 0.5;
+              const komi = baseKm - initStones.diff + turnOffset;
+              return {
+                komi,
+                detail: `KM${formatScoreNum(baseKm)}${invDiffPart}${turnOffset > 0 ? '+0.5' : '-0.5'}`
+              };
+            }
+            if (this.scoreRule === 'chinese') {
+              const komi = baseKm + 0.5;
+              return {
+                komi,
+                detail: `KM${formatScoreNum(baseKm)}+0.5`
               };
             }
           }
@@ -4654,6 +4842,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
 
             const scoreCleanupOptsEl = document.getElementById('scoreCleanupOpts');
             const scoreAutoLegendEl = document.getElementById('scoreAutoExcludeLegend');
+            const scoreCu2PenaltyLegendEl = document.getElementById('scoreCu2PenaltyLegend');
             const showCleanupScoreOpts = this.cleanupMode && this.scoreRule === 'japanese';
             if (scoreCleanupOptsEl) {
               scoreCleanupOptsEl.style.display = showCleanupScoreOpts ? 'flex' : 'none';
@@ -4671,6 +4860,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               this.cleanupMode ? this.state.cleanup2Moves : null,
               this.cleanupMode ? {
                 cu2StartBoard: this.state.cu2StartBoard,
+                cu2MoveCounts: this.state.cu2MoveCounts,
                 enableCu2DamePenalty: this.cu2DamePenalty,
                 enableAutoExcludeSekiAtari: this.autoExcludeSekiAtari
               } : null
@@ -4679,6 +4869,9 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
 
             if (scoreAutoLegendEl) {
               scoreAutoLegendEl.style.display = (showCleanupScoreOpts && this.autoExcludeSekiAtari) ? 'inline' : 'none';
+            }
+            if (scoreCu2PenaltyLegendEl) {
+              scoreCu2PenaltyLegendEl.style.display = (showCleanupScoreOpts && this.cu2DamePenalty) ? 'inline' : 'none';
             }
 
             const komiSuffix = komiInfo.detail ? `(${komiInfo.detail})` : '';
@@ -4772,6 +4965,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
         clearBoardEffects() {
           this.unblockEffects = [];
           this.passEffects = [];
+          this.phaseEffects = [];
           this.captureEffects = [];
           this.absorbEffects = [];
           if (this.unblockAnimFrame) {
@@ -4791,6 +4985,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             const now = performance.now();
             this.unblockEffects = this.unblockEffects.filter(ef => (now - ef.startedAt) < ef.duration);
             this.passEffects = this.passEffects.filter(ef => (now - ef.startedAt) < ef.duration);
+            this.phaseEffects = this.phaseEffects.filter(ef => (now - ef.startedAt) < ef.duration);
             this.captureEffects = this.captureEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);
             this.absorbEffects = this.absorbEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);
             this.renderBoard();
@@ -4798,6 +4993,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             if (
               this.unblockEffects.length > 0 ||
               this.passEffects.length > 0 ||
+              this.phaseEffects.length > 0 ||
               this.captureEffects.length > 0 ||
               this.absorbEffects.length > 0
             ) {
@@ -4841,6 +5037,31 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             el.classList.remove('badge-pass-pulse');
             void el.offsetWidth;
             el.classList.add('badge-pass-pulse');
+          }
+        }
+
+        triggerPhaseEffect(fromPhase, toPhase) {
+          if (!(
+            (fromPhase === 0 && toPhase === 1) ||
+            (fromPhase === 1 && toPhase === 2) ||
+            (fromPhase === 2 && toPhase === 3)
+          )) return;
+          this.phaseEffects = [{
+            fromPhase,
+            toPhase,
+            startedAt: performance.now(),
+            duration: toPhase === 3 ? 1420 : 1280
+          }];
+          this.ensureBoardAnimLoop();
+
+          const phaseBadge = document.getElementById('statusCleanupPhase');
+          if (phaseBadge) {
+            phaseBadge.classList.remove('badge-phase1-pulse', 'badge-phase2-pulse', 'badge-phase3-pulse');
+            void phaseBadge.offsetWidth;
+            const pulseClass = toPhase === 1
+              ? 'badge-phase1-pulse'
+              : (toPhase === 2 ? 'badge-phase2-pulse' : 'badge-phase3-pulse');
+            phaseBadge.classList.add(pulseClass);
           }
         }
 
@@ -5269,6 +5490,16 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           if (lastMove.isPass) {
             this.sound.playPass();
             this.triggerPassEffect(lastMove.color, this.state.nextTurn);
+            if (
+              this.cleanupMode &&
+              lastMove.phaseTransition &&
+              ((lastMove.phaseTransition.from === 0 && lastMove.phaseTransition.to === 1) ||
+               (lastMove.phaseTransition.from === 1 && lastMove.phaseTransition.to === 2) ||
+               (lastMove.phaseTransition.from === 2 && lastMove.phaseTransition.to === 3))
+            ) {
+              this.sound.playPhaseTransition(lastMove.phaseTransition.to);
+              this.triggerPhaseEffect(lastMove.phaseTransition.from, lastMove.phaseTransition.to);
+            }
             return;
           }
           if (lastMove.isUnblock) {
@@ -5509,7 +5740,7 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
 
           // 7. 整地モード中の地・除外空点表示
           if (isScoring) {
-            const { territoryMap, excludedPoints, autoExcludedPoints } = this.lastScoreResult;
+            const { territoryMap, excludedPoints, autoExcludedPoints, cu2PenaltyPoints } = this.lastScoreResult;
             const sqHalf = cellSize * 0.19;
             for (const [key, side] of territoryMap.entries()) {
               const [x, y] = key.split(',').map(Number);
@@ -5554,6 +5785,115 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               ctx.lineTo(cx - xr, cy + xr);
               ctx.stroke();
               ctx.restore();
+            }
+
+            // CU対応ルールによる第2CUダメ詰め -1目補正マーカー（片方のみ: 橙×/回数、黒白双方: 橙背景に黒回数・白回数）
+            if (cu2PenaltyPoints && cu2PenaltyPoints.size > 0) {
+              for (const [key, entry] of cu2PenaltyPoints.entries()) {
+                if (!entry) continue;
+                const bCnt = typeof entry === 'number' ? entry : (entry.B || 0);
+                const wCnt = typeof entry === 'number' ? 0 : (entry.W || 0);
+                const totalCnt = bCnt + wCnt;
+                if (totalCnt <= 0) continue;
+                const [x, y] = key.split(',').map(Number);
+                const cx = margin + x * cellSize;
+                const cy = margin + y * cellSize;
+                ctx.save();
+
+                if (bCnt > 0 && wCnt > 0) {
+                  // 同一座標に黒・白双方が第2CU中にダメ詰めした場合：橙背景に黒回数(黒字)と白回数(白字)を併記
+                  const bText = String(bCnt);
+                  const wText = String(wCnt);
+                  const maxDigits = Math.max(bText.length, wText.length);
+                  const pillH = Math.max(14, Math.round(cellSize * 0.46));
+                  let fontSize = Math.max(8, Math.round(pillH * (maxDigits >= 2 ? 0.56 : 0.68)));
+                  const sepGap = Math.max(5, Math.round(cellSize * 0.14));
+                  const padX = Math.max(4, Math.round(cellSize * 0.11));
+                  const maxPillW = Math.max(pillH * 1.3, cellSize * 0.94);
+
+                  ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+                  let bW = ctx.measureText(bText).width;
+                  let wW = ctx.measureText(wText).width;
+                  while (fontSize > 7 && (padX * 2 + bW + sepGap + wW) > maxPillW) {
+                    fontSize--;
+                    ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+                    bW = ctx.measureText(bText).width;
+                    wW = ctx.measureText(wText).width;
+                  }
+                  const contentW = bW + sepGap + wW;
+                  const pillW = Math.min(maxPillW, Math.max(pillH * 1.28, padX * 2 + contentW));
+                  const bx = cx - pillW / 2;
+                  const by = cy - pillH / 2;
+                  const pr = Math.min(pillH / 2, pillW / 2);
+
+                  ctx.beginPath();
+                  ctx.moveTo(bx + pr, by);
+                  ctx.lineTo(bx + pillW - pr, by);
+                  ctx.arc(bx + pillW - pr, cy, pr, -Math.PI / 2, Math.PI / 2, false);
+                  ctx.lineTo(bx + pr, by + pillH);
+                  ctx.arc(bx + pr, cy, pr, Math.PI / 2, Math.PI * 1.5, false);
+                  ctx.closePath();
+                  ctx.fillStyle = 'rgba(249, 115, 22, 0.95)';
+                  ctx.fill();
+                  ctx.strokeStyle = '#7c2d12';
+                  ctx.lineWidth = 1.6;
+                  ctx.stroke();
+
+                  const startX = cx - contentW / 2;
+                  const divX = startX + bW + sepGap / 2;
+                  ctx.beginPath();
+                  ctx.moveTo(divX, cy - pillH * 0.27);
+                  ctx.lineTo(divX, cy + pillH * 0.27);
+                  ctx.strokeStyle = 'rgba(124, 45, 18, 0.45)';
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  // 黒の回数（黒文字）
+                  ctx.fillStyle = '#09090b';
+                  ctx.fillText(bText, startX + bW / 2, cy + 0.5);
+                  // 白の回数（白文字・極薄縁取りで視認性確保）
+                  const wCenterX = startX + bW + sepGap + wW / 2;
+                  ctx.strokeStyle = 'rgba(67, 20, 7, 0.65)';
+                  ctx.lineWidth = Math.max(1.2, fontSize * 0.14);
+                  ctx.lineJoin = 'round';
+                  ctx.strokeText(wText, wCenterX, cy + 0.5);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillText(wText, wCenterX, cy + 0.5);
+                } else {
+                  const r = cellSize * 0.24;
+                  ctx.beginPath();
+                  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                  ctx.fillStyle = 'rgba(67, 20, 7, 0.88)';
+                  ctx.fill();
+                  ctx.strokeStyle = '#f97316';
+                  ctx.lineWidth = 1.8;
+                  ctx.stroke();
+
+                  if (totalCnt >= 2) {
+                    const numText = String(totalCnt);
+                    const fontSize = Math.max(9, Math.round(r * (numText.length >= 2 ? 1.12 : 1.38)));
+                    ctx.fillStyle = '#fb923c';
+                    ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(numText, cx, cy + 0.5);
+                  } else {
+                    const xr = r * 0.55;
+                    ctx.strokeStyle = '#fb923c';
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - xr, cy - xr);
+                    ctx.lineTo(cx + xr, cy + xr);
+                    ctx.moveTo(cx + xr, cy - xr);
+                    ctx.lineTo(cx - xr, cy + xr);
+                    ctx.stroke();
+                  }
+                }
+                ctx.restore();
+              }
             }
 
             // CU対応ルールによる自動除外空点マーカー（セキの目・アタリ連隣接空点等）
@@ -6352,6 +6692,127 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             }
           }
 
+          // 12b. CU対応モード フェーズ移行時の視覚演出（パスと同じスタイル：外枠パルス＋中央スライドピル）
+          if (!isScoring && this.phaseEffects && this.phaseEffects.length > 0) {
+            const now = performance.now();
+            const gridX = margin;
+            const gridY = margin;
+            const gridW = (width - 1) * cellSize;
+            const gridH = (height - 1) * cellSize;
+
+            for (const ef of this.phaseEffects) {
+              const p = Math.max(0, Math.min(1, (now - ef.startedAt) / ef.duration));
+              const easeOut = 1 - Math.pow(1 - p, 3);
+              const alpha = p < 0.12
+                ? (p / 0.12)
+                : (p < 0.68 ? 1 : Math.max(0, 1 - (p - 0.68) / 0.32));
+              if (alpha <= 0.01) continue;
+
+              const isToCu1 = ef.toPhase === 1;
+              const isToCu2 = ef.toPhase === 2;
+              const accentRgb = isToCu1 ? '96, 165, 250' : (isToCu2 ? '52, 211, 153' : '250, 204, 21');
+              const fromText = isToCu1 ? 'メイン' : (isToCu2 ? '第1CU' : '第2CU');
+              const toText = isToCu1 ? '第1CU' : (isToCu2 ? '第2CU (+1目)' : '終局');
+              const fromColor = isToCu1 ? '#cbd5e1' : (isToCu2 ? '#bfdbfe' : '#a7f3d0');
+              const arrowColor = isToCu1 ? '#38bdf8' : (isToCu2 ? '#34d399' : '#facc15');
+              const toColor = isToCu1 ? '#bfdbfe' : (isToCu2 ? '#a7f3d0' : '#fef08a');
+              const dotFill = isToCu1 ? '#60a5fa' : (isToCu2 ? '#34d399' : '#facc15');
+
+              ctx.save();
+
+              const borderAlpha = Math.max(0, (1 - p) * 0.9);
+              if (borderAlpha > 0.01) {
+                const pad = Math.max(4, Math.min(12, cellSize * 0.25)) + easeOut * 6;
+                ctx.strokeStyle = `rgba(${accentRgb}, ${borderAlpha})`;
+                ctx.lineWidth = Math.max(2.6, Math.min(5.2, canvasW * 0.0085));
+                ctx.strokeRect(
+                  Math.max(2, gridX - pad),
+                  Math.max(2, gridY - pad),
+                  Math.min(canvasW - 4, gridW + pad * 2),
+                  Math.min(canvasH - 4, gridH + pad * 2)
+                );
+              }
+
+              ctx.globalAlpha = alpha;
+              const scale = Math.max(0.68, Math.min(1.15, Math.min(canvasW, canvasH) / 420));
+              const fontSize = Math.round(15 * scale);
+              const arrowFontSize = Math.round(15 * scale);
+              const dotR = Math.round(5.5 * scale);
+              const gap = Math.round(9 * scale);
+              const padX = Math.round(18 * scale);
+              const pillH = Math.round(40 * scale);
+
+              ctx.font = `700 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              const fromW = ctx.measureText(fromText).width;
+              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              const toW = ctx.measureText(toText).width;
+              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;
+              const arrowW = ctx.measureText('→').width;
+
+              const pillW = padX * 2 + dotR * 2 + gap + fromW + gap + arrowW + gap + toW;
+              const slideX = (-12 + 24 * easeOut) * scale;
+              const centerX = canvasW / 2 + slideX;
+              const hasPassOverlap = this.passEffects && this.passEffects.length > 0;
+              const centerY = hasPassOverlap ? (canvasH / 2 + Math.round(25 * scale)) : (canvasH / 2);
+              const bx = centerX - pillW / 2;
+              const by = centerY - pillH / 2;
+              const pillR = Math.min(pillH / 2, pillW / 2);
+
+              const tracePillPath = () => {
+                ctx.beginPath();
+                ctx.moveTo(bx + pillR, by);
+                ctx.lineTo(bx + pillW - pillR, by);
+                ctx.arc(bx + pillW - pillR, centerY, pillR, -Math.PI / 2, Math.PI / 2, false);
+                ctx.lineTo(bx + pillR, by + pillH);
+                ctx.arc(bx + pillR, centerY, pillR, Math.PI / 2, Math.PI * 1.5, false);
+                ctx.closePath();
+              };
+
+              ctx.save();
+              ctx.shadowColor = 'rgba(15, 23, 42, 0.48)';
+              ctx.shadowBlur = 14 * scale;
+              ctx.shadowOffsetY = 4 * scale;
+              tracePillPath();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+              ctx.fill();
+              ctx.restore();
+
+              tracePillPath();
+              ctx.strokeStyle = `rgba(${accentRgb}, 0.92)`;
+              ctx.lineWidth = Math.max(1.8, 2 * scale);
+              ctx.stroke();
+
+              let curX = bx + padX + dotR;
+              ctx.beginPath();
+              ctx.arc(curX, centerY, dotR, 0, Math.PI * 2);
+              ctx.fillStyle = dotFill;
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              curX += dotR + gap;
+
+              ctx.font = `700 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = fromColor;
+              ctx.fillText(fromText, curX, centerY + 0.5);
+              curX += fromW + gap;
+
+              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;
+              ctx.fillStyle = arrowColor;
+              const arrowShift = (-2 + 4 * easeOut) * scale;
+              ctx.fillText('→', curX + arrowShift, centerY + 0.5);
+              curX += arrowW + gap;
+
+              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;
+              ctx.fillStyle = toColor;
+              ctx.fillText(toText, curX, centerY + 0.5);
+
+              ctx.restore();
+            }
+          }
+
           // 13. パス実行時の視覚演出（音OFFでも手番の受け渡しが明確に分かる盤面パルス＋中央バナー）
           if (!isScoring && this.passEffects && this.passEffects.length > 0) {
             const now = performance.now();
@@ -6403,7 +6864,8 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               const pillW = padX * 2 + iconR * 2 + gap + passW + gap + arrowW + gap + iconR * 2;
               const slideX = (-12 + 24 * easeOut) * scale;
               const centerX = canvasW / 2 + slideX;
-              const centerY = canvasH / 2;
+              const hasPhaseOverlap = this.phaseEffects && this.phaseEffects.length > 0;
+              const centerY = hasPhaseOverlap ? (canvasH / 2 - Math.round(25 * scale)) : (canvasH / 2);
               const bx = centerX - pillW / 2;
               const by = centerY - pillH / 2;
               const br = pillH / 2;
@@ -6951,6 +7413,9 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
               }
             } else {
               const node = this.ensureSetupNode();
+              node.removeCoord('AB', sgfCoord, width, height);
+              node.removeCoord('AW', sgfCoord, width, height);
+              node.removeCoord('AE', sgfCoord, width, height);
               node.addPropValue(this.tool, sgfCoord);
               this.sound.playStone();
             }
@@ -7026,6 +7491,15 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
           }
           this.sound.playPass();
           this.triggerPassEffect(nextTurn, this.state.nextTurn);
+          if (
+            this.cleanupMode &&
+            ((prevPhase === 0 && this.state.cleanupPhase === 1) ||
+             (prevPhase === 1 && this.state.cleanupPhase === 2) ||
+             (prevPhase === 2 && this.state.cleanupPhase === 3))
+          ) {
+            this.sound.playPhaseTransition(this.state.cleanupPhase);
+            this.triggerPhaseEffect(prevPhase, this.state.cleanupPhase);
+          }
 
           if (this.cleanupMode && this.state.cleanupPhase > prevPhase) {
             if (this.state.cleanupPhase === 1) {
@@ -7975,10 +8449,10 @@ AW[bb][ca][db][cc][dd][de][df][dg][eb][ec][ed][ea][af][ge][gg]
             }
           });
 
-          // ハッシュ共有URLの同一タブ切替対応
+          // ハッシュ共有URLの同一タブ切替対応（クエリ付きURLでもハッシュ側のみを評価）
           window.addEventListener('hashchange', () => {
             if (window.location.hash) {
-              this.loadFromInitialLocation();
+              this.loadFromInitialLocation({ hashOnly: true });
             }
           });
 

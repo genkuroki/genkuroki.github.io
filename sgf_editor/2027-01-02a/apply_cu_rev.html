@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sgf_editor.html CU対応モード改良パッチ適用ツール（Node不要）</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 24px;
+      line-height: 1.6;
+    }
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 22px;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 10px;
+      color: #38bdf8;
+    }
+    p, li {
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 16px 0;
+      padding: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    button.download {
+      background: #059669;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow: auto;
+      color: #e2e8f0;
+    }
+    .ok { color: #4ade80; }
+    .err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>sgf_editor.html CU対応モード改良ツール（ブラウザ単体・Node不要）</h1>
+    <p>お手元の <code>sgf_editor.html</code> に以下の改良を厳密チェック付きで適用し、構文検証後に新しいファイルとしてダウンロードします。</p>
+    <ul>
+      <li><strong>メイン → 第1CU / 第1CU → 第2CU 移行時の視覚・音声演出</strong>：パス実行時・棋譜送り／自動再生時ともに、パスと同じスライドピル＋盤面外枠パルス（青／緑）＋ステータスバッジパルス＋上昇チャイムを表示（パスバナーと同時表示時は上下に自動配置）。</li>
+      <li><strong>整地計算時の「第2CUダメ詰め -1目補正」盤面マーカー</strong>：紫×と同スタイルの<strong>橙×</strong>を表示し、同一の点に2回以上施される場合は<strong>橙色の回数数字</strong>を表示。整地バナーに凡例も連動表示。</li>
+    </ul>
+
+    <div class="controls">
+      <input type="file" id="fileInput" accept=".html,text/html" />
+      <button id="btnApply" disabled>改良を適用して検証</button>
+      <button id="btnDownload" class="download" disabled>改良版 sgf_editor.html をダウンロード</button>
+    </div>
+
+    <div id="status"></div>
+    <pre id="log">sgf_editor.html を選択してください。</pre>
+  </div>
+
+  <script>
+    (function () {
+      const fileInput = document.getElementById('fileInput');
+      const btnApply = document.getElementById('btnApply');
+      const btnDownload = document.getElementById('btnDownload');
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+
+      let sourceText = null;
+      let outputText = null;
+      let outputName = 'sgf_editor.html';
+
+      const replacements = [
+        {
+          label: '1. CSS: フェーズ移行バッジパルスアニメーション追加',
+          from: [
+            '    .badge-pass-pulse {',
+            '      animation: passBadgePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }'
+          ].join('\n'),
+          to: [
+            '    .badge-pass-pulse {',
+            '      animation: passBadgePulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }',
+            '',
+            '    @keyframes phase1BadgePulse {',
+            '      0% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.78);',
+            '      }',
+            '      35% {',
+            '        transform: scale(1.07);',
+            '        box-shadow: 0 0 0 7px rgba(96, 165, 250, 0.22);',
+            '      }',
+            '      100% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 11px rgba(96, 165, 250, 0);',
+            '      }',
+            '    }',
+            '',
+            '    @keyframes phase2BadgePulse {',
+            '      0% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.78);',
+            '      }',
+            '      35% {',
+            '        transform: scale(1.07);',
+            '        box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.22);',
+            '      }',
+            '      100% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 11px rgba(52, 211, 153, 0);',
+            '      }',
+            '    }',
+            '',
+            '    .badge-phase1-pulse {',
+            '      animation: phase1BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }',
+            '',
+            '    .badge-phase2-pulse {',
+            '      animation: phase2BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }'
+          ].join('\n')
+        },
+        {
+          label: '2. CSS: 橙×/数字凡例スタイル追加',
+          from: [
+            '    .score-cleanup-legend {',
+            '      font-size: 10.5px;',
+            '      color: #c4b5fd;',
+            '    }'
+          ].join('\n'),
+          to: [
+            '    .score-cleanup-legend {',
+            '      font-size: 10.5px;',
+            '      color: #c4b5fd;',
+            '    }',
+            '    .score-cleanup-legend-orange {',
+            '      font-size: 10.5px;',
+            '      color: #fdba74;',
+            '    }'
+          ].join('\n')
+        },
+        {
+          label: '3. HTML: 整地バナーに橙×/数字凡例を追加',
+          from: '          <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>',
+          to: [
+            '          <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>',
+            '          <span id="scoreCu2PenaltyLegend" class="score-cleanup-legend-orange" style="display: none;">橙×/数字: 第2CU-1目補正</span>'
+          ].join('\n')
+        },
+        {
+          label: '4. JS: SoundEngine.playPhaseTransition 追加',
+          from: [
+            '            }',
+            '          } catch (e) {',
+            '            // 音声再生失敗時は無視',
+            '          }',
+            '        }',
+            '',
+            '        playPass() {'
+          ].join('\n'),
+          to: [
+            '            }',
+            '          } catch (e) {',
+            '            // 音声再生失敗時は無視',
+            '          }',
+            '        }',
+            '',
+            '        playPhaseTransition(toPhase) {',
+            '          if (!this.enabled) return;',
+            '          if (toPhase !== 1 && toPhase !== 2) return;',
+            '          try {',
+            '            this.init();',
+            '            if (!this.ctx) return;',
+            '            const now = this.ctx.currentTime + 0.11;',
+            '            const notes = toPhase === 1',
+            '              ? [',
+            '                  { start: 0.0, dur: 0.11, f0: 587.33, f1: 659.25, gain: 0.09 },',
+            '                  { start: 0.085, dur: 0.19, f0: 783.99, f1: 880.0, gain: 0.11 }',
+            '                ]',
+            '              : [',
+            '                  { start: 0.0, dur: 0.1, f0: 659.25, f1: 739.99, gain: 0.09 },',
+            '                  { start: 0.08, dur: 0.11, f0: 880.0, f1: 987.77, gain: 0.1 },',
+            '                  { start: 0.165, dur: 0.22, f0: 1046.5, f1: 1174.66, gain: 0.11 }',
+            '                ];',
+            '            for (const n of notes) {',
+            '              const osc = this.ctx.createOscillator();',
+            '              osc.type = \'sine\';',
+            '              osc.frequency.setValueAtTime(n.f0, now + n.start);',
+            '              osc.frequency.exponentialRampToValueAtTime(n.f1, now + n.start + n.dur);',
+            '',
+            '              const g = this.ctx.createGain();',
+            '              g.gain.setValueAtTime(0.0001, now + n.start);',
+            '              g.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.012);',
+            '              g.gain.exponentialRampToValueAtTime(0.0008, now + n.start + n.dur);',
+            '',
+            '              osc.connect(g);',
+            '              g.connect(this.ctx.destination);',
+            '              osc.start(now + n.start);',
+            '              osc.stop(now + n.start + n.dur + 0.015);',
+            '            }',
+            '          } catch (e) {',
+            '            // 音声再生失敗時は無視',
+            '          }',
+            '        }',
+            '',
+            '        playPass() {'
+          ].join('\n')
+        },
+        {
+          label: '5. JS: GoEngine.computeState でフェーズ移行情報を lastMove に記録',
+          from: [
+            '                if (cleanupMode && cleanupPhase < 3) {',
+            '                  const curHash = this.boardHash(board);',
+            '                  const stateKey = cleanupPhase === 0',
+            '                    ? `${curHash}|${color}`',
+            '                    : `${curHash}|${this.serializeBlockedSet(koRecaptureBlocked)}|${color}`;',
+            '                  const repeatedPassFromState = cleanupPhasePassedStates.has(stateKey);',
+            '                  cleanupPhasePassedStates.add(stateKey);',
+            '                  cleanupConsecutivePasses++;',
+            '',
+            '                  if (cleanupConsecutivePasses >= 2 || repeatedPassFromState) {',
+            '                    cleanupPhase++;',
+            '                    cleanupConsecutivePasses = 0;',
+            '                    koRecaptureBlocked.clear();',
+            '                    cleanupPhasePassedStates.clear();',
+            '                    if (cleanupPhase === 2) {',
+            '                      cu2StartBoard = this.cloneBoard(board);',
+            '                    }',
+            '                  }',
+            '                }',
+            '',
+            '                lastMove = {',
+            '                  x: -1,',
+            '                  y: -1,',
+            '                  color,',
+            '                  isPass: true,',
+            '                  isSuicide: false,',
+            '                  isUnblock: false,',
+            '                  capturedCount: 0,',
+            '                  capturedCoords: [],',
+            '                  capturedColor: null,',
+            '                  selfCapturedCount: 0,',
+            '                  selfCapturedCoords: [],',
+            '                  selfCapturedColor: null',
+            '                };'
+          ].join('\n'),
+          to: [
+            '                let phaseTransition = null;',
+            '                if (cleanupMode && cleanupPhase < 3) {',
+            '                  const curHash = this.boardHash(board);',
+            '                  const stateKey = cleanupPhase === 0',
+            '                    ? `${curHash}|${color}`',
+            '                    : `${curHash}|${this.serializeBlockedSet(koRecaptureBlocked)}|${color}`;',
+            '                  const repeatedPassFromState = cleanupPhasePassedStates.has(stateKey);',
+            '                  cleanupPhasePassedStates.add(stateKey);',
+            '                  cleanupConsecutivePasses++;',
+            '',
+            '                  if (cleanupConsecutivePasses >= 2 || repeatedPassFromState) {',
+            '                    const fromPhase = cleanupPhase;',
+            '                    cleanupPhase++;',
+            '                    phaseTransition = { from: fromPhase, to: cleanupPhase };',
+            '                    cleanupConsecutivePasses = 0;',
+            '                    koRecaptureBlocked.clear();',
+            '                    cleanupPhasePassedStates.clear();',
+            '                    if (cleanupPhase === 2) {',
+            '                      cu2StartBoard = this.cloneBoard(board);',
+            '                    }',
+            '                  }',
+            '                }',
+            '',
+            '                lastMove = {',
+            '                  x: -1,',
+            '                  y: -1,',
+            '                  color,',
+            '                  isPass: true,',
+            '                  phaseTransition,',
+            '                  isSuicide: false,',
+            '                  isUnblock: false,',
+            '                  capturedCount: 0,',
+            '                  capturedCoords: [],',
+            '                  capturedColor: null,',
+            '                  selfCapturedCount: 0,',
+            '                  selfCapturedCoords: [],',
+            '                  selfCapturedColor: null',
+            '                };'
+          ].join('\n')
+        },
+        {
+          label: '6. JS: GoEngine.computeScore で cu2PenaltyPoints を収集',
+          from: [
+            '          let cu2PenaltyB = 0;',
+            '          let cu2PenaltyW = 0;',
+            '          if (enableCu2DamePenalty && cu2StartBoard && ilrInfo) {',
+            '            for (let y = 0; y < height; y++) {',
+            '              for (let x = 0; x < width; x++) {',
+            '                const c = work[y][x];',
+            '                if (!c) continue;',
+            '                const key = `${x},${y}`;',
+            '                if (c === \'B\' && cu2StartBoard[y][x] !== \'B\' && !ilrInfo.ilrB.has(key)) {',
+            '                  cu2PenaltyB++;',
+            '                } else if (c === \'W\' && cu2StartBoard[y][x] !== \'W\' && !ilrInfo.ilrW.has(key)) {',
+            '                  cu2PenaltyW++;',
+            '                }',
+            '              }',
+            '            }',
+            '          }'
+          ].join('\n'),
+          to: [
+            '          let cu2PenaltyB = 0;',
+            '          let cu2PenaltyW = 0;',
+            '          const cu2PenaltyPoints = new Map();',
+            '          if (enableCu2DamePenalty && cu2StartBoard && ilrInfo) {',
+            '            for (let y = 0; y < height; y++) {',
+            '              for (let x = 0; x < width; x++) {',
+            '                const c = work[y][x];',
+            '                if (!c) continue;',
+            '                const key = `${x},${y}`;',
+            '                if (c === \'B\' && cu2StartBoard[y][x] !== \'B\' && !ilrInfo.ilrB.has(key)) {',
+            '                  cu2PenaltyB++;',
+            '                  cu2PenaltyPoints.set(key, (cu2PenaltyPoints.get(key) || 0) + 1);',
+            '                } else if (c === \'W\' && cu2StartBoard[y][x] !== \'W\' && !ilrInfo.ilrW.has(key)) {',
+            '                  cu2PenaltyW++;',
+            '                  cu2PenaltyPoints.set(key, (cu2PenaltyPoints.get(key) || 0) + 1);',
+            '                }',
+            '              }',
+            '            }',
+            '          }'
+          ].join('\n')
+        },
+        {
+          label: '7. JS: GoEngine.computeScore の戻り値に cu2PenaltyPoints を追加',
+          from: [
+            '            territoryMap,',
+            '            excludedPoints,',
+            '            autoExcludedPoints',
+            '          };'
+          ].join('\n'),
+          to: [
+            '            territoryMap,',
+            '            excludedPoints,',
+            '            autoExcludedPoints,',
+            '            cu2PenaltyPoints',
+            '          };'
+          ].join('\n')
+        },
+        {
+          label: '8. JS: SgfEditorApp コンストラクタに phaseEffects を追加',
+          from: [
+            '          // 盤面エフェクト（unblock-ko-recapture 解除・パス演出）管理',
+            '          this.unblockEffects = [];',
+            '          this.passEffects = [];',
+            '          this.captureEffects = [];'
+          ].join('\n'),
+          to: [
+            '          // 盤面エフェクト（unblock-ko-recapture 解除・パス・CUフェーズ移行演出）管理',
+            '          this.unblockEffects = [];',
+            '          this.passEffects = [];',
+            '          this.phaseEffects = [];',
+            '          this.captureEffects = [];'
+          ].join('\n')
+        },
+        {
+          label: '9. JS: updateUI で橙×/数字凡例要素を取得',
+          from: [
+            '            const scoreCleanupOptsEl = document.getElementById(\'scoreCleanupOpts\');',
+            '            const scoreAutoLegendEl = document.getElementById(\'scoreAutoExcludeLegend\');',
+            '            const showCleanupScoreOpts = this.cleanupMode && this.scoreRule === \'japanese\';'
+          ].join('\n'),
+          to: [
+            '            const scoreCleanupOptsEl = document.getElementById(\'scoreCleanupOpts\');',
+            '            const scoreAutoLegendEl = document.getElementById(\'scoreAutoExcludeLegend\');',
+            '            const scoreCu2PenaltyLegendEl = document.getElementById(\'scoreCu2PenaltyLegend\');',
+            '            const showCleanupScoreOpts = this.cleanupMode && this.scoreRule === \'japanese\';'
+          ].join('\n')
+        },
+        {
+          label: '10. JS: updateUI で橙×/数字凡例の表示を連動制御',
+          from: [
+            '            if (scoreAutoLegendEl) {',
+            '              scoreAutoLegendEl.style.display = (showCleanupScoreOpts && this.autoExcludeSekiAtari) ? \'inline\' : \'none\';',
+            '            }'
+          ].join('\n'),
+          to: [
+            '            if (scoreAutoLegendEl) {',
+            '              scoreAutoLegendEl.style.display = (showCleanupScoreOpts && this.autoExcludeSekiAtari) ? \'inline\' : \'none\';',
+            '            }',
+            '            if (scoreCu2PenaltyLegendEl) {',
+            '              scoreCu2PenaltyLegendEl.style.display = (showCleanupScoreOpts && this.cu2DamePenalty) ? \'inline\' : \'none\';',
+            '            }'
+          ].join('\n')
+        },
+        {
+          label: '11. JS: clearBoardEffects / ensureBoardAnimLoop に phaseEffects を統合',
+          from: [
+            '        clearBoardEffects() {',
+            '          this.unblockEffects = [];',
+            '          this.passEffects = [];',
+            '          this.captureEffects = [];',
+            '          this.absorbEffects = [];',
+            '          if (this.unblockAnimFrame) {',
+            '            cancelAnimationFrame(this.unblockAnimFrame);',
+            '            this.unblockAnimFrame = null;',
+            '          }',
+            '          this.clearOverlayCanvas();',
+            '        }',
+            '',
+            '        clearUnblockEffects() {',
+            '          this.clearBoardEffects();',
+            '        }',
+            '',
+            '        ensureBoardAnimLoop() {',
+            '          if (this.unblockAnimFrame) return;',
+            '          const step = () => {',
+            '            const now = performance.now();',
+            '            this.unblockEffects = this.unblockEffects.filter(ef => (now - ef.startedAt) < ef.duration);',
+            '            this.passEffects = this.passEffects.filter(ef => (now - ef.startedAt) < ef.duration);',
+            '            this.captureEffects = this.captureEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);',
+            '            this.absorbEffects = this.absorbEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);',
+            '            this.renderBoard();',
+            '            this.renderOverlayEffects(now);',
+            '            if (',
+            '              this.unblockEffects.length > 0 ||',
+            '              this.passEffects.length > 0 ||',
+            '              this.captureEffects.length > 0 ||',
+            '              this.absorbEffects.length > 0',
+            '            ) {'
+          ].join('\n'),
+          to: [
+            '        clearBoardEffects() {',
+            '          this.unblockEffects = [];',
+            '          this.passEffects = [];',
+            '          this.phaseEffects = [];',
+            '          this.captureEffects = [];',
+            '          this.absorbEffects = [];',
+            '          if (this.unblockAnimFrame) {',
+            '            cancelAnimationFrame(this.unblockAnimFrame);',
+            '            this.unblockAnimFrame = null;',
+            '          }',
+            '          this.clearOverlayCanvas();',
+            '        }',
+            '',
+            '        clearUnblockEffects() {',
+            '          this.clearBoardEffects();',
+            '        }',
+            '',
+            '        ensureBoardAnimLoop() {',
+            '          if (this.unblockAnimFrame) return;',
+            '          const step = () => {',
+            '            const now = performance.now();',
+            '            this.unblockEffects = this.unblockEffects.filter(ef => (now - ef.startedAt) < ef.duration);',
+            '            this.passEffects = this.passEffects.filter(ef => (now - ef.startedAt) < ef.duration);',
+            '            this.phaseEffects = this.phaseEffects.filter(ef => (now - ef.startedAt) < ef.duration);',
+            '            this.captureEffects = this.captureEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);',
+            '            this.absorbEffects = this.absorbEffects.filter(ef => (now - ef.startedAt) < ef.totalDuration);',
+            '            this.renderBoard();',
+            '            this.renderOverlayEffects(now);',
+            '            if (',
+            '              this.unblockEffects.length > 0 ||',
+            '              this.passEffects.length > 0 ||',
+            '              this.phaseEffects.length > 0 ||',
+            '              this.captureEffects.length > 0 ||',
+            '              this.absorbEffects.length > 0',
+            '            ) {'
+          ].join('\n')
+        },
+        {
+          label: '12. JS: triggerPhaseEffect メソッド追加',
+          from: [
+            '          // 音OFF時でも認識しやすいようステータスバーの「最終手(パス)」「次の手番」をパルス強調',
+            '          for (const id of [\'statusLastMove\', \'statusTurn\']) {',
+            '            const el = document.getElementById(id);',
+            '            if (!el) continue;',
+            '            el.classList.remove(\'badge-pass-pulse\');',
+            '            void el.offsetWidth;',
+            '            el.classList.add(\'badge-pass-pulse\');',
+            '          }',
+            '        }'
+          ].join('\n'),
+          to: [
+            '          // 音OFF時でも認識しやすいようステータスバーの「最終手(パス)」「次の手番」をパルス強調',
+            '          for (const id of [\'statusLastMove\', \'statusTurn\']) {',
+            '            const el = document.getElementById(id);',
+            '            if (!el) continue;',
+            '            el.classList.remove(\'badge-pass-pulse\');',
+            '            void el.offsetWidth;',
+            '            el.classList.add(\'badge-pass-pulse\');',
+            '          }',
+            '        }',
+            '',
+            '        triggerPhaseEffect(fromPhase, toPhase) {',
+            '          if (!((fromPhase === 0 && toPhase === 1) || (fromPhase === 1 && toPhase === 2))) return;',
+            '          this.phaseEffects = [{',
+            '            fromPhase,',
+            '            toPhase,',
+            '            startedAt: performance.now(),',
+            '            duration: 1280',
+            '          }];',
+            '          this.ensureBoardAnimLoop();',
+            '',
+            '          const phaseBadge = document.getElementById(\'statusCleanupPhase\');',
+            '          if (phaseBadge) {',
+            '            phaseBadge.classList.remove(\'badge-phase1-pulse\', \'badge-phase2-pulse\');',
+            '            void phaseBadge.offsetWidth;',
+            '            phaseBadge.classList.add(toPhase === 1 ? \'badge-phase1-pulse\' : \'badge-phase2-pulse\');',
+            '          }',
+            '        }'
+          ].join('\n')
+        },
+        {
+          label: '13. JS: playMoveFeedback でフェーズ移行演出・効果音を連動発火',
+          from: [
+            '        playMoveFeedback(lastMove) {',
+            '          if (!lastMove) return;',
+            '          if (lastMove.isPass) {',
+            '            this.sound.playPass();',
+            '            this.triggerPassEffect(lastMove.color, this.state.nextTurn);',
+            '            return;',
+            '          }'
+          ].join('\n'),
+          to: [
+            '        playMoveFeedback(lastMove) {',
+            '          if (!lastMove) return;',
+            '          if (lastMove.isPass) {',
+            '            this.sound.playPass();',
+            '            this.triggerPassEffect(lastMove.color, this.state.nextTurn);',
+            '            if (',
+            '              this.cleanupMode &&',
+            '              lastMove.phaseTransition &&',
+            '              ((lastMove.phaseTransition.from === 0 && lastMove.phaseTransition.to === 1) ||',
+            '               (lastMove.phaseTransition.from === 1 && lastMove.phaseTransition.to === 2))',
+            '            ) {',
+            '              this.sound.playPhaseTransition(lastMove.phaseTransition.to);',
+            '              this.triggerPhaseEffect(lastMove.phaseTransition.from, lastMove.phaseTransition.to);',
+            '            }',
+            '            return;',
+            '          }'
+          ].join('\n')
+        },
+        {
+          label: '14. JS: renderBoard 整地オーバーレイで cu2PenaltyPoints を取り出し',
+          from: [
+            '          // 7. 整地モード中の地・除外空点表示',
+            '          if (isScoring) {',
+            '            const { territoryMap, excludedPoints, autoExcludedPoints } = this.lastScoreResult;'
+          ].join('\n'),
+          to: [
+            '          // 7. 整地モード中の地・除外空点表示',
+            '          if (isScoring) {',
+            '            const { territoryMap, excludedPoints, autoExcludedPoints, cu2PenaltyPoints } = this.lastScoreResult;'
+          ].join('\n')
+        },
+        {
+          label: '15. JS: renderBoard に橙×／橙数字の描画を追加',
+          from: [
+            '              ctx.restore();',
+            '            }',
+            '',
+            '            // CU対応ルールによる自動除外空点マーカー（セキの目・アタリ連隣接空点等）',
+            '            if (autoExcludedPoints && autoExcludedPoints.size > 0) {'
+          ].join('\n'),
+          to: [
+            '              ctx.restore();',
+            '            }',
+            '',
+            '            // CU対応ルールによる第2CUダメ詰め -1目補正マーカー（橙のバツ／2回以上は橙色の回数数字）',
+            '            if (cu2PenaltyPoints && cu2PenaltyPoints.size > 0) {',
+            '              for (const [key, count] of cu2PenaltyPoints.entries()) {',
+            '                if (!count || count <= 0) continue;',
+            '                const [x, y] = key.split(\',\').map(Number);',
+            '                const cx = margin + x * cellSize;',
+            '                const cy = margin + y * cellSize;',
+            '                const r = cellSize * 0.24;',
+            '                ctx.save();',
+            '                ctx.beginPath();',
+            '                ctx.arc(cx, cy, r, 0, Math.PI * 2);',
+            '                ctx.fillStyle = \'rgba(67, 20, 7, 0.88)\';',
+            '                ctx.fill();',
+            '                ctx.strokeStyle = \'#f97316\';',
+            '                ctx.lineWidth = 1.8;',
+            '                ctx.stroke();',
+            '',
+            '                if (count >= 2) {',
+            '                  const numText = String(count);',
+            '                  const fontSize = Math.max(9, Math.round(r * (numText.length >= 2 ? 1.12 : 1.38)));',
+            '                  ctx.fillStyle = \'#fb923c\';',
+            '                  ctx.font = `700 ${fontSize}px Inter, sans-serif`;',
+            '                  ctx.textAlign = \'center\';',
+            '                  ctx.textBaseline = \'middle\';',
+            '                  ctx.fillText(numText, cx, cy + 0.5);',
+            '                } else {',
+            '                  const xr = r * 0.55;',
+            '                  ctx.strokeStyle = \'#fb923c\';',
+            '                  ctx.lineWidth = 1.9;',
+            '                  ctx.lineCap = \'round\';',
+            '                  ctx.beginPath();',
+            '                  ctx.moveTo(cx - xr, cy - xr);',
+            '                  ctx.lineTo(cx + xr, cy + xr);',
+            '                  ctx.moveTo(cx + xr, cy - xr);',
+            '                  ctx.lineTo(cx - xr, cy + xr);',
+            '                  ctx.stroke();',
+            '                }',
+            '                ctx.restore();',
+            '              }',
+            '            }',
+            '',
+            '            // CU対応ルールによる自動除外空点マーカー（セキの目・アタリ連隣接空点等）',
+            '            if (autoExcludedPoints && autoExcludedPoints.size > 0) {'
+          ].join('\n')
+        },
+        {
+          label: '16. JS: renderBoard にCUフェーズ移行視覚演出を追加',
+          from: [
+            '          // 13. パス実行時の視覚演出（音OFFでも手番の受け渡しが明確に分かる盤面パルス＋中央バナー）',
+            '          if (!isScoring && this.passEffects && this.passEffects.length > 0) {'
+          ].join('\n'),
+          to: [
+            '          // 12b. CU対応モード フェーズ移行時の視覚演出（パスと同じスタイル：外枠パルス＋中央スライドピル）',
+            '          if (!isScoring && this.phaseEffects && this.phaseEffects.length > 0) {',
+            '            const now = performance.now();',
+            '            const gridX = margin;',
+            '            const gridY = margin;',
+            '            const gridW = (width - 1) * cellSize;',
+            '            const gridH = (height - 1) * cellSize;',
+            '',
+            '            for (const ef of this.phaseEffects) {',
+            '              const p = Math.max(0, Math.min(1, (now - ef.startedAt) / ef.duration));',
+            '              const easeOut = 1 - Math.pow(1 - p, 3);',
+            '              const alpha = p < 0.12',
+            '                ? (p / 0.12)',
+            '                : (p < 0.68 ? 1 : Math.max(0, 1 - (p - 0.68) / 0.32));',
+            '              if (alpha <= 0.01) continue;',
+            '',
+            '              const isToCu1 = ef.toPhase === 1;',
+            '              const accentRgb = isToCu1 ? \'96, 165, 250\' : \'52, 211, 153\';',
+            '              const fromText = isToCu1 ? \'メイン\' : \'第1CU\';',
+            '              const toText = isToCu1 ? \'第1CU\' : \'第2CU (+1目)\';',
+            '              const fromColor = isToCu1 ? \'#cbd5e1\' : \'#bfdbfe\';',
+            '              const arrowColor = isToCu1 ? \'#38bdf8\' : \'#34d399\';',
+            '              const toColor = isToCu1 ? \'#bfdbfe\' : \'#a7f3d0\';',
+            '              const dotFill = isToCu1 ? \'#60a5fa\' : \'#34d399\';',
+            '',
+            '              ctx.save();',
+            '',
+            '              const borderAlpha = Math.max(0, (1 - p) * 0.9);',
+            '              if (borderAlpha > 0.01) {',
+            '                const pad = Math.max(4, Math.min(12, cellSize * 0.25)) + easeOut * 6;',
+            '                ctx.strokeStyle = `rgba(${accentRgb}, ${borderAlpha})`;',
+            '                ctx.lineWidth = Math.max(2.6, Math.min(5.2, canvasW * 0.0085));',
+            '                ctx.strokeRect(',
+            '                  Math.max(2, gridX - pad),',
+            '                  Math.max(2, gridY - pad),',
+            '                  Math.min(canvasW - 4, gridW + pad * 2),',
+            '                  Math.min(canvasH - 4, gridH + pad * 2)',
+            '                );',
+            '              }',
+            '',
+            '              ctx.globalAlpha = alpha;',
+            '              const scale = Math.max(0.68, Math.min(1.15, Math.min(canvasW, canvasH) / 420));',
+            '              const fontSize = Math.round(15 * scale);',
+            '              const arrowFontSize = Math.round(15 * scale);',
+            '              const dotR = Math.round(5.5 * scale);',
+            '              const gap = Math.round(9 * scale);',
+            '              const padX = Math.round(18 * scale);',
+            '              const pillH = Math.round(40 * scale);',
+            '',
+            '              ctx.font = `700 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;',
+            '              const fromW = ctx.measureText(fromText).width;',
+            '              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;',
+            '              const toW = ctx.measureText(toText).width;',
+            '              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;',
+            '              const arrowW = ctx.measureText(\'→\').width;',
+            '',
+            '              const pillW = padX * 2 + dotR * 2 + gap + fromW + gap + arrowW + gap + toW;',
+            '              const slideX = (-12 + 24 * easeOut) * scale;',
+            '              const centerX = canvasW / 2 + slideX;',
+            '              const hasPassOverlap = this.passEffects && this.passEffects.length > 0;',
+            '              const centerY = hasPassOverlap ? (canvasH / 2 + Math.round(25 * scale)) : (canvasH / 2);',
+            '              const bx = centerX - pillW / 2;',
+            '              const by = centerY - pillH / 2;',
+            '              const pillR = Math.min(pillH / 2, pillW / 2);',
+            '',
+            '              const tracePillPath = () => {',
+            '                ctx.beginPath();',
+            '                ctx.moveTo(bx + pillR, by);',
+            '                ctx.lineTo(bx + pillW - pillR, by);',
+            '                ctx.arc(bx + pillW - pillR, centerY, pillR, -Math.PI / 2, Math.PI / 2, false);',
+            '                ctx.lineTo(bx + pillR, by + pillH);',
+            '                ctx.arc(bx + pillR, centerY, pillR, Math.PI / 2, Math.PI * 1.5, false);',
+            '                ctx.closePath();',
+            '              };',
+            '',
+            '              ctx.save();',
+            '              ctx.shadowColor = \'rgba(15, 23, 42, 0.48)\';',
+            '              ctx.shadowBlur = 14 * scale;',
+            '              ctx.shadowOffsetY = 4 * scale;',
+            '              tracePillPath();',
+            '              ctx.fillStyle = \'rgba(15, 23, 42, 0.90)\';',
+            '              ctx.fill();',
+            '              ctx.restore();',
+            '',
+            '              tracePillPath();',
+            '              ctx.strokeStyle = `rgba(${accentRgb}, 0.92)`;',
+            '              ctx.lineWidth = Math.max(1.8, 2 * scale);',
+            '              ctx.stroke();',
+            '',
+            '              let curX = bx + padX + dotR;',
+            '              ctx.beginPath();',
+            '              ctx.arc(curX, centerY, dotR, 0, Math.PI * 2);',
+            '              ctx.fillStyle = dotFill;',
+            '              ctx.fill();',
+            '              ctx.strokeStyle = \'rgba(255, 255, 255, 0.75)\';',
+            '              ctx.lineWidth = 1.2;',
+            '              ctx.stroke();',
+            '              curX += dotR + gap;',
+            '',
+            '              ctx.font = `700 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;',
+            '              ctx.textAlign = \'left\';',
+            '              ctx.textBaseline = \'middle\';',
+            '              ctx.fillStyle = fromColor;',
+            '              ctx.fillText(fromText, curX, centerY + 0.5);',
+            '              curX += fromW + gap;',
+            '',
+            '              ctx.font = `700 ${arrowFontSize}px Inter, sans-serif`;',
+            '              ctx.fillStyle = arrowColor;',
+            '              const arrowShift = (-2 + 4 * easeOut) * scale;',
+            '              ctx.fillText(\'→\', curX + arrowShift, centerY + 0.5);',
+            '              curX += arrowW + gap;',
+            '',
+            '              ctx.font = `800 ${fontSize}px Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif`;',
+            '              ctx.fillStyle = toColor;',
+            '              ctx.fillText(toText, curX, centerY + 0.5);',
+            '',
+            '              ctx.restore();',
+            '            }',
+            '          }',
+            '',
+            '          // 13. パス実行時の視覚演出（音OFFでも手番の受け渡しが明確に分かる盤面パルス＋中央バナー）',
+            '          if (!isScoring && this.passEffects && this.passEffects.length > 0) {'
+          ].join('\n')
+        },
+        {
+          label: '17. JS: パスバナーとフェーズ移行バナー同時表示時の縦オフセット調整',
+          from: [
+            '              const pillW = padX * 2 + iconR * 2 + gap + passW + gap + arrowW + gap + iconR * 2;',
+            '              const slideX = (-12 + 24 * easeOut) * scale;',
+            '              const centerX = canvasW / 2 + slideX;',
+            '              const centerY = canvasH / 2;'
+          ].join('\n'),
+          to: [
+            '              const pillW = padX * 2 + iconR * 2 + gap + passW + gap + arrowW + gap + iconR * 2;',
+            '              const slideX = (-12 + 24 * easeOut) * scale;',
+            '              const centerX = canvasW / 2 + slideX;',
+            '              const hasPhaseOverlap = this.phaseEffects && this.phaseEffects.length > 0;',
+            '              const centerY = hasPhaseOverlap ? (canvasH / 2 - Math.round(25 * scale)) : (canvasH / 2);'
+          ].join('\n')
+        },
+        {
+          label: '18. JS: playPass でフェーズ移行演出・効果音を発火',
+          from: [
+            '          this.sound.playPass();',
+            '          this.triggerPassEffect(nextTurn, this.state.nextTurn);',
+            '',
+            '          if (this.cleanupMode && this.state.cleanupPhase > prevPhase) {'
+          ].join('\n'),
+          to: [
+            '          this.sound.playPass();',
+            '          this.triggerPassEffect(nextTurn, this.state.nextTurn);',
+            '          if (',
+            '            this.cleanupMode &&',
+            '            ((prevPhase === 0 && this.state.cleanupPhase === 1) ||',
+            '             (prevPhase === 1 && this.state.cleanupPhase === 2))',
+            '          ) {',
+            '            this.sound.playPhaseTransition(this.state.cleanupPhase);',
+            '            this.triggerPhaseEffect(prevPhase, this.state.cleanupPhase);',
+            '          }',
+            '',
+            '          if (this.cleanupMode && this.state.cleanupPhase > prevPhase) {'
+          ].join('\n')
+        }
+      ];
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        outputText = null;
+        btnDownload.disabled = true;
+        statusEl.innerHTML = '';
+        if (!file) {
+          sourceText = null;
+          btnApply.disabled = true;
+          logEl.textContent = 'sgf_editor.html を選択してください。';
+          return;
+        }
+        outputName = file.name || 'sgf_editor.html';
+        sourceText = await file.text();
+        btnApply.disabled = false;
+        logEl.textContent = `読み込み完了: ${file.name} (${sourceText.length.toLocaleString()} 文字)\n「改良を適用して検証」を押してください。`;
+      });
+
+      btnApply.addEventListener('click', () => {
+        if (!sourceText) return;
+        const logs = [];
+        const hasCrlf = sourceText.includes('\r\n');
+        let text = sourceText.replace(/\r\n/g, '\n');
+
+        try {
+          for (const r of replacements) {
+            const idx = text.indexOf(r.from);
+            if (idx === -1) {
+              throw new Error(`アンカー未一致: ${r.label}`);
+            }
+            if (text.indexOf(r.from, idx + r.from.length) !== -1) {
+              throw new Error(`アンカー重複一致: ${r.label}`);
+            }
+            text = text.slice(0, idx) + r.to + text.slice(idx + r.from.length);
+            logs.push(`OK  ${r.label}`);
+          }
+
+          // <script> 内の JavaScript 構文をブラウザ自身のパーサで厳密検証
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          const scripts = doc.querySelectorAll('script');
+          if (scripts.length === 0) {
+            throw new Error('<script> 要素が見つかりません。');
+          }
+          scripts.forEach((sc, i) => {
+            new Function(sc.textContent);
+            logs.push(`OK  JavaScript構文チェック (script #${i + 1})`);
+          });
+
+          outputText = hasCrlf ? text.replace(/\n/g, '\r\n') : text;
+          btnDownload.disabled = false;
+          statusEl.innerHTML = '<p class="ok"><strong>全18箇所の適用および JavaScript 構文検証に成功しました。</strong></p>';
+          logEl.textContent = logs.join('\n');
+        } catch (err) {
+          outputText = null;
+          btnDownload.disabled = true;
+          statusEl.innerHTML = `<p class="err"><strong>適用を中断しました: ${err.message}</strong></p>`;
+          logEl.textContent = logs.concat(['ERROR: ' + err.message]).join('\n');
+        }
+      });
+
+      btnDownload.addEventListener('click', () => {
+        if (!outputText) return;
+        const blob = new Blob([outputText], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = outputName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

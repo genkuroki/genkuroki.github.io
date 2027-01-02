@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>石取り演出デフォルト「爆発（派手）」変更パッチ適用ツール</title>
+  <style>
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f1f5f9; font-family: sans-serif; font-size: 13.5px; line-height: 1.6; }
+    .wrap { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    .drop { border: 2px dashed #38bdf8; border-radius: 8px; padding: 22px; text-align: center; background: rgba(56, 189, 248, 0.08); cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn { background: #38bdf8; border: none; color: #082f49; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    pre { margin: 8px 0 0; padding: 10px; background: #0b1220; border: 1px solid #334155; border-radius: 6px; white-space: pre-wrap; font-size: 12px; }
+    .ok { color: #86efac; }
+    .err { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 style="margin: 0 0 6px; font-size: 17px;">石取り演出（captureEffectMode）デフォルト「爆発（派手）」パッチ適用・検証ツール</h1>
+      <div id="dropZone" class="drop">
+        <strong>ここに <code>sgf_editor.html</code> と <code>sgf_editor_spec.html</code> をドロップ（またはクリックして選択）</strong>
+        <input type="file" id="fileInput" multiple accept=".html,.htm" style="display:none" />
+      </div>
+      <div class="row">
+        <button id="btnEditor" class="btn" disabled>更新版 sgf_editor.html をダウンロード</button>
+        <button id="btnSpec" class="btn" disabled>更新版 sgf_editor_spec.html をダウンロード</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong>実行・検証ログ</strong>
+      <pre id="log">ファイルを選択してください。</pre>
+    </div>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+
+      const EDITOR_PATCHES = [
+        {
+          id: 'editor-capture-select',
+          desc: '<select id="captureEffectMode"> のデフォルト選択を explode に変更',
+          before:
+            '            <select id="captureEffectMode" style="flex: 1; min-width: 0;" title="石を取ったときのアニメーションと効果音の種類を選択">\n' +
+            '              <option value="absorb" selected>アゲハマ吸収（標準）<\/option>\n' +
+            '              <option value="explode">爆発（派手）<\/option>\n' +
+            '              <option value="none">なし（演出オフ）<\/option>\n' +
+            '            <\/select>',
+          after:
+            '            <select id="captureEffectMode" style="flex: 1; min-width: 0;" title="石を取ったときのアニメーションと効果音の種類を選択">\n' +
+            '              <option value="explode" selected>爆発（派手）<\/option>\n' +
+            '              <option value="absorb">アゲハマ吸収（標準）<\/option>\n' +
+            '              <option value="none">なし（演出オフ）<\/option>\n' +
+            '            <\/select>'
+        },
+        {
+          id: 'editor-capture-init',
+          desc: 'SgfEditorApp の this.captureEffectMode 初期値を explode に変更',
+          before: "          this.captureEffectMode = 'absorb'; // 'absorb' | 'explode' | 'none'",
+          after:  "          this.captureEffectMode = 'explode'; // 'explode' | 'absorb' | 'none'"
+        }
+      ];
+
+      const SPEC_PATCHES = [
+        {
+          id: 'spec-capture-section',
+          desc: '仕様書（打ち抜き時の石取り演出）にデフォルト「爆発（派手）」を明記',
+          before: '          <li><strong>打ち抜き時の石取り演出・効果音（3モード切替対応）<\/strong>：左パネル「表示設定」の「石取り演出」から好みに応じて3種類を選択でき、設定は <code>localStorage<\/code>（キー: <code>igo_sgf_editor_settings_v1<\/code>）に自動保存されます（着手時・既存変化クリック時・棋譜送り／自動再生時に連動し、盤面移動で自動消去・整地モード中は非表示）。',
+          after:  '          <li><strong>打ち抜き時の石取り演出・効果音（3モード切替対応）<\/strong>：左パネル「表示設定」の「石取り演出」から好みに応じて3種類を選択でき（デフォルトは「爆発（派手）」）、設定は <code>localStorage<\/code>（キー: <code>igo_sgf_editor_settings_v1<\/code>）に自動保存されます（着手時・既存変化クリック時・棋譜送り／自動再生時に連動し、盤面移動で自動消去・整地モード中は非表示）。'
+        },
+        {
+          id: 'spec-display-section',
+          desc: '仕様書（表示設定一覧）の石取り演出デフォルト表記を同期',
+          before: '          <li><strong>石取り演出<\/strong>：石を打ち抜いた際および自殺手による石除去時の演出を「<strong>アゲハマ吸収（標準）<\/strong>」「<strong>爆発（派手）<\/strong>」「<strong>なし（演出オフ）<\/strong>」の3種類から選択できます（設定は <code>localStorage<\/code> の <code>igo_sgf_editor_settings_v1<\/code> に自動保存）。<\/li>',
+          after:  '          <li><strong>石取り演出<\/strong>：石を打ち抜いた際および自殺手による石除去時の演出を「<strong>爆発（派手）<\/strong>」「<strong>アゲハマ吸収（標準）<\/strong>」「<strong>なし（演出オフ）<\/strong>」の3種類から選択できます（デフォルト：爆発（派手）。設定は <code>localStorage<\/code> の <code>igo_sgf_editor_settings_v1<\/code> に自動保存）。<\/li>'
+        }
+      ];
+
+      const outputs = { editor: null, spec: null };
+      const logEl = document.getElementById('log');
+      const btnEditor = document.getElementById('btnEditor');
+      const btnSpec = document.getElementById('btnSpec');
+
+      function countOcc(str, sub) {
+        let c = 0, p = 0;
+        while ((p = str.indexOf(sub, p)) !== -1) { c++; p += sub.length; }
+        return c;
+      }
+
+      function applyList(raw, list) {
+        const crlf = raw.includes('\r\n');
+        let text = raw.replace(/\r\n/g, '\n');
+        const notes = [];
+        let ok = true;
+        for (const p of list) {
+          const n = countOcc(text, p.before);
+          if (n === 1) {
+            text = text.replace(p.before, () => p.after);
+            notes.push(`✓ [${p.id}] 適用成功: ${p.desc}`);
+          } else if (n === 0 && countOcc(text, p.after) === 1) {
+            notes.push(`• [${p.id}] すでに適用済み: ${p.desc}`);
+          } else {
+            ok = false;
+            notes.push(`✕ [${p.id}] 一致失敗 (一致数=${n}): ${p.desc}`);
+          }
+        }
+        return { ok, text: crlf ? text.replace(/\n/g, '\r\n') : text, notes };
+      }
+
+      function verifyEditor(html) {
+        const errs = [];
+        const m = html.match(/<script>([\s\S]*?)<\/script>/);
+        if (!m) errs.push('<script> ブロックが見つかりません。');
+        else {
+          try { new Function(m[1]); } catch (e) { errs.push(`JS 構文エラー: ${e.message}`); }
+        }
+        const sel = html.match(/<select id="captureEffectMode"[^>]*>([\s\S]*?)<\/select>/);
+        if (!sel || !/<option value="explode" selected>/.test(sel[1]) || /<option value="absorb" selected>/.test(sel[1])) {
+          errs.push('#captureEffectMode のデフォルトが explode になっていません。');
+        }
+        if (!html.includes("this.captureEffectMode = 'explode';")) {
+          errs.push("this.captureEffectMode の初期値が 'explode' になっていません。");
+        }
+        return errs;
+      }
+
+      function download(name, text) {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 5000);
+      }
+
+      async function processFiles(files) {
+        const lines = [];
+        for (const f of Array.from(files)) {
+          const text = await f.text();
+          if (text.includes('id="captureEffectMode"')) {
+            const res = applyList(text, EDITOR_PATCHES);
+            const errs = res.ok ? verifyEditor(res.text) : ['パッチ適用失敗のため検証スキップ'];
+            lines.push(`=== ${f.name} ===`, ...res.notes);
+            if (res.ok && errs.length === 0) {
+              outputs.editor = { name: f.name, text: res.text };
+              btnEditor.disabled = false;
+              lines.push('✓ JS構文チェック・初期値検証 PASS');
+            } else {
+              outputs.editor = null;
+              btnEditor.disabled = true;
+              lines.push(...errs.map(e => `✕ ${e}`));
+            }
+          } else if (text.includes('打ち抜き時の石取り演出・効果音')) {
+            const res = applyList(text, SPEC_PATCHES);
+            lines.push(`=== ${f.name} ===`, ...res.notes);
+            if (res.ok) {
+              outputs.spec = { name: f.name, text: res.text };
+              btnSpec.disabled = false;
+            } else {
+              outputs.spec = null;
+              btnSpec.disabled = true;
+            }
+          } else {
+            lines.push(`! ${f.name}: 対象ファイルと判別できませんでした`);
+          }
+        }
+        logEl.textContent = lines.join('\n');
+      }
+
+      const dz = document.getElementById('dropZone');
+      const fi = document.getElementById('fileInput');
+      dz.addEventListener('click', () => fi.click());
+      fi.addEventListener('change', e => { if (e.target.files.length) processFiles(e.target.files); });
+      dz.addEventListener('dragover', e => e.preventDefault());
+      dz.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) processFiles(e.dataTransfer.files); });
+      btnEditor.addEventListener('click', () => { if (outputs.editor) download(outputs.editor.name, outputs.editor.text); });
+      btnSpec.addEventListener('click', () => { if (outputs.spec) download(outputs.spec.name, outputs.spec.text); });
+    })();
+  </script>
+</body>
+</html>

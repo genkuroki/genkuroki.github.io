@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGFエディター CU対応パッチ適用ツール (Rev.2)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.55;
+      padding: 24px 16px 40px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 {
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spec-list {
+      padding-left: 18px;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dropzone {
+      border: 2px dashed #475569;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .dropzone strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .dropzone span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .name-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .name-group label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: #334155;
+      border-color: #64748b;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .summary {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      display: none;
+    }
+    .summary.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .summary.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .log-item {
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .log-item.ok { border-left: 3px solid var(--ok); }
+    .log-item.warn { border-left: 3px solid var(--warn); }
+    .log-item.err { border-left: 3px solid var(--err); }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge.warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .badge.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>
+      SGFエディター CU対応パッチ適用ツール
+      <span class="tag">Rev.2</span>
+    </h1>
+
+    <section class="panel">
+      <div style="font-weight: 700; font-size: 13px; color: #e2e8f0;">このパッチで適用される仕様</div>
+      <ul class="spec-list">
+        <li>第2CUダメ詰め -1目補正の対象を「黒白どちらの独立生領域にも属さない点（<code>!ilrB &amp;&amp; !ilrW</code>）」のみに限定し、相手地内への放り込みは補正対象外にします（第2CU中の着手履歴ベースで回数を集計）。</li>
+        <li>同一座標に黒・白双方が第2CU中にダメ詰めした場合、橙色の背景に黒の回数（黒文字）と白の回数（白文字）の双方を表示します。</li>
+        <li>CU対応モード中の「第2CU→終局（Phase 2→3）」遷移時にも、盤面エフェクト・ステータスバッジパルス・効果音を表示／再生します。</li>
+      </ul>
+
+      <div class="dropzone" id="dropzone">
+        <strong>元の <code>sgf_editor.html</code>（<code>sgf_editor_2.html</code>）をドロップ、またはクリックして選択</strong>
+        <span>処理はすべてブラウザ内で完結し、外部サーバーへの送信は行われません。</span>
+        <input type="file" id="fileInput" accept=".html,.htm,text/html" style="display:none;" />
+      </div>
+
+      <div class="controls">
+        <div class="name-group">
+          <label for="outFileName">出力ファイル名:</label>
+          <input type="text" id="outFileName" value="sgf_editor.html" />
+        </div>
+        <button class="btn btn-primary" id="btnDownload" disabled>新しい sgf_editor.html をダウンロード</button>
+      </div>
+
+      <div id="summary" class="summary"></div>
+      <ul id="logList" class="log-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PATCHES = [
+        {
+          id: '01',
+          name: 'CSS: 終局バッジパルスアニメーション (badge-phase3-pulse) 追加',
+          before: [
+            '    .badge-phase2-pulse {',
+            '      animation: phase2BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }'
+          ].join('\n'),
+          after: [
+            '    .badge-phase2-pulse {',
+            '      animation: phase2BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }',
+            '',
+            '    @keyframes phase3BadgePulse {',
+            '      0% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.82);',
+            '      }',
+            '      35% {',
+            '        transform: scale(1.07);',
+            '        box-shadow: 0 0 0 7px rgba(250, 204, 21, 0.25);',
+            '      }',
+            '      100% {',
+            '        transform: scale(1);',
+            '        box-shadow: 0 0 0 11px rgba(250, 204, 21, 0);',
+            '      }',
+            '    }',
+            '',
+            '    .badge-phase3-pulse {',
+            '      animation: phase3BadgePulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);',
+            '    }'
+          ].join('\n')
+        },
+        {
+          id: '02',
+          name: 'HTML: 左パネル 第2CUダメ詰め補正ツールチップ更新',
+          before: [
+            '            <label class="checkbox-label" title="第2クリーンアップ開始時に自石でなく、最終盤面で独立生領域（independent-life-regions）外にある自石1子につき -1目（片ダメ詰め等による+1目稼ぎを相殺）">',
+            '              <input type="checkbox" id="chkCu2Penalty" checked />',
+            '              <span>第2CUダメ詰め -1目補正</span>',
+            '            </label>'
+          ].join('\n'),
+          after: [
+            '            <label class="checkbox-label" title="第2クリーンアップ中の盤上着手のうち、最終盤面で黒白どちらの独立生領域（independent-life-regions）にも属さない点への着手1回につき -1目（片ダメ詰め等による+1目稼ぎを相殺）">',
+            '              <input type="checkbox" id="chkCu2Penalty" checked />',
+            '              <span>第2CUダメ詰め -1目補正</span>',
+            '            </label>'
+          ].join('\n')
+        },
+        {
+          id: '03',
+          name: 'HTML: 整地バナー ツールチップ・凡例（黒・白表示対応）更新',
+          before: [
+            '          <label class="checkbox-label" title="第2CU開始時に自石でなく独立生領域外にある自石1子につき -1目">',
+            '            <input type="checkbox" id="chkScoreCu2Penalty" checked />',
+            '            <span>第2CUダメ詰め -1目補正</span>',
+            '          </label>',
+            '          <label class="checkbox-label" title="セキの目・アタリ連を含む領域の空点を地から自動除外（TaxRule: Seki）">',
+            '            <input type="checkbox" id="chkScoreAutoExclude" checked />',
+            '            <span>セキ・アタリ空点を自動除外</span>',
+            '          </label>',
+            '          <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>',
+            '          <span id="scoreCu2PenaltyLegend" class="score-cleanup-legend-orange" style="display: none;">橙×/数字: 第2CU-1目補正</span>'
+          ].join('\n'),
+          after: [
+            '          <label class="checkbox-label" title="第2CU中の盤上着手のうち、最終盤面で黒白どちらの独立生領域にも属さない点への着手1回につき -1目">',
+            '            <input type="checkbox" id="chkScoreCu2Penalty" checked />',
+            '            <span>第2CUダメ詰め -1目補正</span>',
+            '          </label>',
+            '          <label class="checkbox-label" title="セキの目・アタリ連を含む領域の空点を地から自動除外（TaxRule: Seki）">',
+            '            <input type="checkbox" id="chkScoreAutoExclude" checked />',
+            '            <span>セキ・アタリ空点を自動除外</span>',
+            '          </label>',
+            '          <span id="scoreAutoExcludeLegend" class="score-cleanup-legend" style="display: none;">紫×: 自動除外</span>',
+            '          <span id="scoreCu2PenaltyLegend" class="score-cleanup-legend-orange" style="display: none;">橙×/数字(黒･白): 第2CU-1目補正</span>'
+          ].join('\n')
+        },
+        {
+          id: '04',
+          name: 'JS: SoundEngine.playPhaseTransition に第2CU→終局 (toPhase=3) 効果音を追加',
+          before: [
+            '        playPhaseTransition(toPhase) {',
+            '          if (!this.enabled) return;',
+            '          if (toPhase !== 1 && toPhase !== 2) return;',
+            '          try {',
+            '            this.init();',
+            '            if (!this.ctx) return;',
+            '            const now = this.ctx.currentTime + 0.11;',
+            '            const notes = toPhase === 1',
+            '              ? [',
+            '                  { start: 0.0, dur: 0.11, f0: 587.33, f1: 659.25, gain: 0.09 },',
+            '                  { start: 0.085, dur: 0.19, f0: 783.99, f1: 880.0, gain: 0.11 }',
+            '                ]',
+            '              : [',
+            '                  { start: 0.0, dur: 0.1, f0: 659.25, f1: 739.99, gain: 0.09 },',
+            '                  { start: 0.08, dur: 0.11, f0: 880.0, f1: 987.77, gain: 0.1 },',
+            '                  { start: 0.165, dur: 0.22, f0: 1046.5, f1: 1174.66, gain: 0.11 }',
+            '                ];'
+          ].join('\n'),
+          after: [
+            '        playPhaseTransition(toPhase) {',
+            '          if (!this.enabled) return;',
+            '          if (toPhase !== 1 && toPhase !== 2 && toPhase !== 3) return;',
+            '          try {',
+            '            this.init();',
+            '            if (!this.ctx) return;',
+            '            const now = this.ctx.currentTime + 0.11;',
+            '            const notes = toPhase === 1',
+            '              ? [',
+            '                  { start: 0.0, dur: 0.11, f0: 587.33, f1: 659.25, gain: 0.09 },',
+            '                  { start: 0.085, dur: 0.19, f0: 783.99, f1: 880.0, gain: 0.11 }',
+            '                ]',
+            '              : (toPhase === 2',
+            '                ? [',
+            '                    { start: 0.0, dur: 0.1, f0: 659.25, f1: 739.99, gain: 0.09 },',
+            '                    { start: 0.08, dur: 0.11, f0: 880.0, f1: 987.77, gain: 0.1 },',
+            '                    { start: 0.165, dur: 0.22, f0: 1046.5, f1: 1174.66, gain: 0.11 }',
+            '                  ]',
+            '                : [',
+            '                    { start: 0.0, dur: 0.11, f0: 523.25, f1: 587.33, gain: 0.09 },',
+            '                    { start: 0.08, dur: 0.11, f0: 659.25, f1: 783.99, gain: 0.1 },',
+            '                    { start: 0.16, dur: 0.14, f0: 987.77, f1: 1046.5, gain: 0.11 },',
+            '                    { start: 0.25, dur: 0.3, f0: 1318.51, f1: 1318.51, gain: 0.11 }',
+            '                  ]);'
+          ].join('\n')
+        },
+        {
+          id: '05',
+          name: 'JS: GoEngine.computeState に第2CU着手履歴マップ (cu2MoveCounts) を追加',
+          before: [
+            '          let cleanupConsecutivePasses = 0;',
+            '          const cleanupPhasePassedStates = new Set();',
+            '          let cu2StartBoard = null;',
+            '          const unblockNodeIds = new Set();'
+          ].join('\n'),
+          after: [
+            '          let cleanupConsecutivePasses = 0;',
+            '          const cleanupPhasePassedStates = new Set();',
+            '          let cu2StartBoard = null;',
+            '          const cu2MoveCounts = new Map();',
+            '          const unblockNodeIds = new Set();'
+          ].join('\n')
+        },
+        {
+          id: '06',
+          name: 'JS: GoEngine.computeState で第2CU盤上着手の座標・色別回数を記録',
+          before: [
+            '                      if (cleanupMode && cleanupPhase === 2) {',
+            '                        cleanup2Moves[color]++;',
+            '                      }'
+          ].join('\n'),
+          after: [
+            '                      if (cleanupMode && cleanupPhase === 2) {',
+            '                        cleanup2Moves[color]++;',
+            '                        const cu2Key = `${pt.x},${pt.y}`;',
+            '                        let cu2Entry = cu2MoveCounts.get(cu2Key);',
+            '                        if (!cu2Entry) {',
+            '                          cu2Entry = { B: 0, W: 0 };',
+            '                          cu2MoveCounts.set(cu2Key, cu2Entry);',
+            '                        }',
+            '                        cu2Entry[color]++;',
+            '                      }'
+          ].join('\n')
+        },
+        {
+          id: '07',
+          name: 'JS: GoEngine.computeState の戻り値に cu2MoveCounts を追加',
+          before: [
+            '            cleanup2Moves,',
+            '            cu2StartBoard,',
+            '            unblockNodeIds',
+            '          };'
+          ].join('\n'),
+          after: [
+            '            cleanup2Moves,',
+            '            cu2StartBoard,',
+            '            cu2MoveCounts,',
+            '            unblockNodeIds',
+            '          };'
+          ].join('\n')
+        },
+        {
+          id: '08',
+          name: 'JS: GoEngine.computeScore で cu2MoveCounts を受け取るよう変更',
+          before: [
+            '          const cu2StartBoard = (isCleanupTerritory && cleanupOptions && cleanupOptions.cu2StartBoard) ? cleanupOptions.cu2StartBoard : null;',
+            '          const ilrInfo = (enableCu2DamePenalty || enableAutoExcludeSekiAtari)',
+            '            ? this.computeIndependentLifeRegions(work)',
+            '            : null;'
+          ].join('\n'),
+          after: [
+            '          const cu2MoveCounts = (isCleanupTerritory && cleanupOptions && cleanupOptions.cu2MoveCounts) ? cleanupOptions.cu2MoveCounts : null;',
+            '          const ilrInfo = (enableCu2DamePenalty || enableAutoExcludeSekiAtari)',
+            '            ? this.computeIndependentLifeRegions(work)',
+            '            : null;'
+          ].join('\n')
+        },
+        {
+          id: '09',
+          name: 'JS: GoEngine.computeScore の第2CU補正を (!ilrB && !ilrW) 限定・黒白双方集計へ変更',
+          before: [
+            '          let cu2PenaltyB = 0;',
+            '          let cu2PenaltyW = 0;',
+            '          const cu2PenaltyPoints = new Map();',
+            '          if (enableCu2DamePenalty && cu2StartBoard && ilrInfo) {',
+            '            for (let y = 0; y < height; y++) {',
+            '              for (let x = 0; x < width; x++) {',
+            '                const c = work[y][x];',
+            '                if (!c) continue;',
+            '                const key = `${x},${y}`;',
+            '                if (c === \'B\' && cu2StartBoard[y][x] !== \'B\' && !ilrInfo.ilrB.has(key)) {',
+            '                  cu2PenaltyB++;',
+            '                  cu2PenaltyPoints.set(key, (cu2PenaltyPoints.get(key) || 0) + 1);',
+            '                } else if (c === \'W\' && cu2StartBoard[y][x] !== \'W\' && !ilrInfo.ilrW.has(key)) {',
+            '                  cu2PenaltyW++;',
+            '                  cu2PenaltyPoints.set(key, (cu2PenaltyPoints.get(key) || 0) + 1);',
+            '                }',
+            '              }',
+            '            }',
+            '          }'
+          ].join('\n'),
+          after: [
+            '          let cu2PenaltyB = 0;',
+            '          let cu2PenaltyW = 0;',
+            '          const cu2PenaltyPoints = new Map();',
+            '          if (enableCu2DamePenalty && cu2MoveCounts && ilrInfo) {',
+            '            for (const [key, counts] of cu2MoveCounts.entries()) {',
+            '              if (!counts) continue;',
+            '              const bCnt = counts.B || 0;',
+            '              const wCnt = counts.W || 0;',
+            '              if (bCnt <= 0 && wCnt <= 0) continue;',
+            '              // 黒白どちらの独立生領域にも属さない点 (!ilrB && !ilrW) のみを補正対象に限定',
+            '              if (!ilrInfo.ilrB.has(key) && !ilrInfo.ilrW.has(key)) {',
+            '                cu2PenaltyB += bCnt;',
+            '                cu2PenaltyW += wCnt;',
+            '                cu2PenaltyPoints.set(key, { B: bCnt, W: wCnt });',
+            '              }',
+            '            }',
+            '          }'
+          ].join('\n')
+        },
+        {
+          id: '10',
+          name: 'JS: updateUI から computeScore へ cu2MoveCounts を渡すよう変更',
+          before: [
+            '              this.cleanupMode ? {',
+            '                cu2StartBoard: this.state.cu2StartBoard,',
+            '                enableCu2DamePenalty: this.cu2DamePenalty,',
+            '                enableAutoExcludeSekiAtari: this.autoExcludeSekiAtari',
+            '              } : null'
+          ].join('\n'),
+          after: [
+            '              this.cleanupMode ? {',
+            '                cu2StartBoard: this.state.cu2StartBoard,',
+            '                cu2MoveCounts: this.state.cu2MoveCounts,',
+            '                enableCu2DamePenalty: this.cu2DamePenalty,',
+            '                enableAutoExcludeSekiAtari: this.autoExcludeSekiAtari',
+            '              } : null'
+          ].join('\n')
+        },
+        {
+          id: '11',
+          name: 'JS: triggerPhaseEffect に第2CU→終局 (2→3) エフェクト＆バッジパルスを追加',
+          before: [
+            '        triggerPhaseEffect(fromPhase, toPhase) {',
+            '          if (!((fromPhase === 0 && toPhase === 1) || (fromPhase === 1 && toPhase === 2))) return;',
+            '          this.phaseEffects = [{',
+            '            fromPhase,',
+            '            toPhase,',
+            '            startedAt: performance.now(),',
+            '            duration: 1280',
+            '          }];',
+            '          this.ensureBoardAnimLoop();',
+            '',
+            '          const phaseBadge = document.getElementById(\'statusCleanupPhase\');',
+            '          if (phaseBadge) {',
+            '            phaseBadge.classList.remove(\'badge-phase1-pulse\', \'badge-phase2-pulse\');',
+            '            void phaseBadge.offsetWidth;',
+            '            phaseBadge.classList.add(toPhase === 1 ? \'badge-phase1-pulse\' : \'badge-phase2-pulse\');',
+            '          }',
+            '        }'
+          ].join('\n'),
+          after: [
+            '        triggerPhaseEffect(fromPhase, toPhase) {',
+            '          if (!(',
+            '            (fromPhase === 0 && toPhase === 1) ||',
+            '            (fromPhase === 1 && toPhase === 2) ||',
+            '            (fromPhase === 2 && toPhase === 3)',
+            '          )) return;',
+            '          this.phaseEffects = [{',
+            '            fromPhase,',
+            '            toPhase,',
+            '            startedAt: performance.now(),',
+            '            duration: toPhase === 3 ? 1420 : 1280',
+            '          }];',
+            '          this.ensureBoardAnimLoop();',
+            '',
+            '          const phaseBadge = document.getElementById(\'statusCleanupPhase\');',
+            '          if (phaseBadge) {',
+            '            phaseBadge.classList.remove(\'badge-phase1-pulse\', \'badge-phase2-pulse\', \'badge-phase3-pulse\');',
+            '            void phaseBadge.offsetWidth;',
+            '            const pulseClass = toPhase === 1',
+            '              ? \'badge-phase1-pulse\'',
+            '              : (toPhase === 2 ? \'badge-phase2-pulse\' : \'badge-phase3-pulse\');',
+            '            phaseBadge.classList.add(pulseClass);',
+            '          }',
+            '        }'
+          ].join('\n')
+        },
+        {
+          id: '12',
+          name: 'JS: playMoveFeedback で第2CU→終局 (2→3) 遷移効果を発火',
+          before: [
+            '            if (',
+            '              this.cleanupMode &&',
+            '              lastMove.phaseTransition &&',
+            '              ((lastMove.phaseTransition.from === 0 && lastMove.phaseTransition.to === 1) ||',
+            '               (lastMove.phaseTransition.from === 1 && lastMove.phaseTransition.to === 2))',
+            '            ) {',
+            '              this.sound.playPhaseTransition(lastMove.phaseTransition.to);',
+            '              this.triggerPhaseEffect(lastMove.phaseTransition.from, lastMove.phaseTransition.to);',
+            '            }'
+          ].join('\n'),
+          after: [
+            '            if (',
+            '              this.cleanupMode &&',
+            '              lastMove.phaseTransition &&',
+            '              ((lastMove.phaseTransition.from === 0 && lastMove.phaseTransition.to === 1) ||',
+            '               (lastMove.phaseTransition.from === 1 && lastMove.phaseTransition.to === 2) ||',
+            '               (lastMove.phaseTransition.from === 2 && lastMove.phaseTransition.to === 3))',
+            '            ) {',
+            '              this.sound.playPhaseTransition(lastMove.phaseTransition.to);',
+            '              this.triggerPhaseEffect(lastMove.phaseTransition.from, lastMove.phaseTransition.to);',
+            '            }'
+          ].join('\n')
+        },
+        {
+          id: '13',
+          name: 'JS: renderBoard の第2CU補正マーカーを黒・白双方（橙背景＋黒字/白字）表示へ対応',
+          before: [
+            '            // CU対応ルールによる第2CUダメ詰め -1目補正マーカー（橙のバツ／2回以上は橙色の回数数字）',
+            '            if (cu2PenaltyPoints && cu2PenaltyPoints.size > 0) {',
+            '              for (const [key, count] of cu2PenaltyPoints.entries()) {',
+            '                if (!count || count <= 0) continue;',
+            '                const [x, y] = key.split(\',\').map(Number);',
+            '                const cx = margin + x * cellSize;',
+            '                const cy = margin + y * cellSize;',
+            '                const r = cellSize * 0.24;',
+            '                ctx.save();',
+            '                ctx.beginPath();',
+            '                ctx.arc(cx, cy, r, 0, Math.PI * 2);',
+            '                ctx.fillStyle = \'rgba(67, 20, 7, 0.88)\';',
+            '                ctx.fill();',
+            '                ctx.strokeStyle = \'#f97316\';',
+            '                ctx.lineWidth = 1.8;',
+            '                ctx.stroke();',
+            '',
+            '                if (count >= 2) {',
+            '                  const numText = String(count);',
+            '                  const fontSize = Math.max(9, Math.round(r * (numText.length >= 2 ? 1.12 : 1.38)));',
+            '                  ctx.fillStyle = \'#fb923c\';',
+            '                  ctx.font = `700 ${fontSize}px Inter, sans-serif`;',
+            '                  ctx.textAlign = \'center\';',
+            '                  ctx.textBaseline = \'middle\';',
+            '                  ctx.fillText(numText, cx, cy + 0.5);',
+            '                } else {',
+            '                  const xr = r * 0.55;',
+            '                  ctx.strokeStyle = \'#fb923c\';',
+            '                  ctx.lineWidth = 1.9;',
+            '                  ctx.lineCap = \'round\';',
+            '                  ctx.beginPath();',
+            '                  ctx.moveTo(cx - xr, cy - xr);',
+            '                  ctx.lineTo(cx + xr, cy + xr);',
+            '                  ctx.moveTo(cx + xr, cy - xr);',
+            '                  ctx.lineTo(cx - xr, cy + xr);',
+            '                  ctx.stroke();',
+            '                }',
+            '                ctx.restore();',
+            '              }',
+            '            }'
+          ].join('\n'),
+          after: [
+            '            // CU対応ルールによる第2CUダメ詰め -1目補正マーカー（片方のみ: 橙×/回数、黒白双方: 橙背景に黒回数・白回数）',
+            '            if (cu2PenaltyPoints && cu2PenaltyPoints.size > 0) {',
+            '              for (const [key, entry] of cu2PenaltyPoints.entries()) {',
+            '                if (!entry) continue;',
+            '                const bCnt = typeof entry === \'number\' ? entry : (entry.B || 0);',
+            '                const wCnt = typeof entry === \'number\' ? 0 : (entry.W || 0);',
+            '                const totalCnt = bCnt + wCnt;',
+            '                if (totalCnt <= 0) continue;',
+            '                const [x, y] = key.split(\',\').map(Number);',
+            '                const cx = margin + x * cellSize;',
+            '                const cy = margin + y * cellSize;',
+            '                ctx.save();',
+            '',
+            '                if (bCnt > 0 && wCnt > 0) {',
+            '                  // 同一座標に黒・白双方が第2CU中にダメ詰めした場合：橙背景に黒回数(黒字)と白回数(白字)を併記',
+            '                  const bText = String(bCnt);',
+            '                  const wText = String(wCnt);',
+            '                  const maxDigits = Math.max(bText.length, wText.length);',
+            '                  const pillH = Math.max(14, Math.round(cellSize * 0.46));',
+            '                  let fontSize = Math.max(8, Math.round(pillH * (maxDigits >= 2 ? 0.56 : 0.68)));',
+            '                  const sepGap = Math.max(5, Math.round(cellSize * 0.14));',
+            '                  const padX = Math.max(4, Math.round(cellSize * 0.11));',
+            '                  const maxPillW = Math.max(pillH * 1.3, cellSize * 0.94);',
+            '',
+            '                  ctx.font = `800 ${fontSize}px Inter, sans-serif`;',
+            '                  let bW = ctx.measureText(bText).width;',
+            '                  let wW = ctx.measureText(wText).width;',
+            '                  while (fontSize > 7 && (padX * 2 + bW + sepGap + wW) > maxPillW) {',
+            '                    fontSize--;',
+            '                    ctx.font = `800 ${fontSize}px Inter, sans-serif`;',
+            '                    bW = ctx.measureText(bText).width;',
+            '                    wW = ctx.measureText(wText).width;',
+            '                  }',
+            '                  const contentW = bW + sepGap + wW;',
+            '                  const pillW = Math.min(maxPillW, Math.max(pillH * 1.28, padX * 2 + contentW));',
+            '                  const bx = cx - pillW / 2;',
+            '                  const by = cy - pillH / 2;',
+            '                  const pr = Math.min(pillH / 2, pillW / 2);',
+            '',
+            '                  ctx.beginPath();',
+            '                  ctx.moveTo(bx + pr, by);',
+            '                  ctx.lineTo(bx + pillW - pr, by);',
+            '                  ctx.arc(bx + pillW - pr, cy, pr, -Math.PI / 2, Math.PI / 2, false);',
+            '                  ctx.lineTo(bx + pr, by + pillH);',
+            '                  ctx.arc(bx + pr, cy, pr, Math.PI / 2, Math.PI * 1.5, false);',
+            '                  ctx.closePath();',
+            '                  ctx.fillStyle = \'rgba(249, 115, 22, 0.95)\';',
+            '                  ctx.fill();',
+            '                  ctx.strokeStyle = \'#7c2d12\';',
+            '                  ctx.lineWidth = 1.6;',
+            '                  ctx.stroke();',
+            '',
+            '                  const startX = cx - contentW / 2;',
+            '                  const divX = startX + bW + sepGap / 2;',
+            '                  ctx.beginPath();',
+            '                  ctx.moveTo(divX, cy - pillH * 0.27);',
+            '                  ctx.lineTo(divX, cy + pillH * 0.27);',
+            '                  ctx.strokeStyle = \'rgba(124, 45, 18, 0.45)\';',
+            '                  ctx.lineWidth = 1;',
+            '                  ctx.stroke();',
+            '',
+            '                  ctx.textAlign = \'center\';',
+            '                  ctx.textBaseline = \'middle\';',
+            '                  // 黒の回数（黒文字）',
+            '                  ctx.fillStyle = \'#09090b\';',
+            '                  ctx.fillText(bText, startX + bW / 2, cy + 0.5);',
+            '                  // 白の回数（白文字・極薄縁取りで視認性確保）',
+            '                  const wCenterX = startX + bW + sepGap + wW / 2;',
+            '                  ctx.strokeStyle = \'rgba(67, 20, 7, 0.65)\';',
+            '                  ctx.lineWidth = Math.max(1.2, fontSize * 0.14);',
+            '                  ctx.lineJoin = \'round\';',
+            '                  ctx.strokeText(wText, wCenterX, cy + 0.5);',
+            '                  ctx.fillStyle = \'#ffffff\';',
+            '                  ctx.fillText(wText, wCenterX, cy + 0.5);',
+            '                } else {',
+            '                  const r = cellSize * 0.24;',
+            '                  ctx.beginPath();',
+            '                  ctx.arc(cx, cy, r, 0, Math.PI * 2);',
+            '                  ctx.fillStyle = \'rgba(67, 20, 7, 0.88)\';',
+            '                  ctx.fill();',
+            '                  ctx.strokeStyle = \'#f97316\';',
+            '                  ctx.lineWidth = 1.8;',
+            '                  ctx.stroke();',
+            '',
+            '                  if (totalCnt >= 2) {',
+            '                    const numText = String(totalCnt);',
+            '                    const fontSize = Math.max(9, Math.round(r * (numText.length >= 2 ? 1.12 : 1.38)));',
+            '                    ctx.fillStyle = \'#fb923c\';',
+            '                    ctx.font = `700 ${fontSize}px Inter, sans-serif`;',
+            '                    ctx.textAlign = \'center\';',
+            '                    ctx.textBaseline = \'middle\';',
+            '                    ctx.fillText(numText, cx, cy + 0.5);',
+            '                  } else {',
+            '                    const xr = r * 0.55;',
+            '                    ctx.strokeStyle = \'#fb923c\';',
+            '                    ctx.lineWidth = 1.9;',
+            '                    ctx.lineCap = \'round\';',
+            '                    ctx.beginPath();',
+            '                    ctx.moveTo(cx - xr, cy - xr);',
+            '                    ctx.lineTo(cx + xr, cy + xr);',
+            '                    ctx.moveTo(cx + xr, cy - xr);',
+            '                    ctx.lineTo(cx - xr, cy + xr);',
+            '                    ctx.stroke();',
+            '                  }',
+            '                }',
+            '                ctx.restore();',
+            '              }',
+            '            }'
+          ].join('\n')
+        },
+        {
+          id: '14',
+          name: 'JS: renderBoard のフェーズ移行ピル演出に第2CU→終局 (toPhase=3) 表示を追加',
+          before: [
+            '              const isToCu1 = ef.toPhase === 1;',
+            '              const accentRgb = isToCu1 ? \'96, 165, 250\' : \'52, 211, 153\';',
+            '              const fromText = isToCu1 ? \'メイン\' : \'第1CU\';',
+            '              const toText = isToCu1 ? \'第1CU\' : \'第2CU (+1目)\';',
+            '              const fromColor = isToCu1 ? \'#cbd5e1\' : \'#bfdbfe\';',
+            '              const arrowColor = isToCu1 ? \'#38bdf8\' : \'#34d399\';',
+            '              const toColor = isToCu1 ? \'#bfdbfe\' : \'#a7f3d0\';',
+            '              const dotFill = isToCu1 ? \'#60a5fa\' : \'#34d399\';'
+          ].join('\n'),
+          after: [
+            '              const isToCu1 = ef.toPhase === 1;',
+            '              const isToCu2 = ef.toPhase === 2;',
+            '              const accentRgb = isToCu1 ? \'96, 165, 250\' : (isToCu2 ? \'52, 211, 153\' : \'250, 204, 21\');',
+            '              const fromText = isToCu1 ? \'メイン\' : (isToCu2 ? \'第1CU\' : \'第2CU\');',
+            '              const toText = isToCu1 ? \'第1CU\' : (isToCu2 ? \'第2CU (+1目)\' : \'終局\');',
+            '              const fromColor = isToCu1 ? \'#cbd5e1\' : (isToCu2 ? \'#bfdbfe\' : \'#a7f3d0\');',
+            '              const arrowColor = isToCu1 ? \'#38bdf8\' : (isToCu2 ? \'#34d399\' : \'#facc15\');',
+            '              const toColor = isToCu1 ? \'#bfdbfe\' : (isToCu2 ? \'#a7f3d0\' : \'#fef08a\');',
+            '              const dotFill = isToCu1 ? \'#60a5fa\' : (isToCu2 ? \'#34d399\' : \'#facc15\');'
+          ].join('\n')
+        },
+        {
+          id: '15',
+          name: 'JS: playPass で第2CU→終局 (2→3) 遷移効果を発火',
+          before: [
+            '          if (',
+            '            this.cleanupMode &&',
+            '            ((prevPhase === 0 && this.state.cleanupPhase === 1) ||',
+            '             (prevPhase === 1 && this.state.cleanupPhase === 2))',
+            '          ) {',
+            '            this.sound.playPhaseTransition(this.state.cleanupPhase);',
+            '            this.triggerPhaseEffect(prevPhase, this.state.cleanupPhase);',
+            '          }'
+          ].join('\n'),
+          after: [
+            '          if (',
+            '            this.cleanupMode &&',
+            '            ((prevPhase === 0 && this.state.cleanupPhase === 1) ||',
+            '             (prevPhase === 1 && this.state.cleanupPhase === 2) ||',
+            '             (prevPhase === 2 && this.state.cleanupPhase === 3))',
+            '          ) {',
+            '            this.sound.playPhaseTransition(this.state.cleanupPhase);',
+            '            this.triggerPhaseEffect(prevPhase, this.state.cleanupPhase);',
+            '          }'
+          ].join('\n')
+        }
+      ];
+
+      let generatedHtml = null;
+
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const outFileName = document.getElementById('outFileName');
+      const btnDownload = document.getElementById('btnDownload');
+      const summaryEl = document.getElementById('summary');
+      const logList = document.getElementById('logList');
+
+      function countOccurrences(haystack, needle) {
+        let count = 0;
+        let pos = 0;
+        while (true) {
+          const idx = haystack.indexOf(needle, pos);
+          if (idx === -1) break;
+          count++;
+          pos = idx + needle.length;
+        }
+        return count;
+      }
+
+      function addLog(status, title, detail) {
+        const li = document.createElement('li');
+        li.className = 'log-item ' + status;
+        const left = document.createElement('span');
+        left.textContent = title;
+        const right = document.createElement('span');
+        right.className = 'badge ' + status;
+        right.textContent = detail;
+        li.appendChild(left);
+        li.appendChild(right);
+        logList.appendChild(li);
+      }
+
+      function verifyInlineScriptSyntax(html) {
+        const matches = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi));
+        if (matches.length === 0) {
+          return { ok: false, message: 'script タグが見つかりません' };
+        }
+        for (let i = 0; i < matches.length; i++) {
+          const code = matches[i][1];
+          try {
+            new Function(code);
+          } catch (e) {
+            return { ok: false, message: 'JS構文エラー (' + e.message + ')' };
+          }
+        }
+        return { ok: true, message: 'JS構文OK (' + matches.length + 'ブロック)' };
+      }
+
+      function processHtml(rawText, fileName) {
+        logList.innerHTML = '';
+        summaryEl.className = 'summary';
+        summaryEl.textContent = '';
+        generatedHtml = null;
+        btnDownload.disabled = true;
+
+        const useCrlf = rawText.includes('\r\n');
+        let work = rawText.replace(/\r\n/g, '\n');
+
+        let appliedCount = 0;
+        let alreadyCount = 0;
+        let failedCount = 0;
+
+        for (const p of PATCHES) {
+          const beforeCnt = countOccurrences(work, p.before);
+          if (beforeCnt === 1) {
+            work = work.replace(p.before, p.after);
+            appliedCount++;
+            addLog('ok', '[' + p.id + '] ' + p.name, '適用成功');
+          } else if (beforeCnt > 1) {
+            failedCount++;
+            addLog('err', '[' + p.id + '] ' + p.name, '複数一致 (' + beforeCnt + '件)');
+          } else {
+            const afterCnt = countOccurrences(work, p.after);
+            if (afterCnt === 1) {
+              alreadyCount++;
+              addLog('warn', '[' + p.id + '] ' + p.name, '適用済み');
+            } else {
+              failedCount++;
+              addLog('err', '[' + p.id + '] ' + p.name, '一致箇所なし');
+            }
+          }
+        }
+
+        const syntaxCheck = verifyInlineScriptSyntax(work);
+        addLog(
+          syntaxCheck.ok ? 'ok' : 'err',
+          '[検証] 生成HTMLのインラインJavaScript構文チェック',
+          syntaxCheck.message
+        );
+
+        if (failedCount === 0 && syntaxCheck.ok) {
+          generatedHtml = useCrlf ? work.replace(/\n/g, '\r\n') : work;
+          btnDownload.disabled = false;
+          summaryEl.className = 'summary ok';
+          summaryEl.textContent =
+            '「' + fileName + '」へのパッチ適用と検証が完了しました（新規適用: ' +
+            appliedCount + '件 / 既適用: ' + alreadyCount + '件 / 改行: ' +
+            (useCrlf ? 'CRLF' : 'LF') + '）。下のボタンからダウンロードできます。';
+        } else {
+          summaryEl.className = 'summary err';
+          summaryEl.textContent =
+            'パッチ適用に失敗しました（失敗: ' + failedCount + '件 / 構文チェック: ' +
+            (syntaxCheck.ok ? 'OK' : 'NG') + '）。対象ファイルが想定バージョンかご確認ください。';
+        }
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        const text = await file.text();
+        processHtml(text, file.name);
+      }
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleFile(f);
+        e.target.value = '';
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+
+      btnDownload.addEventListener('click', () => {
+        if (!generatedHtml) return;
+        let name = (outFileName.value || 'sgf_editor.html').trim();
+        if (!name) name = 'sgf_editor.html';
+        if (!/\.html?$/i.test(name)) name += '.html';
+        const blob = new Blob([generatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, 5000);
+      });
+    })();
+  </script>
+</body>
+</html>

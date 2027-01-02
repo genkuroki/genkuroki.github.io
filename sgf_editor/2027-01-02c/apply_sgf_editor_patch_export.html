@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sgf_editor パッチ適用・自動検証ツール（改訂版）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    h1 { margin: 0; font-size: 18px; }
+    h2 { margin: 0 0 8px; font-size: 15px; }
+    p.lead { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .drop-zone {
+      border: 2px dashed var(--accent);
+      border-radius: 8px;
+      padding: 22px 16px;
+      text-align: center;
+      background: rgba(56, 189, 248, 0.08);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .drop-zone.over { background: rgba(56, 189, 248, 0.2); }
+    .btn {
+      background: var(--card);
+      border: 1px solid #475569;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn:hover:not(:disabled) { background: #334155; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #082f49; }
+    .btn-primary:hover:not(:disabled) { background: #0ea5e9; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input[type="file"] { width: 100%; background: var(--card); border: 1px solid var(--border); padding: 8px; border-radius: 6px; color: var(--text); }
+    .status-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--muted);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .item.ok { border-left-color: var(--ok); }
+    .item.warn { border-left-color: var(--warn); }
+    .item.err { border-left-color: var(--err); }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge.warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .badge.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>sgf_editor.html / sgf_editor_spec.html パッチ適用・自動検証ツール（改訂版）</h1>
+      <p class="lead">
+        Node.js 不要・ブラウザ単体動作。1) 配置的スーパー劫の赤×表示をデフォルトOFF　2) 共有URLデフォルトをハッシュ形式　3) Territory / Area / 新中国ルールの実効コミ相互自動換算
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>方法A：ワンステップ自動適用＋自動検証（おすすめ）</h2>
+      <div id="dropZone" class="drop-zone">
+        <strong>ここに元の <code>sgf_editor.html</code> と <code>sgf_editor_spec.html</code> をドロップ</strong><br />
+        <span style="color: var(--muted); font-size: 12px;">（複数同時選択可・クリックしてファイル選択もできます）</span>
+        <input type="file" id="fileInput" multiple accept=".html,.htm" style="display:none" />
+      </div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn btn-primary" id="btnDownloadEditor" disabled>更新版 sgf_editor.html をダウンロード</button>
+        <button class="btn btn-primary" id="btnDownloadSpec" disabled>更新版 sgf_editor_spec.html をダウンロード</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>方法B：汎用 unified diff（<code>.patch</code>）ファイルの適用（Node.js 不要）</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="udOrigFile">元のファイル（例: sgf_editor.html）</label>
+          <input type="file" id="udOrigFile" />
+        </div>
+        <div class="field">
+          <label for="udPatchFile">パッチファイル（例: sgf_editor.patch）</label>
+          <input type="file" id="udPatchFile" accept=".patch,.diff,.txt" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn" id="btnApplyUnifiedDiff">unified diff を厳密検証して適用</button>
+        <button class="btn btn-primary" id="btnDownloadUdResult" disabled>パッチ適用後のファイルをダウンロード</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>適用・自動検証ログ</strong>
+      <div id="logList" class="status-list">
+        <div class="item">ファイルを選択すると、完全一致チェック → パッチ適用 → 構文・コミ換算24ケース自動テストを実行します。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const EDITOR_PATCHES = [
+  {
+    "id": "editor-1-superko-checkbox",
+    "desc": "表示設定「配置的スーパー劫を赤×表示」チェックボックスをデフォルトOFF",
+    "before": "          <label class=\"checkbox-label\" title=\"石の配置が過去と一致する空点に赤の×を表示します（着手自体はいつでも可能）\">\n            <input type=\"checkbox\" id=\"chkSuperko\" checked />\n            <span>配置的スーパー劫を赤×表示<\/span>\n          <\/label>",
+    "after": "          <label class=\"checkbox-label\" title=\"石の配置が過去と一致する空点に赤の×を表示します（着手自体はいつでも可能）\">\n            <input type=\"checkbox\" id=\"chkSuperko\" />\n            <span>配置的スーパー劫を赤×表示<\/span>\n          <\/label>"
+  },
+  {
+    "id": "editor-2-share-mode-default",
+    "desc": "共有URLモーダルのURL形式デフォルトをハッシュ形式（#z....）に変更",
+    "before": "            <select id=\"shareModeSelect\">\n              <option value=\"query\" selected>クエリ形式（?z....）<\/option>\n              <option value=\"hash\">ハッシュ形式（#z....・長大棋譜向け）<\/option>\n            <\/select>",
+    "after": "            <select id=\"shareModeSelect\">\n              <option value=\"hash\" selected>ハッシュ形式（#z....・長大棋譜向け）<\/option>\n              <option value=\"query\">クエリ形式（?z....）<\/option>\n            <\/select>"
+  },
+  {
+    "id": "editor-3a-initial-state-superko",
+    "desc": "初期化時の computeState({ includeSuperko: false }) をデフォルトOFFに変更",
+    "before": "          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: true, cleanupMode: this.cleanupMode });",
+    "after": "          this.state = GoEngine.computeState(this.root, this.currentNode, { includeSuperko: false, cleanupMode: this.cleanupMode });"
+  },
+  {
+    "id": "editor-3b-show-superko-flag",
+    "desc": "SgfEditorApp の this.showSuperko 初期値を false に変更",
+    "before": "          this.showVarGuide = true;\n          this.showSuperko = true;\n          this.captureEffectMode = 'absorb'; // 'absorb' | 'explode' | 'none'",
+    "after": "          this.showVarGuide = true;\n          this.showSuperko = false;\n          this.captureEffectMode = 'absorb'; // 'absorb' | 'explode' | 'none'"
+  },
+  {
+    "id": "editor-4-komi-auto-conversion",
+    "desc": "Territory / Area / 新中国ルール全体での整地ルール判定と実効コミ相互自動換算",
+    "before": "        detectDefaultScoreRule() {\n          const ru = String(this.root.getProp('RU') || '').trim();\n          if (/new\\s*chinese|新中国/i.test(ru)) {\n            this.scoreRule = 'new_chinese';\n          } else if (/chinese|中国|area/i.test(ru)) {\n            this.scoreRule = 'chinese';\n          } else if (!this.cleanupMode && /extended[\\s_-]*japanese|semi[\\s_-]*japanese|拡張日本|準日本/i.test(ru)) {\n            this.scoreRule = 'semi_japanese';\n          } else {\n            this.scoreRule = 'japanese';\n          }\n        }\n\n        getEffectiveKomiInfo() {\n          const rawKm = parseFloat(this.root.getProp('KM'));\n          const baseKm = Number.isFinite(rawKm) ? rawKm : 0;\n\n          if (this.manualScoreKomi !== null && Number.isFinite(this.manualScoreKomi)) {\n            return {\n              komi: this.manualScoreKomi,\n              detail: '手動'\n            };\n          }\n\n          const ru = String(this.root.getProp('RU') || '').trim();\n          const isJapaneseRu = /^(japanese|jp|日本)/i.test(ru) || (/(クリーンアップ対応|CU対応|cleanup)/i.test(ru) && !/(chinese|中国|area)/i.test(ru));\n\n          if (isJapaneseRu && (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese')) {\n            const initStones = GoEngine.countInitialStones(this.root);\n            const initTurn = GoEngine.getInitialTurn(this.root);\n            const diffPart = initStones.diff === 0\n              ? ''\n              : (initStones.diff > 0 ? `+石差${initStones.diff}` : `-石差${Math.abs(initStones.diff)}`);\n\n            if (this.scoreRule === 'chinese') {\n              const turnBonus = initTurn === 'B' ? 1 : 0;\n              const komi = baseKm + initStones.diff + turnBonus;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}${diffPart}+${turnBonus}`\n              };\n            } else {\n              const turnBonus = initTurn === 'B' ? 0.5 : -0.5;\n              const komi = baseKm + initStones.diff + turnBonus;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}${diffPart}${turnBonus > 0 ? '+0.5' : '-0.5'}`\n              };\n            }\n          }\n\n          return { komi: baseKm, detail: '' };\n        }",
+    "after": "        classifyRuRule(ruRaw) {\n          const ru = String(ruRaw || '').trim();\n          if (!ru) return 'unknown';\n          if (/new[\\s_-]*chinese|新中国|button/i.test(ru)) {\n            return 'new_chinese';\n          }\n          if (/(chinese|中国|area|面積|数子|\\bcn\\b|\\baga\\b|\\bbga\\b|british|french|\\bffg\\b|\\bnz\\b|new[\\s_-]*zealand|ニュージーランド|\\bing\\b|\\bgoe\\b|\\bsst\\b|応氏|tromp[\\s_-]*taylor|\\btt\\b|stone[\\s_-]*scoring|ancient|古碁)/i.test(ru)) {\n            return 'area';\n          }\n          if (/(japanese|日本|\\bjp\\b|korean|韓国|\\bkr\\b|territory|陣地|地ルール|^地$|拡張日本|準日本|extended[\\s_-]*japanese|semi[\\s_-]*japanese|クリーンアップ対応|CU対応|cleanup|igs|pandanet|tygem|wbaduk|cyberoro)/i.test(ru)) {\n            return 'territory';\n          }\n          return 'unknown';\n        }\n\n        detectDefaultScoreRule() {\n          const ru = String(this.root.getProp('RU') || '').trim();\n          const ruType = this.classifyRuRule(ru);\n          if (ruType === 'new_chinese') {\n            this.scoreRule = 'new_chinese';\n          } else if (ruType === 'area') {\n            this.scoreRule = 'chinese';\n          } else if (!this.cleanupMode && /extended[\\s_-]*japanese|semi[\\s_-]*japanese|拡張日本|準日本/i.test(ru)) {\n            this.scoreRule = 'semi_japanese';\n          } else {\n            this.scoreRule = 'japanese';\n          }\n        }\n\n        getEffectiveKomiInfo() {\n          const rawKm = parseFloat(this.root.getProp('KM'));\n          const baseKm = Number.isFinite(rawKm) ? rawKm : 0;\n\n          if (this.manualScoreKomi !== null && Number.isFinite(this.manualScoreKomi)) {\n            return {\n              komi: this.manualScoreKomi,\n              detail: '手動'\n            };\n          }\n\n          const ru = String(this.root.getProp('RU') || '').trim();\n          const ruType = this.classifyRuRule(ru);\n\n          if (ruType === 'territory') {\n            if (this.scoreRule === 'chinese' || this.scoreRule === 'new_chinese') {\n              const initStones = GoEngine.countInitialStones(this.root);\n              const initTurn = GoEngine.getInitialTurn(this.root);\n              const diffPart = initStones.diff === 0\n                ? ''\n                : (initStones.diff > 0 ? `+石差${initStones.diff}` : `-石差${Math.abs(initStones.diff)}`);\n\n              if (this.scoreRule === 'chinese') {\n                const turnBonus = initTurn === 'B' ? 1 : 0;\n                const komi = baseKm + initStones.diff + turnBonus;\n                return {\n                  komi,\n                  detail: `KM${formatScoreNum(baseKm)}${diffPart}+${turnBonus}`\n                };\n              } else {\n                const turnBonus = initTurn === 'B' ? 0.5 : -0.5;\n                const komi = baseKm + initStones.diff + turnBonus;\n                return {\n                  komi,\n                  detail: `KM${formatScoreNum(baseKm)}${diffPart}${turnBonus > 0 ? '+0.5' : '-0.5'}`\n                };\n              }\n            }\n          } else if (ruType === 'area') {\n            if (this.scoreRule === 'japanese' || this.scoreRule === 'semi_japanese') {\n              const initStones = GoEngine.countInitialStones(this.root);\n              const initTurn = GoEngine.getInitialTurn(this.root);\n              const invDiffPart = initStones.diff === 0\n                ? ''\n                : (initStones.diff > 0 ? `-石差${initStones.diff}` : `+石差${Math.abs(initStones.diff)}`);\n              const turnPenalty = initTurn === 'B' ? 1 : 0;\n              const komi = baseKm - initStones.diff - turnPenalty;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}${invDiffPart}-${turnPenalty}`\n              };\n            }\n            if (this.scoreRule === 'new_chinese') {\n              const komi = baseKm - 0.5;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}-0.5`\n              };\n            }\n          } else if (ruType === 'new_chinese') {\n            if (this.scoreRule === 'japanese' || this.scoreRule === 'semi_japanese') {\n              const initStones = GoEngine.countInitialStones(this.root);\n              const initTurn = GoEngine.getInitialTurn(this.root);\n              const invDiffPart = initStones.diff === 0\n                ? ''\n                : (initStones.diff > 0 ? `-石差${initStones.diff}` : `+石差${Math.abs(initStones.diff)}`);\n              const turnOffset = initTurn === 'B' ? -0.5 : 0.5;\n              const komi = baseKm - initStones.diff + turnOffset;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}${invDiffPart}${turnOffset > 0 ? '+0.5' : '-0.5'}`\n              };\n            }\n            if (this.scoreRule === 'chinese') {\n              const komi = baseKm + 0.5;\n              return {\n                komi,\n                detail: `KM${formatScoreNum(baseKm)}+0.5`\n              };\n            }\n          }\n\n          return { komi: baseKm, detail: '' };\n        }"
+  }
+];
+      const SPEC_PATCHES = [
+  {
+    "id": "spec-1-superko-default",
+    "desc": "仕様書：配置的スーパー劫の初期状態 OFF を明記",
+    "before": "          <li>単劫だけでなく、長生・三劫などの複数手前の同形再現にも対応します。左パネル「表示設定」のチェックボックスで表示の ON/OFF が可能です（整地モード中は自動非表示）。<\/li>",
+    "after": "          <li>単劫だけでなく、長生・三劫などの複数手前の同形再現にも対応します。左パネル「表示設定」のチェックボックスで表示の ON/OFF が可能です（初期状態は OFF、整地モード中は自動非表示）。<\/li>"
+  },
+  {
+    "id": "spec-2-default-score-rule",
+    "desc": "仕様書：整地ルールの初期選択自動判定（area ルール各種対応）を更新",
+    "before": "          <li><strong>初期選択の自動判定<\/strong>：ルートノードの <code>RU<\/code> プロパティに <code>New Chinese / 新中国<\/code> が含まれれば「新中国」、<code>Chinese / 中国 / area<\/code> が含まれれば「中国」、通常モードで <code>Extended Japanese / 拡張日本<\/code>（または <code>Semi Japanese<\/code>）が含まれれば「拡張日本」、それ以外は「日本（CU対応モード時は日本(CU対応)）」が初期選択されます。<\/li>",
+    "after": "          <li><strong>初期選択の自動判定<\/strong>：ルートノードの <code>RU<\/code> プロパティに <code>New Chinese / 新中国 / Button<\/code> が含まれれば「新中国」、<code>Chinese / 中国 / Area / AGA / NZ / Ing / Tromp-Taylor<\/code> 等の area ルールが含まれれば「中国」、通常モードで <code>Extended Japanese / 拡張日本<\/code>（または <code>Semi Japanese<\/code>）が含まれれば「拡張日本」、それ以外は「日本（CU対応モード時は日本(CU対応)）」が初期選択されます。<\/li>"
+  },
+  {
+    "id": "spec-3-effective-komi",
+    "desc": "仕様書：実効コミの自動補正（territory / area / 新中国ルールの相互換算）を更新",
+    "before": "        <h3>実効コミの自動補正と手動変更<\/h3>\n        <p>\n          ルートノードの <code>RU<\/code> が日本ルール（<code>Japanese<\/code> / <code>japanese<\/code> / <code>JP<\/code> / <code>日本<\/code> 等、および <code>chinese<\/code>・<code>中国<\/code>・<code>area<\/code> を含まない CU対応系（<code>CU対応 Japanese<\/code> / <code>Cleanup Japanese<\/code> 等））に設定されている状態で、「中国」または「新中国」で整地計算を行う場合、初期盤面（ルートノードの <code>AB<\/code>/<code>AW<\/code>）の石数差 <code>初期黒石数 − 初期白石数<\/code> および初期盤面での手番（<code>PL<\/code> / <code>HA<\/code> 等）を加味して実効コミを自動計算します。\n        <\/p>\n        <div class=\"formula\">\n          日本ルール設定時・中国 実効コミ  ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 1、白なら 0)<br />\n          日本ルール設定時・新中国 実効コミ ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 0.5、白なら -0.5)\n        <\/div>",
+    "after": "        <h3>実効コミの自動補正と手動変更<\/h3>\n        <p>\n          ルートノードの <code>RU<\/code> プロパティを <strong>territory ルール<\/strong>（<code>Japanese<\/code> / <code>JP<\/code> / <code>日本<\/code> / <code>Korean<\/code> / <code>KR<\/code> / <code>韓国<\/code> / <code>Territory<\/code> / <code>拡張日本<\/code> / <code>IGS<\/code> / <code>Tygem<\/code> / area 語を含まない CU対応系等）、<strong>area ルール<\/strong>（<code>Chinese<\/code> / <code>CN<\/code> / <code>中国<\/code> / <code>Area<\/code> / <code>AGA<\/code> / <code>BGA<\/code> / <code>French<\/code> / <code>NZ<\/code> / <code>Ing<\/code> / <code>GOE<\/code> / <code>Tromp-Taylor<\/code> 等）、<strong>新中国ルール<\/strong>（<code>New Chinese<\/code> / <code>新中国<\/code> / <code>Button<\/code> 等）に分類し、初期盤面（ルートノードの <code>AB<\/code>/<code>AW<\/code>）の石数差 <code>初期黒石数 − 初期白石数<\/code> および初期盤面での手番（<code>PL<\/code> / <code>HA<\/code> 等）を加味して各整地ルールでの実効コミを自動計算します。\n        <\/p>\n        <div class=\"formula\">\n          [territory ルール設定時]<br />\n          日本 / 拡張日本 実効コミ ＝ KM<br />\n          中国 実効コミ           ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 1、白なら 0)<br />\n          新中国 実効コミ         ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 0.5、白なら -0.5)<br />\n          <br />\n          [area ルール設定時（逆算）]<br />\n          中国 実効コミ           ＝ KM<br />\n          日本 / 拡張日本 実効コミ ＝ KM − (初期黒石数 − 初期白石数) − (初期手番が黒なら 1、白なら 0)<br />\n          新中国 実効コミ         ＝ KM − 0.5<br />\n          <br />\n          [新中国ルール設定時（逆算）]<br />\n          新中国 実効コミ         ＝ KM<br />\n          中国 実効コミ           ＝ KM ＋ 0.5<br />\n          日本 / 拡張日本 実効コミ ＝ KM − (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら -0.5、白なら +0.5)\n        <\/div>"
+  },
+  {
+    "id": "spec-4-display-superko-default",
+    "desc": "仕様書：表示設定セクションに配置的スーパー劫のデフォルト OFF を明記",
+    "before": "          <li><strong>配置的スーパー劫を赤×表示<\/strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します（クリーンアップ対応モードの Cleanup Phases 中に同一空点へ黒×または白×が表示される場合は、黒×/白×の表示が優先されます）。<\/li>",
+    "after": "          <li><strong>配置的スーパー劫を赤×表示<\/strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します（デフォルト OFF。クリーンアップ対応モードの Cleanup Phases 中に同一空点へ黒×または白×が表示される場合は、黒×/白×の表示が優先されます）。<\/li>"
+  },
+  {
+    "id": "spec-5-share-url-default-hash",
+    "desc": "仕様書：共有URLのデフォルト生成形式がハッシュ形式（#z.）であることを明記",
+    "before": "                <td>現在のファイル名とSGF内容を JSON <code>{\"n\": 名前, \"s\": SGF}<\/code> にまとめ、対応ブラウザでは <code>deflate-raw<\/code> で圧縮後に Base64URL 化して <code>?z.&lt;データ&gt;<\/code> 形式で生成します（非対応環境は非圧縮 <code>?r.&lt;データ&gt;<\/code>）。ベースURL・ファイル名・URL形式（<code>?<\/code> クエリ / <code>#<\/code> ハッシュ）を変更してコピーできます。<\/td>",
+    "after": "                <td>現在のファイル名とSGF内容を JSON <code>{\"n\": 名前, \"s\": SGF}<\/code> にまとめ、対応ブラウザでは <code>deflate-raw<\/code> で圧縮後に Base64URL 化して、デフォルトではハッシュ形式 <code>#z.&lt;データ&gt;<\/code> で生成します（非対応環境は非圧縮 <code>#r.&lt;データ&gt;<\/code>）。ベースURL・ファイル名・URL形式（<code>#<\/code> ハッシュ / <code>?<\/code> クエリ）を変更してコピーできます。<\/td>"
+  }
+];
+
+      const outputs = { editor: null, spec: null, ud: null };
+      const logList = document.getElementById('logList');
+      const btnDownloadEditor = document.getElementById('btnDownloadEditor');
+      const btnDownloadSpec = document.getElementById('btnDownloadSpec');
+      const btnDownloadUdResult = document.getElementById('btnDownloadUdResult');
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      }
+
+      function addLog(level, title, detail = '') {
+        const div = document.createElement('div');
+        div.className = `item ${level}`;
+        const label = level === 'ok' ? 'PASS' : (level === 'warn' ? 'WARN' : 'ERROR');
+        div.innerHTML = `<span class="badge ${level}">${label}</span><strong>${escapeHtml(title)}</strong>`;
+        if (detail) {
+          const pre = document.createElement('pre');
+          pre.textContent = detail;
+          div.appendChild(pre);
+        }
+        logList.appendChild(div);
+      }
+
+      function countOccurrences(haystack, needle) {
+        let count = 0;
+        let pos = 0;
+        while (true) {
+          const idx = haystack.indexOf(needle, pos);
+          if (idx === -1) break;
+          count++;
+          pos = idx + needle.length;
+        }
+        return count;
+      }
+
+      function applyPatches(rawText, patches) {
+        const usesCrlf = rawText.includes('\r\n');
+        let text = rawText.replace(/\r\n/g, '\n');
+        const report = [];
+        let failed = false;
+
+        for (const p of patches) {
+          const cntBefore = countOccurrences(text, p.before);
+          if (cntBefore === 1) {
+            text = text.replace(p.before, () => p.after);
+            report.push(`✓ [${p.id}] 適用成功: ${p.desc}`);
+          } else if (cntBefore === 0 && countOccurrences(text, p.after) === 1) {
+            report.push(`• [${p.id}] すでに適用済み: ${p.desc}`);
+          } else {
+            failed = true;
+            report.push(`✕ [${p.id}] 一致失敗 (一致数=${cntBefore}): ${p.desc}`);
+          }
+        }
+        const finalText = usesCrlf ? text.replace(/\n/g, '\r\n') : text;
+        return { ok: !failed, text: finalText, report };
+      }
+
+      function extractKomiMethods(htmlText) {
+        const normalized = htmlText.replace(/\r\n/g, '\n');
+        const startMarker = '        classifyRuRule(ruRaw) {';
+        const endMarker = '        ensureSuperkoComputed() {';
+        const sIdx = normalized.indexOf(startMarker);
+        const eIdx = normalized.indexOf(endMarker, sIdx + 1);
+        if (sIdx === -1 || eIdx === -1 || eIdx <= sIdx) {
+          return null;
+        }
+        return normalized.slice(sIdx, eIdx).trim();
+      }
+
+      function verifyPatchedEditor(htmlText) {
+        const errors = [];
+        const notes = [];
+
+        // 1. JS構文検証
+        const scriptMatch = htmlText.match(/<script>([\s\S]*?)<\/script>/);
+        if (!scriptMatch) {
+          errors.push('<script> ブロックが見つかりません。');
+        } else {
+          try {
+            new Function(scriptMatch[1]);
+            notes.push('✓ JavaScript 構文チェック OK');
+          } catch (e) {
+            errors.push(`JavaScript 構文エラー: ${e.message}`);
+          }
+        }
+
+        // 2. HTML 初期値チェック
+        if (/<input[^>]*id="chkSuperko"[^>]*checked/i.test(htmlText)) {
+          errors.push('#chkSuperko に checked が残っています。');
+        } else {
+          notes.push('✓ #chkSuperko デフォルト OFF 確認 OK');
+        }
+
+        const shareSelMatch = htmlText.match(/<select id="shareModeSelect">([\s\S]*?)<\/select>/);
+        if (!shareSelMatch || !/<option value="hash" selected>/.test(shareSelMatch[1]) || /<option value="query" selected>/.test(shareSelMatch[1])) {
+          errors.push('#shareModeSelect のデフォルトが hash になっていません。');
+        } else {
+          notes.push('✓ #shareModeSelect デフォルト ハッシュ形式 確認 OK');
+        }
+
+        // 3. コミ換算ロジックの自動テスト（境界マーカー抽出でメソッド全体を確実に取得）
+        const methodsCode = extractKomiMethods(htmlText);
+        if (!methodsCode) {
+          errors.push('classifyRuRule / detectDefaultScoreRule / getEffectiveKomiInfo の抽出に失敗しました。');
+        } else {
+          try {
+            const factory = new Function(
+              'GoEngine', 'formatScoreNum',
+              `return class TestHarness {\n${methodsCode}\n};`
+            );
+            const formatScoreNum = (n) => {
+              const r = Math.round(n * 100) / 100;
+              return String(Object.is(r, -0) ? 0 : r);
+            };
+            const cases = [
+              // [RU, KM, diff, initTurn, scoreRule, expectedKomi]
+              ['Japanese', 6.5, 0, 'B', 'japanese', 6.5],
+              ['Japanese', 6.5, 0, 'B', 'semi_japanese', 6.5],
+              ['Japanese', 6.5, 0, 'B', 'chinese', 7.5],
+              ['Japanese', 6.5, 0, 'B', 'new_chinese', 7.0],
+              ['Korean', 6.5, 0, 'B', 'semi_japanese', 6.5],
+              ['Korean', 6.5, 0, 'B', 'chinese', 7.5],
+              ['Korean', 6.5, 0, 'B', 'new_chinese', 7.0],
+              ['Territory', 0.5, 2, 'W', 'chinese', 2.5],
+              ['Territory', 0.5, 2, 'W', 'new_chinese', 2.0],
+              ['Chinese', 7.5, 0, 'B', 'chinese', 7.5],
+              ['Chinese', 7.5, 0, 'B', 'japanese', 6.5],
+              ['Chinese', 7.5, 0, 'B', 'semi_japanese', 6.5],
+              ['Chinese', 7.5, 0, 'B', 'new_chinese', 7.0],
+              ['AGA', 7.5, 0, 'B', 'japanese', 6.5],
+              ['AGA', 7.5, 0, 'B', 'semi_japanese', 6.5],
+              ['AGA', 7.5, 0, 'B', 'new_chinese', 7.0],
+              ['NZ', 7.5, 0, 'B', 'japanese', 6.5],
+              ['Tromp-Taylor', 2.5, 2, 'W', 'japanese', 0.5],
+              ['Tromp-Taylor', 2.5, 2, 'W', 'semi_japanese', 0.5],
+              ['Tromp-Taylor', 2.5, 2, 'W', 'new_chinese', 2.0],
+              ['New Chinese', 7.0, 0, 'B', 'new_chinese', 7.0],
+              ['New Chinese', 7.0, 0, 'B', 'chinese', 7.5],
+              ['New Chinese', 7.0, 0, 'B', 'japanese', 6.5],
+              ['New Chinese', 2.0, 2, 'W', 'japanese', 0.5]
+            ];
+
+            for (const [ru, km, diff, initTurn, scoreRule, expected] of cases) {
+              const MockEngine = {
+                countInitialStones: () => ({ diff }),
+                getInitialTurn: () => initTurn
+              };
+              const Harness = factory(MockEngine, formatScoreNum);
+              const inst = new Harness();
+              inst.manualScoreKomi = null;
+              inst.scoreRule = scoreRule;
+              inst.root = { getProp: (k) => (k === 'RU' ? ru : (k === 'KM' ? String(km) : null)) };
+              const res = inst.getEffectiveKomiInfo();
+              if (Math.abs(res.komi - expected) > 1e-9) {
+                errors.push(`コミ換算不一致: RU[${ru}] KM[${km}] diff=${diff} turn=${initTurn} -> ${scoreRule}: 期待=${expected}, 実際=${res.komi}`);
+              }
+            }
+            if (errors.length === 0) {
+              notes.push(`✓ 実効コミ自動換算テスト 全 ${cases.length} ケース PASS`);
+            }
+          } catch (e) {
+            errors.push(`コミ換算テスト実行エラー: ${e.message}`);
+          }
+        }
+
+        return { ok: errors.length === 0, notes, errors };
+      }
+
+      function applyUnifiedDiffStrict(origRaw, patchRaw) {
+        const usesCrlf = origRaw.includes('\r\n');
+        const origNorm = origRaw.replace(/\r\n/g, '\n');
+        const patchNorm = patchRaw.replace(/\r\n/g, '\n');
+
+        const splitKeep = (s) => {
+          if (!s) return [];
+          const m = s.match(/[^\n]*\n|[^\n]+$/g);
+          return m || [];
+        };
+
+        const origLines = splitKeep(origNorm);
+        const pLines = splitKeep(patchNorm);
+        let i = 0;
+        while (i < pLines.length && !pLines[i].startsWith('--- ')) i++;
+        if (i + 1 >= pLines.length || !pLines[i + 1].startsWith('+++ ')) {
+          throw new Error('unified diff ヘッダ（--- / +++）が見つかりません。');
+        }
+        i += 2;
+
+        const out = [];
+        let origIdx = 0;
+        let hunks = 0;
+        const hunkRe = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: .*)?\n?$/;
+
+        while (i < pLines.length) {
+          if (pLines[i].trim() === '') { i++; continue; }
+          const m = pLines[i].match(hunkRe);
+          if (!m) throw new Error(`不正なハンクヘッダ (パッチ行 ${i + 1}): ${pLines[i]}`);
+          hunks++;
+          const oldStart = parseInt(m[1], 10);
+          const oldCount = m[2] !== undefined ? parseInt(m[2], 10) : 1;
+          const newStart = parseInt(m[3], 10);
+          const newCount = m[4] !== undefined ? parseInt(m[4], 10) : 1;
+          i++;
+
+          const targetIdx = oldCount > 0 ? oldStart - 1 : oldStart;
+          if (targetIdx < origIdx) throw new Error(`ハンク ${hunks} が前のハンクと重複しています。`);
+          while (origIdx < targetIdx) out.push(origLines[origIdx++]);
+
+          let seenOld = 0;
+          let seenNew = 0;
+          while (i < pLines.length && !pLines[i].startsWith('@@ ')) {
+            const line = pLines[i];
+            if (line.startsWith('\\ No newline')) { i++; continue; }
+            const prefix = line[0];
+            const body = line.slice(1);
+            if (prefix === ' ') {
+              if (origIdx >= origLines.length || origLines[origIdx] !== body) {
+                throw new Error(`ハンク ${hunks} のコンテキスト行不一致 (元ファイル行 ${origIdx + 1})`);
+              }
+              out.push(body);
+              origIdx++;
+              seenOld++;
+              seenNew++;
+            } else if (prefix === '-') {
+              if (origIdx >= origLines.length || origLines[origIdx] !== body) {
+                throw new Error(`ハンク ${hunks} の削除行不一致 (元ファイル行 ${origIdx + 1})`);
+              }
+              origIdx++;
+              seenOld++;
+            } else if (prefix === '+') {
+              out.push(body);
+              seenNew++;
+            } else {
+              throw new Error(`不正なパッチ行 (パッチ行 ${i + 1}): ${line}`);
+            }
+            i++;
+          }
+          if (seenOld !== oldCount || seenNew !== newCount) {
+            throw new Error(`ハンク ${hunks} の行数不一致: ヘッダ(-${oldCount},+${newCount}) != 実際(-${seenOld},+${seenNew})`);
+          }
+        }
+
+        while (origIdx < origLines.length) out.push(origLines[origIdx++]);
+        const joined = out.join('');
+        return {
+          hunks,
+          text: usesCrlf ? joined.replace(/\n/g, '\r\n') : joined
+        };
+      }
+
+      async function handleFiles(fileList) {
+        logList.innerHTML = '';
+        for (const file of Array.from(fileList)) {
+          const text = await file.text();
+          const isEditor = text.includes('id="chkSuperko"') && text.includes('getEffectiveKomiInfo');
+          const isSpec = text.includes('実効コミの自動補正と手動変更') && !isEditor;
+
+          if (isEditor) {
+            const res = applyPatches(text, EDITOR_PATCHES);
+            if (!res.ok) {
+              outputs.editor = null;
+              btnDownloadEditor.disabled = true;
+              addLog('err', `${file.name}: パッチ適用に失敗した箇所があります`, res.report.join('\n'));
+              continue;
+            }
+            const ver = verifyPatchedEditor(res.text);
+            if (ver.ok) {
+              outputs.editor = { name: file.name, text: res.text };
+              btnDownloadEditor.disabled = false;
+              addLog('ok', `${file.name}: パッチ適用・自動検証すべて成功`, res.report.concat(['--- 検証結果 ---'], ver.notes).join('\n'));
+            } else {
+              outputs.editor = null;
+              btnDownloadEditor.disabled = true;
+              addLog('err', `${file.name}: 検証エラー`, ver.errors.concat(ver.notes).join('\n'));
+            }
+          } else if (isSpec) {
+            const res = applyPatches(text, SPEC_PATCHES);
+            if (res.ok) {
+              outputs.spec = { name: file.name, text: res.text };
+              btnDownloadSpec.disabled = false;
+              addLog('ok', `${file.name}: 仕様書の同期パッチ適用成功`, res.report.join('\n'));
+            } else {
+              outputs.spec = null;
+              btnDownloadSpec.disabled = true;
+              addLog('err', `${file.name}: 仕様書パッチ適用に失敗した箇所があります`, res.report.join('\n'));
+            }
+          } else {
+            addLog('warn', `${file.name}: 対象ファイル（sgf_editor.html / sgf_editor_spec.html）と判別できませんでした`);
+          }
+        }
+      }
+
+      function downloadFile(name, text) {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 5000);
+      }
+
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFiles(e.target.files); });
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('over'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('over');
+        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+      });
+
+      btnDownloadEditor.addEventListener('click', () => {
+        if (outputs.editor) downloadFile(outputs.editor.name, outputs.editor.text);
+      });
+      btnDownloadSpec.addEventListener('click', () => {
+        if (outputs.spec) downloadFile(outputs.spec.name, outputs.spec.text);
+      });
+
+      document.getElementById('btnApplyUnifiedDiff').addEventListener('click', async () => {
+        const origInput = document.getElementById('udOrigFile');
+        const patchInput = document.getElementById('udPatchFile');
+        if (!origInput.files.length || !patchInput.files.length) {
+          addLog('warn', '元のファイルと .patch ファイルの両方を選択してください。');
+          return;
+        }
+        logList.innerHTML = '';
+        try {
+          const origFile = origInput.files[0];
+          const patchFile = patchInput.files[0];
+          const origText = await origFile.text();
+          const patchText = await patchFile.text();
+          const applied = applyUnifiedDiffStrict(origText, patchText);
+
+          const isEditor = applied.text.includes('id="chkSuperko"') && applied.text.includes('getEffectiveKomiInfo');
+          if (isEditor) {
+            const ver = verifyPatchedEditor(applied.text);
+            if (!ver.ok) {
+              outputs.ud = null;
+              btnDownloadUdResult.disabled = true;
+              addLog('err', `${origFile.name} + ${patchFile.name}: パッチ適用後の検証エラー`, ver.errors.concat(ver.notes).join('\n'));
+              return;
+            }
+            outputs.ud = { name: origFile.name, text: applied.text };
+            btnDownloadUdResult.disabled = false;
+            addLog('ok', `${origFile.name} へ ${patchFile.name} (${applied.hunks} ハンク) の適用・検証に成功`, ver.notes.join('\n'));
+          } else {
+            outputs.ud = { name: origFile.name, text: applied.text };
+            btnDownloadUdResult.disabled = false;
+            addLog('ok', `${origFile.name} へ ${patchFile.name} (${applied.hunks} ハンク) の適用に成功しました`);
+          }
+        } catch (err) {
+          outputs.ud = null;
+          btnDownloadUdResult.disabled = true;
+          addLog('err', `unified diff 適用エラー: ${err.message}`);
+        }
+      });
+
+      btnDownloadUdResult.addEventListener('click', () => {
+        if (outputs.ud) downloadFile(outputs.ud.name, outputs.ud.text);
+      });
+    })();
+  </script>
+</body>
+</html>

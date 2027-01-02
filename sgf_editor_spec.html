@@ -645,10 +645,10 @@
       <ul class="toc-list" id="tocList">
         <li><a href="#sec-overview">1. 概要・アーキテクチャ</a></li>
         <li><a href="#sec-board">2. 盤面サイズ・サンプル棋譜</a></li>
-        <li><a href="#sec-rules">3. 着手・劫・自殺手・パス</a></li>
+        <li><a href="#sec-rules">3. 着手・劫・自殺手・パス・CU対応</a></li>
         <li><a href="#sec-setup">4. 置き石・石削除・手番指定</a></li>
         <li><a href="#sec-marks">5. 記号・ラベル・専用カウンター</a></li>
-        <li><a href="#sec-scoring">6. 整地計算（日本/拡張日本/中国/新中国）</a></li>
+        <li><a href="#sec-scoring">6. 整地計算（通常4方式／CU対応）</a></li>
         <li><a href="#sec-display">7. 表示設定・座標・手数番号</a></li>
         <li><a href="#sec-tree">8. 変化図ツリー・評価・コメント</a></li>
         <li><a href="#sec-nav">9. ナビゲーション・自動再生・操作</a></li>
@@ -667,7 +667,7 @@
         <h2>高機能 囲碁SGFエディター 機能・仕様一覧</h2>
         <p>
           本ドキュメントは、単一HTMLファイル（<code>sgf_editor.html</code>）で動作する囲碁SGFエディターの現行仕様を網羅的にまとめたものです。
-          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、専用カウンター付きラベル、日本・拡張日本・中国・新中国の4方式対応整地計算、さらに共有URLの生成/自動読込とインターネット上のSGF読み込みを備えています。
+          変化図ツリー編集、任意長方形盤面、詰碁向けの手番指定（<code>PL</code>）、配置的スーパー劫の視覚表示、クリーンアップ対応モード（Cleanup Phases・フェーズ移行演出・第2CUダメ詰め-1目補正およびセキ/アタリ空点自動除外の盤上視覚表示）、専用カウンター付きラベル、通常4方式／CU対応の整地計算、さらに共有URLの生成/自動読込とインターネット上のSGF読み込みを備えています。
         </p>
 
         <!-- 目立つエディター起動エリア -->
@@ -681,7 +681,7 @@
           <span class="pill">単一HTML・完全オフライン動作</span>
           <span class="pill">SGF FF[4] 準拠</span>
           <span class="pill green">2×2〜25×25 任意盤面対応</span>
-          <span class="pill green">日本 / 拡張日本 / 中国 / 新中国 整地</span>
+          <span class="pill green">日本 / 拡張日本 / 中国 / 新中国 / CU対応 整地</span>
           <span class="pill green">共有URL・外部URL読込対応</span>
           <span class="pill warn">PC・横置きiPad・iPhone対応</span>
         </div>
@@ -702,8 +702,8 @@
             <p>碁盤（<code>#goCanvas</code>）・変化図ツリー（<code>#treeCanvas</code>）・アゲハマ吸い込み演出用オーバーレイ（<code>#fxOverlayCanvas</code>）はいずれも <code>devicePixelRatio</code>（最大2倍）に対応した高精細描画を行います。</p>
           </div>
           <div class="mini-card">
-            <h4>Web Audio 打ち音・石取り音・パス音・キャンセル音合成</h4>
-            <p>音声ファイルを必要とせず、Web Audio API で石を打つ「パチッ」音（高音アタック・石の芯・木胴の響き）、石取り時の「チャリン」音（アゲハマ吸収（標準）時：貝・那智黒がハマに落ちる硬質倍音＋木蓋の響き＋小さなバウンド音）および大迫力爆発音（爆発（派手）選択時：専用リミッター＆ソフトサチュレーション経由の起爆クラック＋重低音サブベース衝撃波＋広帯域爆風轟音ランブル＋複数石時の連鎖二次爆発＋石片クラックル／自殺手は下降崩壊不協和トーン併用）、パス時の手番受け渡し音（柔らかいスウィッシュ音＋上昇2トーン）、クリーンアップ対応モードの <code>unblock-ko-recapture</code> 実行時の下降2トーン「キャンセル音」をリアルタイム合成します（ヘッダーからON/OFF可能）。</p>
+            <h4>Web Audio 打ち音・各種効果音合成</h4>
+            <p>音声ファイルを必要とせず、Web Audio API で石を打つ「パチッ」音（高音アタック・石の芯・木胴の響き）、石取り時の「チャリン」音（アゲハマ吸収（標準）時：貝・那智黒がハマに落ちる硬質倍音＋木蓋の響き＋小さなバウンド音）および大迫力爆発音（爆発（派手）選択時：専用リミッター＆ソフトサチュレーション経由の起爆クラック＋重低音サブベース衝撃波＋広帯域爆風轟音ランブル＋複数石時の連鎖二次爆発＋石片クラックル／自殺手は下降崩壊不協和トーン併用）、パス時の手番受け渡し音（柔らかいスウィッシュ音＋上昇2トーン）、クリーンアップ対応モードの <code>unblock-ko-recapture</code> 実行時の下降2トーン「キャンセル音」、およびクリーンアップフェーズ移行時の上昇サイン波チャイム（第1CU：2音、第2CU：3音、終局：4音）をリアルタイム合成します（ヘッダーからON/OFF可能）。</p>
           </div>
         </div>
       </section>
@@ -713,10 +713,10 @@
         <h2><span class="sec-num">2</span> 盤面サイズ・サンプル棋譜</h2>
         <h3>対応盤面サイズ（新規作成・読み込み）</h3>
         <ul>
-          <li><strong>定型サイズプリセット</strong>：<code>19×19</code>、<code>13×13</code>、<code>11×11</code>、<code>9×9</code>、<code>8×8</code>、<code>7×7</code>、<code>6×6</code>、<code>5×5</code>、<code>4×4</code></li>
+          <li><strong>定型サイズプリセット</strong>：<code>19×19</code>〜<code>2×2</code>（19路から2路までの全18種類の正方形盤面をドロップダウンから直接選択可能）</li>
           <li><strong>カスタム長方形サイズ（<code>X×Y</code>）</strong>：横幅 <code>2〜25</code> × 縦幅 <code>2〜25</code> の任意の盤面を作成・編集可能。</li>
           <li><strong>SGF 記録形式</strong>：正方形は <code>SZ[19]</code> のように単一数値、長方形は SGF FF[4] 準拠の <code>SZ[横:縦]</code>（例：<code>SZ[11:7]</code>）で読み書きします。</li>
-          <li><strong>星（ホシ）の自動描画</strong>：定型正方形（5・7・9・11・13・19路）は標準位置、その他の長方形盤面は天元（縦横とも奇数かつ5以上）および四隅の星（7以上）を自動配置します。</li>
+          <li><strong>星（ホシ）の自動描画</strong>：定型正方形（5・7・9・11・13・19路）は標準位置、その他の正方形・長方形盤面は天元（縦横とも奇数かつ5以上）および四隅の星（縦横とも7以上）を自動配置します。</li>
         </ul>
 
         <h3>内蔵サンプル棋譜（4種）</h3>
@@ -748,23 +748,23 @@
               <tr>
                 <td>7路 クリーンアップ対応 体験サンプル</td>
                 <td>7×7</td>
-                <td><code>RU[CU対応 Japanese]</code>、第1/第2クリーンアップフェーズ、劫の口の黒×/白×表示・クリック解除（<code>unblock-ko-recapture</code>）・2回着手によるコウ取り返し、第2CU着手+1目</td>
+                <td><code>RU[CU対応 Japanese]</code>、第1/第2クリーンアップフェーズ・終局移行演出、劫の口の黒×/白×表示・クリック解除（<code>unblock-ko-recapture</code>）・2回着手によるコウ取り返し、第2CU着手+1目</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- 3. 着手・劫・自殺手・パス -->
+      <!-- 3. 着手・劫・自殺手・パス・CU対応 -->
       <section class="spec-section" id="sec-rules">
-        <h2><span class="sec-num">3</span> 囲碁ルールエンジン（着手・劫・自殺手・パス）</h2>
+        <h2><span class="sec-num">3</span> 囲碁ルールエンジン（着手・劫・自殺手・パス・CU対応）</h2>
 
         <h3>通常着手と変化の自動分岐</h3>
         <ul>
           <li>「着手」モードで空点をクリックすると、現在の手番（<code>nextTurn</code>）の石が打たれ、現在ノードの子ノードとして追加されます。</li>
           <li>すでに同じ手番・同じ座標の子ノードが存在する場合は、重複作成せずその既存ノードへ移動します。</li>
           <li>呼吸点が 0 になった相手の石の連は自動的に打ち上げられ、手番側のアゲハマ（<code>captures</code>）に加算されます。打ち上げられた座標の手数番号も自動で消去されます。</li>
-          <li><strong>打ち抜き時の石取り演出・効果音（3モード切替対応）</strong>：左パネル「表示設定」の「石取り演出」から好みに応じて3種類を選択でき、設定は <code>localStorage</code>（キー: <code>igo_sgf_editor_settings_v1</code>）に自動保存されます（着手時・既存変化クリック時・棋譜送り／自動再生時に連動し、盤面移動で自動消去・整地モード中は非表示）。
+          <li><strong>打ち抜き時の石取り演出・効果音（3モード切替対応）</strong>：左パネル「表示設定」の「石取り演出」から好みに応じて3種類を選択でき（デフォルトは「爆発（派手）」）、設定は <code>localStorage</code>（キー: <code>igo_sgf_editor_settings_v1</code>）に自動保存されます（着手時・既存変化クリック時・棋譜送り／自動再生時に連動し、盤面移動で自動消去・整地モード中は非表示）。
             <ul>
               <li><strong>アゲハマ吸収（標準）</strong>：取られた石が盤上から弧を描いてステータスバーの該当アゲハマ表示へ移動・縮小しながら吸い込まれ、到着時にアゲハマバッジが軽くパルスするとともに「チャリン」と石がハマに落ちる音を鳴らします（複数石の場合は着手点に近い順へ時間差で吸い込まれ、音が密集しすぎないよう間隔を制御）。</li>
               <li><strong>爆発（派手）</strong>：打石音「パチッ」の直後（32ms後）に取り石数へ連動した爆発音（専用リミッター＆サチュレーション経由の瞬間起爆クラック＋重低音サブベース衝撃波＋爆風轟音ランブル＋複数石時の連鎖二次爆発＋石片クラックル）が鳴り、盤面シェイク・全体閃光・二重大型衝撃波とともに、格子BFS順で石が膨張・激震・発光亀裂を走らせたあとスターバースト・多層ファイアボール・爆煙・焦げ跡・二重爆風リング・スパーク＆火の粉・石片シャードで連鎖爆発します。</li>
@@ -781,7 +781,7 @@
         <ul>
           <li><strong>判定ロジック</strong>：ルートノードの初期配置（および途中の配置ノード）から現在ノードまでのすべての盤面配置ハッシュ（<code>historyHashes</code>）を記録します。</li>
           <li><strong>赤×マーカー表示</strong>：次の手番の石を打った結果（打ち上げおよび自殺手による連除去後）の盤面配置が過去履歴と一致する空点に対し、<strong>白縁取り付きの赤バツ印（×）</strong>を描画します。</li>
-          <li>単劫だけでなく、長生・三劫などの複数手前の同形再現にも対応します。左パネル「表示設定」のチェックボックスで表示の ON/OFF が可能です（整地モード中は自動非表示）。</li>
+          <li>単劫だけでなく、長生・三劫などの複数手前の同形再現にも対応します。左パネル「表示設定」のチェックボックスで表示の ON/OFF が可能です（初期状態は OFF、整地モード中は自動非表示）。</li>
         </ul>
 
         <h3>自殺手の仕様</h3>
@@ -807,7 +807,14 @@
           左パネル「ルールモード」を <strong>CU対応モード</strong> に切り替えると（または <code>RU[クリーンアップ対応 ...]</code> / <code>RU[CU対応 ...]</code> / <code>RU[Cleanup ...]</code> を含むSGFを読み込むと自動切替）、CU対応の Japanese-like rules の <strong>Cleanup Phases（第1・第2クリーンアップフェーズ）</strong> に対応します。Cleanup Phases 中の劫の取り返しは、<strong>1回目の劫の口クリックでブロック解除（<code>unblock-ko-recapture</code>）、次の自手番での2回目の劫の口クリックでコウ取り返し</strong>を行う仕様です。
         </div>
         <ul>
-          <li><strong>フェーズ移行</strong>：メインフェーズから2連続パス（または同一状態からの再パス）で「第1クリーンアップ」、さらに2連続パス等で「第2クリーンアップ」、その後の2連続パス等で「終局」へ移行します。フェーズ切替時にすべての <code>ko-recapture-blocked</code> 状態は解除されます。</li>
+          <li><strong>フェーズ移行</strong>：メインフェーズから2連続パス（または同一状態からの再パス）で「第1クリーンアップ（第1CU）」、さらに2連続パス等で「第2クリーンアップ（第2CU）」、その後の2連続パス等で「終局」へ移行します。フェーズ切替時にすべての <code>ko-recapture-blocked</code> 状態は解除されます。終局状態のステータスバーの「終局」バッジはクリック可能で、クリックするとそのまま整地計算モードを開けます。</li>
+          <li><strong>フェーズ移行時の視覚演出と効果音（パス同スタイル）</strong>：パス実行時および棋譜送り・自動再生によってフェーズ移行が発生した瞬間に、移行先に応じた専用配色と上昇チャイム音で視覚・聴覚フィードバックを表示・再生します（音ON/OFF連動、パスバナーと同時発生時は重ならないようパスバナーを上側・フェーズ移行バナーを下側へ自動オフセット配置）。
+            <ul>
+              <li><strong>メイン → 第1CU</strong>：青系アクセント（盤面外枠パルス＋中央スライドピル <code>メイン → 第1CU</code> 約1.28秒＋フェーズバッジ青パルス＋2音上昇チャイム）。</li>
+              <li><strong>第1CU → 第2CU</strong>：緑系アクセント（盤面外枠パルス＋中央スライドピル <code>第1CU → 第2CU (+1目)</code> 約1.28秒＋フェーズバッジ緑パルス＋3音上昇チャイム）。</li>
+              <li><strong>第2CU → 終局</strong>：黄系アクセント（盤面外枠パルス＋中央スライドピル <code>第2CU → 終局</code> 約1.42秒＋フェーズバッジ黄パルス＋4音上昇チャイム）。</li>
+            </ul>
+          </li>
           <li><strong>劫の口（空点）への黒×・白×表示</strong>：Cleanup Phases 中にコウ取り（<code>ko-move</code>）が行われると、石の上ではなく<strong>劫を取り返すときに石が打たれる空点（劫の口）</strong>に色分けされたバツ印を表示します。
             <ul>
               <li><strong>黒のバッテン（白縁取り付き黒×）</strong>：<code>ko-recapture-blocked</code> により<strong>黒からの劫の取り返しが禁止</strong>されている劫の口（隣接する白の単石アタリがブロック中）。</li>
@@ -822,7 +829,7 @@
               <li><strong>視覚演出</strong>：実行瞬間に劫の口で黒×／白×が拡大しながらフェードアウトし、水色の二重波紋リングと放射状スパークがアニメーション表示されます。また直前の手が <code>unblock-ko-recapture</code> である局面では劫の口に文字なしのシンプルな破線水色丸を常時表示し、ホバー時も半透明石の代わりに解除用の破線ハイライトを表示します。変化図ツリー上でも該当ノード左下に水色ドットを表示します。</li>
             </ul>
           </li>
-          <li><strong>第2クリーンアップの得点補正</strong>：第2クリーンアップフェーズ中の盤上への通常着手1手ごとに着手側へ <code>+1目</code>（<code>unblock-ko-recapture</code> は盤上着手ではないため非加算）が「日本(CU対応)」整地計算に反映されます。第2CUダメ詰め <code>-1目</code> 補正およびセキ・アタリ空点の自動除外オプションも利用可能です。</li>
+          <li><strong>第2クリーンアップの得点補正とオプション</strong>：第2クリーンアップフェーズ中の盤上への通常着手1手ごとに着手側へ <code>+1目</code>（<code>unblock-ko-recapture</code> は盤上着手ではないため非加算）が「日本(CU対応)」整地計算に反映されます。左パネル「ルールモード」内および整地バナー内で「<strong>第2CUダメ詰め -1目補正</strong>」「<strong>セキ・アタリ空点を自動除外</strong>」をON/OFF切替でき、設定は <code>localStorage</code> に自動保存されます（詳細は「6. 整地計算」を参照）。</li>
         </ul>
       </section>
 
@@ -833,7 +840,7 @@
         <h3>黒配置（<code>AB</code>）・白配置（<code>AW</code>）・石削除</h3>
         <ul>
           <li>ルートノードや配置専用ノードで石を配置・消去できます。着手（<code>B</code>/<code>W</code>）を含むノード上で配置ツールを使った場合は、自動的に子として配置専用ノードを生成して記録します。</li>
-          <li><strong><code>AE</code> タグを出力しない仕様</strong>：配置した石を取り消したり「石削除」ツールで削除したりしても、SGFに <code>AE</code> プロパティは追加せず、現在ノード（および直前の祖先配置ノード）の <code>AB</code>/<code>AW</code> から該当座標を除去します。シリアライズ時にも <code>AE</code> タグは除外されます。</li>
+          <li><strong><code>AE</code> タグを出力しない仕様</strong>：配置した石を取り消したり「石削除」ツールで削除したりしても、エディター操作からSGFへ <code>AE</code> プロパティは追加せず、現在ノード（および直前の祖先配置ノード）の <code>AB</code>/<code>AW</code>（および既存の <code>AE</code>）から該当座標を除去します。</li>
           <li>着手（<code>B</code>/<code>W</code>）によって打たれた石は「石削除」では消せない仕様となっており、クリック時には手戻し・変化削除の利用を促す通知を表示します。</li>
           <li>外部SGF読み込み時の矩形圧縮記法（例：<code>AB[aa:cc]</code>）を展開して表示・編集できます。</li>
         </ul>
@@ -899,7 +906,7 @@
 
       <!-- 6. 整地計算 -->
       <section class="spec-section" id="sec-scoring">
-        <h2><span class="sec-num">6</span> 整地計算（日本・拡張日本・中国・新中国）</h2>
+        <h2><span class="sec-num">6</span> 整地計算（通常4方式／CU対応モード）</h2>
         <p>
           左パネルの「🧮 整地計算」を押すと、盤面上部に整地バナーが表示され、リアルタイムに地と勝敗を計算します。
           勝敗表示の単位はすべての項目で一貫して <strong>「目」</strong> を使用します。
@@ -913,11 +920,11 @@
           </div>
           <div class="mini-card">
             <h4>② 地にならない空点の除外（空点をクリック）</h4>
-            <p>セキの眼など、地として数えない空点をクリックするとトグルで地から除外されます（<strong>濃スレート丸＋オレンジ枠・黄×</strong> で表示）。すでにダメの空点では案内を表示します。</p>
+            <p>セキの眼など、地として数えない空点をクリックするとトグルで地から除外されます（<strong>濃スレート丸＋オレンジ枠・黄×</strong> で表示）。すでにダメの空点、またはCU対応モードの自動除外空点をクリックした場合はトースト案内を表示します。</p>
           </div>
         </div>
 
-        <h3>4方式の計算式</h3>
+        <h3>計算式（通常モード4方式 / CU対応モード）</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -930,13 +937,19 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>日本</strong></td>
+                <td><strong>日本</strong><br />（通常モード時）</td>
                 <td>黒地 − 取られた黒石の数</td>
                 <td>白地 − 取られた白石の数 ＋ コミ</td>
                 <td>取られた石＝相手のアゲハマ＋盤上の自軍死石</td>
               </tr>
               <tr>
-                <td><strong>拡張日本</strong></td>
+                <td><strong>日本(CU対応)</strong><br />（CU対応モード時）</td>
+                <td>黒地 − 取られた黒石の数 ＋ 第2CU着手数 − ダメ補正</td>
+                <td>白地 − 取られた白石の数 ＋ 第2CU着手数 − ダメ補正 ＋ コミ</td>
+                <td>CU対応モード時は「日本」が本表記に切り替わり、「拡張日本」は非表示</td>
+              </tr>
+              <tr>
+                <td><strong>拡張日本</strong><br />（通常モード時）</td>
                 <td>黒地 − 取られた黒石の数 ＋ 連続パス後に盤上に打った黒石の数</td>
                 <td>白地 − 取られた白石の数 ＋ 連続パス後に盤上に打った白石の数 ＋ コミ</td>
                 <td>2手以上連続パスが発生した後の盤上着手数を各自に加算</td>
@@ -964,16 +977,56 @@
               <li>どちらもまだパスしていない局面の場合：<strong>その次の手番の側</strong>に <code>+0.5目</code>（内訳に <code>(次手番)</code> と表示）</li>
             </ul>
           </li>
-          <li><strong>初期選択の自動判定</strong>：ルートノードの <code>RU</code> プロパティに <code>New Chinese / 新中国</code> が含まれれば「新中国」、<code>Chinese / 中国 / area</code> が含まれれば「中国」、<code>Extended Japanese / 拡張日本</code>（または <code>Semi Japanese</code>）が含まれれば「拡張日本」、それ以外は「日本」が初期選択されます。</li>
+          <li><strong>初期選択の自動判定</strong>：ルートノードの <code>RU</code> プロパティに <code>New Chinese / 新中国 / Button</code> が含まれれば「新中国」、<code>Chinese / 中国 / Area / AGA / NZ / Ing / Tromp-Taylor</code> 等の area ルールが含まれれば「中国」、通常モードで <code>Extended Japanese / 拡張日本</code>（または <code>Semi Japanese</code>）が含まれれば「拡張日本」、それ以外は「日本（CU対応モード時は日本(CU対応)）」が初期選択されます。</li>
         </ul>
+
+        <h3>CU対応モードの整地オプションと盤上マーカー</h3>
+        <p>
+          CU対応モードで「日本(CU対応)」を選択中は、左パネル「ルールモード」内および整地バナー内の同期チェックボックスで以下の2つのオプション（いずれもデフォルト ON、<code>localStorage</code> に自動保存）を切り替えられます。両オプションは死石除去後の最終盤面から算出した <strong>独立生領域（<code>independent-life-regions</code>：ダメ領域および呼吸点1のアタリ連を含まない、自石を1子以上含む最大非相手色連結領域）</strong> を基準に判定します。
+        </p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>① 第2CUダメ詰め -1目補正</h4>
+            <ul>
+              <li>第2クリーンアップ中の盤上着手のうち、最終盤面で<strong>黒白どちらの独立生領域にも属さない点</strong>への着手1回につき着手側へ <code>-1目</code> を適用（片ダメ詰め等による +1目 稼ぎを相殺し、内訳に <code>− ダメ補正N</code> を表示）。</li>
+              <li><strong>盤上マーカー（凡例: <code>橙×/数字(黒･白): 第2CU-1目補正</code>）</strong>：
+                <ul>
+                  <li>黒または白の片方のみ1回：濃茶丸＋橙枠に<strong>橙色のバツ（×）</strong></li>
+                  <li>黒または白の片方のみ2回以上：濃茶丸＋橙枠に<strong>橙色の回数数字</strong></li>
+                  <li>同一座標に黒白双方が補正対象の場合：橙色の角丸ピル（中央仕切り線付き）に左へ<strong>黒の回数（黒文字）</strong>、右へ<strong>白の回数（白文字）</strong>を併記</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>② セキ・アタリ空点を自動除外（TaxRule: Seki）</h4>
+            <ul>
+              <li>片側の石のみに囲まれた空点であっても、その色の独立生領域に属さない空点（セキの目・アタリ連を含む領域内の空点等）を地から自動除外します。</li>
+              <li><strong>盤上マーカー（凡例: <code>紫×: 自動除外</code>）</strong>：該当空点に濃紫丸＋紫枠の<strong>薄紫色のバツ（×）</strong>を表示し、整地結果の末尾に <code>[自動除外:N点]</code> を付記します。</li>
+              <li>自動除外された空点をクリックしても手動解除にはならず、CU対応ルールにより自動除外されている旨のトースト通知を表示します。</li>
+            </ul>
+          </div>
+        </div>
 
         <h3>実効コミの自動補正と手動変更</h3>
         <p>
-          ルートノードの <code>RU</code> が日本ルール（<code>Japanese</code> / <code>japanese</code> / <code>JP</code> / <code>日本</code> 等、および <code>chinese</code>・<code>中国</code>・<code>area</code> を含まない CU対応系（<code>CU対応 Japanese</code> / <code>Cleanup Japanese</code> 等））に設定されている状態で、「中国」または「新中国」で整地計算を行う場合、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> および初期盤面での手番（<code>PL</code> / <code>HA</code> 等）を加味して実効コミを自動計算します。
+          ルートノードの <code>RU</code> プロパティを <strong>territory ルール</strong>（<code>Japanese</code> / <code>JP</code> / <code>日本</code> / <code>Korean</code> / <code>KR</code> / <code>韓国</code> / <code>Territory</code> / <code>拡張日本</code> / <code>IGS</code> / <code>Tygem</code> / area 語を含まない CU対応系等）、<strong>area ルール</strong>（<code>Chinese</code> / <code>CN</code> / <code>中国</code> / <code>Area</code> / <code>AGA</code> / <code>BGA</code> / <code>French</code> / <code>NZ</code> / <code>Ing</code> / <code>GOE</code> / <code>Tromp-Taylor</code> 等）、<strong>新中国ルール</strong>（<code>New Chinese</code> / <code>新中国</code> / <code>Button</code> 等）に分類し、初期盤面（ルートノードの <code>AB</code>/<code>AW</code>）の石数差 <code>初期黒石数 − 初期白石数</code> および初期盤面での手番（<code>PL</code> / <code>HA</code> 等）を加味して各整地ルールでの実効コミを自動計算します。
         </p>
         <div class="formula">
-          日本ルール設定時・中国 実効コミ　 ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 1、白なら 0)<br />
-          日本ルール設定時・新中国 実効コミ ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 0.5、白なら -0.5)
+          [territory ルール設定時]<br />
+          日本 / 拡張日本 実効コミ ＝ KM<br />
+          中国 実効コミ           ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 1、白なら 0)<br />
+          新中国 実効コミ         ＝ KM ＋ (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら 0.5、白なら -0.5)<br />
+          <br />
+          [area ルール設定時（逆算）]<br />
+          中国 実効コミ           ＝ KM<br />
+          日本 / 拡張日本 実効コミ ＝ KM − (初期黒石数 − 初期白石数) − (初期手番が黒なら 1、白なら 0)<br />
+          新中国 実効コミ         ＝ KM − 0.5<br />
+          <br />
+          [新中国ルール設定時（逆算）]<br />
+          新中国 実効コミ         ＝ KM<br />
+          中国 実効コミ           ＝ KM ＋ 0.5<br />
+          日本 / 拡張日本 実効コミ ＝ KM − (初期黒石数 − 初期白石数) ＋ (初期手番が黒なら -0.5、白なら +0.5)
         </div>
         <ul>
           <li><strong>コミの手動変更</strong>：整地バナー上の「<strong>コミ:</strong>」数値入力欄（<code>0.5</code> 刻み・負数可）から、SGFの <code>KM</code> タグを書き換えることなく任意のコミ値で即座に再計算できます（内訳に <code>(手動)</code> と表示）。</li>
@@ -1043,8 +1096,8 @@
         <h3>その他の盤面表示オプション</h3>
         <ul>
           <li><strong>変化候補を盤面に表示</strong>：子ノードが2つ以上ある分岐点において、記号と重複しない空点に <code>A, B, C...</code> の円ガイドを描画します（本譜は青系、変化図はオレンジ系）。</li>
-          <li><strong>配置的スーパー劫を赤×表示</strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します（クリーンアップ対応モードの Cleanup Phases 中に同一空点へ黒×または白×が表示される場合は、黒×/白×の表示が優先されます）。</li>
-          <li><strong>石取り演出</strong>：石を打ち抜いた際および自殺手による石除去時の演出を「<strong>アゲハマ吸収（標準）</strong>」「<strong>爆発（派手）</strong>」「<strong>なし（演出オフ）</strong>」の3種類から選択できます（設定は <code>localStorage</code> の <code>igo_sgf_editor_settings_v1</code> に自動保存）。</li>
+          <li><strong>配置的スーパー劫を赤×表示</strong>：過去局面と同一配置になる空点への赤バツ表示を ON/OFF します（デフォルト OFF。クリーンアップ対応モードの Cleanup Phases 中に同一空点へ黒×または白×が表示される場合は、黒×/白×の表示が優先されます）。</li>
+          <li><strong>石取り演出</strong>：石を打ち抜いた際および自殺手による石除去時の演出を「<strong>爆発（派手）</strong>」「<strong>アゲハマ吸収（標準）</strong>」「<strong>なし（演出オフ）</strong>」の3種類から選択できます（デフォルト：爆発（派手）。設定は <code>localStorage</code> の <code>igo_sgf_editor_settings_v1</code> に自動保存）。</li>
         </ul>
       </section>
 
@@ -1055,7 +1108,7 @@
           <li><strong>変化図ツリー（<code>#treeCanvas</code>）</strong>：
             <ul>
               <li>分岐構造を視覚的に表示し、ノードクリックで任意の局面へ即座にジャンプします。</li>
-              <li>現在のノードおよびルートからの経路は水色でハイライトされ、現在ノードが見えるよう自動スクロールします。</li>
+              <li>現在のノードおよびルートからの経路は水色でハイライトされ、現在ノードが見えるよう自動スクロールします。ビューポート仮想描画により長大な棋譜でも軽快に動作します。</li>
               <li><strong>手数番号の常時表示</strong>：盤面側の番号表示設定に関わらず、ツリー上の各着手ノードには常に手数番号を表示します（ルートは <code>R</code>）。</li>
               <li>ノード種別インジケーター：コメント（<code>C</code>）付きノードには右上に緑ドット、クリーンアップ対応モードの <code>unblock-ko-recapture</code> ノードには左下に水色ドット、パスノードには右下にアンバー色ドットを表示します。</li>
             </ul>
@@ -1129,7 +1182,7 @@
             <tbody>
               <tr>
                 <td><strong>共有URLの生成（「共有URL」ボタン）</strong></td>
-                <td>現在のファイル名とSGF内容を JSON <code>{"n": 名前, "s": SGF}</code> にまとめ、対応ブラウザでは <code>deflate-raw</code> で圧縮後に Base64URL 化して <code>?z.&lt;データ&gt;</code> 形式で生成します（非対応環境は非圧縮 <code>?r.&lt;データ&gt;</code>）。ベースURL・ファイル名・URL形式（<code>?</code> クエリ / <code>#</code> ハッシュ）を変更してコピーできます。</td>
+                <td>現在のファイル名とSGF内容を JSON <code>{"n": 名前, "s": SGF}</code> にまとめ、対応ブラウザでは <code>deflate-raw</code> で圧縮後に Base64URL 化して、デフォルトではハッシュ形式 <code>#z.&lt;データ&gt;</code> で生成します（非対応環境は非圧縮 <code>#r.&lt;データ&gt;</code>）。ベースURL・ファイル名・URL形式（<code>#</code> ハッシュ / <code>?</code> クエリ）を変更してコピーできます。</td>
               </tr>
               <tr>
                 <td><strong>URLからの自動読み込み</strong></td>
@@ -1190,7 +1243,7 @@
               </tr>
               <tr>
                 <td><strong>自動保存</strong></td>
-                <td>編集のたびに <code>localStorage</code>（キー: <code>igo_sgf_editor_autosave_v1</code>）へ自動保存し、次回ページを開いた際に自動復元します。</td>
+                <td>編集のたびに棋譜を <code>localStorage</code>（キー: <code>igo_sgf_editor_autosave_v1</code>）へ、ルールモード・CU対応整地オプション（第2CUダメ詰め-1目補正 / セキ・アタリ空点自動除外）・石取り演出モードを <code>igo_sgf_editor_settings_v1</code> へ自動保存し、次回ページを開いた際に自動復元します。</td>
               </tr>
             </tbody>
           </table>
@@ -1198,7 +1251,7 @@
 
         <h3>対局情報（ルートプロパティ）モーダル</h3>
         <p>
-          対局名（<code>GN</code>）、棋戦（<code>EV</code>）、黒/白対局者（<code>PB</code>/<code>PW</code>）、段級位（<code>BR</code>/<code>WR</code>）、日付（<code>DT</code>）、コミ（<code>KM</code>）、置き石（<code>HA</code>）、結果（<code>RE</code>）、ルール（<code>RU</code>）をフォームから編集できます。保存すると整地計算の初期ルールおよびコミ自動計算も連動して更新されます。
+          対局名（<code>GN</code>）、棋戦（<code>EV</code>）、黒/白対局者（<code>PB</code>/<code>PW</code>）、段級位（<code>BR</code>/<code>WR</code>）、日付（<code>DT</code>）、コミ（<code>KM</code>）、置き石（<code>HA</code>）、結果（<code>RE</code>）、ルール（<code>RU</code>）をフォームから編集できます。<code>RU</code> を変更して保存すると、CU対応モードの ON/OFF、整地計算の初期ルール、および実効コミの自動計算も連動して更新されます。
         </p>
       </section>
 
@@ -1224,7 +1277,7 @@
               </tr>
               <tr>
                 <td><strong>767px 以下</strong><br />（iPhone・スマートフォン）</td>
-                <td><strong>碁盤とナビゲーションを最上部</strong>に配置。ヘッダーは「開く」「保存」「☰ メニュー（展開式）」の1行に集約し、盤面下にモバイル専用タブ（<strong>「編集・記号・PL」／「変化図・コメント」</strong>）を設けて縦スクロールを最小限に抑えます。</td>
+                <td><strong>碁盤とナビゲーションを最上部</strong>に配置。ヘッダーは「開く」「保存」「☰ メニュー（展開式）」の1行に集約し、盤面下にモバイル専用タブ（<strong>「編集・ルール・記号」／「変化図・コメント」</strong>）を設けて縦スクロールを最小限に抑えます。</td>
               </tr>
             </tbody>
           </table>
@@ -1253,7 +1306,7 @@
               <tr>
                 <td>着手・配置・手番</td>
                 <td><code>B</code> <code>W</code> <code>AB</code> <code>AW</code> <code>PL</code></td>
-                <td>着手（パス含む）、置き石（矩形圧縮記法読み込み対応）、手番指定。※<code>AE</code> は読み込み時のみ解釈し出力からは除外</td>
+                <td>着手（パス含む）、置き石（矩形圧縮記法読み込み対応）、手番指定。※<code>AE</code> は読み込み時のみ解釈し、エディター操作からの出力には追加しません</td>
               </tr>
               <tr>
                 <td>記号・ラベル</td>
